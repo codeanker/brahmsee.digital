@@ -21,7 +21,8 @@ COPY packages/helpers/package.json ./packages/helpers/
 COPY packages/validation/package.json ./packages/validation/
 COPY vendor/ ./vendor/
 
-COPY pnpm-lock.yaml ./
+# package.json legt über "packageManager" die pnpm-Version fest
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 RUN pnpm fetch
 COPY . ./
 RUN pnpm install --frozen-lockfile
