@@ -40,10 +40,7 @@ async function loginWithRecirect() {
     if (route.query.redirect) {
       return router.push(route.query.redirect as string)
     } else {
-      const letzteVeranstaltung = localStorage.getItem('letzteVeranstaltung')
-      if (letzteVeranstaltung)
-        return router.push({ name: 'Dashboard', params: { veranstaltungId: letzteVeranstaltung } })
-      else return router.push({ name: 'Auschreibungen' })
+      return router.push({ name: 'Dashboard' })
     }
   }
 }

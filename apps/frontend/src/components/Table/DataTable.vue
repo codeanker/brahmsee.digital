@@ -2,7 +2,6 @@
 import illustrationNoData from '@/assets/illustration/undraw_empty_4zx0.svg'
 import cn from '@/helpers/cn'
 import type { QueryResponse } from '@codeanker/api'
-import { BackspaceIcon, FunnelIcon as FunnelIconOutline } from '@heroicons/vue/24/outline'
 import {
   ArrowPathIcon,
   ChevronDoubleLeftIcon,
@@ -12,7 +11,7 @@ import {
   ChevronRightIcon,
   ChevronUpDownIcon,
   ChevronUpIcon,
-  FunnelIcon as FunnelIconSolid,
+  FunnelIcon,
 } from '@heroicons/vue/24/solid'
 import { type UseQueryDefinedReturnType } from '@tanstack/vue-query'
 import {
@@ -29,10 +28,14 @@ import {
   type RowData,
   type SortDirection,
   type SortingState,
+  type VisibilityState,
 } from '@tanstack/vue-table'
-import { computed, ref, unref, useTemplateRef, watch, type Ref } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import { computed, ref, unref, watch, type Ref } from 'vue'
+import { useRoute } from 'vue-router'
 import LoadingBar from '../LoadingBar.vue'
 import Button from '../UIComponents/Button.vue'
+import ColumnChooser from './ColumnChooser.vue'
 import Filter from './Filter.vue'
 
 export type Query<T> = (
@@ -46,6 +49,8 @@ const props = defineProps<{
   query: Query<TData>
   initialPagination?: PaginationState
   initialSort?: SortingState
+  /** Name, unter dem die Spaltenauswahl gespeichert wird. Ohne Angabe gilt der Name der Route. */
+  storageKey?: string
 }>()
 
 const emit = defineEmits<{
@@ -74,6 +79,9 @@ const pagination = ref<PaginationState>(
 const columnFilters = ref<ColumnFiltersState>([])
 const columnSorting = ref<SortingState>(props.initialSort ?? [])
 
+const route = useRoute()
+const columnVisibility = useLocalStorage<VisibilityState>(`table-columns:${props.storageKey ?? String(route.name)}`, {})
+
 const query = props.query(pagination, columnFilters, columnSorting)
 const data = computed(() => query.data.value.data)
 
@@ -94,6 +102,7 @@ const table = useVueTable({
   onPaginationChange: useUpdater(pagination),
   onColumnFiltersChange: useUpdater(columnFilters),
   onSortingChange: useUpdater(columnSorting),
+  onColumnVisibilityChange: useUpdater(columnVisibility),
   sortDescFirst: false,
   state: {
     get pagination() {
@@ -105,10 +114,20 @@ const table = useVueTable({
     get sorting() {
       return columnSorting.value
     },
+    get columnVisibility() {
+      return columnVisibility.value
+    },
   },
 })
 
-const hasFilters = computed(() => table._getColumnDefs().some((d) => d.enableColumnFilter === true))
+const filterColumns = computed(() => {
+  const columns = table
+    .getAllLeafColumns()
+    .filter((c) => c.columnDef.enableColumnFilter === true && unref(c.columnDef.meta?.hidden) !== true)
+  const isText = (c: Column<TData>) => (c.columnDef.meta?.filter?.type ?? 'text') === 'text'
+  // Suchfelder stehen links, danach folgen die Filterknöpfe
+  return [...columns.filter(isText), ...columns.filter((c) => !isText(c))]
+})
 
 // reset pagination when filter change
 watch(columnFilters, () => {
@@ -120,8 +139,6 @@ defineExpose({
   table,
 })
 
-const filterContainer = useTemplateRef('filterContainer')
-
 // const paginationButtons = computed(() =>
 //   generatePagination(query.data.value.pagination.pages, query.data.value.pagination.page + 1)
 // )
@@ -129,10 +146,6 @@ const filterContainer = useTemplateRef('filterContainer')
 function refresh() {
   emit('refresh')
   query.refetch()
-}
-
-function isFilterEnabled({ isPlaceholder, column }: Header<TData, unknown>): boolean {
-  return !isPlaceholder && column.columnDef.enableColumnFilter === true
 }
 
 function isSortingEnabled({ column }: Header<TData, unknown>): boolean {
@@ -170,160 +183,156 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 </script>
 
 <template>
-  <div
-    v-if="hasFilters"
-    class="justify-self-start flex flex-col md:flex-row gap-4 md:items-end mb-4"
-  >
-    <div
-      ref="filterContainer"
-      class="flex flex-col md:flex-row gap-x-4"
-    >
-      <slot name="filter" />
-    </div>
-    <Button
-      color="danger"
-      class="mb-1"
-      title="Alle Filter löschen"
+  <div class="flex flex-wrap items-center gap-2 mb-4">
+    <Filter
+      v-for="column in filterColumns"
+      :key="column.id"
+      :column="column"
+    />
+    <slot name="filter" />
+    <button
+      v-if="columnFilters.length > 0"
+      type="button"
+      class="px-2 py-2 font-medium text-primary-700 dark:text-primary-400 hover:underline"
       @click="table.setColumnFilters([])"
     >
-      <BackspaceIcon class="size-5" />
-    </Button>
+      Filter zurücksetzen
+    </button>
+    <div class="ml-auto">
+      <ColumnChooser
+        :table="table"
+        @reset="columnVisibility = {}"
+      />
+    </div>
   </div>
 
   <LoadingBar :active="query.isFetching.value" />
 
-  <table class="w-full">
-    <thead class="bg-primary-700 text-white">
-      <tr
-        v-for="headerGroup in table.getHeaderGroups()"
-        :key="headerGroup.id"
-      >
-        <template
-          v-for="header in headerGroup.headers"
-          :key="header.id"
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr
+          v-for="headerGroup in table.getHeaderGroups()"
+          :key="headerGroup.id"
         >
-          <th
-            v-if="unref(header.column.columnDef.meta?.hidden) !== true"
-            :colSpan="header.colSpan"
-            :class="cn('text-left px-2 py-4 border-b-2', header.column.columnDef.meta?.class?.header)"
-            :style="{ width: `${header.getSize()}px` }"
+          <template
+            v-for="header in headerGroup.headers"
+            :key="header.id"
           >
-            <div
-              :class="cn('flex flex-row gap-x-2 items-center', { 'cursor-pointer': isSortingEnabled(header) })"
-              @click="() => toggleSorting(header.column)"
+            <th
+              v-if="unref(header.column.columnDef.meta?.hidden) !== true"
+              :colSpan="header.colSpan"
+              :class="
+                cn(
+                  'text-left font-semibold whitespace-nowrap px-2 py-3 border-b-2 border-gray-300 dark:border-gray-700',
+                  header.column.columnDef.meta?.class?.header
+                )
+              "
+              :style="{ width: `${header.getSize()}px` }"
+            >
+              <div
+                :class="cn('flex flex-row gap-x-2 items-center', { 'cursor-pointer': isSortingEnabled(header) })"
+                @click="() => toggleSorting(header.column)"
+              >
+                <FlexRender
+                  v-if="!header.isPlaceholder"
+                  :render="header.column.columnDef.header"
+                  :props="header.getContext()"
+                />
+                <FunnelIcon
+                  v-if="header.column.getIsFiltered()"
+                  class="size-4 text-primary-700 dark:text-primary-400"
+                />
+                <template v-if="isSortingEnabled(header)">
+                  <ChevronUpDownIcon
+                    v-if="isShowSortIcon(header.column)"
+                    class="size-5 text-gray-500"
+                  />
+                  <ChevronUpIcon
+                    v-if="isShowSortIcon(header.column, 'asc')"
+                    class="size-4"
+                  />
+                  <ChevronDownIcon
+                    v-if="isShowSortIcon(header.column, 'desc')"
+                    class="size-4"
+                  />
+                </template>
+              </div>
+            </th>
+          </template>
+        </tr>
+      </thead>
+      <tbody v-if="table.getRowCount() > 0">
+        <tr
+          v-for="row in table.getRowModel().rows"
+          :key="row.id"
+          class="even:bg-slate-50 transition-colors hover:bg-slate-200 cursor-pointer dark:even:bg-slate-800 dark:hover:bg-slate-700"
+          @click="emit('click', row.original)"
+          @dblclick="emit('dblclick', row.original)"
+        >
+          <template
+            v-for="cell in row.getVisibleCells()"
+            :key="cell.id"
+          >
+            <td
+              v-if="unref(cell.column.columnDef.meta?.hidden) !== true"
+              :class="cn('px-2 py-4', cell.column.columnDef.meta?.class?.body)"
+              :style="{ width: `${cell.column.getSize()}px` }"
+            >
+              <FlexRender
+                :render="cell.column.columnDef.cell"
+                :props="cell.getContext()"
+              />
+            </td>
+          </template>
+        </tr>
+      </tbody>
+      <tbody v-else-if="!query.isFetching.value">
+        <tr>
+          <td
+            :colspan="table.getVisibleLeafColumns().length"
+            class="py-12 space-y-12"
+          >
+            <p class="font-medium text-2xl text-center">Keine Ergebnisse …</p>
+            <img
+              :src="illustrationNoData"
+              class="mx-auto size-1/4"
+            />
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr
+          v-for="footerGroup in table.getFooterGroups()"
+          :key="footerGroup.id"
+        >
+          <template
+            v-for="header in footerGroup.headers"
+            :key="header.id"
+          >
+            <th
+              v-if="unref(header.column.columnDef.meta?.hidden) !== true"
+              :colSpan="header.colSpan"
+              :class="cn(header.column.columnDef.meta?.class?.footer)"
+              :style="{ width: `${header.getSize()}px` }"
             >
               <FlexRender
                 v-if="!header.isPlaceholder"
-                :render="header.column.columnDef.header"
+                :render="header.column.columnDef.footer"
                 :props="header.getContext()"
               />
-              <template v-if="isFilterEnabled(header)">
-                <FunnelIconSolid
-                  v-if="header.column.getIsFiltered()"
-                  class="size-4"
-                />
-                <FunnelIconOutline
-                  v-if="!header.column.getIsFiltered()"
-                  class="size-4"
-                />
-                <Teleport
-                  v-if="filterContainer"
-                  :to="filterContainer"
-                >
-                  <Filter
-                    :column="header.column"
-                    :context="header.getContext()"
-                  />
-                </Teleport>
-              </template>
-              <template v-if="isSortingEnabled(header)">
-                <ChevronUpDownIcon
-                  v-if="isShowSortIcon(header.column)"
-                  class="size-6"
-                />
-                <ChevronUpIcon
-                  v-if="isShowSortIcon(header.column, 'asc')"
-                  class="size-4"
-                />
-                <ChevronDownIcon
-                  v-if="isShowSortIcon(header.column, 'desc')"
-                  class="size-4"
-                />
-              </template>
-            </div>
-          </th>
-        </template>
-      </tr>
-    </thead>
-    <tbody v-if="table.getRowCount() > 0">
-      <tr
-        v-for="row in table.getRowModel().rows"
-        :key="row.id"
-        class="even:bg-slate-50 transition-colors hover:bg-slate-200 cursor-pointer dark:even:bg-slate-800 dark:hover:bg-slate-700"
-        @click="emit('click', row.original)"
-        @dblclick="emit('dblclick', row.original)"
-      >
-        <template
-          v-for="cell in row.getVisibleCells()"
-          :key="cell.id"
-        >
-          <td
-            v-if="unref(cell.column.columnDef.meta?.hidden) !== true"
-            :class="cn('px-2 py-4', cell.column.columnDef.meta?.class?.body)"
-            :style="{ width: `${cell.column.getSize()}px` }"
-          >
-            <FlexRender
-              :render="cell.column.columnDef.cell"
-              :props="cell.getContext()"
-            />
-          </td>
-        </template>
-      </tr>
-    </tbody>
-    <tbody v-else-if="!query.isFetching.value">
-      <tr>
-        <td
-          :colspan="table.getFlatHeaders().length"
-          class="py-12 space-y-12"
-        >
-          <p class="font-medium text-2xl text-center">Keine Ergebnisse …</p>
-          <img
-            :src="illustrationNoData"
-            class="mx-auto size-1/4"
-          />
-        </td>
-      </tr>
-    </tbody>
-    <tfoot>
-      <tr
-        v-for="footerGroup in table.getFooterGroups()"
-        :key="footerGroup.id"
-      >
-        <template
-          v-for="header in footerGroup.headers"
-          :key="header.id"
-        >
-          <th
-            v-if="unref(header.column.columnDef.meta?.hidden) !== true"
-            :colSpan="header.colSpan"
-            :class="cn(header.column.columnDef.meta?.class?.footer)"
-            :style="{ width: `${header.getSize()}px` }"
-          >
-            <FlexRender
-              v-if="!header.isPlaceholder"
-              :render="header.column.columnDef.footer"
-              :props="header.getContext()"
-            />
-          </th>
-        </template>
-      </tr>
-    </tfoot>
-  </table>
+            </th>
+          </template>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
 
   <!-- md:justify-self-end -->
-  <div class="space-x-2 mt-4">
+  <div class="flex flex-wrap items-center gap-2 mt-4">
     <Button
       color="secondary"
+      title="Neu laden"
       @click="refresh"
     >
       <ArrowPathIcon class="size-4" />
@@ -331,12 +340,14 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 
     <Button
       :disabled="!table.getCanPreviousPage() || !query.isSuccess"
+      title="Erste Seite"
       @click="table.firstPage()"
     >
       <ChevronDoubleLeftIcon class="size-4" />
     </Button>
     <Button
       :disabled="!table.getCanPreviousPage() || !query.isSuccess"
+      title="Vorherige Seite"
       @click="table.previousPage()"
     >
       <ChevronLeftIcon class="size-4" />
@@ -358,18 +369,20 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 
     <Button
       :disabled="!table.getCanNextPage() || !query.isSuccess.value"
+      title="Nächste Seite"
       @click="table.nextPage()"
     >
       <ChevronRightIcon class="size-4" />
     </Button>
     <Button
       :disabled="!table.getCanNextPage() || !query.isSuccess.value"
+      title="Letzte Seite"
       @click="table.lastPage()"
     >
       <ChevronDoubleRightIcon class="size-4" />
     </Button>
-    <div class="space-x-8 inline">
-      <span> Seite {{ table.getState().pagination.pageIndex + 1 }} von {{ table.getPageCount() }} </span>
+    <div class="space-x-8 ml-2">
+      <span> Seite {{ table.getState().pagination.pageIndex + 1 }} von {{ Math.max(table.getPageCount(), 1) }} </span>
       <span class="text-sm"
         >Insgesamt <u>{{ query.data.value.total }}</u> Ergebnisse</span
       >

@@ -12,6 +12,7 @@ import Notification from '@/components/LayoutComponents/Notifications.vue'
 import initialData from '@/components/Table/initialData'
 import Tab from '@/components/UIComponents/components/Tab.vue'
 import Tabs from '@/components/UIComponents/Tabs.vue'
+import { anmeldungenCountKey, useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { loggedInAccount } from '@/composables/useAuthentication'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import {
@@ -22,7 +23,7 @@ import {
   type RouterOutput,
 } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { h } from 'vue'
 import BasicSwitch from '../BasicInputs/BasicSwitch.vue'
@@ -49,13 +50,15 @@ if (loggedInAccount.value?.role === 'ADMIN') {
 
 const showNotification = ref(false)
 
-const { state: countAnmeldungen } = useAsyncState(
-  () =>
-    apiClient.anmeldung.count.query({
-      filter: props.filter ?? { type: 'own' },
-    }),
-  { OFFEN: 0, BESTAETIGT: 0, STORNIERT: 0, ABGELEHNT: 0, total: 0 }
-)
+const queryClient = useQueryClient()
+const { data: countAnmeldungen } = useAnmeldungenCount(() => props.filter ?? { type: 'own' })
+
+async function onStatusChanged() {
+  await Promise.all([
+    dataTable.value?.query.refetch(),
+    queryClient.invalidateQueries({ queryKey: [anmeldungenCountKey] }),
+  ])
+}
 
 const stats = computed<
   {
@@ -72,6 +75,12 @@ const stats = computed<
   ]
 })
 
+const statusFilter = computed(() => dataTable.value?.table.getColumn('status')?.getFilterValue())
+
+function toggleStatusFilter(status: AnmeldungStatus) {
+  dataTable.value?.table.getColumn('status')?.setFilterValue(statusFilter.value === status ? undefined : status)
+}
+
 const selectedAnmeldungId = ref()
 const showDrawer = ref(false)
 
@@ -80,6 +89,10 @@ async function toggleDrawer(anmeldung: Anmeldung) {
   showDrawer.value = true
   await getSingleAnmeldung()
   await loadCustomFields()
+}
+
+async function onDrawerStatusChanged() {
+  await Promise.all([getSingleAnmeldung(), onStatusChanged()])
 }
 
 const { state: customFields, execute: loadCustomFields } = useAsyncState(
@@ -209,7 +222,7 @@ const columns = [
     header: 'Anmeldedatum',
     cell({ getValue }) {
       const value = getValue<Date>()
-      return dayjs(value).format('dddd, DD. MMM YYYY, HH:mm')
+      return dayjs(value).format('dd, DD.MM.YYYY, HH:mm')
     },
   }),
   column.accessor('person.gliederung.name', {
@@ -217,7 +230,7 @@ const columns = [
     header: 'Gliederung',
     enableColumnFilter: true,
     meta: {
-      hidden: computed(() => loggedInAccount.value?.role === 'ADMIN'),
+      hidden: computed(() => loggedInAccount.value?.role === 'ADMIN' && props.filter?.type !== 'veranstaltung'),
     },
   }),
   column.accessor('status', {
@@ -240,6 +253,7 @@ const columns = [
         id: row.original.id,
         status: row.original.status,
         meldeschluss: row.original.unterveranstaltung.veranstaltung.meldeschluss,
+        onChanged: onStatusChanged,
       })
     },
   }),
@@ -249,7 +263,7 @@ const ohneFoto = ref(false)
 
 const query: Query<Anmeldung> = (pagination, filter) =>
   useQuery({
-    queryKey: ['anmeldung', pagination, filter, ohneFoto],
+    queryKey: ['anmeldung', props.filter, pagination, filter, ohneFoto],
     queryFn: () =>
       apiClient.anmeldung.list.query({
         pagination: {
@@ -275,28 +289,30 @@ const query: Query<Anmeldung> = (pagination, filter) =>
 <template>
   <div
     v-if="showStats"
-    class="grid grid-cols-2 gap-px lg:grid-cols-4 mb-6"
+    class="grid grid-cols-2 gap-3 lg:grid-cols-4 mb-6"
   >
-    <div
+    <button
       v-for="stat in stats"
       :key="stat.name"
-      class=""
+      type="button"
+      :aria-pressed="statusFilter === stat.name"
+      class="flex items-start gap-x-3 rounded-xl border p-4 text-left transition"
+      :class="
+        statusFilter === stat.name
+          ? 'border-primary-700 bg-primary-50 dark:bg-primary-950'
+          : 'border-gray-200 dark:border-gray-700 hover:border-primary-700'
+      "
+      @click="toggleStatusFilter(stat.name)"
     >
-      <div class="flex items-start space-x-2 text-sm">
-        <div
-          class="w-4 h-4 mt-1 rounded-full shrink-0"
-          :class="`bg-${getAnmeldungStatusColor(stat.name)}-600`"
-        />
-        <div>
-          <div class="text-sm font-medium">
-            {{ AnmeldungStatusMapping[stat.name].human }}
-          </div>
-          <p class="flex items-baseline gap-x-2">
-            <span class="text-2xl font-semibold tracking-tight">{{ stat.value }}</span>
-          </p>
-        </div>
-      </div>
-    </div>
+      <span
+        class="w-3 h-3 mt-1.5 rounded-full shrink-0"
+        :class="`bg-${getAnmeldungStatusColor(stat.name)}-600`"
+      />
+      <span>
+        <span class="block font-medium">{{ AnmeldungStatusMapping[stat.name].human }}</span>
+        <span class="block text-2xl font-semibold tracking-tight">{{ stat.value }}</span>
+      </span>
+    </button>
   </div>
   <div class="grid-rows[1fr, 50px] grid flex-grow">
     <DataTable
@@ -309,7 +325,7 @@ const query: Query<Anmeldung> = (pagination, filter) =>
         <BasicSwitch
           v-model="ohneFoto"
           label="Ohne Foto"
-          class="grid-rows-2"
+          class="ml-2"
         />
       </template>
     </DataTable>
@@ -390,7 +406,7 @@ const query: Query<Anmeldung> = (pagination, filter) =>
                       class="w-[300px]"
                       :status="currentAnmeldung.status"
                       :meldeschluss="currentAnmeldung.unterveranstaltung.veranstaltung.meldeschluss"
-                      @changed="getSingleAnmeldung"
+                      @changed="onDrawerStatusChanged"
                     />
                   </dd>
                 </div>

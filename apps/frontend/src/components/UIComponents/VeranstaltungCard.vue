@@ -1,65 +1,85 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
-import CircularProgress from '../UIComponents/CircularProgress.vue'
-
-import Badge from './Badge.vue'
-import Button from './Button.vue'
-
 import type { RouterOutput } from '@codeanker/api'
-import { formatDateWith } from '@codeanker/helpers'
+import { dayjs, formatDateWith } from '@codeanker/helpers'
+import { computed } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
+
+import CircularProgress from '@/components/UIComponents/CircularProgress.vue'
+import { loggedInAccount } from '@/composables/useAuthentication'
+import type { StatusColors } from '@/helpers/getAccountStatusColors'
+import { belegungInProzent } from '@/helpers/belegung'
+import Badge from './Badge.vue'
 
 type Veranstaltung = RouterOutput['veranstaltung']['list'][number]
 
-interface Props {
+const { veranstaltung } = defineProps<{
   veranstaltung: Veranstaltung
-  hasUnterveranstaltungen?: number
-}
+}>()
 
-const { veranstaltung } = defineProps<Props>()
+const dateFormat = 'dd, DD.MM.YYYY'
 
-const keyInfoDateFormat = 'dddd, DD. MMMM YYYY'
+const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
 
-const percent = computed(() => (veranstaltung.anzahlAnmeldungen / veranstaltung.maxTeilnehmende) * 100)
+/** Gliederungen sehen hier nur ihre eigene Ausschreibung */
+const ausschreibung = computed(() => (isAdmin.value ? undefined : veranstaltung.unterveranstaltungen[0]))
+
+const plaetze = computed(() =>
+  isAdmin.value ? veranstaltung.maxTeilnehmende : (ausschreibung.value?.maxTeilnehmende ?? 0)
+)
+
+const status = computed<{ text: string; color: StatusColors }>(() => {
+  const now = dayjs()
+  if (!isAdmin.value && !ausschreibung.value) return { text: 'Ausschreibung anlegen', color: 'warning' }
+  if (now.isAfter(veranstaltung.ende)) return { text: 'Vorbei', color: 'muted' }
+  if (now.isBefore(veranstaltung.meldebeginn)) return { text: 'Geplant', color: 'muted' }
+  if (now.isAfter(veranstaltung.meldeschluss)) return { text: 'Meldeschluss vorbei', color: 'muted' }
+  if (veranstaltung.anzahlAnmeldungen >= plaetze.value) return { text: 'Ausgebucht', color: 'muted' }
+  return { text: 'Anmeldung läuft', color: 'secondary' }
+})
+
+const target = computed<RouteLocationRaw>(() => {
+  if (isAdmin.value) {
+    return { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId: veranstaltung.id } }
+  }
+  if (ausschreibung.value) {
+    return { name: 'UnterveranstaltungDetail', params: { unterveranstaltungId: ausschreibung.value.id } }
+  }
+  return { name: 'UnterveranstaltungCreate', params: { veranstaltungId: veranstaltung.id } }
+})
 </script>
 
 <template>
-  <div
-    :key="veranstaltung.id"
-    class="rounded-xl p-8 ring-1 ring-gray-200 dark:ring-dark-secondary dark:bg-dark-secondary"
+  <RouterLink
+    :to="target"
+    class="card flex flex-col hover:border-primary-700 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700"
   >
-    <h2 class="text-lg font-semibold leading-8">
-      {{ veranstaltung.name }}
-    </h2>
-
-    <p class="mt-4 text-sm leading-6 underline-offset-4">
-      von <u>{{ formatDateWith(veranstaltung.beginn, keyInfoDateFormat) }}</u> bis
-      <u>{{ formatDateWith(veranstaltung.ende, keyInfoDateFormat) }}</u>
-    </p>
-
-    <p class="text-sm leading-6">
-      <span class="font-semibold">{{ veranstaltung.anzahlAnmeldungen }}</span> /
-      <span class="font-semibold">{{ veranstaltung.maxTeilnehmende }}</span> Plätze belegt
-    </p>
-
-    <CircularProgress
-      class="py-6"
-      :size="150"
-      :stroke-width="15"
-      :progress="percent"
-      :formatter="(v) => v.toFixed(2)"
-    />
-
-    <Badge v-if="hasUnterveranstaltungen"> Ausschreibung erstellt </Badge>
-    <Button
-      v-else
-      :to="{
-        name: 'UnterveranstaltungCreate',
-        params: { veranstaltungId: veranstaltung.id.toString() },
-      }"
-      class="mt-6 w-full"
+    <div class="flex items-start justify-between gap-4 grow">
+      <div>
+        <h2 class="text-lg font-semibold mb-1">{{ veranstaltung.name }}</h2>
+        <p class="mb-0">
+          {{ formatDateWith(veranstaltung.beginn, dateFormat) }} bis
+          {{ formatDateWith(veranstaltung.ende, dateFormat) }}
+        </p>
+        <p class="text-gray-500 dark:text-gray-400 mb-0">{{ veranstaltung.ort?.name }}</p>
+      </div>
+      <CircularProgress
+        class="shrink-0"
+        :size="88"
+        :stroke-width="9"
+        :progress="belegungInProzent(veranstaltung.anzahlAnmeldungen, plaetze)"
+      />
+    </div>
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 mt-4 pt-4"
     >
-      Ausschreibung erstellen
-    </Button>
-  </div>
+      <span v-if="plaetze === 0">Noch keine Ausschreibung</span>
+      <span v-else>
+        <b>{{ veranstaltung.anzahlAnmeldungen }} / {{ plaetze }}</b> Plätze belegt
+      </span>
+      <Badge
+        :text="status.text"
+        :color="status.color"
+      />
+    </div>
+  </RouterLink>
 </template>

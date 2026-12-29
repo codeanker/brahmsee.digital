@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { PlusIcon } from '@heroicons/vue/24/outline'
 
+import Button from '@/components/UIComponents/Button.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+
 import { apiClient } from '@/api'
 import type { Query } from '@/components/Table/DataTable.vue'
 import DataTable from '@/components/Table/DataTable.vue'
@@ -70,16 +73,18 @@ function onClick(gliederung: Gliederung) {
 
 <template>
   <div>
-    <div class="flex items-center justify-between mb-6">
-      <p class="text-sm"><b>Tipp</b>: Zum Bearbeiten einer Gliederung die entsprechende Zeile anklicken.</p>
-      <RouterLink
-        class="text-primary-500 flex items-center"
+    <PageHeader
+      title="Gliederungen"
+      description="Alle Gliederungen, die Teilnehmende anmelden können."
+    >
+      <Button
+        class="flex items-center"
         :to="{ name: 'Verwaltung Gliederung Erstellen' }"
       >
-        <PlusIcon class="h-5 w-5 mr-1" />
-        Gliederung erstellen
-      </RouterLink>
-    </div>
+        <PlusIcon class="size-5" />
+        <span>Gliederung anlegen</span>
+      </Button>
+    </PageHeader>
 
     <DataTable
       :query="query"

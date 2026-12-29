@@ -34,7 +34,10 @@ const pxStroke = computed(() => `${props.strokeWidth}px`)
       :style="{ '--progress': props.progress }"
     >
       <circle class="bg" />
-      <circle class="fg" />
+      <circle
+        v-if="props.progress > 0"
+        class="fg"
+      />
     </svg>
     <div class="absolute inset-0 flex items-center justify-center">
       <p class="font-semibold text-xl text-center mb-0">{{ props.formatter(props.progress) }} %</p>

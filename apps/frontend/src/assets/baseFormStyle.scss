@@ -54,6 +54,10 @@ select,
   @apply w-4 h-4 bg-white border-gray-400 rounded-full transition text-primary-700 checked:bg-primary-700 checked:border-primary-700 focus:ring-primary-700;
 }
 
+.card {
+  @apply block rounded-xl border border-gray-200 dark:border-gray-700 p-5;
+}
+
 .btn-primary {
   @apply border bg-primary-700 border-primary-700 active:bg-primary-800 text-white rounded-lg;
 }

@@ -1,68 +1,127 @@
 <script setup lang="ts">
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import { useQuery } from '@tanstack/vue-query'
+import { computed, ref } from 'vue'
+
 import { apiClient } from '@/api'
+import Button from '@/components/UIComponents/Button.vue'
+import Loading from '@/components/UIComponents/Loading.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import VeranstaltungCard from '@/components/UIComponents/VeranstaltungCard.vue'
+import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
-import { useAsyncState } from '@vueuse/core'
+import { dayjs } from '@codeanker/helpers'
 
 const { setTitle } = useRouteTitle()
-setTitle('Aktuelle Veranstaltungen')
+setTitle('Veranstaltungen')
 
-const { state: veranstaltungen } = useAsyncState(() => apiClient.veranstaltung.list.query(), [])
+const { data: veranstaltungen, isPending } = useQuery({
+  queryKey: ['veranstaltung', 'list'],
+  queryFn: () => apiClient.veranstaltung.list.query(),
+})
+
+const search = ref('')
+const year = ref('')
+const showPast = ref(false)
+
+const sorted = computed(() =>
+  [...(veranstaltungen.value ?? [])].sort((a, b) => dayjs(a.beginn).valueOf() - dayjs(b.beginn).valueOf())
+)
+const current = computed(() => sorted.value.filter((v) => !dayjs().isAfter(v.ende)))
+const past = computed(() => sorted.value.filter((v) => dayjs().isAfter(v.ende)).reverse())
+
+const tabs = computed(() => [
+  { name: 'Laufend und geplant', past: false, count: current.value.length },
+  { name: 'Vergangen', past: true, count: past.value.length },
+])
+
+const years = computed(() => [...new Set(sorted.value.map((v) => dayjs(v.beginn).format('YYYY')))])
+
+const filtered = computed(() =>
+  (showPast.value ? past.value : current.value).filter(
+    (v) =>
+      v.name.toLowerCase().includes(search.value.trim().toLowerCase()) &&
+      (year.value === '' || dayjs(v.beginn).format('YYYY') === year.value)
+  )
+)
 </script>
 
 <template>
-  <div class="dashboard">
-    <div class="mx-auto">
-      <div class="isolate grid grid-cols-1 md:grid-cols-12 gap-8">
-        <div class="col-span-8 flex flex-col gap-y-4">
-          <VeranstaltungCard
-            v-for="veranstaltung in veranstaltungen"
-            :key="veranstaltung.id"
-            :veranstaltung="veranstaltung"
-            :has-unterveranstaltungen="veranstaltung.unterveranstaltungen.length"
-          />
-        </div>
+  <PageHeader
+    title="Veranstaltungen"
+    description="Wähle eine Veranstaltung, um sie zu verwalten."
+  >
+    <Button
+      v-if="loggedInAccount?.role === 'ADMIN'"
+      class="flex items-center"
+      :to="{ name: 'Verwaltung Veranstaltung erstellen' }"
+    >
+      <PlusIcon class="size-5" />
+      <span>Veranstaltung anlegen</span>
+    </Button>
+  </PageHeader>
 
-        <div class="col-span-4">
-          <ul class="list-disc">
-            <li>Letzte Anmeldungen</li>
-            <li>Meldeschlüsse eigener Veranstaltungen</li>
-            <li>Nachrichten / News</li>
-            <li>Admins: Account anfragen</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Logo cloud -->
-    <div class="mx-auto mt-24 max-w-7xl px-6 sm:mt-32 lg:px-8 hidden">
-      <div
-        class="mx-auto grid max-w-lg grid-cols-4 items-end gap-x-8 gap-y-12 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 sm:gap-y-14 lg:mx-0 lg:max-w-none lg:grid-cols-5"
-      >
-        <div class="col-span-2 max-h-12 w-full object-contain lg:col-span-1">
-          <img
-            src="@/assets/images/sponsoren/codeanker.png"
-            alt="CODEANKER"
-            width="158"
-            height="48"
-          />
-        </div>
-        <div class="col-span-2 max-h-12 w-full object-contain lg:col-span-1">
-          <img
-            src="@/assets/images/sponsoren/provinzial.png"
-            alt="Provinzial"
-            width="158"
-            height="48"
-          />
-        </div>
-      </div>
-      <div class="mt-16 flex justify-center">
-        <p class="relative rounded-full bg-gray-50 dark:bg-dark-secondary px-4 py-1.5 text-sm leading-6">
-          <span class="hidden md:inline"
-            >Förder:innen und Sponsor:innen unterstützen unsere Veranstaltungen durch Geld- und Sachspenden</span
-          >
-        </p>
-      </div>
-    </div>
+  <div class="flex gap-x-5 border-b border-gray-300 dark:border-gray-700 mb-5">
+    <button
+      v-for="tab in tabs"
+      :key="tab.name"
+      type="button"
+      :aria-pressed="showPast === tab.past"
+      class="-mb-px flex items-center gap-x-2 border-b-2 px-1 py-2"
+      :class="
+        showPast === tab.past
+          ? 'border-primary-700 font-semibold text-primary-700 dark:text-primary-400'
+          : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-primary-700'
+      "
+      @click="showPast = tab.past"
+    >
+      {{ tab.name }}
+      <span class="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs font-medium">{{ tab.count }}</span>
+    </button>
   </div>
+
+  <div class="flex flex-col sm:flex-row gap-3 mb-5">
+    <input
+      v-model="search"
+      type="search"
+      class="sm:max-w-sm"
+      placeholder="Veranstaltung suchen"
+      aria-label="Veranstaltung suchen"
+    />
+    <select
+      v-model="year"
+      class="sm:w-40"
+      aria-label="Jahr"
+    >
+      <option value="">Alle Jahre</option>
+      <option
+        v-for="option in years"
+        :key="option"
+        :value="option"
+      >
+        {{ option }}
+      </option>
+    </select>
+  </div>
+
+  <Loading
+    v-if="isPending"
+    color="primary"
+  />
+  <div
+    v-else-if="filtered.length > 0"
+    class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"
+  >
+    <VeranstaltungCard
+      v-for="veranstaltung in filtered"
+      :key="veranstaltung.id"
+      :veranstaltung="veranstaltung"
+    />
+  </div>
+  <p
+    v-else
+    class="text-gray-500 dark:text-gray-400"
+  >
+    Keine Veranstaltung gefunden.
+  </p>
 </template>

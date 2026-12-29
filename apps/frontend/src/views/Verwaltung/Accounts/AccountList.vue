@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { PlusIcon } from '@heroicons/vue/24/outline'
 
+import Button from '@/components/UIComponents/Button.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+
 import { apiClient } from '@/api'
 import DataTable, { type Query } from '@/components/Table/DataTable.vue'
 import initialData from '@/components/Table/initialData'
@@ -132,18 +135,18 @@ function onClick(account: Account) {
 </script>
 
 <template>
-  <div class="flex items-center justify-between mb-6">
-    <div>
-      <p class="text-sm"><b>Tipp</b>: Hier findest Du alle Personen die sich zu Veranstaltungen angemeldet haben.</p>
-    </div>
-    <RouterLink
-      class="text-primary-500 flex items-center"
+  <PageHeader
+    title="Accounts"
+    description="Alle Zugänge zur Plattform mit Rolle und Status."
+  >
+    <Button
+      class="flex items-center"
       :to="{ name: 'Verwaltung Account erstellen' }"
     >
-      <PlusIcon class="h-5 w-5 mr-1" />
-      Account anlegen
-    </RouterLink>
-  </div>
+      <PlusIcon class="size-5" />
+      <span>Account anlegen</span>
+    </Button>
+  </PageHeader>
 
   <DataTable
     :query="query"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MenuItem } from '@headlessui/vue'
 import { ChevronDownIcon } from '@heroicons/vue/24/outline'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicDropdown from '@/components/BasicInputs/BasicDropdown.vue'
@@ -23,6 +23,8 @@ const emit = defineEmits<{
 }>()
 
 const currentStatus = ref(props.status)
+// Beim Blättern und Filtern bleibt die Komponente stehen und bekommt nur eine andere Anmeldung
+watch([() => props.id, () => props.status], () => (currentStatus.value = props.status))
 const statusOptions = getEnumOptions(AnmeldungStatusMapping)
 const statusOptionsVisibility: Record<AnmeldungStatus, () => boolean> = {
   OFFEN: () => false,

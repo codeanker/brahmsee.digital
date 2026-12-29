@@ -16,9 +16,7 @@ import { RouterLink } from 'vue-router'
 
 type AccessRequest = RouterOutput['access']['listAllGliederungAdminRequests']['data'][number]
 
-type Mode =
-  | { mode: 'account', accountId: string }
-  | { mode: 'gliederung', gliederungId: string }
+type Mode = { mode: 'account'; accountId: string } | { mode: 'gliederung'; gliederungId: string }
 
 const { mode } = defineProps<{
   mode?: Mode
@@ -46,7 +44,7 @@ const columns = [
     enableSorting: true,
     meta: {
       hidden: mode?.mode === 'gliederung',
-    }
+    },
   }),
   column.accessor('account', {
     id: 'account',
@@ -72,7 +70,7 @@ const columns = [
     },
     meta: {
       hidden: mode?.mode === 'account',
-    }
+    },
   }),
   column.accessor('createdAt', {
     header: 'Erstellt am',
@@ -97,7 +95,11 @@ const columns = [
     header: 'Entscheidung',
     cell: ({ row }) => {
       if (row.original.account.status !== 'AKTIV') {
-        return h('div', { class: 'text-danger-500 italic'}, `Account hat den Status ${AccountStatusMapping[row.original.account.status].human}`)
+        return h(
+          'div',
+          { class: 'text-danger-500 italic' },
+          `Account hat den Status ${AccountStatusMapping[row.original.account.status].human}`
+        )
       }
 
       if (row.original.confirmedByGliederung) {
@@ -195,7 +197,7 @@ const query: Query<AccessRequest> = (pagination, filter, orderBy) =>
       <BasicSwitch
         v-model="nochOffen"
         label="Nicht bestätigt"
-        class="grid-rows-2"
+        class="ml-2"
       />
     </template>
   </DataTable>

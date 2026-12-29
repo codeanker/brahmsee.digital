@@ -2,6 +2,8 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import authenticationGuard from './authenticationGuard'
 
+import { loggedInAccount } from '@/composables/useAuthentication'
+
 import routesPublicAnmeldung from '@/views/Anmeldung/routes'
 import routesDevelopment from '@/views/Development/routes'
 import routesAuth from '@/views/Login/routes'
@@ -41,13 +43,8 @@ const routes: Route[] = [
         name: 'Dashboard',
         path: '/dashboard',
         component: () => import('../views/Dashboard/Dashboard.vue'),
-        meta: {
-          breadcrumbs: [
-            {
-              text: 'Dashboard',
-            },
-          ],
-        },
+        // Teilnehmende verwalten keine Veranstaltungen, für sie beginnt die App bei den eigenen Anmeldungen
+        beforeEnter: () => (loggedInAccount.value?.role === 'USER' ? { name: 'Meine Anmeldungen' } : true),
       },
     ],
   },

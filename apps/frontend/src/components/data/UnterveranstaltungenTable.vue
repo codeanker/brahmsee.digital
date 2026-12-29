@@ -2,7 +2,6 @@
 import { useRouter } from 'vue-router'
 
 import { apiClient } from '@/api'
-import { useRouteTitle } from '@/composables/useRouteTitle'
 import type { StatusColors } from '@/helpers/getAccountStatusColors'
 import { UnterveranstaltungTypeMapping, type RouterOutput, type UnterveranstaltungType } from '@codeanker/api'
 import { dayjs, formatCurrency } from '@codeanker/helpers'
@@ -28,9 +27,6 @@ const props = defineProps<{
 }>()
 
 type Unterveranstaltung = RouterOutput['unterveranstaltung']['list']['data'][number]
-
-const { setTitle } = useRouteTitle()
-setTitle('Unterveranstaltungen')
 
 const router = useRouter()
 
@@ -133,7 +129,7 @@ const columns = [
 
 const query: Query<Unterveranstaltung> = (pagination, filter) =>
   useQuery({
-    queryKey: ['unterveranstaltung', pagination, filter],
+    queryKey: ['unterveranstaltung', props.mode, pagination, filter],
     queryFn: () =>
       apiClient.unterveranstaltung.list.query({
         mode: props.mode

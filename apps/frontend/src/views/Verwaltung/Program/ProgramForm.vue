@@ -53,12 +53,9 @@ async function submit() {
       duration: 5000,
     })
     router.push({
-      name: 'Verwaltung Veranstaltungsdetails',
+      name: 'Verwaltung Veranstaltung Programm',
       params: {
         veranstaltungId: veranstaltungId.value,
-      },
-      query: {
-        tab: 3,
       },
     })
   } catch (error) {
@@ -104,12 +101,9 @@ async function deleteProgram() {
       duration: 5000,
     })
     router.push({
-      name: 'Verwaltung Veranstaltungsdetails',
+      name: 'Verwaltung Veranstaltung Programm',
       params: {
         veranstaltungId: veranstaltungId.value,
-      },
-      query: {
-        tab: 3,
       },
     })
   } catch (error) {

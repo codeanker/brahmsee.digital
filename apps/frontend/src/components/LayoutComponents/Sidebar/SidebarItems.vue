@@ -1,20 +1,25 @@
 <script setup lang="ts">
-import { LockClosedIcon } from '@heroicons/vue/24/outline'
 import type { Component } from 'vue'
-import { useRoute } from 'vue-router'
-
-import AppLink from '@/components/AppLink.vue'
+import { useRoute, type RouteLocationNamedRaw } from 'vue-router'
 
 export interface SidebarItem {
   type: 'SidebarItem'
   name: string
   icon: Component
-  route: SidebarItemRoute
-  children?: SidebarItem[]
-  showChildren?: boolean
-  badge?: string
-  disabled?: boolean
+  route: RouteLocationNamedRaw
   visible?: boolean
+  /** Überschrift über den Unterpunkten, etwa der Name der geöffneten Veranstaltung */
+  childrenTitle?: string
+  children?: SidebarChild[]
+}
+
+export interface SidebarChild {
+  name: string
+  route: RouteLocationNamedRaw
+  badge?: string
+  badgeTitle?: string
+  /** Weitere Routen, bei denen dieser Unterpunkt als geöffnet gilt */
+  activeFor?: string[]
 }
 
 export interface DividerItem {
@@ -23,138 +28,88 @@ export interface DividerItem {
   visible?: boolean
 }
 
-export type SidebarItemRoute =
-  | {
-      name: string
-    }
-  | string
-
 defineProps<{
   navigation: Array<SidebarItem | DividerItem>
 }>()
 
 const route = useRoute()
 
-function isCurrentRoute(checkRoute: SidebarItemRoute) {
-  if (typeof checkRoute === 'string') return false
-  return checkRoute.name === route.name || route.matched.some((record) => record.name === checkRoute.name)
+function isCurrent({ route: target, activeFor = [] }: Pick<SidebarChild, 'route' | 'activeFor'>) {
+  return route.matched.some(({ name }) => name === target.name || activeFor.includes(String(name)))
+}
+
+function isItemActive(item: SidebarItem) {
+  return isCurrent(item) || (item.children?.length ?? 0) > 0
 }
 </script>
 
 <template>
-  <div class="flex flex-col">
-    <template v-for="item in navigation">
+  <nav
+    class="flex flex-col"
+    aria-label="Hauptmenü"
+  >
+    <template
+      v-for="item in navigation.filter((i) => i.visible)"
+      :key="item.type + item.name"
+    >
       <div
-        v-if="item.type === 'SidebarItem'"
-        :key="item.name"
-        class="flex flex-col"
+        v-if="item.type === 'DividerItem'"
+        class="pt-6 pb-1 px-2 text-xs font-bold"
       >
-        <template v-if="!item.disabled && item.visible">
-          <AppLink
-            :to="item.route"
-            class="flex items-center space-x-3 p-2 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
-            active-class="text-primary-600 dark:text-primary-400"
-          >
-            <component
-              :is="item.icon"
-              class="inline h-5 aspect-square"
+        {{ item.name }}
+      </div>
+      <template v-else>
+        <RouterLink
+          :to="item.route"
+          class="flex items-center gap-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+          :class="{ 'text-primary-700 dark:text-primary-400': isItemActive(item) }"
+        >
+          <component
+            :is="item.icon"
+            class="size-5 shrink-0"
+            aria-hidden="true"
+          />
+          {{ item.name }}
+        </RouterLink>
+
+        <div v-if="item.children?.length">
+          <div class="pl-10 pr-2 py-1 text-sm font-bold">
+            {{ item.childrenTitle }}
+          </div>
+          <ul class="relative">
+            <!-- Linie an der Seite -->
+            <li
+              class="absolute left-[17px] inset-y-1 w-0.5 rounded-full bg-primary-200 dark:bg-gray-600"
+              aria-hidden="true"
             />
-            <div class="grow">
-              {{ item.name }}
-            </div>
-            <!-- Badge -->
-            <div
-              v-if="item.badge"
-              class="inline text-xs uppercase rounded-sm bg-secondary-100 text-secondary-600 px-1 py-0.5"
-            >
-              {{ item.badge }}
-            </div>
-          </AppLink>
-          <!-- Children container -->
-          <div
-            v-if="isCurrentRoute(item.route)"
-            class="flex flex-col relative overflow-hidden"
-          >
-            <div
+            <li
               v-for="child in item.children"
               :key="child.name"
-              class="flex items-center space-x-3 p-2 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
-              :class="{
-                'cursor-not-allowed': child.disabled,
-              }"
             >
-              <!-- Current indicator -->
-              <div class="h-5 aspect-square flex items-center justify-center relative">
-                <div
-                  v-if="isCurrentRoute(child.route)"
-                  class="rounded-full h-1.5 aspect-square bg-primary-600 dark:bg-primary-400 absolute z-50"
-                />
-              </div>
-              <AppLink
-                v-if="!child.disabled && child.visible"
+              <RouterLink
                 :to="child.route"
-                class="flex items-center text-sm flex-grow"
-                active-class="text-primary-600 dark:text-primary-400"
+                :aria-current="isCurrent(child) ? 'page' : undefined"
+                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-1.5 rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+                :class="{ 'font-semibold text-primary-700 dark:text-primary-400': isCurrent(child) }"
               >
+                <span
+                  v-if="isCurrent(child)"
+                  class="absolute left-[14px] size-2 rounded-full bg-primary-700 dark:bg-primary-400"
+                  aria-hidden="true"
+                />
                 {{ child.name }}
-              </AppLink>
-              <div
-                v-if="child.disabled && child.visible"
-                class="flex items-center text-sm flex-grow cursor-not-allowed"
-              >
-                {{ child.name }}
-              </div>
-
-              <!-- Badge -->
-              <div
-                v-if="child.badge"
-                class="inline text-xs uppercase rounded-sm bg-secondary-100 text-secondary-600 px-1 py-0.5"
-              >
-                {{ child.badge }}
-              </div>
-              <!-- Locked / Disabled -->
-              <component
-                :is="LockClosedIcon"
-                v-if="child.disabled"
-                class="h-5 aspect-square"
-                :class="{
-                  'cursor-not-allowed': child.disabled,
-                }"
-              />
-            </div>
-            <!-- side line -->
-            <div class="absolute w-5 h-full flex items-center justify-center left-2">
-              <div class="rounded-full w-0.5 h-full bg-primary-200 dark:bg-gray-300" />
-            </div>
-          </div>
-        </template>
-        <template v-if="item.disabled && item.visible">
-          <div class="flex items-center space-x-3 p-2 rounded-lg cursor-not-allowed">
-            <component
-              :is="item.icon"
-              class="inline h-5 aspect-square"
-            />
-            <div class="grow">
-              {{ item.name }}
-            </div>
-            <!-- Locked / Disabled -->
-            <component
-              :is="LockClosedIcon"
-              v-if="item.disabled"
-              class="h-5 aspect-square"
-            />
-          </div>
-        </template>
-      </div>
-      <div
-        v-if="item.type === 'DividerItem' && item.visible"
-        :key="item.name + item.type"
-        class="pt-8 pb-1"
-      >
-        <div class="text-xs font-bold">
-          {{ item.name }}
+                <span
+                  v-if="child.badge"
+                  :title="child.badgeTitle"
+                  class="text-xs rounded-md bg-yellow-50 text-yellow-800 ring-1 ring-inset ring-yellow-600/20 px-1.5 py-0.5"
+                >
+                  {{ child.badge }}
+                </span>
+              </RouterLink>
+            </li>
+          </ul>
         </div>
-      </div>
+      </template>
     </template>
-  </div>
+  </nav>
 </template>

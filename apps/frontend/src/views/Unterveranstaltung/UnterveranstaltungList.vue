@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { PlusIcon } from '@heroicons/vue/24/outline'
 
+import Button from '@/components/UIComponents/Button.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+
 import UnterveranstaltungenTable from '@/components/data/UnterveranstaltungenTable.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 
@@ -10,17 +13,17 @@ setTitle('Ausschreibungen')
 </script>
 
 <template>
-  <div class="flex items-center justify-between pb-6">
-    <div class="flex flex-col">
-      <p class="text-sm"><b>Tipp</b>: Zum Bearbeiten einer Ausschreibung die entsprechende Zeile anklicken.</p>
-    </div>
-    <RouterLink
-      class="text-primary-500 flex items-center"
+  <PageHeader
+    title="Ausschreibungen"
+    description="Über eine Ausschreibung melden sich deine Teilnehmenden an."
+  >
+    <Button
+      class="flex items-center"
       :to="{ name: 'UnterveranstaltungCreate' }"
     >
-      <PlusIcon class="h-5 w-5 mr-1" />
-      Ausschreibung erstellen
-    </RouterLink>
-  </div>
+      <PlusIcon class="size-5" />
+      <span>Ausschreibung anlegen</span>
+    </Button>
+  </PageHeader>
   <UnterveranstaltungenTable />
 </template>

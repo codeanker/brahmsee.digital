@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import GlobalSearch from '@/components/GlobalSearch.vue'
@@ -15,16 +16,17 @@ const mobileMenuButton = ref()
 const showMobileMenu = ref(false)
 const globalSearch = ref()
 
-// watch(
-//   route,
-//   () => {
-//     if (showMobileMenu.value) {
-//       showMobileMenu.value = false
-//       mobileMenuButton.value.animate()
-//     }
-//   },
-//   { deep: true }
-// )
+// Auf kleinen Bildschirmen schließt sich das Menü, sobald eine Seite gewählt wurde
+const route = useRoute()
+watch(
+  () => route.path,
+  () => {
+    if (showMobileMenu.value) {
+      showMobileMenu.value = false
+      mobileMenuButton.value.animate()
+    }
+  }
+)
 
 function toggleSidebarMenu(show: boolean) {
   if (show !== undefined) {
@@ -48,7 +50,7 @@ function getSearchCommand() {
     >
       <Sidebar
         class="shrink-0 h-full p-6 w-72 absolute lg:relative z-50"
-        :class="{ 'hidden lg:flex': !showMobileMenu, 'bg-white': showMobileMenu }"
+        :class="{ 'hidden lg:flex': !showMobileMenu, 'flex bg-white dark:bg-dark-secondary': showMobileMenu }"
       />
       <div class="grow flex flex-col relative z-40">
         <div

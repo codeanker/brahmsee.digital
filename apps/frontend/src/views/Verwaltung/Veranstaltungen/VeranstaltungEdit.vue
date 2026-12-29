@@ -12,7 +12,6 @@ const { state: veranstaltung, execute: fetchVeranstaltung } = useAsyncState(asyn
 </script>
 
 <template>
-  <h5>Veranstaltung bearbeiten</h5>
   <div class="grid grid-cols-1 lg:grid-cols-2">
     <FormVeranstaltungGeneral
       v-if="veranstaltung !== null"

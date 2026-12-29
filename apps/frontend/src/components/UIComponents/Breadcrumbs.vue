@@ -32,25 +32,22 @@ const breadcrumbs = computed(() =>
 </script>
 
 <template>
-  <div class="hidden lg:flex items-center text-primary-500 text-sm">
-    <RouterLink :to="{ path: '/' }">
+  <div class="hidden lg:flex items-center text-primary-700 dark:text-primary-400 text-sm gap-x-1">
+    <RouterLink
+      :to="{ name: 'Dashboard' }"
+      aria-label="Startseite"
+    >
       <HomeIcon class="w-4 h-4" />
     </RouterLink>
-    <ChevronRightIcon class="w-4 h-4 stroke-primary-500" />
 
     <template
       v-for="(breadcrumb, index) of breadcrumbs"
       :key="index"
     >
+      <ChevronRightIcon class="w-4 h-4 text-gray-400" />
       <RouterLink :to="breadcrumb.to">
         {{ breadcrumb.text }}
       </RouterLink>
-      <template v-if="index !== breadcrumbs.length - 1">
-        <ChevronRightIcon
-          :key="breadcrumb.text"
-          class="w-4 h-4 stroke-primary-500"
-        />
-      </template>
     </template>
   </div>
 </template>

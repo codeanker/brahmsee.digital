@@ -2,7 +2,6 @@
 import type { RouterInput, RouterOutput } from '@codeanker/api'
 
 import { apiClient } from '@/api'
-import { useRouteTitle } from '@/composables/useRouteTitle'
 import { formatTimestamp } from '@codeanker/helpers'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
@@ -21,9 +20,6 @@ type Props = {
 }
 
 const props = defineProps<Props>()
-
-const { setTitle } = useRouteTitle()
-setTitle('Anmeldelinks')
 
 const column = createColumnHelper<AnmeldeLink>()
 const columns = [
@@ -78,26 +74,30 @@ const columns = [
     header: ' ',
     cell({ row }) {
       if (row.original.usedAt !== null) {
-        return h('span', { class: 'italic'}, 'Link bereits benutzt')
+        return h('span', { class: 'italic' }, 'Link bereits benutzt')
       }
 
       const hostname = row.original.unterveranstaltung.veranstaltung.hostname?.hostname ?? ''
       const ausschreibung = row.original.unterveranstaltung.id
       const url = `https://${hostname}/ausschreibung/${ausschreibung}/anmeldung?token=${row.original.accessToken}`
 
-      return h(Button, {
-        onClick: () => {
-          navigator.clipboard.writeText(url)
-          toast.success('Link in Zwischenablage kopiert')
-        }
-      }, 'Link kopieren')
+      return h(
+        Button,
+        {
+          onClick: () => {
+            navigator.clipboard.writeText(url)
+            toast.success('Link in Zwischenablage kopiert')
+          },
+        },
+        'Link kopieren'
+      )
     },
   }),
 ]
 
 const query: Query<AnmeldeLink> = (pagination, filter) =>
   useQuery({
-    queryKey: ['anmeldeLink', pagination, filter],
+    queryKey: ['anmeldeLink', props.filter, pagination, filter],
     queryFn: () =>
       apiClient.anmeldungLink.list.query({
         section: props.filter,

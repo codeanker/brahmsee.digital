@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { apiClient } from '@/api'
-import { useRouteTitle } from '@/composables/useRouteTitle'
 import type { RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
@@ -13,9 +12,6 @@ import DataTable from '../Table/DataTable.vue'
 import { dayjs } from '@codeanker/helpers'
 
 type Person = RouterOutput['person']['list']['data'][number]
-
-const { setTitle } = useRouteTitle()
-setTitle('Personen')
 
 const router = useRouter()
 

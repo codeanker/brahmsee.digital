@@ -9,35 +9,23 @@ import {
   MapPinIcon,
   MegaphoneIcon,
   QueueListIcon,
-  RocketLaunchIcon,
   UsersIcon,
   LockOpenIcon,
 } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
-import SidebarItems, { type DividerItem, type SidebarItem } from './SidebarItems.vue'
+import SidebarItems, { type DividerItem, type SidebarChild, type SidebarItem } from './SidebarItems.vue'
 
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
+import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
+import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { loggedInAccount, logout } from '@/composables/useAuthentication'
 import { useAssets } from '@/composables/useAssets'
 import Badge from '@/components/UIComponents/Badge.vue'
 import { roleMapping } from '@codeanker/api'
 import { roleColors } from '@/helpers/constants'
 
-const route = useRoute()
 const { logoSmall } = useAssets()
-
-const veranstaltungId = computed(() => {
-  if (route.params.veranstaltungId !== undefined && typeof route.params.veranstaltungId === 'string') {
-    return route.params.veranstaltungId
-  }
-  const letzteVeranstaltung = localStorage.getItem('letzteVeranstaltung')
-  if (letzteVeranstaltung !== null) {
-    return letzteVeranstaltung
-  }
-  return undefined
-})
 
 const role = computed(() => loggedInAccount.value?.role ?? 'USER')
 
@@ -45,83 +33,61 @@ const hasPermissionToView = (permissions: string[]) => {
   return permissions.includes(role.value)
 }
 
+const { veranstaltungId, veranstaltung } = useAktiveVeranstaltung()
+const { data: anmeldungen } = useAnmeldungenCount(() =>
+  role.value === 'ADMIN' && veranstaltungId.value
+    ? { type: 'veranstaltung', veranstaltungId: veranstaltungId.value }
+    : undefined
+)
+
+/** Bereiche der geöffneten Veranstaltung */
+const veranstaltungNavigation = computed<SidebarChild[]>(() => {
+  if (role.value !== 'ADMIN' || !veranstaltungId.value) return []
+
+  const params = { veranstaltungId: veranstaltungId.value }
+  const offen = anmeldungen.value?.OFFEN ?? 0
+
+  return [
+    { name: 'Übersicht', route: { name: 'Verwaltung Veranstaltungsdetails', params } },
+    {
+      name: 'Anmeldungen',
+      route: { name: 'Verwaltung Veranstaltung Anmeldungen', params },
+      badge: offen > 0 ? offen.toString() : undefined,
+      badgeTitle: `${offen} offen`,
+    },
+    {
+      name: 'Ausschreibungen',
+      route: { name: 'Verwaltung Veranstaltung Ausschreibungen', params },
+      activeFor: ['Auschreibungen'],
+    },
+    {
+      name: 'Programm',
+      route: { name: 'Verwaltung Veranstaltung Programm', params },
+      activeFor: ['Verwaltung Programmpunkt erstellen', 'Verwaltung Programmpunkt bearbeiten'],
+    },
+    { name: 'Listen & Exporte', route: { name: 'Verwaltung Veranstaltung Exporte', params } },
+    {
+      name: 'Einstellungen',
+      route: { name: 'Verwaltung Veranstaltung Einstellungen', params },
+      activeFor: [
+        'Verwaltung Custom Field erstellen',
+        'Verwaltung Custom Field bearbeiten',
+        'Veranstaltung Custom Fields sortieren',
+      ],
+    },
+  ]
+})
+
 const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
   {
     type: 'SidebarItem',
-    name: 'Dashboard',
+    name: 'Veranstaltungen',
     route: { name: 'Dashboard' },
-    icon: RocketLaunchIcon,
-    disabled: veranstaltungId.value === undefined,
+    icon: CalendarDaysIcon,
     visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
+    childrenTitle: veranstaltung.value?.name,
+    children: veranstaltungNavigation.value,
   },
-  // {
-  //   type: 'SidebarItem',
-  //   name: 'Anmeldungen',
-  //   route: { name: 'VeranstaltungAnmeldungenTeilnehmende', params: { veranstaltungId: veranstaltungId.value } },
-  //   icon: UserGroupIcon,
-  //   disabled: veranstaltungId.value === undefined,
-  //   visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
-  // },
-  // {
-  //   type: 'SidebarItem',
-  //   name: 'Anmeldungen',
-  //   route: { name: 'VeranstaltungAnmeldungenTeilnehmende', params: { veranstaltungId: veranstaltungId.value } },
-  //   icon: TicketIcon,
-  //   showChildren: false,
-  //   disabled: veranstaltungId.value === undefined,
-  //   visible: hasPermissionToView(['ADMIN']),
-  //   children: [
-  //     // {
-  //     //   type: 'SidebarItem',
-  //     //   name: 'CREW',
-  //     //   route: { name: 'VeranstaltungAnmeldungenCrew', params: { veranstaltungId: veranstaltungId.value } },
-  //     //   icon: UserGroupIcon,
-  //     //   disabled: true,
-  //     //   visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
-  //     // },
-  //     // {
-  //     //   type: 'SidebarItem',
-  //     //   name: 'Gliederungen',
-  //     //   route: { name: 'VeranstaltungAnmeldungenGliederungen', params: { veranstaltungId: veranstaltungId.value } },
-  //     //   icon: UserGroupIcon,
-  //     //   disabled: true,
-  //     //   visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
-  //     // },
-  //     {
-  //       type: 'SidebarItem',
-  //       name: 'Teilnehmende',
-  //       route: { name: 'VeranstaltungAnmeldungenTeilnehmende', params: { veranstaltungId: veranstaltungId.value } },
-  //       icon: UserGroupIcon,
-  //       disabled: veranstaltungId.value === undefined,
-  //       visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
-  //     },
-  //   ],
-  // },
-  // {
-  //   type: 'SidebarItem',
-  //   name: 'Auswertung',
-  //   route: { name: 'VeranstaltungAuswertung', params: { veranstaltungId: veranstaltungId.value } },
-  //   icon: ChartBarIcon,
-  //   disabled: true,
-  //   visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
-  // },
-  // {
-  //   type: 'SidebarItem',
-  //   name: 'Lageplan',
-  //   route: { name: 'VeranstaltungLageplan', params: { veranstaltungId: veranstaltungId.value } },
-  //   icon: MapIcon,
-  //   disabled: true,
-  //   visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
-  // },
-  // {
-  //   type: 'SidebarItem',
-  //   name: 'Programm',
-  //   route: { name: 'VeranstaltungProgramm', params: { veranstaltungId: veranstaltungId.value } },
-  //   icon: PuzzlePieceIcon,
-  //   disabled: true,
-  //   visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
-  // },
-  // { type: 'DividerItem', name: 'Ausschreibung', visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']) },
 
   { type: 'DividerItem', name: 'Meine Daten', visible: hasPermissionToView(['USER']) },
   {
@@ -149,8 +115,8 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
   { type: 'DividerItem', name: 'Gliederung', visible: hasPermissionToView(['GLIEDERUNG_ADMIN']) },
   {
     type: 'SidebarItem',
-    name: 'Meine Veranstaltungen',
-    route: { name: 'UnterveranstaltungList', params: { veranstaltungId: veranstaltungId.value } },
+    name: 'Ausschreibungen',
+    route: { name: 'UnterveranstaltungList' },
     icon: MegaphoneIcon,
     visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
   },
@@ -165,23 +131,9 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
   { type: 'DividerItem', name: 'Verwaltung', visible: hasPermissionToView(['ADMIN']) },
   {
     type: 'SidebarItem',
-    name: 'Accounts',
-    route: { name: 'Verwaltung Alle Accounts' },
-    icon: KeyIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
     name: 'Personen',
     route: { name: 'Verwaltung Alle Personen' },
     icon: UsersIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Veranstaltungen',
-    route: { name: 'Verwaltung Alle Veranstaltungen' },
-    icon: CalendarDaysIcon,
     visible: hasPermissionToView(['ADMIN']),
   },
   {
@@ -193,16 +145,23 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
   },
   {
     type: 'SidebarItem',
-    name: 'Berechtigungen',
-    route: { name: 'Verwaltung Alle Zugriffsanfragen' },
-    icon: LockOpenIcon,
+    name: 'Orte',
+    route: { name: 'Verwaltung Alle Orte' },
+    icon: GlobeEuropeAfricaIcon,
     visible: hasPermissionToView(['ADMIN']),
   },
   {
     type: 'SidebarItem',
-    name: 'Orte',
-    route: { name: 'Verwaltung Alle Orte' },
-    icon: GlobeEuropeAfricaIcon,
+    name: 'Accounts',
+    route: { name: 'Verwaltung Alle Accounts' },
+    icon: KeyIcon,
+    visible: hasPermissionToView(['ADMIN']),
+  },
+  {
+    type: 'SidebarItem',
+    name: 'Berechtigungen',
+    route: { name: 'Verwaltung Alle Zugriffsanfragen' },
+    icon: LockOpenIcon,
     visible: hasPermissionToView(['ADMIN']),
   },
   {
@@ -234,9 +193,7 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
 <template>
   <div class="h-full flex flex-col text-primary-900 dark:text-gray-200 font-medium">
     <!-- Sidebar Header -->
-    <div
-      class="mb-4 px-4 py-2 relative text-white bg-primary-600 dark:bg-primary-600 focus:outline-primary-600 w-full rounded-lg text-right"
-    >
+    <div class="mb-4 px-4 py-2 relative text-white bg-primary-700 w-full rounded-lg text-right">
       <img
         :src="logoSmall"
         alt="Dilly"
@@ -244,7 +201,6 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
       />
       brahmsee.digital
     </div>
-    <!-- <SidebarVeranstaltungSwitcher/> -->
 
     <!-- Sidebar Item List -->
     <SidebarItems
@@ -264,6 +220,8 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
       <button
         type="button"
         class="shrink-0 flex items-center justify-center h-8 aspect-square"
+        aria-label="Abmelden"
+        title="Abmelden"
         @click="() => logout()"
       >
         <ArrowRightOnRectangleIcon class="h-5 aspect-square" />
