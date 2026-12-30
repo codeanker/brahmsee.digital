@@ -8,6 +8,7 @@ import { personVerwaltungPatchProcedure } from './personPatch.js'
 import { personVerwaltungCreateProcedure } from './personVerwaltungCreate.js'
 import { personVerwaltungRemoveProcedure } from './personVerwaltungRemove.js'
 import { personZusammenfuehrenProcedure } from './personZusammenfuehren.js'
+import { personEigeneCreateProcedure, personEigeneListProcedure, personEigeneRemoveProcedure } from './personEigene.js'
 // Import Routes here - do not delete this line
 
 export const personRouter = mergeRouters(
@@ -19,6 +20,9 @@ export const personRouter = mergeRouters(
   personVerwaltungPatchProcedure,
   personVerwaltungRemoveProcedure,
   personBezugProcedure,
-  personZusammenfuehrenProcedure
+  personZusammenfuehrenProcedure,
+  personEigeneListProcedure,
+  personEigeneCreateProcedure,
+  personEigeneRemoveProcedure,
   // Add Routes here - do not delete this line
 )

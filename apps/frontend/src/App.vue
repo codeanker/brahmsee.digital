@@ -13,5 +13,6 @@ const isMobile = useMediaQuery('(max-width: 640px)')
   />
   <router-view />
 
-  <VueQueryDevtools />
+  <!-- Unten rechts verdeckt der Knopf auf dem Smartphone die Leiste -->
+  <VueQueryDevtools button-position="top-left" />
 </template>

@@ -33,7 +33,7 @@ test.describe('Login der Verwaltung', () => {
   test('Ohne Anmeldung führt jede Seite zum passenden Login', async ({ page }) => {
     await page.goto('/verwaltung/accounts/list')
     await expect(page).toHaveURL(/\/login\/verwaltung\?redirect=/)
-    await page.goto('/my/anmeldungen')
+    await page.goto('/tickets')
     await expect(page).toHaveURL(/\/login\?redirect=/)
   })
 
@@ -72,7 +72,7 @@ test.describe('Login der Verwaltung', () => {
     expect(page.url()).not.toContain('jwt')
 
     // Auch über die Adresszeile geht es nicht weiter
-    await page.goto('/my/anmeldungen')
+    await page.goto('/tickets')
     await expect(page).toHaveURL(/\/anfrage\/gliederung$/)
 
     await page.getByPlaceholder('Gliederung suchen').fill(testNamen.gliederung)

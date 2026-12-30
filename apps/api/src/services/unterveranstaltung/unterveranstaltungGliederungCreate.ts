@@ -70,6 +70,10 @@ export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutate
         meldeschluss: input.data.meldeschluss,
         beschreibung: input.data.beschreibung,
         bedingungen: input.data.bedingungen,
+        anreise: input.data.anreise,
+        rueckreise: input.data.rueckreise,
+        kontaktName: input.data.kontaktName,
+        packliste: input.data.packliste,
         type: 'GLIEDERUNG',
         gliederung: {
           connect: {

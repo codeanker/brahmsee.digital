@@ -59,29 +59,8 @@ export async function sendLoginCode(email: string) {
     return
   }
 
-  const code = randomInt(0, 1_000_000).toString().padStart(6, '0')
-  const angelegt = await prisma.$transaction(async (tx) => {
-    // Sperrt das Konto für die Dauer der Zählung, sonst zählen gleichzeitige Anfragen aneinander vorbei
-    await tx.$queryRaw`SELECT "id" FROM "Account" WHERE "id" = ${account.id} FOR UPDATE`
-    const zuletzt = await tx.loginCode.count({
-      where: { accountId: account.id, createdAt: { gt: new Date(Date.now() - 60 * minute) } },
-    })
-    if (zuletzt >= loginCodeRegeln.maxProStunde) return false
-
-    // Alte Codes braucht niemand mehr, es gilt immer nur der neueste
-    await tx.loginCode.deleteMany({
-      where: { accountId: account.id, createdAt: { lt: new Date(Date.now() - 24 * 60 * minute) } },
-    })
-    await tx.loginCode.create({
-      data: {
-        accountId: account.id,
-        hash: hashLoginCode(account.id, code),
-        expiresAt: new Date(Date.now() + loginCodeRegeln.gueltigMinuten * minute),
-      },
-    })
-    return true
-  })
-  if (!angelegt) return
+  const code = await createCode(account.id)
+  if (code === null) return
 
   await sendMail({
     to: account.email,
@@ -93,26 +72,83 @@ export async function sendLoginCode(email: string) {
   })
 }
 
-/** Löst den Code ein. Er gilt einmal, jeder Versuch zählt, auch bei gleichzeitigen Anfragen. */
-export async function redeemLoginCode(email: string, code: string) {
-  const gefunden = await findAccountByEmail(email)
-  if (gefunden === null) return null
-  const account = await prisma.account.findFirst({
-    where: { id: gefunden.id, ...darfCodeNutzen },
-    select: { id: true, zugang: true, loginCodes: { orderBy: { createdAt: 'desc' }, take: 1 } },
+/**
+ * Legt einen Code an oder liefert null, wenn das Konto in der letzten Stunde schon zu viele bekommen hat. Mit einer
+ * neuen Adresse bestätigt der Code nur diese, für den Login gilt er dann nicht.
+ */
+async function createCode(accountId: string, neueEmail: string | null = null) {
+  const code = randomInt(0, 1_000_000).toString().padStart(6, '0')
+  return prisma.$transaction(async (tx) => {
+    // Sperrt das Konto für die Dauer der Zählung, sonst zählen gleichzeitige Anfragen aneinander vorbei
+    await tx.$queryRaw`SELECT "id" FROM "Account" WHERE "id" = ${accountId} FOR UPDATE`
+    const zuletzt = await tx.loginCode.count({
+      where: { accountId, createdAt: { gt: new Date(Date.now() - 60 * minute) } },
+    })
+    if (zuletzt >= loginCodeRegeln.maxProStunde) return null
+
+    // Alte Codes braucht niemand mehr, es gilt immer nur der neueste
+    await tx.loginCode.deleteMany({
+      where: { accountId, createdAt: { lt: new Date(Date.now() - 24 * 60 * minute) } },
+    })
+    await tx.loginCode.create({
+      data: {
+        accountId,
+        neueEmail,
+        hash: hashLoginCode(accountId, code),
+        expiresAt: new Date(Date.now() + loginCodeRegeln.gueltigMinuten * minute),
+      },
+    })
+    return code
   })
-  const loginCode = account?.loginCodes[0]
-  if (!account || !loginCode) return null
+}
+
+/** Schickt einen Code an die neue Adresse. Gehört sie schon zu einem Konto, passiert nichts. */
+export async function sendEmailCode(accountId: string, neueEmail: string) {
+  if ((await findAccountByEmail(neueEmail)) !== null) return
+
+  const code = await createCode(accountId, neueEmail)
+  if (code === null) return
+
+  await sendMail({
+    to: neueEmail,
+    subject: 'Bestätige deine neue E-Mail-Adresse',
+    categories: ['account', 'email'],
+    template: 'account-email-code',
+    vertraulich: true,
+    variables: { ...mailRahmen, name: 'zusammen', code, minuten: loginCodeRegeln.gueltigMinuten },
+  })
+}
+
+/** Löst den neuesten Code eines Kontos ein. Er gilt einmal, jeder Versuch zählt, auch bei gleichzeitigen Anfragen. */
+async function redeemCode(accountId: string, code: string, neueEmail: string | null) {
+  const loginCode = await prisma.loginCode.findFirst({
+    where: { accountId, neueEmail },
+    orderBy: { createdAt: 'desc' },
+  })
+  if (loginCode === null) return false
 
   const offen = { id: loginCode.id, usedAt: null, expiresAt: { gt: new Date() } }
   const versuch = await prisma.loginCode.updateMany({
     where: { ...offen, versuche: { lt: loginCodeRegeln.maxVersuche } },
     data: { versuche: { increment: 1 } },
   })
-  if (versuch.count === 0) return null
+  if (versuch.count === 0) return false
 
-  if (!timingSafeEqual(Buffer.from(loginCode.hash), Buffer.from(hashLoginCode(account.id, code)))) return null
+  if (!timingSafeEqual(Buffer.from(loginCode.hash), Buffer.from(hashLoginCode(accountId, code)))) return false
 
   const eingeloest = await prisma.loginCode.updateMany({ where: offen, data: { usedAt: new Date() } })
-  return eingeloest.count === 1 ? account : null
+  return eingeloest.count === 1
 }
+
+export async function redeemLoginCode(email: string, code: string) {
+  const gefunden = await findAccountByEmail(email)
+  if (gefunden === null) return null
+  const account = await prisma.account.findFirst({
+    where: { id: gefunden.id, ...darfCodeNutzen },
+    select: { id: true, zugang: true },
+  })
+  return account !== null && (await redeemCode(account.id, code, null)) ? account : null
+}
+
+export const redeemEmailCode = (accountId: string, neueEmail: string, code: string) =>
+  redeemCode(accountId, code, neueEmail)

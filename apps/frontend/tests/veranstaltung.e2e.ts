@@ -269,9 +269,9 @@ test.describe('Veranstaltung als Admin', () => {
 test.describe('Veranstaltung ohne Rechte', () => {
   test.use({ storageState: sessionFor('teilnehmer') })
 
-  test('Teilnehmende landen bei ihren Anmeldungen und sehen keine Verwaltung', async ({ page }) => {
+  test('Teilnehmende landen auf ihrer Startseite und sehen keine Verwaltung', async ({ page }) => {
     await page.goto('/dashboard')
-    await expect(page).toHaveURL(/anmeldungen/)
+    await expect(page).toHaveURL(/\/start$/)
     await expect(page.getByRole('link', { name: 'Accounts' })).toHaveCount(0)
   })
 })

@@ -33,6 +33,9 @@ model Person {
   gliederungId               String?
   gliederung                 Gliederung?                @relation(fields: [gliederungId], references: [id], onDelete: SetNull)
   account                    Account?
+  /// Konto, das die Person im eigenen Profil angelegt hat
+  verwaltetVonId             String?
+  verwaltetVon               Account?                   @relation("Verwaltet", fields: [verwaltetVonId], references: [id], onDelete: SetNull)
   essgewohnheit              Essgewohnheit?
   nahrungsmittelIntoleranzen NahrungsmittelIntoleranz[]
   weitereIntoleranzen        String[]
@@ -42,6 +45,8 @@ model Person {
   address                    Address?                   @relation(fields: [addressId], references: [id], onDelete: Cascade)
   photoId                    String?
   photo                      File?                      @relation(fields: [photoId], references: [id])
+
+  @@index([verwaltetVonId])
 }
 
 model Notfallkontakt {

@@ -2,6 +2,7 @@
 import { useVModel } from '@vueuse/core'
 import type { InputTypeHTMLAttribute } from 'vue'
 
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicFormGroup from './components/BasicFormGroup.vue'
@@ -34,11 +35,12 @@ const { model, errorMessage } = props.disableValidation
       errorMessage: undefined,
     }
   : useValidationModel(props, emit)
+const feldId = useFeldId(props)
 </script>
 
 <template>
   <BasicFormGroup
-    :id="id"
+    :id="feldId"
     :name="name"
     :label="label"
     :required="required"
@@ -47,7 +49,7 @@ const { model, errorMessage } = props.disableValidation
   >
     <div class="align-items-center flex">
       <input
-        :id="id || name || label"
+        :id="feldId"
         v-model="model"
         :name="id || name || label"
         :type="type"

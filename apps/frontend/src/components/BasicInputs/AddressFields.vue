@@ -18,7 +18,16 @@ import { Countries } from '@codeanker/interfaces/enums'
 import BasicInput from './BasicInput.vue'
 import BasicTypeahead from './BasicTypeahead.vue'
 
+const props = defineProps<{
+  /** Die Adresse darf ganz fehlen. Wer anfängt, füllt sie aber vollständig aus. */
+  optional?: boolean
+}>()
+
 const address = defineModel<IAddress>({ required: true })
+
+const pflicht = computed(
+  () => !props.optional || [address.value.street, address.value.streetNumber, address.value.zip, address.value.city].some(Boolean)
+)
 
 /** Ein Treffer füllt die Felder darunter, sie bleiben danach änderbar */
 const treffer = ref<IAddress | string | null>()
@@ -79,13 +88,13 @@ const laenderSuchen = (query: string) =>
       <BasicInput
         :model-value="address.street"
         label="Straße"
-        required
+        :required="pflicht"
         @update:model-value="setzen('street', $event)"
       />
       <BasicInput
         :model-value="address.streetNumber"
         label="Hausnummer"
-        required
+        :required="pflicht"
         @update:model-value="setzen('streetNumber', $event)"
       />
     </div>
@@ -93,13 +102,13 @@ const laenderSuchen = (query: string) =>
       <BasicInput
         :model-value="address.zip"
         label="Postleitzahl"
-        required
+        :required="pflicht"
         @update:model-value="setzen('zip', $event)"
       />
       <BasicInput
         :model-value="address.city"
         label="Ort"
-        required
+        :required="pflicht"
         @update:model-value="setzen('city', $event)"
       />
     </div>
@@ -108,7 +117,7 @@ const laenderSuchen = (query: string) =>
       name="land"
       label="Land"
       strict
-      required
+      :required="pflicht"
       :query="laenderSuchen"
       :input-formatter="(l) => l?.nameDE"
       :result-formatter="(l) => l.nameDE"

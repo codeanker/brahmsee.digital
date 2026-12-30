@@ -24,8 +24,8 @@ function getAccessWhere(ctx: Context, accessToken: string | undefined): Prisma.F
   if (ctx.authenticated) {
     where.push(
       { Persons: { some: accessiblePersonWhere(ctx) } },
-      // gerade hochgeladen und noch nirgends verwendet
-      { Persons: { none: {} } }
+      // selbst hochgeladen und noch keiner Person zugeordnet
+      { uploadedById: ctx.accountId, Persons: { none: {} } }
     )
   }
 

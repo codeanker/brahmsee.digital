@@ -5,6 +5,7 @@ import authenticationGuard from './authenticationGuard'
 import { loggedInAccount } from '@/composables/useAuthentication'
 
 import routesPublicAnmeldung from '@/views/Anmeldung/routes'
+import routesTeilnehmende from '@/views/Teilnehmende/routes'
 import routesDevelopment from '@/views/Development/routes'
 import routesAuth from '@/views/Login/routes'
 import { routesPublic } from '@/views/Public/routes'
@@ -34,6 +35,7 @@ const routes: Route[] = [
     component: () => import('../layouts/BaseLayout.vue'),
     children: [
       ...routesVerwaltung,
+      ...routesTeilnehmende,
       ...routesDevelopment,
       ...routesUnterveranstaltung,
       ...routesActivity,
@@ -41,8 +43,8 @@ const routes: Route[] = [
         name: 'Dashboard',
         path: '/dashboard',
         component: () => import('../views/Dashboard/Dashboard.vue'),
-        // Teilnehmende verwalten keine Veranstaltungen, für sie beginnt die App bei den eigenen Anmeldungen
-        beforeEnter: () => (loggedInAccount.value?.role === 'USER' ? { name: 'Meine Anmeldungen' } : true),
+        // Teilnehmende verwalten keine Veranstaltungen, für sie beginnt die App bei den eigenen Tickets
+        beforeEnter: () => (loggedInAccount.value?.role === 'USER' ? { name: 'Start' } : true),
       },
     ],
   },

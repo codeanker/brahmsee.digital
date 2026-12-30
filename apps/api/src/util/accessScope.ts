@@ -60,8 +60,8 @@ export function accessibleAnmeldungWhere(actor: Actor): Prisma.AnmeldungWhereInp
 }
 
 /**
- * Personen, die der Account sehen und pflegen darf: sich selbst, die Personen aus zugänglichen Anmeldungen und
- * als GLIEDERUNG_ADMIN die Mitglieder der eigenen Gliederung.
+ * Personen, die der Account sehen und pflegen darf: sich selbst, die im Profil angelegten, die Personen aus
+ * zugänglichen Anmeldungen und als GLIEDERUNG_ADMIN die Mitglieder der eigenen Gliederung.
  */
 export function accessiblePersonWhere(actor: Actor): Prisma.PersonWhereInput {
   if (actor.account.role === Role.ADMIN) {
@@ -70,6 +70,7 @@ export function accessiblePersonWhere(actor: Actor): Prisma.PersonWhereInput {
 
   const where: Prisma.PersonWhereInput[] = [
     { account: { id: actor.accountId } },
+    { verwaltetVonId: actor.accountId },
     { anmeldungen: { some: accessibleAnmeldungWhere(actor) } },
   ]
   if (actor.account.role === Role.GLIEDERUNG_ADMIN) {

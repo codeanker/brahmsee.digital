@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import VueDatePicker, { type PartialTimeObj } from '@vuepic/vue-datepicker'
 
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import { computed } from 'vue'
@@ -68,7 +69,7 @@ const emit = defineEmits<{
 }>()
 
 /** Die Bibliothek hängt die Kennung hinter `dp-input-`, nur so trifft die Beschriftung das Feld */
-const feldId = computed(() => props.id || props.name || props.label)
+const feldId = useFeldId(props)
 
 const minTime = computed<PartialTimeObj | undefined>(() => {
   if (!props.disabledDates?.to) {

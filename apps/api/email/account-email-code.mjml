@@ -1,0 +1,25 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Mit diesem Code bestätigst du deine neue E-Mail-Adresse:
+</mj-text>
+
+<mj-text
+  font-size="32px"
+  font-weight="600"
+  letter-spacing="8px"
+>
+  {{ code }}
+</mj-text>
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Der Code gilt {{ minuten }} Minuten und nur einmal. Gib ihn an niemanden weiter.
+</mj-text>
+
+{{/layout}}

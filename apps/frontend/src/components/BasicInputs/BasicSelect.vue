@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
+import { Listbox, ListboxButton, ListboxLabel, ListboxOptions, ListboxOption } from '@headlessui/vue'
 import { CheckIcon, ChevronDownIcon } from '@heroicons/vue/24/outline'
 
 import { computed } from 'vue'
@@ -36,20 +36,7 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
 </script>
 
 <template>
-  <div :id="id || name || label">
-    <label
-      v-if="label"
-      class="mb-1.5 block font-medium"
-      :for="id || name || label"
-    >
-      <span>{{ label }}</span>
-      <span
-        v-if="required"
-        class="text-danger-600"
-      >
-        *
-      </span>
-    </label>
+  <div :id="id">
     <Listbox
       v-model="model"
       as="div"
@@ -57,6 +44,18 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
       :multiple="props.multiple"
       :disabled="disabled"
     >
+      <ListboxLabel
+        v-if="label"
+        class="mb-1.5 block font-medium"
+      >
+        <span>{{ label }}</span>
+        <span
+          v-if="required"
+          class="text-danger-600"
+        >
+          *
+        </span>
+      </ListboxLabel>
       <ListboxButton class="input-style !flex flex-row items-center gap-x-2 justify-between">
         <span
           v-if="dotClass"

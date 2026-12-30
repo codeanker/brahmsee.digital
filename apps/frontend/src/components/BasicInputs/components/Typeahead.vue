@@ -23,6 +23,7 @@ const props = withDefaults(
     sync?: boolean
     /** Ob ein Ergebnis von der Query ausgewählt werden muss oder ob auch ein Freitext erlaubt ist */
     strict?: boolean
+    inputId?: string
     label?: string
     name?: string
     disabled?: boolean
@@ -167,6 +168,7 @@ const highlight = computed(() => {
     <Combobox v-model="model">
       <div class="relative">
         <ComboboxInput
+          :id="inputId"
           class="input-style"
           :disabled="disabled"
           :placeholder="placeholder || label || name"

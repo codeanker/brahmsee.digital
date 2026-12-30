@@ -16,6 +16,8 @@ export interface IStammdaten {
 const props = withDefaults(
   defineProps<{
     modelValue: IStammdaten
+    /** Bei Kontoinhabern kennen wir das Geburtsdatum nicht immer */
+    geburtsdatumOptional?: boolean
   }>(),
   {}
 )
@@ -59,7 +61,7 @@ const identificationOptions = ref(getEnumOptions(GenderMapping))
       v-model="model.birthday"
       label="Geburtsdatum"
       format="dd.MM.yyyy"
-      required
+      :required="!geburtsdatumOptional"
       :disabled-dates="{
         from: new Date(),
       }"

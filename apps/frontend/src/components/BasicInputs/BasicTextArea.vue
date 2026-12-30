@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicFormGroup from './components/BasicFormGroup.vue'
@@ -20,18 +21,19 @@ const emit = defineEmits<{
   'update:modelValue': [string]
 }>()
 const { model, errorMessage } = useValidationModel(props, emit)
+const feldId = useFeldId(props)
 </script>
 
 <template>
   <BasicFormGroup
-    :id="id"
+    :id="feldId"
     :name="name"
     :label="label"
     :required="required"
     :error-message="errorMessage"
   >
     <textarea
-      :id="id || name || label"
+      :id="feldId"
       v-model="model"
       :name="id || name || label"
       :cols="cols"

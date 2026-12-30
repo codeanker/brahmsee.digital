@@ -3,6 +3,7 @@ import { useVModel } from '@vueuse/core'
 import intlTelInput from 'intl-tel-input/intlTelInputWithUtils'
 import { onMounted, onUnmounted, ref } from 'vue'
 
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicFormGroup from './components/BasicFormGroup.vue'
@@ -51,11 +52,12 @@ onMounted(async () => {
 onUnmounted(() => {
   intl?.destroy()
 })
+const feldId = useFeldId(props)
 </script>
 
 <template>
   <BasicFormGroup
-    :id="id"
+    :id="feldId"
     :name="name"
     :label="label"
     :required="required"
@@ -63,7 +65,7 @@ onUnmounted(() => {
   >
     <div class="intl-tel-wrapper">
       <input
-        :id="id || name || label"
+        :id="feldId"
         ref="phone"
         v-model="model"
         type="tel"

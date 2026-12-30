@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Switch } from '@headlessui/vue'
 
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
@@ -11,12 +12,13 @@ const emit = defineEmits<{
   'update:modelValue': [boolean]
 }>()
 const { model, errorMessage } = useValidationModel(props, emit)
+const feldId = useFeldId(props)
 </script>
 
 <template>
   <div class="grid grid-cols-switch gap-2 max-w-fit">
     <Switch
-      :id="id || name || label"
+      :id="feldId"
       v-model="model"
       :name="id || name || label"
       :disabled="disabled"
@@ -37,7 +39,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
     <label
       v-if="label"
       class="ml-2 select-none font-medium"
-      :for="id || name || label"
+      :for="feldId"
     >
       <span>{{ label }}</span>
       <span

@@ -22,6 +22,7 @@ import { anmeldungVerwaltungPatchProcedure } from './anmeldungVerwaltungPatch.js
 import { anmeldungVerwaltungStornoProcedure } from './anmeldungVerwaltungStorno.js'
 import { anmeldungVerwaltungCreateProcedure, anmeldungMoeglicheAusschreibungenProcedure } from './anmeldungVerwaltungCreate.js'
 import { anmeldungZuordnenProcedure } from './anmeldungZuordnen.js'
+import { anmeldungBemerkungPatchProcedure, anmeldungTicketsProcedure } from './anmeldungTickets.js'
 // Import Routes here - do not delete this line
 
 export const anmeldungRouter = mergeRouters(
@@ -46,6 +47,8 @@ export const anmeldungRouter = mergeRouters(
   anmeldungVerpflegungPatchProcedure,
   anmeldungFotoErinnerungProcedure,
   anmeldungMoeglicheAusschreibungenProcedure,
-  anmeldungVerwaltungCreateProcedure
+  anmeldungVerwaltungCreateProcedure,
+  anmeldungTicketsProcedure,
+  anmeldungBemerkungPatchProcedure,
   // Add Routes here - do not delete this line
 )

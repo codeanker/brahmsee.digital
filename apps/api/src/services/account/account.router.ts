@@ -13,6 +13,11 @@ import { accountVerwaltungGetProcedure } from './accountVerwaltungGet.js'
 import { accountVerwaltungListProcedure } from './accountVerwaltungList.js'
 import { accountVerwaltungPatchProcedure } from './accountVerwaltungPatch.js'
 import { accountVerwaltungRemoveProcedure } from './accountVerwaltungRemove.js'
+import {
+  accountEmailAendernProcedure,
+  accountEmailCodeAnfordernProcedure,
+  accountLoeschenProcedure,
+} from './accountEigenes.js'
 // Import Routes here - do not delete this line
 
 export const accountRouter = mergeRouters(
@@ -28,5 +33,8 @@ export const accountRouter = mergeRouters(
   accountPasswordResetProcedure,
   accountVerwaltungRemoveProcedure,
   accountGliederungCreateProcedure,
+  accountEmailCodeAnfordernProcedure,
+  accountEmailAendernProcedure,
+  accountLoeschenProcedure,
   // Add Routes here - do not delete this line
 )

@@ -9,17 +9,20 @@ import {
   MapPinIcon,
   MegaphoneIcon,
   QueueListIcon,
+  TicketIcon,
   UsersIcon,
   LockOpenIcon,
 } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
+import { teilnehmendeNavigation } from '../teilnehmendeNavigation'
 import SidebarItems, { type DividerItem, type SidebarChild, type SidebarItem } from './SidebarItems.vue'
 
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { loggedInAccount, logout } from '@/composables/useAuthentication'
+import { useTickets } from '@/composables/useTickets'
 import { useAssets } from '@/composables/useAssets'
 import Badge from '@/components/UIComponents/Badge.vue'
 import { roleMapping } from '@codeanker/api'
@@ -32,6 +35,8 @@ const role = computed(() => loggedInAccount.value?.role ?? 'USER')
 const hasPermissionToView = (permissions: string[]) => {
   return permissions.includes(role.value)
 }
+
+const { tickets } = useTickets()
 
 const { veranstaltungId, veranstaltung } = useAktiveVeranstaltung()
 const { data: anmeldungen } = useAnmeldungenCount(() =>
@@ -79,28 +84,15 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
     children: veranstaltungNavigation.value,
   },
 
-  { type: 'DividerItem', name: 'Meine Daten', visible: hasPermissionToView(['USER']) },
-  {
-    type: 'SidebarItem',
-    name: 'Personen',
-    route: { name: 'Meine Personen' },
-    icon: UsersIcon,
-    visible: hasPermissionToView(['USER']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Anmeldungen',
-    route: { name: 'Meine Anmeldungen' },
-    icon: UsersIcon,
-    visible: hasPermissionToView(['USER']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Gliederungsanfrage',
-    route: { name: 'Gliederungsanfrage' },
-    icon: LockOpenIcon,
-    visible: hasPermissionToView(['USER']),
-  },
+  ...teilnehmendeNavigation.map(
+    ({ name, icon }): SidebarItem => ({
+      type: 'SidebarItem',
+      name,
+      icon,
+      route: { name },
+      visible: hasPermissionToView(['USER']),
+    })
+  ),
 
   { type: 'DividerItem', name: 'Gliederung', visible: hasPermissionToView(['GLIEDERUNG_ADMIN']) },
   {
@@ -160,6 +152,16 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
     route: { name: 'Verwaltung Aktivitäten' },
     icon: QueueListIcon,
     visible: hasPermissionToView(['ADMIN']),
+  },
+
+  // Wer die Verwaltung nutzt, kann trotzdem eigene Kinder angemeldet haben
+  { type: 'DividerItem', name: 'Meine Familie', visible: role.value !== 'USER' && tickets.value.length > 0 },
+  {
+    type: 'SidebarItem',
+    name: 'Tickets',
+    route: { name: 'Tickets' },
+    icon: TicketIcon,
+    visible: role.value !== 'USER' && tickets.value.length > 0,
   },
 
   { type: 'DividerItem', name: 'Entwicklung', visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']) },

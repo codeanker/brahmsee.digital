@@ -1,4 +1,3 @@
-import routesMeineDaten from '../MeineDaten/routes'
 import routesAccess from './AccessControl/routes'
 import routesAccount from './Accounts/routes'
 import gliederungRoutes from './Gliederungen/routes'
@@ -18,7 +17,6 @@ const routesVerwaltung: Route[] = [
       ...routesPerson,
       ...veranstaltungRoutes,
       ...routesAccount,
-      ...routesMeineDaten,
       ...routesAccess,
     ],
   },

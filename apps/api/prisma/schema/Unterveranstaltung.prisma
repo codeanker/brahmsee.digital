@@ -17,6 +17,11 @@ model Unterveranstaltung {
   beschreibung     String?
   bedingungen      String?
   type             UnterveranstaltungType       @default(GLIEDERUNG)
+  /// Treffpunkt und Abfahrt, steht beim Ticket
+  anreise          String?
+  rueckreise       String?
+  kontaktName      String?
+  packliste        String[]                     @default([])
   customFields     CustomField[]
   documents        UnterveranstaltungDocument[]
 

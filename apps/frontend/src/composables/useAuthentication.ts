@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { apiClient } from '../api'
 
 import { clearJwt, getJwt, saveJwt } from '@/helpers/session'
+import { queryClient } from '@/queryClient'
 import router from '@/router'
 import type { RouterInput, RouterOutput } from '@codeanker/api'
 
@@ -47,6 +48,8 @@ export async function logout() {
   clearJwt()
   loggedInAccount.value = undefined
   await router.push({ name: login })
+  // Wer sich danach an diesem Gerät anmeldet, darf keine Daten des vorigen Kontos sehen
+  queryClient.clear()
 }
 
 function parseJwt(jwt: string) {

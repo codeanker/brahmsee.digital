@@ -861,6 +861,15 @@ describe('Fotos und Dokumente', () => {
     expect(await ohneLogin.file.fileGetUrl({ id, accessToken: accessToken! })).toContain(id)
   })
 
+  it('Noch nicht zugeordnete Dateien sieht nur, wer sie hochgeladen hat', async () => {
+    const { id } = await leitung.file.fileCreate({ mimetype: 'image/png' })
+    await prisma.file.update({ where: { id }, data: { uploaded: true } })
+    expect(await leitung.file.fileGetUrl({ id })).toContain(id)
+    for (const caller of [ohneLogin, fremdeLeitung, teilnehmer]) {
+      expect(await caller.file.fileGetUrl({ id })).toBeNull()
+    }
+  })
+
   it('Dokumente einer Ausschreibung sind öffentlich', async () => {
     const { fileId } = await prisma.unterveranstaltungDocument.create({
       data: {

@@ -26,6 +26,7 @@ model Account {
   zugang                 AccountZugang         @default(VERWALTUNG)
   personId               String                @unique
   person                 Person                @relation(fields: [personId], references: [id], onDelete: Cascade)
+  verwaltet              Person[]              @relation("Verwaltet")
   activatedAt            DateTime?
   GliederungToAccount    GliederungToAccount[]
   lastLoginAt            DateTime?
@@ -53,6 +54,8 @@ model LoginCode {
   expiresAt DateTime
   versuche  Int       @default(0)
   usedAt    DateTime?
+  /// Gesetzt, wenn der Code eine neue Adresse bestätigt. Für den Login gilt er dann nicht.
+  neueEmail String?
 
   @@index([accountId, createdAt])
 }

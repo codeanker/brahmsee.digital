@@ -94,7 +94,7 @@ const { mutate, isPending } = useMutation({
       </template>
       <RouterLink
         v-else
-        :to="{ name: 'Meine Personen' }"
+        :to="{ name: 'Profil' }"
         class="link"
         >Zurück</RouterLink
       >

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
@@ -17,19 +18,23 @@ const emit = defineEmits<{
   'update:modelValue': [eventArgs: string | number | boolean | undefined]
 }>()
 const { model, errorMessage } = useValidationModel(props, emit)
+const feldId = useFeldId(props)
 </script>
 
 <template>
-  <div>
-    <label
+  <div
+    role="radiogroup"
+    :aria-labelledby="label ? feldId : undefined"
+  >
+    <span
       v-if="label"
-      :for="id || name || label"
+      :id="feldId"
       >{{ label }}
       <span
         v-if="required"
         class="text-danger-600"
         >*</span
-      ></label
+      ></span
     >
     <div
       v-for="option in options"
@@ -37,7 +42,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
       class="flex items-center"
     >
       <input
-        :id="option.id || option.label"
+        :id="option.id || `${feldId}-${option.value}`"
         v-model="model"
         type="radio"
         class="radio"
@@ -47,7 +52,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
       />
       <label
         class="ml-2"
-        :for="option.id || option.label"
+        :for="option.id || `${feldId}-${option.value}`"
       >
         {{ option.label }}
       </label>

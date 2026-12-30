@@ -69,8 +69,8 @@ test.describe('Anmeldung als Teilnehmende', () => {
   test.use({ storageState: sessionFor('teilnehmer') })
 
   test('Eigene Anmeldung ohne Verlauf und Entscheidung', async ({ page }) => {
-    await page.goto('/my/anmeldungen')
-    await page.locator('tbody tr').first().click()
+    await page.goto('/tickets')
+    await page.getByRole('link', { name: 'Alle Angaben' }).click()
     await expect(karte(page, 'Kontakt')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Verlauf' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Anmeldung bestätigen' })).toHaveCount(0)

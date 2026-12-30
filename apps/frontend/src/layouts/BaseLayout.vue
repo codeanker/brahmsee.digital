@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import GlobalSearch from '@/components/GlobalSearch.vue'
+import UntereLeiste from '@/components/LayoutComponents/UntereLeiste.vue'
 import Sidebar from '@/components/LayoutComponents/Sidebar/Sidebar.vue'
 import Breadcrumbs from '@/components/UIComponents/Breadcrumbs.vue'
 import MobileMenuButton from '@/components/UIComponents/MobileMenuButton.vue'
@@ -12,6 +13,9 @@ import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 
 const { title } = useRouteTitle()
+
+/** Teilnehmende haben auf dem Smartphone statt des Menüs eine Leiste am unteren Rand */
+const teilnehmend = computed(() => loggedInAccount.value?.role === 'USER')
 
 const mobileMenuButton = ref()
 const showMobileMenu = ref(false)
@@ -60,7 +64,10 @@ function getSearchCommand() {
           class="inset-0 absolute bg-black/40 z-50"
           @click="toggleSidebarMenu(false)"
         />
-        <div class="print:hidden relative flex items-center justify-between pt-3 pb-3 lg:pt-5 lg:pb-4 shrink-0 space-y-1 z-10">
+        <div
+          class="print:hidden relative items-center justify-between pt-3 pb-3 lg:pt-5 lg:pb-4 shrink-0 space-y-1 z-10"
+          :class="teilnehmend ? 'hidden lg:flex' : 'flex'"
+        >
           <div class="flex lg:pl-7">
             <MobileMenuButton
               ref="mobileMenuButton"
@@ -90,9 +97,16 @@ function getSearchCommand() {
             <DarkModeSwitch />
           </div>
         </div>
-        <div class="bg-white dark:bg-dark-primary grow p-5 lg:p-7 lg:rounded-tl-3xl overflow-y-auto shadow-hover print:overflow-visible print:p-0">
+        <main
+          class="bg-white dark:bg-dark-primary grow p-5 lg:p-7 lg:rounded-tl-3xl overflow-y-auto shadow-hover print:overflow-visible print:p-0 print:shadow-none"
+          :class="{ 'max-lg:pt-[max(20px,env(safe-area-inset-top))]': teilnehmend }"
+        >
           <router-view />
-        </div>
+        </main>
+        <UntereLeiste
+          v-if="teilnehmend"
+          class="lg:hidden print:hidden"
+        />
       </div>
     </div>
   </div>

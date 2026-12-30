@@ -8,6 +8,10 @@ export const unterveranstaltungCreateSchema = z.strictObject({
   meldeschluss: z.date(),
   beschreibung: z.string().optional(),
   bedingungen: z.string().optional(),
+  anreise: z.string().trim().max(500).optional(),
+  rueckreise: z.string().trim().max(500).optional(),
+  kontaktName: z.string().trim().max(200).optional(),
+  packliste: z.array(z.string().trim().min(1).max(200)).max(50).optional(),
 })
 
 export const unterveranstaltungLandingSchema = z.strictObject({

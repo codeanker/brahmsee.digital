@@ -1,46 +1,18 @@
 import { Role } from '@prisma/client'
 import z from 'zod'
 
-import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
-import logActivity from '../../util/activity.js'
+import { requireEigeneLaufende } from './eigeneAnmeldung.js'
+import { stornieren } from './stornieren.js'
 
 export const anmeldungTeilnehmerStornoProcedure = defineProtectedMutateProcedure({
   key: 'teilnehmerStorno',
-  roleIds: [Role.GLIEDERUNG_ADMIN],
+  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
   inputSchema: z.strictObject({
-    data: z.strictObject({
-      anmeldungId: z.string().uuid(),
-    }),
+    anmeldungId: z.string().uuid(),
   }),
-  async handler(options) {
-    const res = await prisma.anmeldung.update({
-      where: {
-        id: options.input.data.anmeldungId,
-        person: {
-          is: {
-            account: {
-              is: {
-                id: options.ctx.accountId,
-              },
-            },
-          },
-        },
-      },
-      data: {
-        status: 'STORNIERT',
-      },
-      select: {
-        id: true,
-      },
-    })
-
-    await logActivity({
-      type: 'UPDATE',
-      description: 'Anmeldung storniert',
-      subjectType: 'anmeldung',
-      subjectId: res.id,
-      causerId: options.ctx.accountId,
-    })
+  async handler({ ctx, input }) {
+    await requireEigeneLaufende(ctx, input.anmeldungId)
+    await stornieren(input.anmeldungId, ctx.accountId)
   },
 })

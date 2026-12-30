@@ -12,6 +12,7 @@ const select = {
   firstname: true,
   lastname: true,
   photoId: true,
+  verwaltetVonId: true,
   account: { select: { id: true } },
   _count: { select: { notfallkontakte: true } },
   anmeldungen: {
@@ -62,6 +63,9 @@ export const personZusammenfuehrenProcedure = defineProtectedMutateProcedure({
       if (bleibt.photoId === null && doppelt.photoId !== null) {
         await tx.person.update({ where: { id: doppeltId }, data: { photoId: null } })
         await tx.person.update({ where: { id: bleibtId }, data: { photoId: doppelt.photoId } })
+      }
+      if (bleibt.verwaltetVonId === null && doppelt.verwaltetVonId !== null) {
+        await tx.person.update({ where: { id: bleibtId }, data: { verwaltetVonId: doppelt.verwaltetVonId } })
       }
       await tx.person.delete({ where: { id: doppeltId } })
     })

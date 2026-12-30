@@ -89,3 +89,8 @@ mark {
 hr {
   @apply border-t border-gray-200 dark:border-gray-700 my-4;
 }
+
+/* Karte ab Desktop, auf dem Smartphone steht der Inhalt ohne Rahmen */
+.karte-breit {
+  @apply lg:rounded-xl lg:border lg:border-gray-200 lg:p-5 dark:lg:border-gray-700;
+}

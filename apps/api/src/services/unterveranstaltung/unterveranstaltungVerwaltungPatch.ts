@@ -53,6 +53,10 @@ export const unterveranstaltungVerwaltungPatchProcedure = defineProtectedMutateP
           meldeschluss: options.input.data.meldeschluss,
           beschreibung: options.input.data.beschreibung,
           bedingungen: options.input.data.bedingungen,
+          anreise: options.input.data.anreise,
+          rueckreise: options.input.data.rueckreise,
+          kontaktName: options.input.data.kontaktName,
+          packliste: options.input.data.packliste,
           documents: documents,
         },
       })
