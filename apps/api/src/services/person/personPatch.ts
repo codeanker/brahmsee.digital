@@ -3,7 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
-import { accessiblePersonWhere } from '../../util/accessScope.js'
+import { accessiblePersonWhere, requireOwnNewFiles } from '../../util/accessScope.js'
 
 import { getPersonCreateData, personSchemaOptional } from './schema/person.schema.js'
 import { TRPCError } from '@trpc/server'
@@ -19,10 +19,14 @@ export const personVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   async handler({ ctx, input }) {
     const accessible = await prisma.person.findFirst({
       where: { AND: [{ id: input.id }, accessiblePersonWhere(ctx)] },
-      select: { id: true },
+      select: { id: true, photoId: true },
     })
     if (accessible === null) {
       throw new TRPCError({ code: 'NOT_FOUND' })
+    }
+
+    if (input.data.photoId && input.data.photoId !== accessible.photoId) {
+      await requireOwnNewFiles(ctx.accountId, [input.data.photoId])
     }
 
     // Wer nur z.B. das Foto ändert, schickt keine Kontakte mit. Dann bleiben die vorhandenen stehen.

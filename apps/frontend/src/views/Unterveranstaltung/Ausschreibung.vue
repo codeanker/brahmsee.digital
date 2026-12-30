@@ -9,9 +9,9 @@ import {
   SquaresPlusIcon,
   UsersIcon,
 } from '@heroicons/vue/24/outline'
-import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
 import { computed, watch } from 'vue'
 
+import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
@@ -61,21 +61,21 @@ const tabs = computed(() => [
     : []),
 ])
 
-const exporte = [
-  { name: 'Teilnehmendenliste', path: 'sheet/teilnehmendenliste' },
-  { name: 'Unterschriftenliste', path: 'sheet/unterschriftenliste' },
-  { name: 'Verpflegung', path: 'sheet/verpflegung' },
-  { name: 'Fotos', path: 'archive/photos', mode: 'group' },
-]
-
-function exportUrl({ path, mode }: (typeof exporte)[number]) {
+function exportUrl(path: string, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({
     jwt: localStorage.getItem('jwt') ?? '',
     unterveranstaltungId: id.value,
-    ...(mode ? { mode } : {}),
+    ...extra,
   })
   return `/api/export/${path}?${params}`
 }
+
+const exporte = computed(() => [
+  { name: 'Teilnehmendenliste', href: exportUrl('sheet/teilnehmendenliste') },
+  { name: 'Unterschriftenliste', href: exportUrl('sheet/unterschriftenliste') },
+  { name: 'Verpflegung', href: exportUrl('sheet/verpflegung') },
+  { name: 'Fotos', href: exportUrl('archive/photos', { mode: 'group' }) },
+])
 </script>
 
 <template>
@@ -100,39 +100,15 @@ function exportUrl({ path, mode }: (typeof exporte)[number]) {
           :text="ausschreibung.type === 'CREW' ? 'Crew' : 'Gliederung'"
         />
       </template>
-      <DropdownMenuRoot>
-        <DropdownMenuTrigger as-child>
-          <Button
-            color="secondary"
-            class="flex items-center"
-          >
-            <ArrowDownTrayIcon class="size-5" />
-            <span>Exportieren</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuContent
-            align="end"
-            :side-offset="6"
-            class="z-50 min-w-56 rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
-          >
-            <DropdownMenuItem
-              v-for="datei in exporte"
-              :key="datei.name"
-              as-child
-            >
-              <a
-                :href="exportUrl(datei)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block rounded-md px-3 py-2 outline-none data-[highlighted]:bg-primary-50 dark:data-[highlighted]:bg-gray-800"
-              >
-                {{ datei.name }}
-              </a>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenuPortal>
-      </DropdownMenuRoot>
+      <ActionMenu :items="exporte">
+        <Button
+          color="secondary"
+          class="flex items-center"
+        >
+          <ArrowDownTrayIcon class="size-5" />
+          <span>Exportieren</span>
+        </Button>
+      </ActionMenu>
       <Button
         class="flex items-center"
         :to="{ name: 'UnterveranstaltungEdit' }"

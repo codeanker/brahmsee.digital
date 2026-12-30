@@ -31,6 +31,7 @@ export async function uploadFileLocal(entity: Entity, multipart: File) {
     data: {
       mimetype: multipart.type ?? 'application/octet-stream',
       filename: multipart.name,
+      size: multipart.size,
       uploaded: true,
       uploadedAt: new Date(),
       provider: 'LOCAL',

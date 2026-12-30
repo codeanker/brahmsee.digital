@@ -378,6 +378,70 @@ describe('Ausschreibung öffnen', () => {
   })
 })
 
+describe('Dateien verknüpfen', () => {
+  const upload = (uploadedById: string | null) =>
+    prisma.file.create({
+      data: { provider: 'LOCAL', key: crypto.randomUUID(), mimetype: 'application/pdf', size: 2048, uploadedById },
+    })
+  const ablehnung = { code: 'BAD_REQUEST' }
+
+  it('Dokumente und Bilder nur aus eigenen, noch nicht verwendeten Dateien', async () => {
+    const { eigene, fremde } = world
+    const { id } = eigene.ausschreibung
+    const mitDatei = (fileId: string) => ({ id, data: { addDocuments: [{ name: 'Packliste', fileId }] } })
+    const mitBild = (fileId: string) => ({ id, landingSettings: { addHeroImages: [{ name: 'Bild', fileId }] } })
+
+    const fremdeDatei = await upload(fremde.leitung.id)
+    const person = await prisma.person.findUniqueOrThrow({ where: { id: fremde.anmeldung.personId } })
+    const foto = await upload(eigene.leitung.id)
+    await prisma.person.update({ where: { id: person.id }, data: { photoId: foto.id } })
+
+    for (const fileId of [fremdeDatei.id, foto.id]) {
+      await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
+      await expect(leitung.unterveranstaltung.gliederungPatch(mitBild(fileId))).rejects.toMatchObject(ablehnung)
+      await expect(admin.unterveranstaltung.verwaltungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
+    }
+
+    const eigeneDatei = await upload(eigene.leitung.id)
+    await leitung.unterveranstaltung.gliederungPatch(mitDatei(eigeneDatei.id))
+    await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(eigeneDatei.id))).rejects.toMatchObject(ablehnung)
+
+    expect(await leitung.unterveranstaltung.documents({ id })).toEqual([
+      {
+        id: expect.any(String) as string,
+        name: 'Packliste',
+        fileId: eigeneDatei.id,
+        mimetype: 'application/pdf',
+        size: 2048,
+        uploadedBy: 'Test GLIEDERUNG_ADMIN',
+      },
+    ])
+    await expect(fremdeLeitung.unterveranstaltung.documents({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(teilnehmer.unterveranstaltung.documents({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+
+  it('Personenfotos nur aus eigenen, noch nicht verwendeten Dateien', async () => {
+    const { eigene, fremde } = world
+    const id = eigene.anmeldung.personId
+    const fremdesFoto = await upload(fremde.leitung.id)
+    const eigenesFoto = await upload(eigene.leitung.id)
+
+    await expect(leitung.person.patch({ id, data: { photoId: fremdesFoto.id } })).rejects.toMatchObject(ablehnung)
+    await expect(
+      ohneLogin.anmeldung.anmeldungFotoUpload({
+        unterveranstaltungId: eigene.ausschreibung.id,
+        anmeldungId: eigene.anmeldung.id,
+        accessToken: eigene.anmeldung.accessToken!,
+        fileId: fremdesFoto.id,
+      })
+    ).rejects.toMatchObject(ablehnung)
+
+    await leitung.person.patch({ id, data: { photoId: eigenesFoto.id } })
+    await leitung.person.patch({ id, data: { photoId: eigenesFoto.id } })
+    expect((await prisma.person.findUniqueOrThrow({ where: { id } })).photoId).toBe(eigenesFoto.id)
+  })
+})
+
 describe('Zusatzfelder', () => {
   const data = {
     name: 'Neu',

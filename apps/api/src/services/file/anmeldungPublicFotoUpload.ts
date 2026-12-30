@@ -11,7 +11,7 @@ export const anmeldungPublicFotoUploadProcedure = definePublicMutateProcedure({
     anmeldungId: z.string().uuid(),
     accessToken: z.string().uuid(),
   }),
-  handler: async ({ input: { unterveranstaltungId, anmeldungId, accessToken, mimetype } }) => {
+  handler: async ({ input: { unterveranstaltungId, anmeldungId, accessToken, mimetype, size } }) => {
     const anmeldung = await prisma.anmeldung.findFirst({
       where: {
         unterveranstaltungId,
@@ -26,6 +26,6 @@ export const anmeldungPublicFotoUploadProcedure = definePublicMutateProcedure({
       })
     }
 
-    return await handleFileUpload({ mimetype })
+    return await handleFileUpload({ mimetype, size }, null)
   },
 })

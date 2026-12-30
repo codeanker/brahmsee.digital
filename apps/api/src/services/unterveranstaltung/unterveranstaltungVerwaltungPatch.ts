@@ -3,6 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { requireOwnNewFiles } from '../../util/accessScope.js'
 import { crudFiles } from './schema/crudFiles.js'
 import { crudMiscellaneousItems } from './schema/crudMiscellaneousItems.js'
 import { unterveranstaltungLandingSchema, unterveranstaltungUpdateSchema } from './schema/unterveranstaltung.schema.js'
@@ -16,6 +17,11 @@ export const unterveranstaltungVerwaltungPatchProcedure = defineProtectedMutateP
     landingSettings: unterveranstaltungLandingSchema.partial().optional(),
   }),
   async handler(options) {
+    await requireOwnNewFiles(options.ctx.accountId, [
+      ...(options.input.data?.addDocuments ?? []).map(({ fileId }) => fileId),
+      ...(options.input.landingSettings?.addHeroImages ?? []).map(({ fileId }) => fileId),
+    ])
+
     // Documents create, update, delete
     const documents = crudFiles(
       options.input.data?.addDocuments,

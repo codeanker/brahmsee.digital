@@ -11,9 +11,12 @@ import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 
 export const fileCreateSchema = z.strictObject({
   mimetype: z.string(),
+  /** Größe in Byte */
+  size: z.number().int().nonnegative().optional(),
 })
 
-export async function handleFileUpload(input: z.infer<typeof fileCreateSchema>) {
+/** `accountId` ist null, wenn jemand ohne Login hochlädt. */
+export async function handleFileUpload(input: z.infer<typeof fileCreateSchema>, accountId: string | null) {
   const provider = config.fileDefaultProvider
   let key: string = randomUUID()
   if (provider === 'AZURE') {
@@ -25,6 +28,8 @@ export async function handleFileUpload(input: z.infer<typeof fileCreateSchema>) 
       provider: provider,
       key: key,
       mimetype: input.mimetype,
+      size: input.size,
+      uploadedById: accountId,
     },
     select: {
       id: true,
@@ -56,5 +61,5 @@ export const fileCreateProcedure = defineProtectedMutateProcedure({
   key: 'fileCreate',
   roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
   inputSchema: fileCreateSchema,
-  handler: ({ input }) => handleFileUpload(input),
+  handler: ({ ctx, input }) => handleFileUpload(input, ctx.accountId),
 })

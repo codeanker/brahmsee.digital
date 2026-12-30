@@ -26,4 +26,5 @@ model Account {
   activities          Activity[]
   Anmeldung           Anmeldung[]
   AnmeldungLink       AnmeldungLink[]
+  uploadedFiles       File[]
 }

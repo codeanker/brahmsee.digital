@@ -1,6 +1,7 @@
 // Prettier ignored is because this file is generated
 import { mergeRouters } from '../../trpc.js'
 
+import { unterveranstaltungDocumentsProcedure } from './unterveranstaltungDocuments.js'
 import { unterveranstaltungGliederungCreateProcedure } from './unterveranstaltungGliederungCreate.js'
 import { unterveranstaltungGliederungGetProcedure } from './unterveranstaltungGliederungGet.js'
 import { unterveranstaltungGliederungPatchProcedure } from './unterveranstaltungGliederungPatch.js'
@@ -22,6 +23,7 @@ export const unterveranstaltungRouter = mergeRouters(
   unterveranstaltungVerwaltungPatchProcedure,
   unterveranstaltungVerwaltungGetProcedure,
   unterveranstaltungListProcedure,
-  unterveranstaltungSummaryProcedure
+  unterveranstaltungSummaryProcedure,
+  unterveranstaltungDocumentsProcedure
   // Add Routes here - do not delete this line
 )
