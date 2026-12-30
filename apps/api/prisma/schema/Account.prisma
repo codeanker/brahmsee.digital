@@ -29,6 +29,7 @@ model Account {
   uploadedFiles       File[]
   tableFilters        TableFilter[]
   notizen             AnmeldungNotiz[]
+  abgehakt            Anwesenheit[]
 }
 
 /// Gespeicherte Filter einer Tabelle. Jeder Account sieht nur die eigenen.

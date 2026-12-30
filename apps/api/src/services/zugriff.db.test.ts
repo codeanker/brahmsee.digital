@@ -505,6 +505,81 @@ describe('Listen und Exporte', () => {
   })
 })
 
+describe('Anwesenheit', () => {
+  const stand = async (caller: Caller) => {
+    const personen = await caller.anwesenheit.list({ veranstaltungId: world.veranstaltung.id })
+    return personen.map(({ id, daSeit }) => ({ id, da: daSeit !== null }))
+  }
+
+  beforeEach(async () => {
+    const ids = [world.eigene.anmeldung.id, world.fremde.anmeldung.id]
+    await prisma.anmeldung.updateMany({ where: { id: { in: ids } }, data: { status: 'BESTAETIGT' } })
+  })
+
+  it('zeigt nur verwaltete und bestätigte Personen', async () => {
+    const { eigene, fremde, veranstaltung } = world
+    const offen = await createAnmeldung(eigene.ausschreibung.id, eigene.gliederungId)
+
+    expect(ids(await stand(admin))).toEqual(ids([eigene.anmeldung, fremde.anmeldung]))
+    expect(await stand(leitung)).toEqual([{ id: eigene.anmeldung.id, da: false }])
+    expect(await stand(unbestaetigt)).toEqual([])
+    await expect(stand(teilnehmer)).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await expect(ohneLogin.anwesenheit.list({ veranstaltungId: veranstaltung.id })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
+    await expect(admin.anwesenheit.abhaken({ anmeldungIds: [offen.id], da: true })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+  })
+
+  it('abhaken und ankündigen nur in der eigenen Gliederung', async () => {
+    const [eigene, fremde] = [world.eigene.anmeldung.id, world.fremde.anmeldung.id]
+
+    // Eine fremde Person in der Liste verhindert den ganzen Vorgang
+    await expect(leitung.anwesenheit.abhaken({ anmeldungIds: [eigene, fremde], da: true })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(leitung.anwesenheit.erwartet({ anmeldungId: fremde, kommtGegen: '18:00' })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(teilnehmer.anwesenheit.abhaken({ anmeldungIds: [eigene], da: true })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
+    await expect(teilnehmer.anwesenheit.erwartet({ anmeldungId: eigene, kommtGegen: null })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
+    expect(await prisma.anwesenheit.count({ where: { anmeldungId: { in: [eigene, fremde] } } })).toBe(0)
+
+    await leitung.anwesenheit.erwartet({ anmeldungId: eigene, kommtGegen: '18:00' })
+    await leitung.anwesenheit.abhaken({ anmeldungIds: [eigene], da: true })
+    expect(await stand(leitung)).toEqual([{ id: eigene, da: true }])
+  })
+
+  it('ein zweites Abhaken behält Uhrzeit und Person', async () => {
+    const anmeldungId = world.eigene.anmeldung.id
+    const lesen = () => prisma.anwesenheit.findUniqueOrThrow({ where: { anmeldungId } })
+
+    await leitung.anwesenheit.abhaken({ anmeldungIds: [anmeldungId], da: true })
+    const zuerst = await lesen()
+    await admin.anwesenheit.abhaken({ anmeldungIds: [anmeldungId], da: true })
+    expect(await lesen()).toEqual(zuerst)
+    expect(zuerst.abgehaktVonId).toBe(world.eigene.leitung.id)
+
+    await admin.anwesenheit.abhaken({ anmeldungIds: [anmeldungId], da: false })
+    expect(await lesen()).toMatchObject({ daSeit: null, abgehaktVonId: null })
+    expect(await prisma.activity.count({ where: { subjectId: anmeldungId, type: 'UPDATE' } })).toBe(2)
+  })
+
+  it('nimmt nur echte Uhrzeiten an', async () => {
+    const anmeldungId = world.eigene.anmeldung.id
+    for (const kommtGegen of ['24:00', '18', 'abends']) {
+      await expect(leitung.anwesenheit.erwartet({ anmeldungId, kommtGegen })).rejects.toMatchObject({
+        code: 'BAD_REQUEST',
+      })
+    }
+  })
+})
+
 describe('FAQ', () => {
   const faq = { question: 'Neu?', answer: 'Ja', category: 'Sonstiges' }
 

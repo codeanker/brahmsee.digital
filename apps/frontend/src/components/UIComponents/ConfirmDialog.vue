@@ -13,12 +13,16 @@ import {
 
 import Button from './Button.vue'
 
-defineProps<{
-  title: string
-  description: string
-  /** Beschriftung des Knopfs, der die Aktion ausführt */
-  action: string
-}>()
+withDefaults(
+  defineProps<{
+    title: string
+    description: string
+    /** Beschriftung des Knopfs, der die Aktion ausführt */
+    action: string
+    color?: 'danger' | 'primary'
+  }>(),
+  { color: 'danger' }
+)
 
 const emit = defineEmits<{ confirm: [] }>()
 
@@ -46,7 +50,7 @@ const open = defineModel<boolean>('open', { default: false })
           </AlertDialogCancel>
           <AlertDialogAction as-child>
             <Button
-              color="danger"
+              :color="color"
               @click="emit('confirm')"
               >{{ action }}</Button
             >

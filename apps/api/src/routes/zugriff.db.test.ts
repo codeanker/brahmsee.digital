@@ -32,6 +32,7 @@ describe('Exporte', () => {
     '/sheet/teilnehmendenliste',
     '/sheet/unterschriftenliste',
     '/sheet/verpflegung',
+    '/sheet/fehlende',
     '/archive/photos',
     '/csv/rechnungsimport',
   ]
@@ -45,7 +46,7 @@ describe('Exporte', () => {
     expect((await request(path, world.eigene.teilnehmer, query)).status).toBe(403)
   })
 
-  it.each(paths.slice(0, 3))('%s enthält nur die angefragten und erlaubten Ausschreibungen', async (path) => {
+  it.each(paths.slice(0, 4))('%s enthält nur die angefragten und erlaubten Ausschreibungen', async (path) => {
     const { eigene, fremde, veranstaltung, admin } = world
     const anzahl = async (account: { id: string }, query: Record<string, string>) =>
       (await rows(await request(path, account, query))).length
@@ -56,6 +57,18 @@ describe('Exporte', () => {
     expect(await anzahl(eigene.leitung, { unterveranstaltungId: eigene.ausschreibung.id })).toBe(1)
     expect(await anzahl(eigene.leitung, { unterveranstaltungId: fremde.ausschreibung.id })).toBe(0)
     expect(await anzahl(world.unbestaetigt, { veranstaltungId: veranstaltung.id })).toBe(0)
+  })
+
+  it('Fehlende enthält nur Bestätigte, die noch nicht abgehakt sind', async () => {
+    const { admin, eigene, fremde, veranstaltung } = world
+    await prisma.anwesenheit.create({ data: { anmeldungId: eigene.anmeldung.id, daSeit: new Date() } })
+    await prisma.anwesenheit.create({ data: { anmeldungId: fremde.anmeldung.id, kommtGegen: '18:00' } })
+    const zeilen = await rows(await request('/sheet/fehlende', admin, { veranstaltungId: veranstaltung.id }))
+    await prisma.anwesenheit.deleteMany({
+      where: { anmeldungId: { in: [eigene.anmeldung.id, fremde.anmeldung.id] } },
+    })
+    expect(zeilen).toHaveLength(1)
+    expect(zeilen[0]).toMatchObject({ Gliederung: 'Beispielhausen', 'Kommt gegen': '18:00' })
   })
 
   it('Rechnungsimport enthält nur erlaubte Anmeldungen', async () => {

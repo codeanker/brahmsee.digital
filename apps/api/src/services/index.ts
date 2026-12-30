@@ -6,6 +6,7 @@ import { activityRouter } from './activity/activity.routes.js'
 import { addressRouter } from './address/address.router.js'
 import { anmeldungRouter } from './anmeldung/anmeldung.router.js'
 import { anmeldungLinkRouter } from './anmeldungLink/anmeldungLink.router.js'
+import { anwesenheitRouter } from './anwesenheit/anwesenheit.router.js'
 import { authenticationRouter } from './authentication/authentication.router.js'
 import { customFieldsRouter } from './customFields/customFields.router.js'
 import { faqsRouter } from './faqs/faqs.router.js'
@@ -41,5 +42,6 @@ export const serviceRouter = router({
   anmeldungLink: anmeldungLinkRouter,
   access: accessRouter,
   tableFilter: tableFilterRouter,
+  anwesenheit: anwesenheitRouter,
   // Add Routers here - do not delete this line
 })

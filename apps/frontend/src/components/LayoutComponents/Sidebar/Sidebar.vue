@@ -62,6 +62,7 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       activeFor: ['Auschreibungen'],
     },
     { name: 'Programm', route: { name: 'Verwaltung Veranstaltung Programm', params } },
+    { name: 'Anwesenheit', route: { name: 'Verwaltung Veranstaltung Anwesenheit', params } },
     { name: 'Listen & Exporte', route: { name: 'Verwaltung Veranstaltung Exporte', params } },
     { name: 'Einstellungen', route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
   ]

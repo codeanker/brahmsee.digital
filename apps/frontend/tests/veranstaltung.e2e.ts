@@ -160,6 +160,38 @@ test.describe('Veranstaltung als Admin', () => {
     await expect(zuletzt.getByRole('listitem').first()).toContainText('Teilnehmendenliste')
   })
 
+  test('Anwesenheit abhaken, zurücknehmen und spätere Ankunft eintragen', async ({ page }) => {
+    await openVeranstaltung(page)
+    await bereich(page, 'Anwesenheit').click()
+
+    // Offene Anmeldungen stehen nicht auf der Liste
+    const haken = page.getByRole('checkbox', { name: 'Momo Testkind ist da' })
+    await expect(haken).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByText('Ylvi Testkind')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Ankunft von Momo Testkind ändern' }).click()
+    await page.getByRole('dialog').getByLabel('Kommt gegen').fill('18:00')
+    await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click()
+    await expect(page.getByRole('row', { name: /Momo Testkind/ })).toContainText('Kommt gegen 18 Uhr')
+
+    const download = page.waitForEvent('download')
+    await page.getByRole('link', { name: 'Fehlende exportieren' }).click()
+    expect((await download).suggestedFilename()).toMatch(/-Fehlende\.xlsx$/)
+
+    await page.getByRole('button', { name: 'Alle abhaken' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Abhaken' }).click()
+    await expect(page.getByText('1 von 1 da', { exact: true })).toBeVisible()
+
+    // Der Stand liegt auf dem Server und übersteht das Neuladen
+    await page.reload()
+    await expect(haken).toHaveAttribute('aria-checked', 'true')
+    const gespeichert = page.waitForResponse((r) => r.url().includes('anwesenheit.abhaken') && r.ok())
+    await haken.click()
+    await gespeichert
+    await page.reload()
+    await expect(haken).toHaveAttribute('aria-checked', 'false')
+  })
+
   test('Einstellungen zeigen Bedingungen ohne ausführbares HTML', async ({ page }) => {
     await openVeranstaltung(page)
     await bereich(page, 'Einstellungen').click()

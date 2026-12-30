@@ -102,6 +102,14 @@ const veranstaltungRoutes: Route[] = [
         },
       },
       {
+        name: 'Verwaltung Veranstaltung Anwesenheit',
+        path: ':veranstaltungId/anwesenheit',
+        component: () => import('../Anwesenheit/VeranstaltungAnwesenheit.vue'),
+        meta: {
+          breadcrumbs: [detailCrumb],
+        },
+      },
+      {
         name: 'Verwaltung Veranstaltung Exporte',
         path: ':veranstaltungId/exporte',
         component: () => import('./VeranstaltungExporte.vue'),

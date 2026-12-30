@@ -30,6 +30,20 @@ model Anmeldung {
   link AnmeldungLink?
 
   notizen AnmeldungNotiz[]
+
+  anwesenheit Anwesenheit?
+}
+
+/// Stand vor Ort. Ohne Eintrag fehlt die Person noch.
+model Anwesenheit {
+  anmeldungId   String    @id
+  anmeldung     Anmeldung @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
+  /// Zeitpunkt des Abhakens, leer solange die Person fehlt
+  daSeit        DateTime?
+  /// Angekündigte Uhrzeit wie "18:00", falls die Person später kommt
+  kommtGegen    String?
+  abgehaktVonId String?
+  abgehaktVon   Account?  @relation(fields: [abgehaktVonId], references: [id], onDelete: SetNull)
 }
 
 /// Interne Notiz der Verwaltung. Teilnehmende sehen sie nicht.
