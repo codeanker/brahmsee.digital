@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { rechneKassenbuch } from '@codeanker/api'
 import { dayjs, formatCent, formatDate } from '@codeanker/helpers'
-import { CalculatorIcon, PlusIcon, PrinterIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, PrinterIcon, ScaleIcon } from '@heroicons/vue/24/outline'
 import { computed, ref } from 'vue'
 
 import Badge from '@/components/UIComponents/Badge.vue'
@@ -83,7 +83,7 @@ function zaehlen(datum = heute) {
           class="flex items-center"
           @click="zaehlen()"
         >
-          <CalculatorIcon class="size-5" />
+          <ScaleIcon class="size-5" />
           <span>Kasse zählen</span>
         </Button>
       </template>
@@ -140,7 +140,7 @@ function zaehlen(datum = heute) {
               </span>
               <Badge
                 v-if="zaehlung"
-                :color="differenz === 0 ? 'secondary' : 'warning'"
+                :color="differenz === 0 ? 'secondary' : 'danger'"
                 :text="differenz === 0 ? 'Stimmt' : `${formatCent(differenz, { vorzeichen: true })} Differenz`"
               />
               <Button

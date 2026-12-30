@@ -155,7 +155,7 @@ const columns = [
         : h(Badge, freigabeStaende[getValue()]),
     meta: {
       mobil: 'ende',
-      filter: { type: 'multi-select', order: 4, options: Object.entries(freigabeStaende).map(([value, { text }]) => ({ value, label: text })) },
+      filter: { type: 'multi-select', order: 4, optional: true, options: Object.entries(freigabeStaende).map(([value, { text }]) => ({ value, label: text })) },
     },
   }),
   column.display({

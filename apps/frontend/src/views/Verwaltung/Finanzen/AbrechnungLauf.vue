@@ -133,12 +133,12 @@ const spalten = [
   'Positionsinkrement',
   'Positionsbezeichnung',
   'Menge',
-  'Einzelpreis (Brutto)',
+  'Einzelpreis(Brutto)',
   'Datum',
   'Fälligkeit',
   'Empfänger-Email',
 ] as const
-const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', 'Menge', 'Einzelpreis (Brutto)']
+const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', 'Menge', 'Einzelpreis(Brutto)']
 </script>
 
 <template>
@@ -184,7 +184,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         v-if="lauf && !entwurf"
         :href="csvLink"
         download
-        class="flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-[9px] font-medium leading-5 text-white hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+        class="flex items-center gap-2 rounded-lg bg-primary-700 px-4 py-[9px] font-medium leading-5 text-white hover:bg-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
         @click="exportiert"
       >
         <ArrowDownTrayIcon class="size-5" />
@@ -213,7 +213,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         >
           <span
             class="flex size-7 items-center justify-center rounded-full text-sm font-semibold"
-            :class="fertig || aktiv ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800'"
+            :class="fertig || aktiv ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-800'"
           >
             <CheckIcon
               v-if="fertig"
@@ -261,7 +261,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
             art="warnung"
           >
             <strong class="font-semibold">Ohne E-Mail-Adresse:</strong> {{ ohneEmail.slice(0, 5).join(', ')
-            }}{{ ohneEmail.length > 5 ? ` und ${ohneEmail.length - 5} weitere` : '' }}. Die Spalte „Empfänger-Email“ bleibt dort leer.
+            }}{{ ohneEmail.length > 5 ? ` und ${ohneEmail.length - 5} weitere` : '' }}, die Spalte „Empfänger-Email“ bleibt dort leer.
           </Hinweis>
           <LaufAngaben
             v-model:offen="angabenOffen"
@@ -326,7 +326,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
                 class="text-sm"
                 :class="{ '!text-right': zahlen.includes(spalte) }"
               >
-                {{ spalte.replace('nummer', '\u00ADnummer').replace('inkrement', '\u00ADinkrement').replace('bezeichnung', '\u00ADbezeichnung') }}
+                {{ spalte.replace('(', ' (').replace('nummer', '\u00ADnummer').replace('inkrement', '\u00ADinkrement').replace('bezeichnung', '\u00ADbezeichnung') }}
               </th>
             </tr>
           </thead>
@@ -366,6 +366,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         v-if="bestaetigt"
         :title="`${titel} festschreiben?`"
         description="Danach lässt sich an diesem Lauf nichts mehr ändern. Spätere Nachmeldungen, Abmeldungen und Korrekturen kommen in den nächsten Lauf."
+        schmal
         @close="bestaetigt = false"
       >
         <DatenListe

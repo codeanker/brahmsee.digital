@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dayjs, formatCent } from '@codeanker/helpers'
-import { EyeIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { CheckIcon, PaperAirplaneIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
@@ -90,6 +90,7 @@ const { data: vorschau, mutate: zeigeVorschau, reset: schliesseVorschau, isPendi
     :title="`Formular für ${name}`"
     :description="['Crew', person.aufgabe].filter(Boolean).join(', ')"
     :action="sendet ? 'Per E-Mail senden' : 'Speichern'"
+    :icon="sendet ? PaperAirplaneIcon : CheckIcon"
     :saving="isPending"
     @submit="speichern(sendet)"
     @close="emit('close')"
@@ -220,19 +221,16 @@ const { data: vorschau, mutate: zeigeVorschau, reset: schliesseVorschau, isPendi
       <div class="mr-auto flex gap-2">
         <Button
           color="outline"
-          class="flex items-center"
           :disabled="laedtVorschau"
           @click="zeigeVorschau()"
+          >Vorschau</Button
         >
-          <EyeIcon class="size-5" />
-          <span>Vorschau</span>
-        </Button>
         <Button
           v-if="sendet && freigabe"
           color="outline"
           :disabled="isPending"
           @click="speichern(false)"
-          >Nur speichern</Button
+          >Speichern</Button
         >
       </div>
     </template>

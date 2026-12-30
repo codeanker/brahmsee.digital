@@ -25,7 +25,7 @@ watch(
       v-if="datei.url && !datei.pdf && !fehlt"
       :src="datei.url"
       alt="Foto des Belegs"
-      loading="lazy"
+      :loading="klein ? 'lazy' : 'eager'"
       class="shadow-md transition-transform"
       :class="gross ? 'max-w-none' : 'max-h-full max-w-full object-contain'"
       :style="{ transform: `rotate(${drehung}deg)` }"

@@ -11,11 +11,14 @@ const { karte, von, nach } = defineProps<{
 const punkte = computed(() => karte.linie.map((punkt) => punkt.join(',')).join(' '))
 const enden = computed(() =>
   [
-    { name: von, punkt: karte.linie[0], start: true },
-    { name: nach, punkt: karte.linie.at(-1), start: false },
-  ].flatMap(({ name, punkt, start }) => {
+    { name: von, punkt: karte.linie[0], anderer: karte.linie.at(-1), start: true },
+    { name: nach, punkt: karte.linie.at(-1), anderer: karte.linie[0], start: false },
+  ].flatMap(({ name, punkt, anderer, start }) => {
     const [x, y] = punkt ?? []
-    return x === undefined || y === undefined ? [] : [{ name, x, y, start }]
+    if (x === undefined || y === undefined) return []
+    // Der Name steht auf der Seite, von der die Linie wegführt
+    const oben = y < 40 ? false : y > karte.hoehe - 40 || y <= (anderer?.[1] ?? y)
+    return [{ name, x, y, start, textY: oben ? y - 18 : y + 30 }]
   })
 )
 </script>
@@ -51,7 +54,7 @@ const enden = computed(() =>
         stroke-linecap="round"
       />
       <g
-        v-for="{ name, x, y, start } in enden"
+        v-for="{ name, x, y, start, textY } in enden"
         :key="String(start)"
       >
         <circle
@@ -64,7 +67,7 @@ const enden = computed(() =>
         />
         <text
           :x="Math.min(Math.max(x, 60), karte.breite - 60)"
-          :y="y > 40 ? y - 18 : y + 34"
+          :y="textY"
           text-anchor="middle"
           font-size="16"
           font-weight="600"

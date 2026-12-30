@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { rechneArtikel } from '@codeanker/api'
 import { dayjs, formatCent } from '@codeanker/helpers'
-import { CheckIcon, EllipsisVerticalIcon, PlusIcon, PrinterIcon } from '@heroicons/vue/24/outline'
+import { ClipboardDocumentListIcon, EllipsisVerticalIcon, PlusIcon, PrinterIcon, ScaleIcon } from '@heroicons/vue/24/outline'
 import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
@@ -92,7 +92,7 @@ const spalten = ['Einkauf', 'Preis', 'Gekauft', 'Rest', 'Verkauft', 'Einnahme la
         :title="offeneTage.length === 0 ? 'Kein Tag ist offen' : undefined"
         @click="blende = { art: 'tag' }"
       >
-        <CheckIcon class="size-5" />
+        <ScaleIcon class="size-5" />
         <span>Tag abschließen</span>
       </Button>
     </template>
@@ -113,12 +113,15 @@ const spalten = ['Einkauf', 'Preis', 'Gekauft', 'Rest', 'Verkauft', 'Einnahme la
             >
               <Button
                 v-if="artikel.length > 0"
-                color="outline"
+                color="secondary"
+                class="flex items-center"
                 @click="blende = { art: 'rest' }"
-                >Restbestand eintragen</Button
               >
+                <ClipboardDocumentListIcon class="size-5" />
+                <span>Restbestand eintragen</span>
+              </Button>
               <Button
-                color="outline"
+                color="secondary"
                 class="flex items-center"
                 @click="blende = { art: 'artikel' }"
               >

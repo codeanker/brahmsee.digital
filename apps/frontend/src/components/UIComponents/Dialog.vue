@@ -11,7 +11,7 @@ import {
 } from 'reka-ui'
 
 /** Breiter Dialog in der Mitte, für Tabellen, die in eine Seitenblende nicht passen. Offen, solange er eingebunden ist. */
-defineProps<{ title: string; description: string }>()
+defineProps<{ title: string; description: string; /** Für Rückfragen ohne Tabelle */ schmal?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 </script>
 
@@ -23,7 +23,8 @@ const emit = defineEmits<{ close: [] }>()
     <DialogPortal>
       <DialogOverlay class="fixed inset-0 z-50 bg-primary-950/40" />
       <DialogContent
-        class="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-24px)] max-w-[820px] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl bg-white text-primary-950 shadow-xl focus:outline-none dark:bg-dark-primary dark:text-gray-200"
+        class="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl bg-white text-primary-950 shadow-xl focus:outline-none dark:bg-dark-primary dark:text-gray-200"
+        :class="schmal ? 'max-w-[500px]' : 'max-w-[820px]'"
       >
         <div class="flex items-start justify-between gap-3 px-5 pb-4 pt-6 sm:px-7">
           <div>

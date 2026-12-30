@@ -72,7 +72,7 @@ watch(dirty, (neu) => (offen.value = neu), { immediate: true })
             {{ form.empfaenger === 'GLIEDERUNG' ? 'oder jede teilnehmende Person einzeln' : 'oder eine Rechnung je Gliederung' }}
           </p>
         </div>
-        <div class="grid grid-cols-2 gap-3.5">
+        <div class="grid grid-cols-[3fr_2fr] items-end gap-3.5">
           <BasicDatepicker
             v-model="datum"
             label="Rechnungsdatum"

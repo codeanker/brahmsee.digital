@@ -26,9 +26,12 @@ const setze = (wert: number, anzahl: number) => (stueck.value = { ...stueck.valu
       <div
         v-for="wert in werte"
         :key="wert"
-        class="grid grid-cols-[52px_52px_1fr] items-center gap-2 py-1 max-sm:grid-cols-[52px_1fr]"
+        class="grid grid-cols-[58px_52px_1fr] items-center gap-2 py-1 max-sm:grid-cols-[58px_1fr]"
       >
-        <span aria-hidden="true">{{ nennwert(wert) }}</span>
+        <span
+          class="whitespace-nowrap"
+          aria-hidden="true"
+          >{{ nennwert(wert) }}</span>
         <ZahlFeld
           :model-value="stueck[wert] ?? 0"
           :label="`Anzahl ${nennwert(wert)}`"

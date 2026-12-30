@@ -110,6 +110,7 @@ const columns = [
         type: 'select',
         label: 'Ausgabe oder Einnahme',
         order: 5,
+        optional: true,
         options: [
           { value: 'AUSGABE', label: 'Ausgaben' },
           { value: 'EINNAHME', label: 'Einnahmen' },
@@ -145,7 +146,7 @@ const columns = [
     cell: ({ row: { original } }) => stand(original),
     meta: {
       mobil: 'ende',
-      filter: { type: 'multi-select', order: 4, options: Object.entries(staende).map(([value, { text }]) => ({ value, label: text })) },
+      filter: { type: 'multi-select', order: 4, optional: true, options: Object.entries(staende).map(([value, { text }]) => ({ value, label: text })) },
     },
   }),
 ]

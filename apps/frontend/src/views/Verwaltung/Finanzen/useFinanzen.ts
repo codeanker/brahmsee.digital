@@ -23,8 +23,11 @@ export const zahlwegOptionen = Object.entries(zahlwegNamen).map(([value, label])
 /** Ganze Euro in einer Tabelle, ohne Betrag steht ein Strich */
 export const ganz = (cent: number, vorzeichen = false) => (cent === 0 ? '–' : formatCent(cent, { ganz: true, vorzeichen }))
 export const genau = (cent: number) => (cent === 0 ? '–' : formatCent(cent))
-export const farbe = (cent: number) =>
-  cent < 0 ? 'text-red-700 dark:text-red-400' : cent > 0 ? 'text-primary-700 dark:text-primary-400' : 'text-slate-600 dark:text-gray-400'
+/** Unter einem halben Euro steht in der Tabelle „0 €“, das ist weder gut noch schlecht */
+export const farbe = (cent: number) => {
+  if (Math.abs(cent) < 50) return 'text-slate-600 dark:text-gray-400'
+  return cent < 0 ? 'text-red-700 dark:text-red-400' : 'text-primary-700 dark:text-primary-400'
+}
 
 const listen = {
   get: (veranstaltungId: string) => apiClient.finanzen.get.query({ veranstaltungId }),

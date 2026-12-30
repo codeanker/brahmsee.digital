@@ -71,7 +71,7 @@ const columns = [
       original.eingereichtAm &&
         h(
           'span',
-          { class: 'block text-sm font-normal text-slate-600 dark:text-gray-400' },
+          { class: 'block whitespace-nowrap text-sm font-normal text-slate-600 dark:text-gray-400' },
           `eingereicht am ${formatDate(original.eingereichtAm)}`
         ),
     ],

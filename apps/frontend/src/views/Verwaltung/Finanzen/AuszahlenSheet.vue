@@ -89,6 +89,7 @@ const { mutate: auszahlen, isPending } = useSpeichern(
     title="Auszahlen"
     description="Freigegebene Reisekosten und Auslagen"
     action="SEPA-Datei herunterladen"
+    :icon="ArrowDownTrayIcon"
     :saving="isPending || laedtSepa"
     :disabled="gewaehlt.length === 0 || !auszahlung?.konto || aendertKonto"
     @submit="auszahlen()"
@@ -173,9 +174,10 @@ const { mutate: auszahlen, isPending } = useSpeichern(
           Ändern
         </button>
       </div>
-      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-[170px_1fr]">
+      <div class="flex flex-col gap-3.5">
         <BasicDatepicker
           v-model="ausfuehrenAm"
+          class="w-[180px]"
           label="Ausführen am"
           text-input
           required

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ValidateForm } from '@codeanker/validation'
 import { ArrowRightIcon, CheckIcon } from '@heroicons/vue/24/outline'
+import type { FunctionalComponent } from 'vue'
 
 import Button from './Button.vue'
 import Sheet from './Sheet.vue'
@@ -15,8 +16,10 @@ withDefaults(
     action?: string
     /** Der Knopf führt zu einer weiteren Seite, der Pfeil steht dann hinter dem Text */
     weiter?: boolean
+    /** Steht vor dem Text des Knopfs, sonst ein Haken */
+    icon?: FunctionalComponent
   }>(),
-  { action: 'Speichern' }
+  { action: 'Speichern', icon: CheckIcon }
 )
 
 const emit = defineEmits<{ submit: []; close: [] }>()
@@ -48,7 +51,8 @@ const emit = defineEmits<{ submit: []; close: [] }>()
           class="flex items-center"
           :disabled="saving || disabled"
         >
-          <CheckIcon
+          <component
+            :is="icon"
             v-if="!weiter"
             class="size-5"
           />
