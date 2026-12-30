@@ -60,10 +60,12 @@ export const requestGliederungAdminDecideProcedure = defineProtectedMutateProced
             id: requestId,
           },
         })
+        // Wer noch eine andere Gliederung verwaltet, behält die Rolle
         await tx.account.updateMany({
           where: {
             id: request.accountId,
             role: { not: 'ADMIN' },
+            GliederungToAccount: { none: { confirmedByGliederung: true } },
           },
           data: {
             role: 'USER',

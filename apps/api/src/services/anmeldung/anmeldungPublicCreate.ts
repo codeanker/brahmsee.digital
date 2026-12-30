@@ -37,6 +37,7 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       },
       select: {
         id: true,
+        meldebeginn: true,
         meldeschluss: true,
         maxTeilnehmende: true,
         veranstaltung: {
@@ -103,6 +104,12 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
 
     // skip validations if a valid bypass link is being used
     if (anmeldeLink === null) {
+      if (dayjs().isBefore(unterveranstaltung.meldebeginn)) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Die Anmeldung hat noch nicht begonnen',
+        })
+      }
       if (dayjs().isAfter(unterveranstaltung.meldeschluss)) {
         throw new TRPCError({
           code: 'FORBIDDEN',

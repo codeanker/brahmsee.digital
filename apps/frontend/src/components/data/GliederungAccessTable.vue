@@ -16,12 +16,6 @@ import { RouterLink } from 'vue-router'
 
 type AccessRequest = RouterOutput['access']['listAllGliederungAdminRequests']['data'][number]
 
-type Mode = { mode: 'account'; accountId: string } | { mode: 'gliederung'; gliederungId: string }
-
-const { mode } = defineProps<{
-  mode?: Mode
-}>()
-
 const queryClient = useQueryClient()
 
 const decide = useMutation({
@@ -42,9 +36,6 @@ const columns = [
     header: 'Gliederung',
     enableColumnFilter: true,
     enableSorting: true,
-    meta: {
-      hidden: mode?.mode === 'gliederung',
-    },
   }),
   column.accessor('account', {
     id: 'account',
@@ -67,9 +58,6 @@ const columns = [
           h(ArrowTopRightOnSquareIcon, { class: 'h-4 w-4 text-primary-600' }),
         ]
       )
-    },
-    meta: {
-      hidden: mode?.mode === 'account',
     },
   }),
   column.accessor('createdAt', {
@@ -163,7 +151,7 @@ const nochOffen = ref(false)
 
 const query: Query<AccessRequest> = (pagination, filter, orderBy) =>
   useQuery({
-    queryKey: ['listAllGliederungAdminRequests', pagination, filter, orderBy, nochOffen, `mode=${mode?.mode}`],
+    queryKey: ['listAllGliederungAdminRequests', pagination, filter, orderBy, nochOffen],
     queryFn: () =>
       apiClient.access.listAllGliederungAdminRequests.query({
         pagination: {
@@ -171,8 +159,6 @@ const query: Query<AccessRequest> = (pagination, filter, orderBy) =>
           pageSize: pagination.value.pageSize,
         },
         filter: {
-          accountId: mode?.mode === 'account' ? mode.accountId : undefined,
-          gliederungId: mode?.mode === 'gliederung' ? mode.gliederungId : undefined,
           confirmed: nochOffen.value ? false : undefined,
           ...filter.value.reduce((prev, curr) => {
             return {

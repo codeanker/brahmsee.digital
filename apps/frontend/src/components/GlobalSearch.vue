@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import {
   Combobox,
   ComboboxInput,
@@ -7,268 +6,234 @@ import {
   ComboboxOptions,
   Dialog,
   DialogPanel,
-  TransitionChild,
-  TransitionRoot,
+  DialogTitle,
 } from '@headlessui/vue'
-import { MagnifyingGlassIcon } from '@heroicons/vue/20/solid'
 import {
-  ArrowLongRightIcon,
   CalendarDaysIcon,
-  FingerPrintIcon,
-  FolderIcon,
-  GlobeEuropeAfricaIcon,
-  MegaphoneIcon,
-  UsersIcon,
+  ClipboardDocumentCheckIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+  UserIcon,
 } from '@heroicons/vue/24/outline'
-import { useAsyncState, useMagicKeys, whenever } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-
-import AppLink from './AppLink.vue'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { refDebounced, useEventListener } from '@vueuse/core'
+import { computed, ref, watch, type Component } from 'vue'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
 import { apiClient } from '@/api'
+import { anmeldungRoute } from '@/composables/useAnmeldung'
 import { loggedInAccount } from '@/composables/useAuthentication'
-import { debounce } from '@/helpers/debounce'
-import { formatDate } from '@codeanker/helpers'
+import { formatAge } from '@/helpers/formatAge'
+import { hervorheben } from '@/helpers/hervorheben'
+import { AnmeldungStatusMapping } from '@codeanker/api'
+import { dayjs } from '@codeanker/helpers'
+
+type Eintrag = { id: string; icon: Component; titel: string; text: string; to: RouteLocationRaw }
 
 const showSearch = ref(false)
-const query = ref('')
-const keys = useMagicKeys()
+defineExpose({ showSearch })
 
-whenever(keys.control_k, () => {
-  toggleSearch()
-})
-whenever(keys.meta_k, () => {
-  toggleSearch()
+const istAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
+const darfSuchen = computed(() => istAdmin.value || loggedInAccount.value?.role === 'GLIEDERUNG_ADMIN')
+
+useEventListener('keydown', (event: KeyboardEvent) => {
+  if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || !darfSuchen.value) return
+  event.preventDefault()
+  showSearch.value = !showSearch.value
 })
 
 const route = useRoute()
-
-watch(route, () => {
-  showSearch.value = false
-})
-
-defineExpose({ showSearch })
-
-function toggleSearch() {
-  showSearch.value = !showSearch.value
-}
-
-const quickActions = computed(() => {
-  const actions = [
-    { name: 'Neue Ausschreibung...', icon: MegaphoneIcon, url: { name: 'Verwaltung Veranstaltung erstellen' } },
-  ]
-  if (loggedInAccount.value?.role === 'ADMIN') {
-    actions.push(
-      { name: 'Neue Person...', icon: UsersIcon, url: { name: 'Verwaltung Person erstellen' } },
-      { name: 'Neuer Account...', icon: FingerPrintIcon, url: { name: 'Verwaltung Account erstellen' } },
-      { name: 'Neue Veranstaltung...', icon: CalendarDaysIcon, url: { name: 'Verwaltung Veranstaltung erstellen' } },
-      { name: 'Neuer Ort...', icon: GlobeEuropeAfricaIcon, url: { name: 'Verwaltung Ort erstellen' } }
-    )
-  }
-  return actions
-})
-
-const searchTerm = ref('')
-
-function search(searchTerm: string) {
-  debounceSearch(searchTerm)
-}
-
-const debounceSearch = debounce(async function (term: string) {
-  searchTerm.value = term
-  searchAPI()
-}, 300)
-
-const { state: searchResults, execute: searchAPI } = useAsyncState(
-  async () => {
-    return await apiClient.search.search.query({
-      term: searchTerm.value,
-    })
-  },
-  null,
-  { immediate: false }
+const router = useRouter()
+watch(
+  () => route.fullPath,
+  () => (showSearch.value = false)
 )
+
+const eingabe = ref('')
+const begriff = refDebounced(
+  computed(() => eingabe.value.trim()),
+  250
+)
+watch(showSearch, () => (eingabe.value = ''))
+
+const { data: treffer, isFetching } = useQuery({
+  queryKey: ['search', begriff],
+  queryFn: () => apiClient.search.search.query({ term: begriff.value }),
+  enabled: computed(() => showSearch.value && begriff.value !== ''),
+  placeholderData: keepPreviousData,
+})
+
+const schnellaktionen = computed<Eintrag[]>(() => {
+  const aktion = (titel: string, text: string, name: string) => ({ id: name, icon: PlusIcon, titel, text, to: { name } })
+  if (!istAdmin.value) return []
+  return [
+    aktion('Person anlegen', 'Personen', 'Verwaltung Person erstellen'),
+    aktion('Veranstaltung anlegen', 'Veranstaltungen', 'Verwaltung Veranstaltung erstellen'),
+    aktion('Account anlegen', 'Accounts', 'Verwaltung Account erstellen'),
+    aktion('Gliederung anlegen', 'Gliederungen', 'Verwaltung Gliederung Erstellen'),
+    aktion('Ort anlegen', 'Orte', 'Verwaltung Ort erstellen'),
+  ]
+})
+
+const gruppen = computed(() => {
+  const wort = begriff.value.toLowerCase()
+  const daten = wort === '' ? undefined : treffer.value
+  const personen: Eintrag[] = (daten?.personen ?? []).map((person) => ({
+    id: `person-${person.id}`,
+    icon: UserIcon,
+    titel: `${person.firstname} ${person.lastname}`,
+    text: [person.birthday && formatAge(person.birthday), person.gliederung?.name].filter(Boolean).join(', '),
+    to: { name: 'Verwaltung Persondetails', params: { personId: person.id } },
+  }))
+  const anmeldungen: Eintrag[] = (daten?.anmeldungen ?? []).map(
+    ({ id, status, createdAt, person, unterveranstaltung }) => ({
+      id: `anmeldung-${id}`,
+      icon: ClipboardDocumentCheckIcon,
+      titel: `${person.firstname} ${person.lastname}, ${unterveranstaltung.veranstaltung.name}`,
+      text:
+        status === 'OFFEN'
+          ? `Offen seit ${dayjs(createdAt).format('D. MMMM')}`
+          : `${AnmeldungStatusMapping[status].human}, angemeldet am ${dayjs(createdAt).format('D. MMMM YYYY')}`,
+      to: anmeldungRoute(
+        istAdmin.value
+          ? { type: 'veranstaltung', veranstaltungId: unterveranstaltung.veranstaltung.id }
+          : { type: 'unterveranstaltung', unterveranstaltungId: unterveranstaltung.id },
+        id
+      ),
+    })
+  )
+  const veranstaltungen: Eintrag[] = (daten?.veranstaltungen ?? []).map(({ id, name, beginn }) => ({
+    id: `veranstaltung-${id}`,
+    icon: CalendarDaysIcon,
+    titel: name,
+    text: dayjs(beginn).format('MMMM YYYY'),
+    to: { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId: id } },
+  }))
+  return [
+    { titel: 'Personen', eintraege: personen },
+    { titel: 'Anmeldungen', eintraege: anmeldungen },
+    {
+      titel: 'Direkt zu',
+      eintraege: [
+        ...veranstaltungen,
+        ...schnellaktionen.value.filter(({ titel }) => titel.toLowerCase().includes(wort)),
+      ],
+    },
+  ].filter(({ eintraege }) => eintraege.length > 0)
+})
+
+const nichtsGefunden = computed(() => begriff.value !== '' && !isFetching.value && gruppen.value.length === 0)
+
+function oeffnen(eintrag: Eintrag | null) {
+  if (!eintrag) return
+  showSearch.value = false
+  router.push(eintrag.to)
+}
 </script>
 
 <template>
-  <TransitionRoot
-    :show="showSearch"
-    as="template"
-    appear
-    @after-leave="query = ''"
+  <Dialog
+    :open="showSearch"
+    class="relative z-modal"
+    @close="showSearch = false"
   >
-    <Dialog
-      as="div"
-      class="relative z-50"
-      @close="showSearch = false"
-    >
-      <TransitionChild
-        as="template"
-        enter="ease-out duration-300"
-        enter-from="opacity-0"
-        enter-to="opacity-100"
-        leave="ease-in duration-200"
-        leave-from="opacity-100"
-        leave-to="opacity-0"
+    <div class="fixed inset-0 bg-primary-950/40" />
+    <div class="fixed inset-0 flex items-start justify-center overflow-y-auto px-5 pt-5 sm:pt-[92px]">
+      <DialogPanel
+        class="w-full max-w-[660px] overflow-hidden rounded-2xl bg-white text-primary-950 shadow-2xl dark:bg-dark-primary dark:text-gray-200 dark:ring-1 dark:ring-gray-700"
       >
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-25 transition-opacity" />
-      </TransitionChild>
-
-      <div class="fixed inset-0 z-10 w-screen overflow-y-auto p-4 sm:p-6 md:p-20">
-        <TransitionChild
-          as="template"
-          enter="ease-out duration-300"
-          enter-from="opacity-0 scale-95"
-          enter-to="opacity-100 scale-100"
-          leave="ease-in duration-200"
-          leave-from="opacity-100 scale-100"
-          leave-to="opacity-0 scale-95"
+        <DialogTitle class="sr-only">Suche</DialogTitle>
+        <Combobox
+          nullable
+          :model-value="null"
+          @update:model-value="oeffnen"
         >
-          <DialogPanel
-            class="mx-auto max-w-2xl transform divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden rounded-xl bg-white dark:bg-dark-primary shadow-2xl ring-1 ring-black ring-opacity-5 transition-all"
+          <div class="flex h-[60px] items-center gap-3 border-b border-slate-200 px-[22px] dark:border-gray-700">
+            <MagnifyingGlassIcon class="size-[22px] shrink-0 text-slate-600 dark:text-gray-400" />
+            <ComboboxInput
+              auto-focus
+              autocomplete="off"
+              aria-label="Suchen"
+              placeholder="Name oder Veranstaltung"
+              class="h-full min-w-0 grow border-0 bg-transparent p-0 text-lg placeholder:text-slate-500 focus:outline-none focus:ring-0"
+              @change="eingabe = $event.target.value"
+            />
+            <button
+              type="button"
+              class="rounded-md border border-slate-200 px-1.5 py-0.5 text-xs text-slate-600 dark:border-gray-700 dark:text-gray-400"
+              aria-label="Suche schließen"
+              @click="showSearch = false"
+            >
+              Esc
+            </button>
+          </div>
+
+          <ComboboxOptions
+            static
+            as="div"
+            class="max-h-[60vh] overflow-y-auto"
           >
-            <Combobox>
-              <div class="relative flex">
-                <MagnifyingGlassIcon
-                  class="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-gray-400 block"
-                  aria-hidden="true"
-                />
-                <ComboboxInput
-                  auto-focus
-                  class="h-12 w-full border-0 bg-transparent !pl-11 pr-4 text-gray-900 placeholder:text-gray-400 focus:ring-0 focus:border-0 sm:text-sm"
-                  placeholder="Suchen..."
-                  @change="search($event.target.value)"
-                />
-              </div>
-
-              <!-- <pre>{{ searchResults?.results }}</pre> -->
-
-              <ComboboxOptions
-                v-if="searchResults?.results.length !== 0"
-                static
-                class="max-h-80 scroll-py-2 divide-y divide-gray-100 dark:divide-gray-800 overflow-y-auto"
+            <div
+              v-for="({ titel, eintraege }, index) in gruppen"
+              :key="titel"
+              role="group"
+              :aria-label="titel"
+              class="px-2.5 py-2"
+              :class="{ 'border-t border-slate-200 dark:border-gray-700': titel === 'Direkt zu' && index > 0 }"
+            >
+              <span class="block px-3 pb-1.5 pt-1 text-sm font-semibold text-slate-600 dark:text-gray-400">
+                {{ titel }}
+              </span>
+              <ComboboxOption
+                v-for="eintrag in eintraege"
+                :key="eintrag.id"
+                v-slot="{ active }"
+                :value="eintrag"
+                as="template"
               >
-                <li
-                  v-for="(searchIndex, index) in searchResults?.results"
-                  :key="index"
-                  class="p-2"
+                <div
+                  class="flex min-h-[50px] cursor-pointer items-center gap-3 rounded-lg px-3 py-1"
+                  :class="{ 'bg-primary-100 dark:bg-primary-950': active }"
                 >
-                  <h2 class="mb-2 mt-4 px-3 text-xs font-semibold text-gray-500">
-                    <span v-if="searchIndex.indexUid === 'person'">Personen</span>
-                  </h2>
-                  <ul class="text-sm text-gray-700">
-                    <ComboboxOption
-                      v-for="(person, indexHits) in searchIndex.hits"
-                      :key="indexHits"
-                      v-slot="{ active }"
-                      :value="person"
-                      as="template"
-                    >
-                      <AppLink :to="{ name: 'Verwaltung Persondetails', params: { personId: person.id } }">
-                        <li
-                          :class="[
-                            'flex cursor-default select-none items-center rounded-md px-3 py-2',
-                            active && 'bg-primary-50 cursor-pointer group',
-                          ]"
-                        >
-                          <UsersIcon
-                            :class="['h-6 w-6 flex-none text-gray-400 dark:text-white text-gray-400']"
-                            aria-hidden="true"
-                          />
-                          <div :class="['ml-3 flex-auto truncate highlight text-gray-900']">
-                            <SanitizedHtml
-                              as="span"
-                              class="mr-1"
-                              :html="person?._formatted?.firstname"
-                            />
-                            <SanitizedHtml as="span" :html="person?._formatted?.lastname" />
-                            <br />
-                            <span class="text-xs">{{ formatDate(person?.birthday) }}</span>
-                            <span
-                              v-if="person?.birthday && person?.email"
-                              class="mx-1"
-                              >-</span
-                            >
-                            <SanitizedHtml
-                              as="span"
-                              class="text-xs"
-                              :html="person?._formatted?.email"
-                            />
-                          </div>
-                          <span
-                            v-if="active"
-                            class="ml-3 flex-none text-primary-600"
-                            >öffnen</span
-                          >
-                        </li>
-                      </AppLink>
-                    </ComboboxOption>
-                  </ul>
-                </li>
-                <li
-                  v-if="query === ''"
-                  class="p-2"
-                >
-                  <h2 class="sr-only">Quick actions</h2>
-                  <ul class="text-sm text-gray-700">
-                    <ComboboxOption
-                      v-for="action in quickActions"
-                      :key="action.name"
-                      v-slot="{ active }"
-                      :value="action"
-                      as="template"
-                    >
-                      <AppLink :to="action.url">
-                        <li
-                          :class="[
-                            'flex cursor-default select-none items-center rounded-md px-3 py-2',
-                            active && 'bg-primary-600 text-white cursor-pointer',
-                          ]"
-                        >
-                          <component
-                            :is="action.icon"
-                            :class="['h-6 w-6 flex-none', active ? 'text-white' : 'text-gray-400 ']"
-                            aria-hidden="true"
-                          />
-                          <span class="ml-3 flex-auto truncate dark:text-white">{{ action.name }}</span>
-                          <span :class="['ml-3 flex-none text-xs font-semibold', active ? 'inline' : 'hidden']">
-                            <ArrowLongRightIcon
-                              class="h-5 w-5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </li>
-                      </AppLink>
-                    </ComboboxOption>
-                  </ul>
-                </li>
-              </ComboboxOptions>
+                  <component
+                    :is="eintrag.icon"
+                    class="size-5 shrink-0 text-primary-700 dark:text-primary-400"
+                  />
+                  <span class="min-w-0 grow">
+                    <span class="block truncate font-medium">
+                      <template
+                        v-for="({ text, markiert }, stelle) in hervorheben(eintrag.titel, begriff)"
+                        :key="stelle"
+                      >
+                        <mark
+                          v-if="markiert"
+                          class="rounded-sm bg-primary-200 text-inherit dark:bg-primary-800"
+                          >{{ text }}</mark
+                        ><template v-else>{{ text }}</template>
+                      </template>
+                    </span>
+                    <span class="block truncate text-sm text-slate-600 dark:text-gray-400">{{ eintrag.text }}</span>
+                  </span>
+                  <span
+                    v-if="active"
+                    class="hidden shrink-0 text-primary-900 dark:text-primary-300 sm:block"
+                    aria-hidden="true"
+                    >Öffnen ↵</span
+                  >
+                </div>
+              </ComboboxOption>
+            </div>
+          </ComboboxOptions>
 
-              <div
-                v-if="searchResults?.results.length === 0"
-                class="px-6 py-14 text-center sm:px-14"
-              >
-                <FolderIcon
-                  class="mx-auto h-6 w-6 text-gray-400"
-                  aria-hidden="true"
-                />
-                <p class="mt-4 text-sm text-gray-900">
-                  Wir konnten leider nichts finden. <span class="highlight">Bitte versuche es noch einmal.</span>
-                </p>
-              </div>
-            </Combobox>
-          </DialogPanel>
-        </TransitionChild>
-      </div>
-    </Dialog>
-  </TransitionRoot>
+          <p
+            v-if="nichtsGefunden"
+            class="mb-0 px-6 py-10 text-center"
+            role="status"
+          >
+            Nichts gefunden zu „{{ begriff }}“.
+          </p>
+        </Combobox>
+      </DialogPanel>
+    </div>
+  </Dialog>
 </template>
-
-<style scoped lang="scss">
-:deep(.highlight) {
-  em {
-    @apply text-primary-600 not-italic border-b-2 border-primary-600;
-  }
-}
-</style>

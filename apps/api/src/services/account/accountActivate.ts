@@ -50,7 +50,7 @@ export const accountActivateProcedure = defineProtectedMutateProcedure({
       categories: ['account', 'activate'],
       template: 'account-activated',
       variables: {
-        gliederung: account.person.gliederung!.name,
+        gliederung: account.person.gliederung?.name ?? 'DLRG-Jugend',
         name: `${account.person.firstname} ${account.person.lastname}`,
         hostname: 'brahmsee.digital',
         veranstaltung: 'brahmsee.digital',

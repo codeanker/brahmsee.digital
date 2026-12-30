@@ -1,98 +1,228 @@
 <script setup lang="ts">
-import { LockOpenIcon, MegaphoneIcon, PlusIcon, UserIcon } from '@heroicons/vue/24/outline'
-import { useAsyncState } from '@vueuse/core'
+import { PencilSquareIcon, PlusIcon } from '@heroicons/vue/24/outline'
+import { useQuery } from '@tanstack/vue-query'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
-import GliederungAccessTable from '@/components/data/GliederungAccessTable.vue'
-import UnterveranstaltungenTable from '@/components/data/UnterveranstaltungenTable.vue'
 import FormGliederungAccess from '@/components/forms/access/FormGliederungAccess.vue'
-import FormGliederungGeneral from '@/components/forms/gliederung/FormGliederungGeneral.vue'
-import Tab from '@/components/UIComponents/components/Tab.vue'
-import Modal from '@/components/UIComponents/Modal.vue'
-import Tabs from '@/components/UIComponents/Tabs.vue'
+import Alert from '@/components/UIComponents/Alert.vue'
+import Badge from '@/components/UIComponents/Badge.vue'
+import BelegungsBalken from '@/components/UIComponents/BelegungsBalken.vue'
+import Button from '@/components/UIComponents/Button.vue'
+import Card from '@/components/UIComponents/Card.vue'
+import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
+import DatenListe from '@/components/UIComponents/DatenListe.vue'
+import GliederungLogo from '@/components/UIComponents/GliederungLogo.vue'
+import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
-import { useTemplateRef } from 'vue'
+import { useZugriffEntziehen } from '@/composables/useZugriffEntziehen'
+import { formatDate } from '@codeanker/helpers'
+import GliederungBearbeiten from './GliederungBearbeiten.vue'
+
+const { setTitle } = useRouteTitle()
+setTitle('Gliederung')
 
 const route = useRoute()
-const { setTitle } = useRouteTitle()
+const gliederungId = computed(() => route.params.gliederungId as string)
+const { data: gliederung, error } = useQuery({
+  queryKey: ['gliederung', 'get', gliederungId],
+  queryFn: () => apiClient.gliederung.verwaltungGet.query({ id: gliederungId.value }),
+})
 
-const { state: gliederung, execute: fetchGliederung } = useAsyncState(async () => {
-  const result = await apiClient.gliederung.verwaltungGet.query({ id: route.params.gliederungId as string })
-  setTitle('Gliederung: ' + result.name)
-  return result
-}, null)
+const anzahl = (n: number, einzahl: string, mehrzahl: string) => `${n} ${n === 1 ? einzahl : mehrzahl}`
+const untertitel = computed(() => {
+  if (!gliederung.value) return ''
+  const { verantwortliche, ausschreibungen } = gliederung.value
+  return [
+    verantwortliche.length > 0 ? `${verantwortliche.length} Verantwortliche` : 'Niemand verantwortlich',
+    anzahl(ausschreibungen.length, 'Ausschreibung', 'Ausschreibungen'),
+  ].join(', ')
+})
+const stammdaten = computed(() => [
+  { name: 'Name', wert: gliederung.value?.name ?? '' },
+  { name: 'EDV-Nummer', wert: gliederung.value?.edv ?? '' },
+  { name: 'Domain', wert: gliederung.value?.domain || 'Keine' },
+])
 
-const tabs = [
-  { name: 'Stammdaten', icon: UserIcon },
-  { name: 'Ausschreibungen', icon: MegaphoneIcon },
-  { name: 'Berechtigungen', icon: LockOpenIcon },
-]
-
-const modalAddPermission = useTemplateRef('modalAddPermission')
+const bearbeiten = ref(false)
+const hinzufuegen = ref(false)
+const { mutate: entziehen, isPending } = useZugriffEntziehen()
 </script>
 
 <template>
-  <Tabs
-    content-space="4"
-    :tabs="tabs"
+  <Alert
+    v-if="error"
+    type="danger"
+    title="Diese Gliederung gibt es nicht"
   >
-    <Tab>
-      <div class="grid grid-cols-1 lg:grid-cols-2">
-        <FormGliederungGeneral
-          v-if="gliederung !== null"
-          :gliederung="gliederung"
-          mode="update"
-          @update="() => fetchGliederung()"
-        />
-      </div>
-    </Tab>
-    <Tab>
-      <UnterveranstaltungenTable
-        v-if="gliederung?.id"
-        :mode="
-          gliederung
-            ? {
-                entity: 'gliederung',
-                gliederungId: gliederung?.id,
-              }
-            : undefined
-        "
-      />
-    </Tab>
-    <Tab>
-      <div class="my-4 flex items-center justify-between">
-        <div>
-          <p class="text-xl font-bold">Berechtigungen</p>
-          <p class="text-sm">Hier findest du eine Übersicht aller Gliederungen, auf welche dieser Account Zugriff hat.</p>
-        </div>
-        <span
-          class="text-primary-500 flex items-center cursor-pointer"
-          @click="() => modalAddPermission?.show()"
-        >
-          <PlusIcon class="h-5 w-5 mr-1" />
-          <span>Berechtigung vergeben</span>
-        </span>
-      </div>
+    Sie wurde gelöscht oder du hast keinen Zugriff darauf.
+  </Alert>
 
-      <GliederungAccessTable
-        v-if="gliederung"
-        :mode="{ mode: 'gliederung', gliederungId: gliederung.id }"
-      />
+  <template v-else-if="gliederung">
+    <PageHeader
+      :title="gliederung.name"
+      :description="untertitel"
+    >
+      <Button
+        class="flex items-center"
+        @click="bearbeiten = true"
+      >
+        <PencilSquareIcon class="size-5" />
+        <span>Bearbeiten</span>
+      </Button>
+    </PageHeader>
 
-      <Teleport to="body">
-        <Modal ref="modalAddPermission" size="xl">
-          <template #content>
-            <div class="text-xl font-bold mb-8">Berechtigung vergeben</div>
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="flex min-w-0 flex-col gap-5">
+        <Card title="Ausschreibungen">
+          <KartenTabelle
+            v-if="gliederung.ausschreibungen.length > 0"
+            :spalten="[
+              { name: 'Veranstaltung', breite: '42%' },
+              { name: 'Belegung', breite: '34%' },
+              { name: 'Meldeschluss' },
+            ]"
+          >
+            <tr
+              v-for="ausschreibung in gliederung.ausschreibungen"
+              :key="ausschreibung.id"
+            >
+              <td>
+                <RouterLink
+                  :to="{ name: 'UnterveranstaltungDetail', params: { unterveranstaltungId: ausschreibung.id } }"
+                  class="hover:underline"
+                  >{{ ausschreibung.veranstaltung.name }}</RouterLink
+                >
+                <Badge
+                  v-if="ausschreibung.type === 'CREW'"
+                  class="ml-2"
+                  color="warning"
+                  text="CREW"
+                />
+              </td>
+              <td>
+                <BelegungsBalken
+                  :belegt="ausschreibung.bestaetigt"
+                  :plaetze="ausschreibung.maxTeilnehmende"
+                />
+              </td>
+              <td>{{ formatDate(ausschreibung.meldeschluss) }}</td>
+            </tr>
+          </KartenTabelle>
+          <p
+            v-else
+            class="mb-0 text-slate-600 dark:text-gray-400"
+          >
+            Noch keine Ausschreibungen.
+          </p>
+        </Card>
 
-            <FormGliederungAccess
-              v-if="gliederung"
-              :mode="{ mode: 'gliederung', gliederungId: gliederung.id }"
-              @cancel="() => modalAddPermission?.hide()"
-            />
+        <Card title="Verantwortliche">
+          <template #aside>
+            <Button
+              color="outline"
+              class="flex items-center !py-1.5"
+              @click="hinzufuegen = true"
+            >
+              <PlusIcon class="size-5" />
+              <span>Hinzufügen</span>
+            </Button>
           </template>
-        </Modal>
-      </Teleport>
-    </Tab>
-  </Tabs>
+          <KartenTabelle
+            v-if="gliederung.verantwortliche.length > 0"
+            :spalten="[
+              { name: 'Person', breite: '44%' },
+              { name: 'Seit', breite: '18%' },
+              { name: 'Bestätigt', breite: '22%' },
+              { name: 'Aktion', versteckt: true },
+            ]"
+          >
+            <tr
+              v-for="{ id, account, createdAt, confirmedByGliederung } in gliederung.verantwortliche"
+              :key="id"
+            >
+              <td>
+                <RouterLink
+                  :to="{ name: 'Verwaltung Accountdetails', params: { accountId: account.id } }"
+                  class="flex items-center gap-3"
+                >
+                  <UserLogo
+                    :name="`${account.person.firstname} ${account.person.lastname}`"
+                    :photo-id="account.person.photoId"
+                    css-classes="size-9 shrink-0"
+                  />
+                  <span class="min-w-0">
+                    <span class="block font-medium">{{ account.person.firstname }} {{ account.person.lastname }}</span>
+                    <span class="block break-all text-sm text-slate-600 dark:text-gray-400">{{ account.email }}</span>
+                  </span>
+                </RouterLink>
+              </td>
+              <td>{{ formatDate(createdAt) }}</td>
+              <td>
+                <Badge
+                  :color="confirmedByGliederung ? 'secondary' : 'warning'"
+                  :text="confirmedByGliederung ? 'Bestätigt' : 'Angefragt'"
+                />
+              </td>
+              <td>
+                <ConfirmDialog
+                  title="Zugriff entziehen?"
+                  :description="`${account.person.firstname} ${account.person.lastname} kann ${gliederung.name} danach nicht mehr verwalten und bekommt eine E-Mail.`"
+                  action="Entziehen"
+                  @confirm="entziehen(id)"
+                >
+                  <button
+                    type="button"
+                    class="font-medium text-primary-700 underline dark:text-primary-400"
+                    :disabled="isPending"
+                    :aria-label="`${account.person.firstname} ${account.person.lastname} den Zugriff entziehen`"
+                  >
+                    Entziehen
+                  </button>
+                </ConfirmDialog>
+              </td>
+            </tr>
+          </KartenTabelle>
+          <p
+            v-else
+            class="mb-0 text-slate-600 dark:text-gray-400"
+          >
+            Bisher verwaltet niemand diese Gliederung.
+          </p>
+        </Card>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-5">
+        <Card
+          title="Stammdaten"
+          edit-label="Stammdaten bearbeiten"
+          @edit="bearbeiten = true"
+        >
+          <DatenListe :daten="stammdaten" />
+        </Card>
+        <Card
+          title="Logo auf der Marketingseite"
+          description="Entsteht aus dem Namen der Gliederung."
+        >
+          <GliederungLogo :name="gliederung.name" />
+        </Card>
+      </div>
+    </div>
+
+    <GliederungBearbeiten
+      v-if="bearbeiten"
+      :gliederung="gliederung"
+      @close="bearbeiten = false"
+      @saved="bearbeiten = false"
+    />
+    <FormGliederungAccess
+      v-if="hinzufuegen"
+      :gliederung-id="gliederung.id"
+      :description="gliederung.name"
+      @close="hinzufuegen = false"
+    />
+  </template>
 </template>

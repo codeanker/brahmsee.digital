@@ -85,6 +85,7 @@ oidcRouter.get('/dlrg/callback', async (c) => {
         id: existingUser.id,
       },
       data: {
+        lastLoginAt: new Date(),
         person: {
           update: {
             firstname: profile.given_name,
@@ -102,6 +103,7 @@ oidcRouter.get('/dlrg/callback', async (c) => {
         role: 'USER',
         status: 'AKTIV',
         activatedAt: new Date(),
+        lastLoginAt: new Date(),
         person: {
           create: {
             firstname: profile.given_name,

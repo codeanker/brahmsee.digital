@@ -15,7 +15,7 @@ withDefaults(
     disabled: false,
   }
 )
-type Color = 'primary' | 'secondary' | 'outline' | 'warning' | 'danger' | 'info'
+type Color = 'primary' | 'secondary' | 'outline' | 'warning' | 'danger' | 'danger-outline' | 'info'
 const colors: Record<Color, string> = {
   primary: 'text-white bg-primary-700 hover:bg-primary-600 disabled:hover:bg-primary-700',
   secondary: 'bg-primary-200 hover:bg-primary-300 text-primary-800 disabled:hover:bg-primary-200',
@@ -23,6 +23,8 @@ const colors: Record<Color, string> = {
     'border border-gray-200 bg-white text-primary-950 hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-200 dark:hover:bg-gray-800',
   warning: 'text-white bg-yellow-600 hover:bg-yellow-500 focus:outline-yellow-600',
   danger: 'text-white bg-red-600 hover:bg-red-500 focus:outline-red-600',
+  'danger-outline':
+    'border border-red-200 bg-white text-red-700 hover:bg-red-50 disabled:hover:bg-white dark:border-red-900 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950',
   info: 'text-white bg-sky-600 hover:bg-sky-500 focus:outline-sky-600',
 }
 </script>

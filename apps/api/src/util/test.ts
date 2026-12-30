@@ -176,6 +176,19 @@ export async function seedTestData() {
     anmeldung(fremdeAusschreibung.id, fremdeGliederung.id, 'Ylvi', 'OFFEN'),
   ])
 
+  // Noch nicht angemeldet, damit sich das Anmelden durch die Verwaltung prüfen lässt
+  await prisma.person.create({
+    data: {
+      firstname: 'Milo',
+      lastname: 'Testkind',
+      email: 'milo@e2e.example.org',
+      telefon: '+49 4300 000001',
+      birthday: dayjs().subtract(9, 'year').toDate(),
+      essgewohnheit: 'OMNIVOR',
+      gliederungId: gliederung.id,
+    },
+  })
+
   return {
     accounts: { admin, gliederung: gliederungAdmin, fremdeGliederung: fremderAdmin, teilnehmer },
     gliederung,

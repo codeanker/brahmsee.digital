@@ -9,21 +9,12 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
-import AddressFields from '@/components/BasicInputs/AddressFields.vue'
-import type { IAddress } from '@/components/BasicInputs/BasicAddressPicker.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
-import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
 import CustomField from '@/components/CustomFields/CustomField.vue'
-import Stammdaten, { type IStammdaten } from '@/components/forms/anmeldung/Stammdaten.vue'
-import FormContactGeneral from '@/components/forms/person/FormContactGeneral.vue'
-import FormEssgewohnheitGeneral, { type IEssgewohnheiten } from '@/components/forms/person/FormEssgewohnheitGeneral.vue'
-import FormNotfallkontakteGeneral, {
-  type INotfallKontakte,
-} from '@/components/forms/person/FormNotfallkontakteGeneral.vue'
+import PersonFelder from '@/components/forms/person/PersonFelder.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Sheet from '@/components/UIComponents/Sheet.vue'
 import type { AnmeldungDetail } from '@/composables/useAnmeldung'
-import type { NahrungsmittelIntoleranz, RouterInput } from '@codeanker/api'
 import { ValidateForm } from '@codeanker/validation'
 import MahlzeitenTabelle from './MahlzeitenTabelle.vue'
 
@@ -51,41 +42,8 @@ const zeigt = (bereich: Bereich) => props.bereich === bereich || (props.bereich 
 
 const { person } = props.anmeldung
 
-const stammdaten = ref<IStammdaten>({
-  firstname: person.firstname,
-  lastname: person.lastname,
-  birthday: person.birthday,
-  gender: person.gender ?? 'UNSPECIFIED',
-})
-const address = ref<IAddress>({
-  street: person.address?.street ?? '',
-  streetNumber: person.address?.streetNumber ?? '',
-  zip: person.address?.zip ?? '',
-  city: person.address?.city ?? '',
-  country: person.address?.country ?? 'DE',
-  position: { lat: person.address?.lat ?? 0, lon: person.address?.lon ?? 0 },
-})
-const gliederung = ref<{ id: string; name: string } | null>(person.gliederung)
-const kontakt = ref({ email: person.email, telefon: person.telefon })
-const notfall = ref<INotfallKontakte>({
-  personen: person.notfallkontakte.map(({ firstname, lastname, telefon, istErziehungsberechtigt }) => ({
-    firstname,
-    lastname,
-    telefon,
-    istErziehungsberechtigt,
-  })),
-})
-const hat = (art: NahrungsmittelIntoleranz) => person.nahrungsmittelIntoleranzen.includes(art)
-const essen = ref<IEssgewohnheiten>({
-  essgewohnheit: person.essgewohnheit ?? 'OMNIVOR',
-  intoleranzen: {
-    FRUCTOSE: hat('FRUCTOSE'),
-    GLUTEN: hat('GLUTEN'),
-    LAKTOSE: hat('LAKTOSE'),
-    SCHWEIN: hat('SCHWEIN'),
-  },
-  weitereIntoleranzen: [...person.weitereIntoleranzen],
-})
+const personFelder = ref<InstanceType<typeof PersonFelder>>()
+const personBereiche = (['person', 'kontakt', 'notfall', 'verpflegung'] as const).filter(zeigt)
 const mahlzeitenIds = ref(props.anmeldung.mahlzeiten.map(({ id }) => id))
 const uebernachtungsTage = ref([...props.anmeldung.uebernachtungsTage])
 const bemerkung = ref(props.anmeldung.comment ?? '')
@@ -103,37 +61,11 @@ const { data: felder } = useQuery({
   enabled: computed(() => zeigt('felder')),
 })
 
-async function queryGliederungen(name: string) {
-  return apiClient.gliederung.publicList.query({ filter: { name }, pagination: { take: 100, skip: 0 }, orderBy: [] })
-}
-
 const { mutate: speichern, isPending } = useMutation({
   mutationFn: async () => {
     const { id, verwaltet } = props.anmeldung
 
-    // Nur die gezeigten Angaben gehen an den Server, alles andere bleibt unberührt
-    const data: RouterInput['person']['patch']['data'] = {}
-    if (zeigt('person')) {
-      const { birthday, ...namen } = stammdaten.value
-      Object.assign(data, namen, {
-        birthday: birthday ?? undefined,
-        address: address.value,
-        gliederungId: gliederung.value?.id,
-      })
-    }
-    if (zeigt('kontakt')) Object.assign(data, kontakt.value)
-    if (zeigt('notfall')) data.notfallkontaktPersonen = notfall.value.personen
-    if (zeigt('verpflegung')) {
-      const { essgewohnheit, intoleranzen, weitereIntoleranzen } = essen.value
-      data.essgewohnheit = essgewohnheit
-      data.weitereIntoleranzen = weitereIntoleranzen
-      data.nahrungsmittelIntoleranzen = Object.entries(intoleranzen)
-        .filter(([, aktiv]) => aktiv)
-        .map(([art]) => art as NahrungsmittelIntoleranz)
-    }
-    if (Object.keys(data).length > 0) {
-      await apiClient.person.patch.mutate({ id: person.id, data })
-    }
+    await personFelder.value?.speichern()
 
     if (verwaltet && zeigt('verpflegung')) {
       await apiClient.anmeldung.verpflegungPatch.mutate({
@@ -179,31 +111,12 @@ const { mutate: speichern, isPending } = useMutation({
       @submit="speichern()"
     >
       <div class="flex min-h-0 grow flex-col gap-6 overflow-y-auto px-7 py-2">
-        <template v-if="zeigt('person')">
-          <Stammdaten v-model="stammdaten" />
-          <AddressFields v-model="address" />
-          <BasicTypeahead
-            v-model="gliederung"
-            :query="queryGliederungen"
-            :input-formatter="(result) => result?.name"
-            :result-formatter="(result) => result.name"
-            :strict="true"
-            required
-            label="Gliederung"
-            placeholder="Gliederung eingeben"
-          />
-        </template>
-
-        <FormContactGeneral
-          v-if="zeigt('kontakt')"
-          v-model="kontakt"
-        />
-
-        <div v-if="zeigt('notfall')">
-          <FormNotfallkontakteGeneral v-model="notfall" />
-        </div>
-
-        <template v-if="zeigt('verpflegung')">
+        <PersonFelder
+          v-if="personBereiche.length > 0"
+          ref="personFelder"
+          :person="person"
+          :bereiche="personBereiche"
+        >
           <MahlzeitenTabelle
             v-if="anmeldung.verwaltet"
             v-model:mahlzeiten-ids="mahlzeitenIds"
@@ -211,8 +124,7 @@ const { mutate: speichern, isPending } = useMutation({
             editable
             :veranstaltung="anmeldung.unterveranstaltung.veranstaltung"
           />
-          <div><FormEssgewohnheitGeneral v-model="essen" /></div>
-        </template>
+        </PersonFelder>
 
         <template v-if="zeigt('felder')">
           <div

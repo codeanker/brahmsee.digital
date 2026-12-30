@@ -23,6 +23,7 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
         status: true,
         unterveranstaltung: {
           select: {
+            gliederung: { select: { name: true } },
             veranstaltung: {
               select: {
                 name: true,
@@ -83,9 +84,9 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
         template: 'registration-rejected',
         variables: {
           name: `${person.firstname} ${person.lastname}`,
-          gliederung: person.gliederung!.name,
+          gliederung: person.gliederung?.name ?? anmeldung!.unterveranstaltung.gliederung.name,
           veranstaltung: anmeldung!.unterveranstaltung.veranstaltung.name,
-          hostname: anmeldung!.unterveranstaltung.veranstaltung.hostname!.hostname,
+          hostname: anmeldung!.unterveranstaltung.veranstaltung.hostname?.hostname ?? 'brahmsee.digital',
         },
       })
       return {

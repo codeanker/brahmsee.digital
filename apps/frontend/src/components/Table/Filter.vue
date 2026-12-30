@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TData extends RowData">
-import { formatDate } from '@codeanker/helpers'
+import { dayjs, formatDate } from '@codeanker/helpers'
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import type { Column, FilterOption, RowData } from '@tanstack/vue-table'
 import { useAsyncState } from '@vueuse/core'
@@ -51,6 +51,11 @@ const summary = computed<string | undefined>(() => {
     return labels.length > 1 ? `${labels.length} ausgewählt` : labels[0]
   }
   if (type.value === 'date-range') {
+    const [von, bis] = value.value as Date[]
+    // Vorgaben wie „Letzte 30 Tage“ reichen bis heute
+    if (von && bis && dayjs(bis).isSame(dayjs(), 'day') && !dayjs(von).isSame(dayjs(), 'day')) {
+      return `Letzte ${dayjs(bis).diff(dayjs(von), 'day')} Tage`
+    }
     return (value.value as Date[])
       .filter(Boolean)
       .map((d) => formatDate(d))

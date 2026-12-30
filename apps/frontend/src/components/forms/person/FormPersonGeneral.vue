@@ -11,8 +11,7 @@ import FormEssgewohnheitGeneral, { type IEssgewohnheiten } from './FormEssgewohn
 import FormNotfallkontakteGeneral, { type INotfallKontakte } from './FormNotfallkontakteGeneral.vue'
 
 import { apiClient } from '@/api'
-import AddressFields from '@/components/BasicInputs/AddressFields.vue'
-import type { IAddress } from '@/components/BasicInputs/BasicAddressPicker.vue'
+import AddressFields, { type IAddress } from '@/components/BasicInputs/AddressFields.vue'
 import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'

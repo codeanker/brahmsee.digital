@@ -1,47 +1,118 @@
-<script setup lang="ts">
-import { apiClient } from '@/api'
-import BasicAddressPicker, { type IAddress } from './BasicAddressPicker.vue'
-
-const address = defineModel<IAddress>({ required: true })
-
-function addressFind({ query }: { query: string }) {
-  const { zip, city, street, streetNumber, country } = address.value
-  return apiClient.address.findAddress.query({ query, zip, city, street, streetNumber, country })
+<script lang="ts">
+export type IAddress = {
+  street: string
+  streetNumber: string
+  zip: string
+  city: string
+  country?: string
+  position?: { lat: number; lon: number }
+  valid?: boolean
 }
 </script>
 
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+import { apiClient } from '@/api'
+import { Countries } from '@codeanker/interfaces/enums'
+import BasicInput from './BasicInput.vue'
+import BasicTypeahead from './BasicTypeahead.vue'
+
+const address = defineModel<IAddress>({ required: true })
+
+/** Ein Treffer füllt die Felder darunter, sie bleiben danach änderbar */
+const treffer = ref<IAddress | string | null>()
+
+async function suchen(query: string): Promise<IAddress[]> {
+  if (query.trim().length < 3) return []
+  return apiClient.address.findAddress.query({ query, country: address.value.country })
+}
+
+function uebernehmen(gefunden: unknown) {
+  if (gefunden === null || typeof gefunden !== 'object') return
+  const { street, streetNumber, zip, city, position } = gefunden as IAddress
+  address.value = {
+    ...address.value,
+    street,
+    streetNumber: streetNumber || address.value.streetNumber,
+    zip,
+    city,
+    position,
+    valid: true,
+  }
+}
+
+// Nach einer Änderung von Hand passt die gefundene Position nicht mehr
+function setzen(feld: 'street' | 'streetNumber' | 'zip' | 'city' | 'country', wert: unknown) {
+  address.value = { ...address.value, [feld]: String(wert ?? ''), position: undefined, valid: false }
+}
+
+// Solange getippt wird, steht im Feld der Text selbst
+const formatieren = (a?: IAddress | string | null) =>
+  a && typeof a === 'object' ? `${a.street}${a.streetNumber ? ` ${a.streetNumber}` : ''}, ${a.zip} ${a.city}` : (a ?? '')
+
+type Land = { ISO: string; nameDE: string }
+const laender: Land[] = Object.values(Countries)
+const land = computed(() => laender.find(({ ISO }) => ISO === address.value.country))
+const laenderSuchen = (query: string) =>
+  Promise.resolve(laender.filter(({ nameDE }) => nameDE.toLowerCase().includes(query.toLowerCase())))
+</script>
+
 <template>
-  <BasicAddressPicker
-    label="Adresse"
-    country-label="Land"
-    city-label="Ort"
-    zip-label="Postleitzahl"
-    street-label="Straße"
-    house-number-label="Hausnummer"
-    autocomplete-label="Intelligente Suche"
-    manual-entry-label="Adresse nicht gefunden? Manuell eingeben"
-    :address-find="addressFind"
-    :country-formatter="(country) => country.name"
-    :validation="true"
-    required
-    :include-non-independent-countries="true"
-    :country="address.country"
-    :ort="address.city"
-    :plz="address.zip"
-    :strasse="address.street"
-    :hausnummer="address.streetNumber"
-    :is-valid-address="address.valid"
-    :street="address.street"
-    :street-number="address.streetNumber"
-    :zip="address.zip"
-    :city="address.city"
-    :position="address.position"
-    @update:country="address.country = $event ?? ''"
-    @update:city="address.city = $event ?? ''"
-    @update:zip="address.zip = $event ?? ''"
-    @update:street="address.street = $event ?? ''"
-    @update:street-number="address.streetNumber = $event ?? ''"
-    @update:position="address.position = $event"
-    @update:is-valid-address="address.valid = $event"
-  />
+  <div class="flex flex-col gap-5">
+    <div>
+      <BasicTypeahead
+        v-model="treffer"
+        name="adresse-suchen"
+        label="Adresse suchen"
+        placeholder="Straße, Postleitzahl oder Ort eingeben"
+        :query="suchen"
+        :input-formatter="formatieren"
+        :result-formatter="formatieren"
+        @update:model-value="uebernehmen"
+      />
+      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+        Nicht gefunden? Trage die Adresse unten von Hand ein.
+      </p>
+    </div>
+    <div class="grid grid-cols-[2fr_1fr] gap-3.5">
+      <BasicInput
+        :model-value="address.street"
+        label="Straße"
+        required
+        @update:model-value="setzen('street', $event)"
+      />
+      <BasicInput
+        :model-value="address.streetNumber"
+        label="Hausnummer"
+        required
+        @update:model-value="setzen('streetNumber', $event)"
+      />
+    </div>
+    <div class="grid grid-cols-[1fr_2fr] gap-3.5">
+      <BasicInput
+        :model-value="address.zip"
+        label="Postleitzahl"
+        required
+        @update:model-value="setzen('zip', $event)"
+      />
+      <BasicInput
+        :model-value="address.city"
+        label="Ort"
+        required
+        @update:model-value="setzen('city', $event)"
+      />
+    </div>
+    <BasicTypeahead
+      :model-value="land"
+      name="land"
+      label="Land"
+      strict
+      required
+      :query="laenderSuchen"
+      :input-formatter="(l) => l?.nameDE"
+      :result-formatter="(l) => l.nameDE"
+      @update:model-value="(l) => l && typeof l === 'object' && setzen('country', (l as Land).ISO)"
+    />
+  </div>
 </template>

@@ -21,7 +21,8 @@ export const gliederungVerwaltungPatchProcedure = defineProtectedMutateProcedure
       data: {
         name: input.data.name,
         edv: input.data.edv,
-        domain: input.data.domain,
+        // Ein geleertes Feld entfernt die Domain
+        domain: input.data.domain ?? null,
       },
       where: {
         id: input.id,

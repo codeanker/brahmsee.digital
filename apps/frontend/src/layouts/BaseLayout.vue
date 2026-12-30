@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
@@ -8,6 +8,7 @@ import GlobalSearch from '@/components/GlobalSearch.vue'
 import Sidebar from '@/components/LayoutComponents/Sidebar/Sidebar.vue'
 import Breadcrumbs from '@/components/UIComponents/Breadcrumbs.vue'
 import MobileMenuButton from '@/components/UIComponents/MobileMenuButton.vue'
+import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 
 const { title } = useRouteTitle()
@@ -15,6 +16,7 @@ const { title } = useRouteTitle()
 const mobileMenuButton = ref()
 const showMobileMenu = ref(false)
 const globalSearch = ref()
+const darfSuchen = computed(() => ['ADMIN', 'GLIEDERUNG_ADMIN'].includes(loggedInAccount.value?.role ?? ''))
 
 // Auf kleinen Bildschirmen schließt sich das Menü, sobald eine Seite gewählt wurde
 const route = useRoute()
@@ -72,21 +74,19 @@ function getSearchCommand() {
             </div>
           </div>
           <div class="flex items-center space-x-6 pr-5 lg:pr-7 pb-2">
-            <div
-              class="cursor-pointer flex space-x-2 items-center group text-gray-500"
-              @click="globalSearch.showSearch = !globalSearch.showSearch"
+            <button
+              v-if="darfSuchen"
+              type="button"
+              class="flex space-x-2 items-center group text-gray-500 dark:text-gray-400"
+              @click="globalSearch.showSearch = true"
             >
-              <div>
-                <MagnifyingGlassIcon class="h-4" />
-              </div>
-              <div>Suche</div>
-
-              <div
-                class="hidden sm:block px-1.5 py-0.5 border border-gray-200 text-gray-500 rounded-md text-xs group-hover:border-primary-500 group-hover:text-primary-500 transition-colors duration-200"
+              <MagnifyingGlassIcon class="h-4" />
+              <span>Suche</span>
+              <kbd
+                class="hidden sm:block px-1.5 py-0.5 border border-gray-200 dark:border-gray-700 rounded-md text-xs font-sans group-hover:border-primary-500 group-hover:text-primary-500 transition-colors duration-200"
+                >{{ getSearchCommand() }}</kbd
               >
-                <kbd class="font-sans">{{ getSearchCommand() }}</kbd>
-              </div>
-            </div>
+            </button>
             <DarkModeSwitch />
           </div>
         </div>

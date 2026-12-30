@@ -81,7 +81,7 @@ export const accountVerwaltungPatchProcedure = defineProtectedMutateProcedure({
         template: 'account-status-changed',
         variables: {
           name: `${account.person.firstname} ${account.person.lastname}`,
-          gliederung: account.person.gliederung!.name,
+          gliederung: account.person.gliederung?.name ?? 'DLRG-Jugend',
           hostname: 'brahmsee.digital',
           veranstaltung: 'brahmsee.digital',
           status: AccountStatusMapping[account.status].human,

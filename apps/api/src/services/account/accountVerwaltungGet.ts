@@ -19,6 +19,7 @@ export const accountVerwaltungGetProcedure = defineProtectedQueryProcedure({
         id: true,
         email: true,
         activatedAt: true,
+        lastLoginAt: true,
         status: true,
         role: true,
         dlrgOauthId: true,
@@ -29,13 +30,24 @@ export const accountVerwaltungGetProcedure = defineProtectedQueryProcedure({
             lastname: true,
             birthday: true,
             gender: true,
+            photoId: true,
+            gliederung: { select: { name: true } },
           },
         },
-        activationToken: true,
+        GliederungToAccount: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            createdAt: true,
+            confirmedByGliederung: true,
+            gliederung: { select: { id: true, name: true } },
+          },
+        },
       },
     })
 
-    if (res.dlrgOauthId != null) res.dlrgOauthId = 'true'
-    return res
+    // Die Kennung beim ISC bleibt auf dem Server
+    const { dlrgOauthId, GliederungToAccount, ...account } = res
+    return { ...account, mitIsc: dlrgOauthId !== null, zugriffe: GliederungToAccount }
   },
 })

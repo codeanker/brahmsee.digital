@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { meilisearchClient } from '../meilisearch/index.js'
 import prisma from '../prisma.js'
 import { sendMail } from '../util/mail.js'
 import {
@@ -116,6 +117,15 @@ describe('Anmeldungen bearbeiten', () => {
     }
   )
 
+  it('Entscheiden geht auch bei einer Person ohne Gliederung', async () => {
+    const { anmeldung } = world.eigene
+    await prisma.person.update({ where: { id: anmeldung.personId }, data: { gliederungId: null } })
+    for (const procedure of ['verwaltungAnnehmen', 'verwaltungAblehnen', 'verwaltungStorno'] as const) {
+      await expect(admin.anmeldung[procedure]({ anmeldungId: anmeldung.id })).resolves.toEqual({ success: true })
+      expect(JSON.stringify(vi.mocked(sendMail).mock.lastCall)).toContain('"gliederung":"Musterstadt')
+    }
+  })
+
   it('Der Status einer fremden Anmeldung wird nicht verraten', async () => {
     const { id } = world.fremde.anmeldung
     await prisma.anmeldung.update({ where: { id }, data: { status: 'BESTAETIGT' } })
@@ -207,6 +217,15 @@ describe('Öffentliche Anmeldung', () => {
       code: 'FORBIDDEN',
     })
     expect(await prisma.anmeldungLink.findUniqueOrThrow({ where: { id: andererLink!.id } })).toEqual(andererLink)
+  })
+
+  it('Vor dem Meldebeginn nimmt der Server keine Anmeldung an', async () => {
+    const { gliederungId } = world.eigene
+    const geplant = await createUnterveranstaltung(world.veranstaltung.id, gliederungId, {
+      meldebeginn: new Date(Date.now() + day),
+      meldeschluss: new Date(Date.now() + 2 * day),
+    })
+    await expect(anmelden(geplant.id, gliederungId)).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 
   it('Eine Anmeldung ohne Link lässt vorhandene Links gültig', async () => {
@@ -988,5 +1007,200 @@ describe('Veranstaltung verwalten', () => {
     expect(eigene.plaetze.offen).toBe(1)
     expect(eigene.ausschreibungen.map(({ id }) => id)).toEqual([world.eigene.ausschreibung.id])
     await expect(teilnehmer.veranstaltung.uebersicht(input)).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+})
+
+describe('Stammdaten', () => {
+  const rolle = async (id: string) => (await prisma.account.findUniqueOrThrow({ where: { id } })).role
+
+  it('Bezug einer Person zeigt nur erlaubte Anmeldungen, Konten nur ADMIN', async () => {
+    const { eigene, fremde } = world
+    const { personId } = eigene.anmeldung
+
+    expect(await admin.person.bezug({ id: personId })).toMatchObject({
+      anmeldungen: [{ id: eigene.anmeldung.id }],
+      verwaltetVon: [{ id: eigene.teilnehmer.id }],
+    })
+    expect(await leitung.person.bezug({ id: personId })).toMatchObject({
+      anmeldungen: [{ id: eigene.anmeldung.id }],
+      eigenesKonto: null,
+      verwaltetVon: [],
+    })
+    for (const caller of [leitung, teilnehmer, unbestaetigt]) {
+      await expect(caller.person.bezug({ id: fremde.anmeldung.personId })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    }
+  })
+
+  it('Personen führt nur ADMIN zusammen, die Anmeldungen bleiben erhalten', async () => {
+    const bleibtId = world.eigene.teilnehmer.personId
+    const doppeltId = world.eigene.anmeldung.personId
+    await prisma.notfallkontakt.deleteMany({ where: { personId: { in: [bleibtId, doppeltId] } } })
+    await prisma.notfallkontakt.create({
+      data: { firstname: 'Kim', lastname: 'Muster', telefon: '0151 00000000', personId: doppeltId },
+    })
+
+    await expect(leitung.person.zusammenfuehren({ bleibtId, doppeltId })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await admin.person.zusammenfuehren({ bleibtId, doppeltId })
+
+    expect(await prisma.person.findUnique({ where: { id: doppeltId } })).toBeNull()
+    expect(
+      await prisma.person.findUnique({ where: { id: bleibtId }, include: { anmeldungen: true, notfallkontakte: true } })
+    ).toMatchObject({
+      anmeldungen: [{ id: world.eigene.anmeldung.id }],
+      notfallkontakte: [{ firstname: 'Kim' }],
+    })
+  })
+
+  it('Personen mit zwei Konten oder doppelter Anmeldung bleiben getrennt', async () => {
+    const { eigene, fremde } = world
+    for (const [bleibtId, doppeltId] of [
+      [eigene.leitung.personId, eigene.teilnehmer.personId],
+      [eigene.anmeldung.personId, fremde.anmeldung.personId],
+      [eigene.anmeldung.personId, eigene.anmeldung.personId],
+    ] as const) {
+      await expect(admin.person.zusammenfuehren({ bleibtId, doppeltId })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    }
+    expect(await prisma.person.count({ where: { id: { in: [eigene.teilnehmer.personId, fremde.anmeldung.personId] } } })).toBe(2)
+  })
+
+  it('Eine Person anmelden geht nur in der eigenen Gliederung und nur einmal je Veranstaltung', async () => {
+    const { eigene, fremde } = world
+    const { personId } = eigene.leitung
+    // In der Datenbank stehen auch Veranstaltungen anderer Tests
+    const auswahl = async (caller: Caller) =>
+      ids(
+        (await caller.anmeldung.moeglicheAusschreibungen({ personId })).filter(
+          ({ veranstaltung }) => veranstaltung.id === world.veranstaltung.id
+        )
+      )
+
+    expect(await auswahl(admin)).toEqual(ids([eigene.ausschreibung, fremde.ausschreibung]))
+    expect(await auswahl(leitung)).toEqual([eigene.ausschreibung.id])
+    await expect(auswahl(fremdeLeitung)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(auswahl(teilnehmer)).rejects.toMatchObject({ code: 'FORBIDDEN' })
+
+    const anmelden = (caller: Caller, unterveranstaltungId: string) =>
+      caller.anmeldung.verwaltungCreate({ personId, unterveranstaltungId })
+    await expect(anmelden(leitung, fremde.ausschreibung.id)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(anmelden(fremdeLeitung, fremde.ausschreibung.id)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+
+    const { id } = await anmelden(leitung, eigene.ausschreibung.id)
+    expect(await prisma.anmeldung.findUnique({ where: { id } })).toMatchObject({
+      status: 'OFFEN',
+      accountId: eigene.leitung.id,
+    })
+    await expect(anmelden(admin, fremde.ausschreibung.id)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    expect(await auswahl(admin)).toEqual([])
+  })
+
+  it('Eine Anmeldung ohne eigenes Konto sieht, wer die Person zuletzt angemeldet hat', async () => {
+    const { anmeldung, ausschreibung, teilnehmer } = world.eigene
+    await prisma.anmeldung.update({ where: { id: anmeldung.id }, data: { status: 'STORNIERT' } })
+    const { id } = await leitung.anmeldung.verwaltungCreate({
+      personId: anmeldung.personId,
+      unterveranstaltungId: ausschreibung.id,
+    })
+    expect(await prisma.anmeldung.findUnique({ where: { id } })).toMatchObject({ accountId: teilnehmer.id })
+  })
+
+  it('Einen Account löschen lässt Anmeldungen und Anmeldelinks stehen', async () => {
+    const { teilnehmer, leitung: verantwortlich, anmeldung, link } = world.eigene
+    await expect(leitung.account.verwaltungRemove({ id: teilnehmer.id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await admin.account.verwaltungRemove({ id: teilnehmer.id })
+    await admin.account.verwaltungRemove({ id: verantwortlich.id })
+
+    expect(await prisma.anmeldung.findUnique({ where: { id: anmeldung.id } })).toMatchObject({ accountId: null })
+    expect(await prisma.anmeldungLink.findFirst({ where: { accessToken: link.accessToken } })).toMatchObject({
+      createdById: null,
+    })
+    expect(await prisma.person.findUnique({ where: { id: teilnehmer.personId } })).not.toBeNull()
+  })
+
+  it('Den eigenen Account löscht niemand', async () => {
+    await expect(admin.account.verwaltungRemove({ id: world.admin.id })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+  })
+
+  it('Ein Account zeigt weder Kennung noch Schlüssel', async () => {
+    const account = await admin.account.verwaltungGet({ id: world.eigene.leitung.id })
+    expect(account).toMatchObject({ mitIsc: false, zugriffe: [{ gliederung: { id: world.eigene.gliederungId } }] })
+    for (const feld of ['dlrgOauthId', 'activationToken', 'password']) expect(account).not.toHaveProperty(feld)
+    await expect(leitung.account.verwaltungGet({ id: world.eigene.leitung.id })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
+  })
+
+  it('Einen Zugriff vergeben und entziehen ändert die Rolle nur, wenn es nötig ist', async () => {
+    const { eigene, fremde } = world
+    await admin.access.createForGliederung({ accountId: eigene.leitung.id, gliederungId: fremde.gliederungId })
+    await admin.access.createForGliederung({ accountId: world.admin.id, gliederungId: fremde.gliederungId })
+    expect(await rolle(world.admin.id)).toBe('ADMIN')
+
+    const { zugriffe } = await admin.account.verwaltungGet({ id: eigene.leitung.id })
+    expect(zugriffe).toHaveLength(2)
+    await admin.access.requestGliederungAdminDecide({ requestId: zugriffe[0]!.id, decision: false })
+    expect(await rolle(eigene.leitung.id)).toBe('GLIEDERUNG_ADMIN')
+    await admin.access.requestGliederungAdminDecide({ requestId: zugriffe[1]!.id, decision: false })
+    expect(await rolle(eigene.leitung.id)).toBe('USER')
+  })
+
+  it('Eine Gliederung zeigt Ausschreibungen und Verantwortliche, eine leere Domain wird entfernt', async () => {
+    const id = world.eigene.gliederungId
+    const daten = { name: 'Musterstadt', edv: '9912345' }
+    await admin.gliederung.verwaltungPatch({ id, data: { ...daten, domain: 'musterstadt.example.org' } })
+    expect(await admin.gliederung.verwaltungGet({ id })).toMatchObject({
+      domain: 'musterstadt.example.org',
+      ausschreibungen: [{ id: world.eigene.ausschreibung.id, bestaetigt: 0 }],
+    })
+    await admin.gliederung.verwaltungPatch({ id, data: { ...daten, domain: '' } })
+    const { domain, verantwortliche } = await admin.gliederung.verwaltungGet({ id })
+    expect(domain).toBeNull()
+    expect(verantwortliche.map(({ account }) => account.id).sort()).toEqual(
+      ids([world.eigene.leitung, world.unbestaetigt])
+    )
+    await expect(leitung.gliederung.verwaltungGet({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+
+  it('Ein verwendeter Ort lässt sich nicht löschen', async () => {
+    const { ortId } = await prisma.veranstaltung.findUniqueOrThrow({ where: { id: world.veranstaltung.id } })
+    const ort = ortId
+      ? { id: ortId }
+      : await prisma.ort.create({ data: { name: 'Testort', Veranstaltung: { connect: { id: world.veranstaltung.id } } } })
+    await expect(admin.ort.verwaltungRemove({ id: ort.id })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    await prisma.veranstaltung.update({ where: { id: world.veranstaltung.id }, data: { ortId: null } })
+    await expect(admin.ort.verwaltungRemove({ id: ort.id })).resolves.toEqual({ id: ort.id })
+  })
+
+  it('Die Suche zeigt Anmeldungen der eigenen Gliederung, Veranstaltungen nur ADMIN', async () => {
+    const { eigene, fremde, veranstaltung } = world
+    // Ohne Suchindex sucht die Datenbank
+    const index = vi.spyOn(meilisearchClient, 'index').mockImplementation(() => {
+      throw new Error('nicht erreichbar')
+    })
+    const person = await prisma.person.findUniqueOrThrow({ where: { id: eigene.anmeldung.personId } })
+    const fremdePerson = await prisma.person.findUniqueOrThrow({ where: { id: fremde.anmeldung.personId } })
+    await prisma.person.updateMany({
+      where: { id: { in: [person.id, fremdePerson.id] } },
+      data: { lastname: `Suchbeispiel-${veranstaltung.id}` },
+    })
+
+    const term = `suchbeispiel-${veranstaltung.id}`
+    expect(ids((await admin.search.search({ term })).anmeldungen)).toEqual(ids([eigene.anmeldung, fremde.anmeldung]))
+    expect(ids((await leitung.search.search({ term })).anmeldungen)).toEqual([eigene.anmeldung.id])
+    expect(ids((await admin.search.search({ term })).personen)).toEqual(ids([person, fremdePerson]))
+    expect(ids((await leitung.search.search({ term })).personen)).toEqual([person.id])
+    expect(await unbestaetigt.search.search({ term })).toEqual({ personen: [], anmeldungen: [], veranstaltungen: [] })
+
+    // Auch ein Treffer aus dem Index wird nur gezeigt, wenn die Person zur eigenen Gliederung gehört
+    index.mockReturnValue({
+      search: () => Promise.resolve({ hits: [{ id: fremdePerson.id }, { id: person.id }] }),
+    } as unknown as ReturnType<typeof meilisearchClient.index>)
+    expect((await admin.search.search({ term })).personen.map(({ id }) => id)).toEqual([fremdePerson.id, person.id])
+    expect((await leitung.search.search({ term })).personen.map(({ id }) => id)).toEqual([person.id])
+    await expect(teilnehmer.search.search({ term })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+
+    const suche = { term: veranstaltung.name }
+    expect(ids((await admin.search.search(suche)).veranstaltungen)).toContain(veranstaltung.id)
+    expect((await leitung.search.search(suche)).veranstaltungen).toEqual([])
+    index.mockRestore()
   })
 })

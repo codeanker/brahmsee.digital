@@ -41,6 +41,7 @@ const subjectLabels: Record<string, string> = {
   customFieldValues: 'Zusatzfeld',
   gliederung: 'Gliederung',
   gliederungtoaccount: 'Zugriffsanfrage',
+  hostname: 'Webadresse',
   ort: 'Ort',
   person: 'Person',
   unterveranstaltung: 'Ausschreibung',
@@ -97,7 +98,7 @@ const columns = [
     enableColumnFilter: true,
     enableSorting: true,
     cell: ({ getValue }) => dayjs(getValue()).format('HH:mm'),
-    meta: { filter: { type: 'date-range', label: 'Zeitraum' } },
+    meta: { filter: { type: 'date-range', label: 'Zeitraum', order: 1 } },
   }),
   column.accessor('description', {
     header: 'Beschreibung',
@@ -152,6 +153,8 @@ function dayTitle({ createdAt }: Activity): string {
   return date.format(date.isSame(today, 'year') ? 'dddd, D. MMMM' : 'dddd, D. MMMM YYYY')
 }
 
+const letzte30Tage = [dayjs().subtract(30, 'day').startOf('day').toDate(), dayjs().endOf('day').toDate()]
+
 const query: Query<Activity> = (pagination, filter, orderBy) =>
   useQuery({
     queryKey: ['activity', pagination, filter, orderBy],
@@ -171,6 +174,7 @@ const query: Query<Activity> = (pagination, filter, orderBy) =>
     :query="query"
     :columns="columns"
     :initial-sort="[{ id: 'createdAt', desc: true }]"
+    :initial-filters="[{ id: 'createdAt', value: letzte30Tage }]"
     :group-by="dayTitle"
     @click="onClick"
   />

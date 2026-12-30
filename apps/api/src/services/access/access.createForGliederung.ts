@@ -40,9 +40,11 @@ export const createAccessForGliederungProcedure = defineProtectedMutateProcedure
           },
         },
       })
-      await tx.account.update({
+      // Admins behalten ihre Rolle
+      await tx.account.updateMany({
         where: {
           id: input.accountId,
+          role: { not: 'ADMIN' },
         },
         data: {
           role: 'GLIEDERUNG_ADMIN',

@@ -46,7 +46,7 @@ const columns = [
       filter: { type: 'multi-select', order: 1, options: ausschreibungen },
     },
   }),
-  column.accessor(({ createdBy: { person } }) => `${person.firstname} ${person.lastname}`, {
+  column.accessor(({ createdBy }) => (createdBy ? `${createdBy.person.firstname} ${createdBy.person.lastname}` : 'Gelöschter Account'), {
     id: 'createdBy_person_lastname',
     header: 'Erstellt von',
     enableSorting: true,

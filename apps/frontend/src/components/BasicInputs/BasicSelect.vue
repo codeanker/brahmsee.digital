@@ -2,6 +2,8 @@
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
 import { CheckIcon, ChevronDownIcon } from '@heroicons/vue/24/outline'
 
+import { computed } from 'vue'
+
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
@@ -13,6 +15,8 @@ export interface Option {
   description?: string
   value: string | number
   disabled?: boolean
+  /** Klasse für einen Farbpunkt vor dem Text, z.B. bei einem Status */
+  dotClass?: string
 }
 
 const props = defineProps<
@@ -27,6 +31,8 @@ const emit = defineEmits<{
   'update:modelValue': [string | number | undefined]
 }>()
 const { model, errorMessage } = useValidationModel(props, emit)
+
+const dotClass = computed(() => props.options.find(({ value }) => value === model.value)?.dotClass)
 </script>
 
 <template>
@@ -52,7 +58,13 @@ const { model, errorMessage } = useValidationModel(props, emit)
       :disabled="disabled"
     >
       <ListboxButton class="input-style !flex flex-row items-center gap-x-2 justify-between">
-        <span :class="cn('text-start', { 'text-gray-500': disabled })">
+        <span
+          v-if="dotClass"
+          class="size-2.5 shrink-0 rounded-full"
+          :class="dotClass"
+          aria-hidden="true"
+        />
+        <span :class="cn('grow text-start', { 'text-gray-500': disabled })">
           {{
             (multiple && Array.isArray(model)
               ? model.map((value) => options.find((option) => option.value === value)?.label).join(', ')
@@ -70,7 +82,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
           leave-to-class="opacity-0"
         >
           <ListboxOptions
-            class="absolute z-10 mt-1 overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+            class="absolute z-10 mt-1 min-w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
           >
             <ListboxOption
               v-for="option in options"
@@ -90,6 +102,12 @@ const { model, errorMessage } = useValidationModel(props, emit)
                 <CheckIcon
                   class="h-4"
                   :class="selected ? 'text-primary-600 group-hover:text-white' : 'invisible'"
+                />
+                <span
+                  v-if="option.dotClass"
+                  class="size-2.5 shrink-0 rounded-full"
+                  :class="option.dotClass"
+                  aria-hidden="true"
                 />
                 <div class="flex flex-col">
                   <span>{{ option.label }}</span>

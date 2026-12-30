@@ -12,8 +12,9 @@ import { toTableInput } from '@/components/Table/tableInput'
 import { vorhandenOptions } from '@/components/Table/filterOptions'
 import Badge from '@/components/UIComponents/Badge.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import GliederungBearbeiten from './GliederungBearbeiten.vue'
 import { h } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { type RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
@@ -21,6 +22,7 @@ import { createColumnHelper } from '@tanstack/vue-table'
 const { setTitle } = useRouteTitle()
 setTitle('Gliederungen')
 
+const route = useRoute()
 const router = useRouter()
 
 type Gliederung = RouterOutput['gliederung']['list']['data'][number]
@@ -98,6 +100,12 @@ function onClick(gliederung: Gliederung) {
       :columns="columns"
       :initial-sort="[{ id: 'search', desc: false }]"
       @click="onClick"
+    />
+
+    <GliederungBearbeiten
+      v-if="route.name === 'Verwaltung Gliederung Erstellen'"
+      @close="router.push({ name: 'Verwaltung Alle Gliederungen' })"
+      @saved="(id) => router.push({ name: 'Verwaltung Gliederungsdetails', params: { gliederungId: id } })"
     />
   </div>
 </template>

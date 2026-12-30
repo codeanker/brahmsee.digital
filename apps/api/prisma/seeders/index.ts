@@ -7,8 +7,11 @@ import { isProduction } from '../../src/util/is-production.js'
 import createAccount from './account.js'
 import createAnmeldung from './anmeldungen.js'
 import createAnwesenheit from './anwesenheit.js'
+import createDoppeltePerson from './doppeltePerson.js'
 import importGliederungen from './gliederungen.js'
 import createFotos from './fotos.js'
+import createSuchindex from './suche.js'
+import createOrte from './orte.js'
 import createVeranstaltung from './veranstaltung.js'
 import createWeitereVeranstaltungen from './weitereVeranstaltungen.js'
 import createProgramm from './programm.js'
@@ -36,7 +39,10 @@ const seeders: Seeder[] = (() => {
     createAnwesenheit,
     createProgramm,
     createWeitereVeranstaltungen,
+    createDoppeltePerson,
+    createOrte,
     createFotos,
+    createSuchindex,
   ]
 })()
 

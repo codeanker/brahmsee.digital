@@ -12,7 +12,10 @@ const emit = defineEmits<{ edit: [] }>()
 </script>
 
 <template>
-  <section class="card">
+  <section
+    class="card"
+    :aria-label="title"
+  >
     <div class="flex items-start justify-between gap-3 mb-4">
       <div>
         <h2 class="text-lg font-semibold mb-0">{{ title }}</h2>

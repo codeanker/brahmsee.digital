@@ -1,5 +1,6 @@
 import { AccountStatus, GliederungAccountRole, PrismaClient, Role } from '@prisma/client'
 
+import { dayjs } from '@codeanker/helpers'
 import { hashPassword } from '@codeanker/authentication'
 
 import { logger } from '../../src/logger.js'
@@ -52,6 +53,9 @@ const accounts: SeedAccount[] = [
   },
 ]
 
+/** Die Accounts gibt es schon seit dem Vorjahr */
+const seit = dayjs().subtract(1, 'year').toDate()
+
 const createAccount: Seeder = async (prisma: PrismaClient) => {
   for (const { email, password, role, firstname, lastname, gliederung: nummer, confirmed } of accounts) {
     if ((await prisma.account.findUnique({ where: { email } })) !== null) continue
@@ -63,7 +67,7 @@ const createAccount: Seeder = async (prisma: PrismaClient) => {
         password: await hashPassword(password),
         role,
         status: AccountStatus.AKTIV,
-        activatedAt: new Date(),
+        activatedAt: seit,
         person: {
           create: {
             firstname,
@@ -78,11 +82,11 @@ const createAccount: Seeder = async (prisma: PrismaClient) => {
           gliederung && confirmed !== undefined
             ? {
                 create: {
-                  createdAt: new Date(),
+                  createdAt: seit,
                   role: GliederungAccountRole.DELEGATIONSLEITER,
                   gliederung,
                   confirmedByGliederung: confirmed,
-                  confirmedAt: confirmed ? new Date() : null,
+                  confirmedAt: confirmed ? seit : null,
                 },
               }
             : undefined,
@@ -98,6 +102,12 @@ const createAccount: Seeder = async (prisma: PrismaClient) => {
     })
     logger.info('Created account.', { email, password, role })
   }
+
+  // Damit in der Verwaltung auch „Zuletzt angemeldet“ etwas zeigt
+  await prisma.account.updateMany({
+    where: { email: { in: accounts.map(({ email }) => email) }, lastLoginAt: null, status: AccountStatus.AKTIV },
+    data: { lastLoginAt: dayjs().subtract(1, 'day').hour(18).minute(24).toDate() },
+  })
 }
 
 export default createAccount

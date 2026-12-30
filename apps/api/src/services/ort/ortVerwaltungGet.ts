@@ -18,6 +18,7 @@ export const ortVerwaltungGetProcedure = defineProtectedQueryProcedure({
       select: {
         id: true,
         name: true,
+        _count: { select: { Veranstaltung: true } },
         address: {
           select: {
             zip: true,

@@ -1,146 +1,82 @@
 <script setup lang="ts">
-import { apiClient } from '@/api'
-import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
-import Button from '@/components/UIComponents/Button.vue'
-import Loading from '@/components/UIComponents/Loading.vue'
-import cn from '@/helpers/cn'
-import type { RouterOutput } from '@codeanker/api'
-import { ValidateForm } from '@codeanker/validation'
-import { XMarkIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ref } from 'vue'
+import { toast } from 'vue-sonner'
 
-type AccountTypeaheadResult = RouterOutput['account']['verwaltungList']['data'][number]
-type GliederungTypeaheadResult = RouterOutput['gliederung']['publicList'][number]
+import { apiClient } from '@/api'
+import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
+import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import { errorMessage } from '@/composables/useVeranstaltungPatch'
+import type { RouterOutput } from '@codeanker/api'
 
-type Mode =
-  | { mode: 'account', accountId: string }
-  | { mode: 'gliederung', gliederungId: string }
+type Account = RouterOutput['account']['verwaltungList']['data'][number]
+type Gliederung = RouterOutput['gliederung']['publicList'][number]
 
-const { mode } = defineProps<{
-  mode?: Mode
-}>()
+/** Steht Account oder Gliederung schon fest, wird danach nicht mehr gefragt */
+const props = defineProps<{ accountId?: string; gliederungId?: string; description?: string }>()
+const emit = defineEmits<{ close: [] }>()
 
-const emit = defineEmits<{
-  cancel: []
-}>()
+const account = ref<Account>()
+const gliederung = ref<Gliederung>()
 
-const input = ref<{
-  account?: AccountTypeaheadResult
-  gliederung?: GliederungTypeaheadResult
-}>({})
-
-async function queryObjectGliederungen(searchTerm) {
-  return apiClient.gliederung.publicList.query({
-    filter: { name: searchTerm },
-    orderBy: [],
-    pagination: { take: 100, skip: 0 },
-  })
-}
-async function queryObjectAccount(searchTerm) {
-  return apiClient.account.verwaltungList.query({
-    filter: { search: searchTerm },
-  })
-}
+const accountsSuchen = async (search: string) =>
+  (await apiClient.account.verwaltungList.query({ filter: { search } })).data
+const gliederungenSuchen = (name: string) =>
+  apiClient.gliederung.publicList.query({ filter: { name }, orderBy: [], pagination: { take: 100, skip: 0 } })
 
 const queryClient = useQueryClient()
-
-const { mutate, error, isError, isPending } = useMutation({
-  mutationKey: ['createGliederungAccess'],
-  mutationFn: async () => {
-    if (mode?.mode === 'account') {
-      if (!input.value.gliederung) {
-        throw new Error('form not valid')
-      }
-
-      await apiClient.access.createForGliederung.mutate({
-        accountId: mode.accountId,
-        gliederungId: input.value.gliederung?.id,
-      })
-    } else if (mode?.mode === 'gliederung') {
-      if (!input.value.account) {
-        throw new Error('form not valid')
-      }
-
-      await apiClient.access.createForGliederung.mutate({
-        accountId: input.value.account?.id,
-        gliederungId: mode.gliederungId,
-      })
-    } else {
-      if (!input.value.account || !input.value.gliederung) {
-        throw new Error('form not valid')
-      }
-
-      await apiClient.access.createForGliederung.mutate({
-        accountId: input.value.account?.id,
-        gliederungId: input.value.gliederung?.id,
-      })
-    }
-
-    queryClient.invalidateQueries({
-      queryKey: ['listAllGliederungAdminRequests'],
-    })
+const { mutate, isPending } = useMutation({
+  mutationFn: () =>
+    apiClient.access.createForGliederung.mutate({
+      accountId: props.accountId ?? account.value!.id,
+      gliederungId: props.gliederungId ?? gliederung.value!.id,
+    }),
+  onSuccess: async () => {
+    toast.success('Zugriff vergeben')
+    emit('close')
+    await Promise.all(
+      ['listAllGliederungAdminRequests', 'account', 'gliederung'].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] })
+      )
+    )
   },
+  onError: (error) => toast.error(errorMessage(error, 'Der Zugriff konnte nicht vergeben werden.')),
 })
 </script>
 
 <template>
-  <ValidateForm
-    @submit="mutate"
+  <FormSheet
+    title="Zugriff vergeben"
+    :description="description"
+    action="Vergeben"
+    :saving="isPending"
+    @submit="mutate()"
+    @close="emit('close')"
   >
-    <div
-      :class="cn(
-        'grid gap-4',
-        {
-          'grid-cols-1': mode !== undefined,
-          'grid-cols-2': mode === undefined,
-        }
-      )"
-    >
-      <BasicTypeahead
-        v-if="mode?.mode !== 'gliederung'"
-        v-model="input.gliederung"
-        :query="queryObjectGliederungen"
-        :input-formatter="(result) => result?.name"
-        :result-formatter="(result) => result.name"
-        :strict="true"
-        :disabled="isPending"
-        label="Gliederung"
-        required
-        placeholder="Gliederung suchen"
-      />
-      <BasicTypeahead
-        v-if="mode?.mode !== 'account'"
-        v-model="input.account"
-        :query="queryObjectAccount"
-        :input-formatter="(result) => result?.email"
-        :result-formatter="(result) => result.email"
-        :strict="true"
-        :disabled="isPending"
-        label="Account (E-Mail Adresse)"
-        required
-        placeholder="Account suchen"
-      />
-    </div>
-
-    <div class="mt-4 flex gap-4 items-center">
-      <Button color="danger" @click="() => emit('cancel')"> Abbrechen </Button>
-      <Button
-        color="primary"
-        type="submit"
-      >
-        <template v-if="isPending">
-          <Loading color="white" />
-        </template>
-        <span>Speichern</span>
-      </Button>
-    </div>
-  </ValidateForm>
-
-  <template v-if="isError">
-    <div class="flex flex-col text-center items-center justify-center text-danger-600">
-      <XMarkIcon class="h-10 mb-2" />
-      <span> {{ error }} </span>
-    </div>
-  </template>
+    <BasicTypeahead
+      v-if="!gliederungId"
+      v-model="gliederung"
+      :query="gliederungenSuchen"
+      :input-formatter="(result) => result?.name"
+      :result-formatter="(result) => result.name"
+      strict
+      label="Gliederung"
+      required
+      placeholder="Gliederung suchen"
+    />
+    <BasicTypeahead
+      v-if="!accountId"
+      v-model="account"
+      :query="accountsSuchen"
+      :input-formatter="(result) => result?.email"
+      :result-formatter="(result) => result.email"
+      strict
+      label="Account"
+      required
+      placeholder="Name oder E-Mail suchen"
+    />
+    <p class="mb-0 text-slate-600 dark:text-gray-400">
+      Wer Zugriff hat, verwaltet Ausschreibungen, Anmeldungen und Personen der Gliederung.
+    </p>
+  </FormSheet>
 </template>

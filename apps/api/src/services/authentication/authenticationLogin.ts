@@ -13,10 +13,11 @@ export const authenticationLoginProcedure = definePublicMutateProcedure({
   }),
   async handler({ input }) {
     const { accessToken, user } = await authenticationLogin(input)
-    const account = await prisma.account.findUniqueOrThrow({
+    const account = await prisma.account.update({
       where: {
         id: user.id,
       },
+      data: { lastLoginAt: new Date() },
       select: personSelfSelect,
     })
 

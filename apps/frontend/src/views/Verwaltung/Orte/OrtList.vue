@@ -14,7 +14,9 @@ import { useRouteTitle } from '@/composables/useRouteTitle'
 import { type RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import OrtBearbeiten from './OrtBearbeiten.vue'
 
 const { setTitle } = useRouteTitle()
 setTitle('Orte')
@@ -56,7 +58,12 @@ const query: Query<Ort> = (pagination, filter, orderBy) =>
     placeholderData: keepPreviousData,
   })
 
+const route = useRoute()
 const router = useRouter()
+
+/** Ort, der in der Blende geöffnet ist */
+const ortId = computed(() => route.params.ortId as string | undefined)
+const schliessen = () => router.push({ name: 'Verwaltung Alle Orte' })
 
 function onClick(ort: Ort) {
   router.push({ name: 'Verwaltung Ortdetails', params: { ortId: ort.id } })
@@ -82,7 +89,15 @@ function onClick(ort: Ort) {
       :query="query"
       :columns="columns"
       :initial-sort="[{ id: 'search', desc: false }]"
+      :is-active="({ id }) => id === ortId"
       @click="onClick"
+    />
+
+    <OrtBearbeiten
+      v-if="ortId || route.name === 'Verwaltung Ort erstellen'"
+      :key="ortId"
+      :ort-id="ortId"
+      @close="schliessen"
     />
   </div>
 </template>

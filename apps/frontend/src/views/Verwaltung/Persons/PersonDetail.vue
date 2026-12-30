@@ -1,134 +1,405 @@
 <script setup lang="ts">
-import { CodeBracketIcon, TicketIcon, UserIcon } from '@heroicons/vue/24/outline'
-import { useAsyncState } from '@vueuse/core'
-import { watch } from 'vue'
-import { useRoute } from 'vue-router'
+import {
+  EnvelopeIcon,
+  MapPinIcon,
+  PaperAirplaneIcon,
+  PencilSquareIcon,
+  PhoneIcon,
+  PlusIcon,
+  UsersIcon,
+} from '@heroicons/vue/24/outline'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
-import FormAnmeldungGeneral from '@/components/forms/anmeldung/FormAnmeldungGeneral.vue'
-import FormPersonGeneral, { type FormPersonGeneralSubmit } from '@/components/forms/person/FormPersonGeneral.vue'
-import Tab from '@/components/UIComponents/components/Tab.vue'
-import Tabs from '@/components/UIComponents/Tabs.vue'
+import Alert from '@/components/UIComponents/Alert.vue'
+import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
+import Badge from '@/components/UIComponents/Badge.vue'
+import Button from '@/components/UIComponents/Button.vue'
+import Card from '@/components/UIComponents/Card.vue'
+import DatenListe from '@/components/UIComponents/DatenListe.vue'
+import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
+import { anmeldungRoute, type AnmeldungScope } from '@/composables/useAnmeldung'
 import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
-import { type NahrungsmittelIntoleranz } from '@codeanker/api'
-
-const route = useRoute()
+import { formatAge } from '@/helpers/formatAge'
+import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
+import {
+  AnmeldungStatusMapping,
+  EssgewohnheitMapping,
+  GenderMapping,
+  NahrungsmittelIntoleranzMapping,
+  type RouterOutput,
+} from '@codeanker/api'
+import { dayjs } from '@codeanker/helpers'
+import PersonAnmelden from './PersonAnmelden.vue'
+import PersonBearbeiten, { type Bereich } from './PersonBearbeiten.vue'
+import PersonZusammenfuehren from './PersonZusammenfuehren.vue'
 
 const { setTitle } = useRouteTitle()
+setTitle('Person')
 
-watch(route, () => {
-  refetchPerson()
+const route = useRoute()
+const router = useRouter()
+const queryClient = useQueryClient()
+const personId = computed(() => route.params.personId as string)
+const istAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
+const verwaltet = computed(() => loggedInAccount.value?.role !== 'USER')
+
+const { data: person, error } = useQuery({
+  queryKey: ['person', 'get', personId],
+  queryFn: () => apiClient.person.get.query({ id: personId.value }),
 })
+const { data: bezug } = useQuery({
+  queryKey: ['person', 'bezug', personId],
+  queryFn: () => apiClient.person.bezug.query({ id: personId.value }),
+})
+const refresh = () => queryClient.invalidateQueries({ queryKey: ['person'] })
 
-const {
-  state: person,
-  execute: refetchPerson,
-  isLoading: isLoading,
-} = useAsyncState(async () => {
-  const personId = route.params.personId as string
-  const result = await apiClient.person.get.query({ id: personId })
-  setTitle(`Person: ${result.firstname} ${result.lastname}`)
-  return result
-}, null)
-
-const { execute: update } = useAsyncState(
-  async (anmeldung: FormPersonGeneralSubmit) => {
-    const nahrungsmittelIntoleranzen = Object.entries(anmeldung.essgewohnheiten.intoleranzen)
-      .filter((entry) => {
-        return entry[1]
-      })
-      .map((entry) => entry[0] as NahrungsmittelIntoleranz)
-
-    await apiClient.person.patch.mutate({
-      id: person.value!.id,
-      data: {
-        gliederungId: anmeldung.gliederung.id,
-        firstname: anmeldung.stammdaten.firstname,
-        lastname: anmeldung.stammdaten.lastname,
-        gender: anmeldung.stammdaten.gender,
-        birthday: anmeldung.stammdaten.birthday ?? new Date(),
-        email: anmeldung.contact.email,
-        telefon: anmeldung.contact.telefon,
-
-        address: {
-          ...anmeldung.address,
-        },
-
-        notfallkontaktPersonen: anmeldung.notfallKontakte.personen,
-        essgewohnheit: anmeldung.essgewohnheiten.essgewohnheit,
-        nahrungsmittelIntoleranzen,
-        weitereIntoleranzen: anmeldung.essgewohnheiten.weitereIntoleranzen,
-      },
-    })
-
-    await refetchPerson()
-  },
-  null,
-  {
-    immediate: false,
-  }
+const name = computed(() => `${person.value?.firstname} ${person.value?.lastname}`)
+const untertitel = computed(() =>
+  [person.value?.birthday ? formatAge(person.value.birthday) : undefined, person.value?.gliederung?.name]
+    .filter(Boolean)
+    .join(', ')
 )
 
-const tabs = [
-  { name: 'Stammdaten', icon: UserIcon },
-  { name: 'Anmeldungen', icon: TicketIcon },
-]
+const verpflegung = computed(() => {
+  if (!person.value) return []
+  const { essgewohnheit, nahrungsmittelIntoleranzen, weitereIntoleranzen } = person.value
+  return [
+    { name: 'Essgewohnheit', wert: essgewohnheit ? EssgewohnheitMapping[essgewohnheit].human : 'Nicht angegeben' },
+    {
+      name: 'Unverträglichkeiten',
+      wert: nahrungsmittelIntoleranzen.map((i) => NahrungsmittelIntoleranzMapping[i].human).join(', ') || 'Keine',
+    },
+    { name: 'Weitere', wert: weitereIntoleranzen.join(', ') || 'Keine' },
+  ]
+})
+const stammdaten = computed(() => [
+  {
+    name: 'Geburtstag',
+    wert: person.value?.birthday ? dayjs(person.value.birthday).format('DD.MM.YYYY') : 'Nicht angegeben',
+  },
+  { name: 'Geschlecht', wert: person.value?.gender ? GenderMapping[person.value.gender].human : 'Nicht angegeben' },
+  { name: 'Gliederung', wert: person.value?.gliederung?.name ?? 'Keine' },
+])
 
-if (loggedInAccount.value?.role === 'ADMIN') {
-  tabs.push({ name: 'Entwickler:in', icon: CodeBracketIcon })
+type Anmeldung = RouterOutput['person']['bezug']['anmeldungen'][number]
+function zurAnmeldung({ id, unterveranstaltung }: Anmeldung) {
+  const scopes: Record<string, AnmeldungScope> = {
+    ADMIN: { type: 'veranstaltung', veranstaltungId: unterveranstaltung.veranstaltung.id },
+    GLIEDERUNG_ADMIN: { type: 'unterveranstaltung', unterveranstaltungId: unterveranstaltung.id },
+  }
+  return anmeldungRoute(scopes[loggedInAccount.value?.role ?? ''] ?? { type: 'own' }, id)
+}
+
+const bereich = ref<Bereich>()
+const anmeldenOffen = ref(false)
+const zusammenfuehrenOffen = ref(false)
+const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
+
+// Erinnert wird je Anmeldung, der Link in der E-Mail führt dorthin
+const offeneAnmeldung = computed(() =>
+  bezug.value?.anmeldungen.find(({ status }) => status === 'OFFEN' || status === 'BESTAETIGT')
+)
+const { mutate: erinnern, isPending: erinnertGerade } = useMutation({
+  mutationFn: (anmeldungId: string) => apiClient.anmeldung.fotoErinnerung.mutate({ anmeldungId }),
+  onSuccess: ({ verschickt }) =>
+    verschickt > 0
+      ? toast.success(`Erinnerung an ${person.value?.email} verschickt`)
+      : toast.info('In den letzten 24 Stunden wurde schon erinnert.'),
+  onError: () => toast.error('Die Erinnerung konnte nicht verschickt werden.'),
+})
+
+async function zusammengefuehrt(bleibtId: string) {
+  zusammenfuehrenOffen.value = false
+  if (bleibtId !== personId.value) await router.replace({ name: 'Verwaltung Persondetails', params: { personId: bleibtId } })
+  await refresh()
 }
 </script>
 
 <template>
-  <div class="mx-auto lg:mx-0 mb-6 flex items-center space-x-4">
-    <div class="w-20 h-20 shrink-0">
-      <UserLogo
-        v-if="person?.firstname && person?.lastname"
-        :firstname="person?.firstname"
-        :lastname="person?.lastname"
-        :edit="true"
-        :person-id="person.id"
-        :photo-id="person.photoId"
-        size="xl"
-        @trigger-refresh="refetchPerson"
-      />
-    </div>
-    <div class="mb-1">
-      <h2 class="text-xl font-bold tracking-tight sm:text-2xl mb-0">
-        <span>{{ person?.firstname }} {{ person?.lastname }}</span>
-      </h2>
-      <p class="mb-0">{{ person?.gliederung?.name }}</p>
-    </div>
-  </div>
-
-  <Tabs
-    content-space="4"
-    :tabs="tabs"
+  <Alert
+    v-if="error"
+    type="danger"
+    title="Diese Person gibt es nicht"
   >
-    <Tab>
-      <div class="text-lg font-semibold mb-6">Stammdaten</div>
-      <FormPersonGeneral
-        v-if="person"
-        :is-loading="isLoading"
-        :person="person"
-        :error="undefined"
-        @submit="(data) => update(undefined, data)"
-      />
-    </Tab>
-    <Tab>
-      <div class="text-lg font-semibold">Anmeldungen</div>
-      <p class="max-w-2xl text-sm mb-6">Informationen zu Anmeldungen</p>
-      <FormAnmeldungGeneral
-        v-if="person"
-        :person-id="person.id"
-      />
-    </Tab>
-    <Tab v-if="loggedInAccount?.role === 'ADMIN'">
-      <div class="text-lg font-semibold">Entwickler:innen</div>
-      <p class="max-w-2xl text-sm mb-6">Informationen für Entwickler:innen</p>
-      <pre>{{ person }}</pre>
-    </Tab>
-  </Tabs>
+    Sie wurde gelöscht oder du hast keinen Zugriff darauf.
+  </Alert>
+
+  <template v-else-if="person">
+    <PageHeader
+      :title="name"
+      :description="untertitel"
+    >
+      <Button
+        v-if="istAdmin"
+        color="secondary"
+        class="flex items-center"
+        @click="zusammenfuehrenOffen = true"
+      >
+        <UsersIcon class="size-5" />
+        <span>Zusammenführen</span>
+      </Button>
+      <Button
+        class="flex items-center"
+        @click="bereich = 'alles'"
+      >
+        <PencilSquareIcon class="size-5" />
+        <span>Bearbeiten</span>
+      </Button>
+    </PageHeader>
+
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="flex min-w-0 flex-col gap-5">
+        <Card title="Anmeldungen">
+          <template #aside>
+            <Button
+              v-if="verwaltet"
+              color="outline"
+              class="flex items-center !py-1.5"
+              @click="anmeldenOffen = true"
+            >
+              <PlusIcon class="size-5" />
+              <span>Anmelden</span>
+            </Button>
+          </template>
+          <KartenTabelle
+            v-if="bezug && bezug.anmeldungen.length > 0"
+            :spalten="[
+              { name: 'Veranstaltung', breite: '40%' },
+              { name: 'Gliederung', breite: '28%' },
+              { name: 'Zeitraum', breite: '18%' },
+              { name: 'Status', breite: '14%' },
+            ]"
+          >
+            <tr
+              v-for="anmeldung in bezug.anmeldungen"
+              :key="anmeldung.id"
+            >
+              <td>
+                <RouterLink
+                  :to="zurAnmeldung(anmeldung)"
+                  class="underline"
+                  >{{ anmeldung.unterveranstaltung.veranstaltung.name }}</RouterLink
+                >
+              </td>
+              <td>{{ anmeldung.unterveranstaltung.gliederung.name }}</td>
+              <td class="whitespace-nowrap">
+                {{ dayjs(anmeldung.unterveranstaltung.veranstaltung.beginn).format('MMMM YYYY') }}
+              </td>
+              <td>
+                <Badge
+                  :color="getAnmeldungStatusColor(anmeldung.status)"
+                  :text="AnmeldungStatusMapping[anmeldung.status].human"
+                />
+              </td>
+            </tr>
+          </KartenTabelle>
+          <p
+            v-else-if="bezug"
+            class="mb-0 text-slate-600 dark:text-gray-400"
+          >
+            Noch keine Anmeldungen.
+          </p>
+        </Card>
+
+        <Card
+          title="Verpflegung"
+          edit-label="Verpflegung bearbeiten"
+          @edit="bereich = 'verpflegung'"
+        >
+          <DatenListe :daten="verpflegung" />
+        </Card>
+
+        <Card
+          title="Notfallkontakte"
+          edit-label="Notfallkontakte bearbeiten"
+          @edit="bereich = 'notfall'"
+        >
+          <KartenTabelle
+            v-if="person.notfallkontakte.length > 0"
+            :spalten="[{ name: 'Name', breite: '38%' }, { name: 'Telefon', breite: '32%' }, { name: 'Sorgeberechtigt' }]"
+          >
+            <tr
+              v-for="(kontakt, index) in person.notfallkontakte"
+              :key="index"
+            >
+              <td>{{ kontakt.firstname }} {{ kontakt.lastname }}</td>
+              <td>
+                <a :href="`tel:${kontakt.telefon.replaceAll(' ', '')}`">{{ kontakt.telefon }}</a>
+              </td>
+              <td>
+                <Badge
+                  :color="kontakt.istErziehungsberechtigt ? 'secondary' : 'muted'"
+                  :text="kontakt.istErziehungsberechtigt ? 'Ja' : 'Nein'"
+                />
+              </td>
+            </tr>
+          </KartenTabelle>
+          <p
+            v-else
+            class="mb-0 text-slate-600 dark:text-gray-400"
+          >
+            Niemand hinterlegt.
+          </p>
+        </Card>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-5">
+        <Card title="Foto">
+          <template #aside>
+            <Badge
+              v-if="!person.photoId"
+              color="danger"
+              text="Fehlt"
+            />
+          </template>
+          <div class="flex items-center gap-4">
+            <UserLogo
+              :key="person.photoId ?? person.id"
+              :name="name"
+              :photo-id="person.photoId"
+              css-classes="size-20 shrink-0"
+            />
+            <div class="min-w-0">
+              <p
+                v-if="!person.photoId"
+                class="mb-2"
+              >
+                Noch kein Foto hochgeladen.
+              </p>
+              <button
+                type="button"
+                class="font-medium text-primary-700 underline dark:text-primary-400"
+                @click="fotoModal?.open()"
+              >
+                {{ person.photoId ? 'Foto ändern' : 'Foto hochladen' }}
+              </button>
+            </div>
+          </div>
+          <Button
+            v-if="verwaltet && !person.photoId && offeneAnmeldung"
+            color="outline"
+            class="mt-4 flex items-center"
+            full
+            :disabled="erinnertGerade"
+            @click="erinnern(offeneAnmeldung.id)"
+          >
+            <PaperAirplaneIcon class="size-5" />
+            <span>Erinnerung senden</span>
+          </Button>
+        </Card>
+
+        <Card
+          title="Stammdaten"
+          edit-label="Stammdaten bearbeiten"
+          @edit="bereich = 'stammdaten'"
+        >
+          <DatenListe :daten="stammdaten" />
+          <ul class="mt-4 flex flex-col gap-2.5">
+            <li
+              v-if="person.address"
+              class="flex gap-3"
+            >
+              <MapPinIcon class="size-5 shrink-0" />
+              <span>
+                {{ person.address.street }} {{ person.address.streetNumber }}<br />
+                {{ person.address.zip }} {{ person.address.city }}
+              </span>
+            </li>
+            <li class="flex gap-3">
+              <EnvelopeIcon class="size-5 shrink-0" />
+              <a
+                :href="`mailto:${person.email}`"
+                class="min-w-0 break-all text-primary-700 underline dark:text-primary-400"
+                >{{ person.email }}</a
+              >
+            </li>
+            <li
+              v-if="person.telefon"
+              class="flex gap-3"
+            >
+              <PhoneIcon class="size-5 shrink-0" />
+              <a :href="`tel:${person.telefon.replaceAll(' ', '')}`">{{ person.telefon }}</a>
+            </li>
+          </ul>
+        </Card>
+
+        <Card
+          v-if="istAdmin && bezug"
+          title="Konto"
+        >
+          <p
+            v-if="bezug.eigenesKonto"
+            class="mb-0"
+          >
+            Hat ein
+            <RouterLink
+              :to="{ name: 'Verwaltung Accountdetails', params: { accountId: bezug.eigenesKonto.id } }"
+              class="text-primary-700 underline dark:text-primary-400"
+              >eigenes Konto</RouterLink
+            >.
+          </p>
+          <p
+            v-else-if="bezug.verwaltetVon.length > 0"
+            class="mb-0"
+          >
+            Wird über das Konto von
+            <template
+              v-for="(konto, index) in bezug.verwaltetVon"
+              :key="konto.id"
+              ><template v-if="index > 0"> und </template
+              ><RouterLink
+                :to="{ name: 'Verwaltung Accountdetails', params: { accountId: konto.id } }"
+                class="text-primary-700 underline dark:text-primary-400"
+                >{{ konto.person.firstname }} {{ konto.person.lastname }}</RouterLink
+              ></template
+            >
+            verwaltet.
+          </p>
+          <p
+            v-else
+            class="mb-0 text-slate-600 dark:text-gray-400"
+          >
+            Kein Konto verknüpft.
+          </p>
+        </Card>
+      </div>
+    </div>
+
+    <PersonBearbeiten
+      v-if="bereich"
+      :person="person"
+      :bereich="bereich"
+      @close="bereich = undefined"
+      @saved="refresh"
+    />
+    <PersonAnmelden
+      v-if="anmeldenOffen"
+      :person-id="person.id"
+      :name="name"
+      :gliederung-id="person.gliederung?.id"
+      @close="anmeldenOffen = false"
+      @saved="refresh"
+    />
+    <PersonZusammenfuehren
+      v-if="zusammenfuehrenOffen"
+      :person-id="person.id"
+      :name="name"
+      @close="zusammenfuehrenOffen = false"
+      @saved="zusammengefuehrt"
+    />
+    <AvatarEditModal
+      ref="fotoModal"
+      :person-id="person.id"
+      :show-remove="!!person.photoId"
+      @uploaded="refresh"
+      @deleted="refresh"
+    />
+  </template>
 </template>

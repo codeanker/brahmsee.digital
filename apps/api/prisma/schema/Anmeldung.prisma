@@ -20,7 +20,7 @@ model Anmeldung {
   person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
 
   accountId String?
-  account   Account? @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account   Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
   mahlzeitenIds      String[]
   mahlzeiten         Mahlzeit[]
@@ -70,8 +70,8 @@ model AnmeldungLink {
   unterveranstaltungId String
   unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
 
-  createdById String
-  createdBy   Account @relation(fields: [createdById], references: [id])
+  createdById String?
+  createdBy   Account? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   anmeldungId String?    @unique
   anmeldung   Anmeldung? @relation(fields: [anmeldungId], references: [id])
