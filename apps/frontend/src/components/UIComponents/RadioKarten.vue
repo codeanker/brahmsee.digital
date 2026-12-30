@@ -4,7 +4,7 @@ import { useId } from 'vue'
 /** Auswahl aus wenigen Möglichkeiten, die eine Erklärung brauchen */
 defineProps<{
   label: string
-  options: { value: T; label: string; description: string }[]
+  options: { value: T; label: string; description: string; /** Angabe am rechten Rand, z.B. ein Betrag */ wert?: string }[]
 }>()
 const model = defineModel<T>({ required: true })
 const name = useId()
@@ -31,10 +31,15 @@ const name = useId()
           :name="name"
           :value="option.value"
         />
-        <span>
+        <span class="min-w-0 grow">
           <span class="block font-medium">{{ option.label }}</span>
           <span class="block text-sm text-slate-600 dark:text-gray-400">{{ option.description }}</span>
         </span>
+        <span
+          v-if="option.wert"
+          class="self-center whitespace-nowrap font-semibold tabular-nums"
+          >{{ option.wert }}</span
+        >
       </label>
     </div>
   </fieldset>

@@ -54,6 +54,8 @@ export const personZusammenfuehrenProcedure = defineProtectedMutateProcedure({
       }
 
       await tx.anmeldung.updateMany({ where: { personId: doppeltId }, data: { personId: bleibtId } })
+      // Auslagen und Reisekosten, die noch erstattet werden
+      await tx.finanzbuchung.updateMany({ where: { personId: doppeltId }, data: { personId: bleibtId } })
       if (bleibt._count.notfallkontakte === 0) {
         await tx.notfallkontakt.updateMany({ where: { personId: doppeltId }, data: { personId: bleibtId } })
       }

@@ -7,6 +7,7 @@ import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
 import { hatRechtFuer } from '../../util/zugriff.js'
 import { getFileUrl } from '../file/helpers/getFileUrl.js'
+import { ladeAnspruch } from '../abrechnung/laden.js'
 import { ladeAngebot } from '../tshirt/angebot.js'
 import { ladeEssenszeiten, ladeUnterkunft } from './aufenthalt.js'
 import { getScope, scopeSchema } from './scope.js'
@@ -116,6 +117,7 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
       veranstaltung.aufbauBeginn = null
       veranstaltung.mahlzeiten = veranstaltung.mahlzeiten.filter(({ nurCrew }) => !nurCrew)
     }
+    const verwaltet = hatRechtFuer(ctx, 'anmeldungen.ansehen', ziel)
     const bild = landingSettings?.heroImages[0]?.file
 
     return {
@@ -133,11 +135,15 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
       unterkunft: darfSehen('unterbringung') ? await ladeUnterkunft(unterveranstaltung.id, schlafraum) : null,
       essen: darfSehen('verpflegung') ? await ladeEssenszeiten(unterveranstaltung.id) : null,
       /** Der Account sieht die Anmeldung mit seiner Rolle, dazu Verlauf und Notizen */
-      verwaltet: hatRechtFuer(ctx, 'anmeldungen.ansehen', ziel),
+      verwaltet,
+      /** Beitrag, Storno und der Lauf, in dem die Person steht */
+      abrechnung: verwaltet ? await ladeAnspruch(anmeldung.id) : null,
       darf: {
         bearbeiten: hatRechtFuer(ctx, 'anmeldungen.bearbeiten', ziel),
         entscheiden: hatRechtFuer(ctx, 'anmeldungen.entscheiden', ziel),
         abmelden: hatRechtFuer(ctx, 'anmeldungen.abmelden', ziel),
+        /** Datum und Betrag einer Abmeldung legt die Veranstaltung fest */
+        stornoAendern: hatRechtFuer(ctx, 'anmeldungen.abmelden', { veranstaltungId: ziel.veranstaltungId }),
         /** Den Schlafplatz vergibt nur, wer die ganze Veranstaltung unterbringt */
         unterbringen: hatRechtFuer(ctx, 'unterbringung.bearbeiten', { veranstaltungId: ziel.veranstaltungId }),
       },

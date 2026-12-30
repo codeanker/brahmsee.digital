@@ -7,6 +7,7 @@ import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
 import { heute, requireVeranstaltung, type Actor } from '../../util/zugriff.js'
 import { tagSchema } from '../veranstaltung/veranstaltung.schema.js'
+import { buche, bucheGegen, sicherePosten } from '../finanzen/buchen.js'
 import { ladeTshirts } from './laden.js'
 import { rechneBestand, summe, type Mengen } from './rechnen.js'
 
@@ -150,7 +151,7 @@ export const tshirtAusgabeProcedure = defineProtectedMutateProcedure({
   },
 })
 
-/** Freier Verkauf vor Ort zum eingestellten Preis. Verkauft wird nur, was niemand vorbestellt hat. */
+/** Freier Verkauf vor Ort zum eingestellten Preis, bar in die Kasse. Verkauft wird nur, was niemand vorbestellt hat. */
 export const tshirtVerkaufProcedure = defineProtectedMutateProcedure({
   key: 'verkauf',
   recht,
@@ -165,15 +166,32 @@ export const tshirtVerkaufProcedure = defineProtectedMutateProcedure({
         throw new TRPCError({ code: 'BAD_REQUEST', message: `In ${groesse.name} sind nur noch ${frei} T-Shirts frei.` })
       }
     }
-    await prisma.tshirtBuchung.create({
-      data: {
-        art: 'VERKAUF',
-        datum,
-        betrag: stueck * tshirts.angebot.preisVorOrt,
-        veranstaltungId,
-        createdById: ctx.accountId,
-        posten: { create: postenAus(mengen) },
-      },
+    const betrag = stueck * tshirts.angebot.preisVorOrt
+    await prisma.$transaction(async (tx) => {
+      const einnahme =
+        betrag > 0
+          ? await buche(tx, {
+              veranstaltungId,
+              datum,
+              betreff: `T-Shirts verkauft, ${stueck} Stück`,
+              richtung: 'EINNAHME',
+              betrag,
+              zahlweg: 'KASSE',
+              postenId: (await sicherePosten(tx, veranstaltungId, 'TSHIRT_VERKAUF')).id,
+              createdById: ctx.accountId,
+            })
+          : null
+      await tx.tshirtBuchung.create({
+        data: {
+          art: 'VERKAUF',
+          datum,
+          betrag,
+          veranstaltungId,
+          finanzbuchungId: einnahme?.id,
+          createdById: ctx.accountId,
+          posten: { create: postenAus(mengen) },
+        },
+      })
     })
     await notiere('VERKAUF', veranstaltungId, ctx.accountId)
   },
@@ -209,8 +227,15 @@ export const tshirtBuchungRemoveProcedure = defineProtectedMutateProcedure({
   inputSchema: z.strictObject({ veranstaltungId, id: z.string().uuid() }),
   async handler({ ctx, input }) {
     requireVeranstaltung(ctx, recht, input.veranstaltungId)
-    const { count } = await prisma.tshirtBuchung.deleteMany({ where: { ...input, art: { not: 'AUSGABE' } } })
-    if (count === 0) throw new TRPCError({ code: 'NOT_FOUND' })
+    await prisma.$transaction(async (tx) => {
+      const buchung = await tx.tshirtBuchung.findFirst({ where: { ...input, art: { not: 'AUSGABE' } } })
+      if (buchung === null) throw new TRPCError({ code: 'NOT_FOUND' })
+      await tx.tshirtBuchung.delete({ where: { id: buchung.id } })
+      // Im Kassenbuch bleibt der Verkauf stehen und wird mit einer Gegenbuchung aufgehoben
+      if (buchung.finanzbuchungId) {
+        await bucheGegen(tx, buchung.finanzbuchungId, { accountId: ctx.accountId, datum: heute() })
+      }
+    })
     await logActivity({
       type: 'DELETE',
       description: 'Buchung der T-Shirts gelöscht',

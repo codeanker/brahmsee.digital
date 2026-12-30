@@ -43,7 +43,8 @@ import {
   NahrungsmittelIntoleranzMapping,
   type AnmeldungStatus,
 } from '@codeanker/api'
-import { dayjs, formatCent } from '@codeanker/helpers'
+import { dayjs, formatCent, formatDate } from '@codeanker/helpers'
+import AbmeldenSheet from './AbmeldenSheet.vue'
 import AnmeldungBearbeiten, { type Bereich } from './AnmeldungBearbeiten.vue'
 import AufenthaltKarte from './AufenthaltKarte.vue'
 import AnmeldungVerlauf from './AnmeldungVerlauf.vue'
@@ -117,6 +118,29 @@ const { mutate: erinnern, isPending: erinnertGerade } = useMutation({
   onSettled: refresh,
 })
 
+/** Vor der Bestätigung fällt nichts an, dann genügt eine Rückfrage */
+const mitStorno = computed(() => anmeldung.value?.status === 'BESTAETIGT' || !!anmeldung.value?.abrechnung?.angaben.abgemeldetAm)
+const beitragszeilen = computed(() => {
+  if (!anmeldung.value) return []
+  const { abrechnung, unterveranstaltung } = anmeldung.value
+  const abgemeldetAm = abrechnung?.angaben.abgemeldetAm
+  const beitrag = abrechnung?.angaben.beitragAbweichend ?? unterveranstaltung.teilnahmegebuehr
+  return [
+    { name: 'Teilnahmebeitrag', wert: abgemeldetAm ? 'entfällt' : formatCent(beitrag) },
+    ...(abrechnung && abgemeldetAm
+      ? [
+          { name: 'Abgemeldet', wert: [formatDate(abgemeldetAm), abrechnung.abmeldegrund].filter(Boolean).join(', ') },
+          { name: 'Storno', wert: formatCent(abrechnung.anspruch.storno) },
+        ]
+      : []),
+    ...(tshirtPreis.value ? [{ name: 'T-Shirt', wert: abgemeldetAm && !abrechnung?.anspruch.tshirt ? 'entfällt' : tshirtPreis.value }] : []),
+    ...(abrechnung?.anspruch.abweichend && abrechnung.begruendung ? [{ name: 'Begründung', wert: abrechnung.begruendung }] : []),
+    ...(abrechnung && (anmeldung.value.status === 'BESTAETIGT' || abgemeldetAm || abrechnung.lauf)
+      ? [{ name: 'Abrechnung', wert: abrechnung.lauf ? `${abrechnung.lauf.nummer}. Lauf${abrechnung.offen === 0 ? '' : ', Änderung offen'}` : 'Noch in keinem Lauf' }]
+      : []),
+  ]
+})
+
 const ablehnenOffen = ref(false)
 const stornoOffen = ref(false)
 
@@ -126,7 +150,7 @@ const aktionen = computed(() => {
   const { entscheiden, abmelden } = darf.value
   return [
     ...(entscheiden && status !== 'BESTAETIGT' ? [{ name: 'Bestätigen', onSelect: () => setStatus('BESTAETIGT') }] : []),
-    ...(entscheiden && status !== 'ABGELEHNT' ? [{ name: 'Ablehnen', danger: true, onSelect: () => (ablehnenOffen.value = true) }] : []),
+    ...(entscheiden && status === 'OFFEN' ? [{ name: 'Ablehnen', danger: true, onSelect: () => (ablehnenOffen.value = true) }] : []),
     ...(abmelden && status !== 'STORNIERT' ? [{ name: 'Stornieren', danger: true, onSelect: () => (stornoOffen.value = true) }] : []),
   ]
 })
@@ -331,16 +355,13 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           @edit="tshirtOffen = true"
         >
           <dl class="mb-0">
-            <div class="flex justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-900">
-              <dt class="font-medium">Teilnahmebeitrag</dt>
-              <dd class="mb-0">{{ formatCent(anmeldung.unterveranstaltung.teilnahmegebuehr) }}</dd>
-            </div>
             <div
-              v-if="tshirtPreis"
-              class="flex justify-between gap-3 px-3 py-2.5"
+              v-for="zeile in beitragszeilen"
+              :key="zeile.name"
+              class="flex justify-between gap-3 rounded-lg px-3 py-2.5 odd:bg-gray-50 dark:odd:bg-gray-900"
             >
-              <dt class="font-medium">T-Shirt</dt>
-              <dd class="mb-0">{{ tshirtPreis }}</dd>
+              <dt class="font-medium">{{ zeile.name }}</dt>
+              <dd class="mb-0 min-w-0 break-words text-right">{{ zeile.wert }}</dd>
             </div>
           </dl>
           <Button
@@ -350,6 +371,14 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             full
             @click="stornoOffen = true"
             >Abmelden und stornieren</Button
+          >
+          <Button
+            v-else-if="anmeldung.verwaltet && anmeldung.darf.stornoAendern && mitStorno"
+            color="outline"
+            class="mt-4"
+            full
+            @click="stornoOffen = true"
+            >Storno ändern</Button
           >
         </Card>
 
@@ -525,7 +554,14 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       action="Ablehnen"
       @confirm="setStatus('ABGELEHNT')"
     />
+    <AbmeldenSheet
+      v-if="stornoOffen && mitStorno && anmeldung.abrechnung"
+      :anmeldung="anmeldung"
+      @close="stornoOffen = false"
+      @gespeichert="refresh()"
+    />
     <ConfirmDialog
+      v-else
       v-model:open="stornoOffen"
       title="Anmeldung stornieren?"
       :description="`${name} wird abgemeldet und bekommt darüber eine E-Mail. Der Platz wird frei.`"

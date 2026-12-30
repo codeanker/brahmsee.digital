@@ -121,7 +121,7 @@ describe('Anmeldungen bearbeiten', () => {
   it('Entscheiden geht auch bei einer Person ohne Gliederung', async () => {
     const { anmeldung } = world.eigene
     await prisma.person.update({ where: { id: anmeldung.personId }, data: { gliederungId: null } })
-    for (const procedure of ['verwaltungAnnehmen', 'verwaltungAblehnen', 'verwaltungStorno'] as const) {
+    for (const procedure of ['verwaltungAblehnen', 'verwaltungAnnehmen', 'verwaltungStorno'] as const) {
       await expect(admin.anmeldung[procedure]({ anmeldungId: anmeldung.id })).resolves.toEqual({ success: true })
       expect(JSON.stringify(vi.mocked(sendMail).mock.lastCall)).toContain('"gliederung":"Musterstadt')
     }

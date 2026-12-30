@@ -2,9 +2,11 @@
 import { MenuItem } from '@headlessui/vue'
 import { ChevronDownIcon } from '@heroicons/vue/24/outline'
 import { computed, ref, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicDropdown from '@/components/BasicInputs/BasicDropdown.vue'
+import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import { type AnmeldungStatus, AnmeldungStatusMapping, getEnumOptions } from '@codeanker/api'
 
@@ -23,24 +25,23 @@ const currentStatus = ref(props.status)
 // Beim Blättern und Filtern bleibt die Komponente stehen und bekommt nur eine andere Anmeldung
 watch([() => props.id, () => props.status], () => (currentStatus.value = props.status))
 const statusOptions = getEnumOptions(AnmeldungStatusMapping)
-const availableOptions = statusOptions.filter(({ value }) => value === 'BESTAETIGT' || value === 'ABGELEHNT')
+// Eine bestätigte Anmeldung endet über die Abmeldung, dort steht auch das Storno
+const availableOptions = computed(() =>
+  statusOptions.filter(({ value }) => value === 'BESTAETIGT' || (value === 'ABGELEHNT' && props.status !== 'BESTAETIGT'))
+)
 
 const getStatusHuman = computed(() => (anmeldungStatus) => {
   return statusOptions.find((status) => status.value === anmeldungStatus)?.label
 })
 
 const setStatus = async (status: AnmeldungStatus) => {
-  if (status == 'BESTAETIGT') {
-    await apiClient.anmeldung.verwaltungAnnehmen.mutate({
-      anmeldungId: props.id,
-    })
+  const { verwaltungAnnehmen, verwaltungAblehnen } = apiClient.anmeldung
+  try {
+    await (status === 'BESTAETIGT' ? verwaltungAnnehmen : verwaltungAblehnen).mutate({ anmeldungId: props.id })
     emit('changed')
-  }
-  if (status == 'ABGELEHNT') {
-    await apiClient.anmeldung.verwaltungAblehnen.mutate({
-      anmeldungId: props.id,
-    })
-    emit('changed')
+  } catch (error) {
+    currentStatus.value = props.status
+    toast.error(errorMessage(error, 'Der Status konnte nicht geändert werden.'))
   }
 }
 </script>

@@ -24,3 +24,14 @@ export function stornoBetrag(beitragInCent: number, einheit: StornoRegeln['storn
   const betrag = einheit === 'PROZENT' ? Math.round((beitragInCent * wert) / 100) : wert
   return Math.min(betrag, beitragInCent)
 }
+
+/** Zeitraum der Stufe, die so viele Tage vorher gilt, z.B. „14 bis 8 Tage vorher“ */
+export function stornoZeitraum({ stornoStufen }: Pick<StornoRegeln, 'stornoStufen'>, tage: number): string {
+  const absteigend = stornoStufen.map((stufe) => stufe.tage).sort((a, b) => b - a)
+  const bis = absteigend.find((grenze) => grenze <= tage)
+  if (bis === undefined) return absteigend.length === 0 ? 'Jederzeit' : `Weniger als ${absteigend.at(-1)} ${absteigend.at(-1) === 1 ? 'Tag' : 'Tage'} vorher`
+  const hoehere = absteigend.filter((grenze) => grenze > tage).at(-1)
+  if (hoehere === undefined) return `Mindestens ${bis} ${bis === 1 ? 'Tag' : 'Tage'} vorher`
+  const von = hoehere - 1
+  return von === bis ? `${bis} ${bis === 1 ? 'Tag' : 'Tage'} vorher` : `${von} bis ${bis} Tage vorher`
+}

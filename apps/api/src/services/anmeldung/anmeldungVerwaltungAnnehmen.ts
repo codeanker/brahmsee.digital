@@ -21,6 +21,7 @@ export const anmeldungVerwaltungAnnehmenProcedure = defineProtectedMutateProcedu
       where,
       select: {
         status: true,
+        beitragAbweichend: true,
         unterveranstaltung: {
           select: {
             gliederung: { select: { name: true } },
@@ -47,6 +48,11 @@ export const anmeldungVerwaltungAnnehmenProcedure = defineProtectedMutateProcedu
       where,
       data: {
         status: AnmeldungStatus.BESTAETIGT,
+        // Wer wieder mitfährt, zahlt kein Storno mehr
+        abgemeldetAm: null,
+        abmeldegrund: null,
+        stornoAbweichend: null,
+        ...(anmeldung?.beitragAbweichend == null ? { abweichungBegruendung: null } : {}),
       },
     })
 

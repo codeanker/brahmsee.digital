@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { stornoBetrag, stornoWert, tageVorher } from './storno.js'
+import { stornoBetrag, stornoWert, stornoZeitraum, tageVorher } from './storno.js'
 
 const regeln = {
   stornoEinheit: 'PROZENT' as const,
@@ -32,6 +32,15 @@ describe('Storno', () => {
     [-3, 100],
   ])('%i Tage vorher gelten %i Prozent', (tage, prozent) => {
     expect(stornoWert(regeln, tage)).toBe(prozent)
+  })
+
+  it.each([
+    [40, 'Mindestens 31 Tage vorher'],
+    [12, '14 bis 8 Tage vorher'],
+    [1, '7 bis 1 Tage vorher'],
+    [0, 'Weniger als 1 Tag vorher'],
+  ])('nennt bei %i Tagen den Zeitraum der Stufe', (tage, text) => {
+    expect(stornoZeitraum(regeln, tage)).toBe(text)
   })
 
   it('rechnet in ganzen Cent und nie mehr als den Beitrag', () => {

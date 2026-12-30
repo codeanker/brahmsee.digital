@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { prisma, testNamen } from '@codeanker/api/test'
 
+import { eigeneAusschreibung } from './helpers/familie'
 import { sessionFor } from './helpers/session'
 
 const karte = (page: Page, name: string) =>
@@ -46,6 +47,44 @@ test.describe('Anmeldung als Admin', () => {
 
     await expect(blende).toHaveCount(0)
     await expect(karte(page, 'Kontakt').getByText('0151 00000077')).toBeVisible()
+  })
+
+  test('Abmelden mit Storno nach Regel, danach ein eigener Betrag', async ({ page }) => {
+    const { id: unterveranstaltungId, gliederungId } = await eigeneAusschreibung('storno')
+    const { id, unterveranstaltung } = await prisma.anmeldung.create({
+      data: {
+        status: 'BESTAETIGT',
+        unterveranstaltung: { connect: { id: unterveranstaltungId } },
+        person: {
+          create: { firstname: 'Pelle', lastname: 'Storno', email: 'pelle@e2e.example.org', telefon: '', gliederung: { connect: { id: gliederungId } } },
+        },
+      },
+      select: { id: true, unterveranstaltung: { select: { veranstaltungId: true } } },
+    })
+    // Ohne Stufen gilt der Satz ab Beginn an jedem Tag
+    const { veranstaltungId } = unterveranstaltung
+    await prisma.veranstaltung.update({ where: { id: veranstaltungId }, data: { stornoNachBeginn: 50 } })
+
+    await page.goto(`/verwaltung/veranstaltung/${veranstaltungId}/anmeldungen/${id}`)
+    await expect(page.getByText('Noch in keinem Lauf')).toBeVisible()
+    await page.getByRole('button', { name: 'Abmelden und stornieren' }).click()
+    const blende = page.getByRole('dialog', { name: 'Pelle Storno abmelden' })
+    await blende.getByRole('button', { name: /Grund/ }).click()
+    await page.getByRole('option', { name: 'Krankheit' }).click()
+    await expect(blende.getByRole('radio', { name: /Nach Regel.*25,00/ })).toBeChecked()
+    await blende.getByRole('button', { name: 'Abmelden' }).click()
+
+    const karte = page.getByRole('region', { name: 'Beitrag und Abrechnung' })
+    await expect(karte).toContainText('Storno25,00')
+    await expect(karte).toContainText('Krankheit')
+
+    await karte.getByRole('button', { name: 'Storno ändern' }).click()
+    const aendern = page.getByRole('dialog', { name: 'Storno von Pelle Storno' })
+    await aendern.getByRole('radio', { name: /Kein Storno/ }).check()
+    await aendern.getByLabel('Begründung').fill('Attest liegt vor')
+    await aendern.getByRole('button', { name: 'Speichern' }).click()
+    await expect(karte).toContainText('Storno0,00')
+    await expect(karte).toContainText('Attest liegt vor')
   })
 
   test('Filter speichern und wieder anwenden', async ({ page }) => {

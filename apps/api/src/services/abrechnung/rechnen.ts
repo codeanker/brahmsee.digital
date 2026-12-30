@@ -9,9 +9,9 @@ export const keineBetraege: Betraege = { beitrag: 0, storno: 0, tshirt: 0, tshir
 
 export const zusammen = ({ beitrag, storno, tshirt }: Pick<Betraege, 'beitrag' | 'storno' | 'tshirt'>) => beitrag + storno + tshirt
 
-type Regeln = StornoRegeln & { stornoBezug: StornoBezug; stornoTshirtVoll: boolean; beginn: Date; meldeschluss: Date }
+export type AbrechnungRegeln = StornoRegeln & { stornoBezug: StornoBezug; stornoTshirtVoll: boolean; beginn: Date; meldeschluss: Date }
 
-type Anmeldung = {
+export type AnspruchAngaben = {
   status: AnmeldungStatus
   /** Beitrag der Ausschreibung */
   beitrag: number
@@ -23,7 +23,7 @@ type Anmeldung = {
 }
 
 /** Storno nach der Staffel der Veranstaltung */
-export function stornoNachRegel(beitrag: number, abgemeldetAm: Date, regeln: Regeln) {
+export function stornoNachRegel(beitrag: number, abgemeldetAm: Date, regeln: AbrechnungRegeln) {
   const tage = tageVorher(regeln.stornoBezug === 'BEGINN' ? regeln.beginn : regeln.meldeschluss, abgemeldetAm)
   const wert = stornoWert(regeln, tage)
   return {
@@ -34,7 +34,7 @@ export function stornoNachRegel(beitrag: number, abgemeldetAm: Date, regeln: Reg
 }
 
 /** Was die Person nach dem heutigen Stand insgesamt schuldet. Zu zahlen ist erst nach der Bestätigung. */
-export function rechneAnspruch(anmeldung: Anmeldung, regeln: Regeln) {
+export function rechneAnspruch(anmeldung: AnspruchAngaben, regeln: AbrechnungRegeln) {
   const { status, abgemeldetAm, beitragAbweichend, stornoAbweichend, tshirtBestellt, tshirtPreis } = anmeldung
   const voll = beitragAbweichend ?? anmeldung.beitrag
   if (status === 'BESTAETIGT') {

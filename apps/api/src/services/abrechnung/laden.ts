@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client'
 import prisma from '../../prisma.js'
 import { personName } from '../finanzen/laden.js'
 import { tshirtPreis } from '../tshirt/rechnen.js'
-import { fasseZusammen, keineBetraege, plus, rechneAenderung, rechneAnspruch, zusammen, type Betraege } from './rechnen.js'
+import { fasseZusammen, keineBetraege, plus, rechneAenderung, rechneAnspruch, zusammen, type AnspruchAngaben, type Betraege } from './rechnen.js'
 
 export const regelnSelect = {
   beginn: true,
@@ -26,6 +26,7 @@ const anmeldungSelect = {
   abgemeldetAm: true,
   stornoAbweichend: true,
   abweichungBegruendung: true,
+  abmeldegrund: true,
   tshirtBestellt: true,
   person: { select: { firstname: true, lastname: true, email: true } },
   customFieldValues: {
@@ -51,14 +52,23 @@ type Anmeldung = Prisma.AnmeldungGetPayload<{ select: typeof anmeldungSelect }>
 const bisherige = ({ laufpositionen }: Pick<Anmeldung, 'laufpositionen'>): Betraege | undefined =>
   laufpositionen.length === 0 ? undefined : laufpositionen.reduce<Betraege>(plus, keineBetraege)
 
-function anspruchVon({ unterveranstaltung, ...anmeldung }: Anmeldung) {
+function angabenVon({ unterveranstaltung, ...anmeldung }: Anmeldung): AnspruchAngaben {
   const { type, teilnahmegebuehr, veranstaltung } = unterveranstaltung
   const { tshirts } = veranstaltung
-  return rechneAnspruch(
-    { ...anmeldung, beitrag: teilnahmegebuehr, tshirtPreis: tshirts?.aktiv ? tshirtPreis(tshirts, type) : 0 },
-    veranstaltung
-  )
+  const { status, beitragAbweichend, abgemeldetAm, stornoAbweichend, tshirtBestellt } = anmeldung
+  return {
+    status,
+    beitrag: teilnahmegebuehr,
+    beitragAbweichend,
+    abgemeldetAm,
+    stornoAbweichend,
+    tshirtBestellt,
+    tshirtPreis: tshirts?.aktiv ? tshirtPreis(tshirts, type) : 0,
+  }
 }
+
+const anspruchVon = (anmeldung: Anmeldung) =>
+  rechneAnspruch(angabenVon(anmeldung), anmeldung.unterveranstaltung.veranstaltung)
 
 /** Was eine einzelne Person zu zahlen hat und was davon schon abgerechnet ist */
 export async function ladeAnspruch(anmeldungId: string) {
@@ -69,11 +79,13 @@ export async function ladeAnspruch(anmeldungId: string) {
     select: { lauf: { select: { nummer: true, festgeschriebenAm: true } } },
   })
   const anspruch = anspruchVon(anmeldung)
-  const { teilnahmegebuehr, veranstaltung } = anmeldung.unterveranstaltung
   return {
     anspruch,
-    beitragVoll: anmeldung.beitragAbweichend ?? teilnahmegebuehr,
-    regeln: veranstaltung,
+    /** Grundlage der Rechnung, damit die Oberfläche eine Abmeldung vorab durchrechnen kann */
+    angaben: angabenVon(anmeldung),
+    regeln: anmeldung.unterveranstaltung.veranstaltung,
+    abmeldegrund: anmeldung.abmeldegrund,
+    begruendung: anmeldung.abweichungBegruendung,
     /** Letzter Lauf, in dem die Person steht */
     lauf: lauf?.lauf ?? null,
     offen: zusammen(anspruch) - zusammen(bisherige(anmeldung) ?? keineBetraege),

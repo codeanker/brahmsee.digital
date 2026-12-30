@@ -181,7 +181,10 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
             <dd class="mb-0 shrink-0 font-semibold">{{ zusammen('verkauft') }} Stück</dd>
           </div>
           <div>
-            <dt>Eingenommen</dt>
+            <dt>
+              Eingenommen
+              <span class="block text-sm text-slate-600 dark:text-gray-400">steht im Kassenbuch der Finanzen</span>
+            </dt>
             <dd class="mb-0 shrink-0 font-semibold">{{ formatCent(eingenommen) }}</dd>
           </div>
         </dl>

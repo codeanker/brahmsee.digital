@@ -1,4 +1,5 @@
 import { AnmeldungStatus } from '@prisma/client'
+import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -21,6 +22,7 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
       where,
       select: {
         status: true,
+        abgemeldetAm: true,
         unterveranstaltung: {
           select: {
             gliederung: { select: { name: true } },
@@ -41,6 +43,10 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
 
     if (anmeldung?.status === AnmeldungStatus.ABGELEHNT) {
       return "Status ist bereits 'ABGELEHNT'"
+    }
+    // Eine Zusage endet nur über die Abmeldung, sonst fehlt das Storno in der Abrechnung
+    if (anmeldung?.status === AnmeldungStatus.BESTAETIGT || anmeldung?.abgemeldetAm) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Diese Anmeldung war schon bestätigt. Melde die Person ab.' })
     }
 
     const res = await prisma.anmeldung.update({

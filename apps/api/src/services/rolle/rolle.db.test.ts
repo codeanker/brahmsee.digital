@@ -136,7 +136,7 @@ describe('Rollen zum Start', () => {
     expect((await unterbringung.person.get({ id: eigene.anmeldung.personId })).notfallkontakte).toEqual([])
     const voll = await sanitaet.anmeldung.detail(eingabe)
     expect(voll.person).toMatchObject({ telefon: '000', notfallkontakte: [{ firstname: 'Toni' }] })
-    expect(voll.darf).toEqual({ bearbeiten: false, entscheiden: false, abmelden: false, unterbringen: false })
+    expect(voll.darf).toEqual({ bearbeiten: false, entscheiden: false, abmelden: false, stornoAendern: false, unterbringen: false })
   })
 
   it('Verdeckte Angaben gehen beim Speichern nicht verloren', async () => {

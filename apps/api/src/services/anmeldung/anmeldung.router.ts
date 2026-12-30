@@ -19,7 +19,7 @@ import { anmeldungVerpflegungPatchProcedure } from './anmeldungVerpflegungPatch.
 import { anmeldungVerwaltungAblehnenProcedure } from './anmeldungVerwaltungAblehnen.js'
 import { anmeldungVerwaltungAnnehmenProcedure } from './anmeldungVerwaltungAnnehmen.js'
 import { anmeldungVerwaltungPatchProcedure } from './anmeldungVerwaltungPatch.js'
-import { anmeldungVerwaltungStornoProcedure } from './anmeldungVerwaltungStorno.js'
+import { anmeldungAbmeldungPatchProcedure, anmeldungVerwaltungStornoProcedure } from './anmeldungVerwaltungStorno.js'
 import { anmeldungVerwaltungCreateProcedure, anmeldungMoeglicheAusschreibungenProcedure } from './anmeldungVerwaltungCreate.js'
 import { anmeldungZuordnenProcedure } from './anmeldungZuordnen.js'
 import { anmeldungBemerkungPatchProcedure, anmeldungTicketsProcedure } from './anmeldungTickets.js'
@@ -31,6 +31,7 @@ export const anmeldungRouter = mergeRouters(
   anmeldungVerwaltungAblehnenProcedure,
   anmeldungVerwaltungAnnehmenProcedure,
   anmeldungVerwaltungStornoProcedure,
+  anmeldungAbmeldungPatchProcedure,
   anmeldungVerwaltungPatchProcedure,
   anmeldungGliederungPatchProcedure,
   anmeldungCountProcedure,
