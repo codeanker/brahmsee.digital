@@ -5,6 +5,7 @@ import { unterveranstaltungGliederungCreateProcedure } from './unterveranstaltun
 import { unterveranstaltungGliederungGetProcedure } from './unterveranstaltungGliederungGet.js'
 import { unterveranstaltungGliederungPatchProcedure } from './unterveranstaltungGliederungPatch.js'
 import { unterveranstaltungListProcedure } from './unterveranstaltungList.js'
+import { unterveranstaltungSummaryProcedure } from './unterveranstaltungSummary.js'
 import { unterveranstaltungPublicGetProcedure } from './unterveranstaltungPublicGet.js'
 import { unterveranstaltungVerwaltungCreateProcedure } from './unterveranstaltungVerwaltungCreate.js'
 import { unterveranstaltungVerwaltungGetProcedure } from './unterveranstaltungVerwaltungGet.js'
@@ -20,6 +21,7 @@ export const unterveranstaltungRouter = mergeRouters(
   unterveranstaltungVerwaltungCreateProcedure,
   unterveranstaltungVerwaltungPatchProcedure,
   unterveranstaltungVerwaltungGetProcedure,
-  unterveranstaltungListProcedure
+  unterveranstaltungListProcedure,
+  unterveranstaltungSummaryProcedure
   // Add Routes here - do not delete this line
 )

@@ -338,6 +338,46 @@ describe('Ausschreibungen und Veranstaltungen', () => {
   })
 })
 
+describe('Zusammenfassung einer Ausschreibung', () => {
+  it('nur für die eigene Gliederung, mit Zahlen und bestätigten Verantwortlichen', async () => {
+    const { eigene, fremde } = world
+    const { id } = eigene.ausschreibung
+    await createAnmeldung(id, eigene.gliederungId)
+    await prisma.anmeldung.update({ where: { id: eigene.anmeldung.id }, data: { status: 'BESTAETIGT' } })
+
+    await expect(leitung.unterveranstaltung.summary({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(unbestaetigt.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(teilnehmer.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+
+    for (const caller of [leitung, admin]) {
+      expect(await caller.unterveranstaltung.summary({ id })).toEqual({
+        anmeldungen: { total: 2, OFFEN: 1, BESTAETIGT: 1, STORNIERT: 0, ABGELEHNT: 0 },
+        dokumente: 0,
+        felder: 2,
+        anmeldelinks: 1,
+        verantwortliche: [{ id: eigene.leitung.id, email: eigene.leitung.email, name: 'Test GLIEDERUNG_ADMIN' }],
+      })
+    }
+  })
+})
+
+describe('Ausschreibung öffnen', () => {
+  it('meldet fremde und unbekannte Ausschreibungen als nicht gefunden', async () => {
+    const { eigene, fremde } = world
+    await expect(leitung.unterveranstaltung.gliederungGet({ id: eigene.ausschreibung.id })).resolves.toMatchObject({
+      id: eigene.ausschreibung.id,
+    })
+    await expect(leitung.unterveranstaltung.gliederungGet({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(admin.unterveranstaltung.verwaltungGet({ id: eigene.gliederungId })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+  })
+})
+
 describe('Zusatzfelder', () => {
   const data = {
     name: 'Neu',

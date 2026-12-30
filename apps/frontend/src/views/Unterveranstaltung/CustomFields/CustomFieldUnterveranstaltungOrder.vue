@@ -100,7 +100,7 @@ const { mutate, isPending } = useMutation({
 <template>
   <div class="mb-8">
     <RouterLink
-      :to="{ name: 'UnterveranstaltungDetail', params: { unterveranstaltungId }, query: { tab: 4 } }"
+      :to="{ name: 'Ausschreibung Felder', params: { unterveranstaltungId } }"
       class="text-primary-600 flex flex-row items-center gap-x-2"
     >
       <ArrowLeftIcon class="size-4" />
@@ -184,7 +184,7 @@ const { mutate, isPending } = useMutation({
     <Button
       color="danger"
       :disabled="isPending"
-      :to="{ name: 'UnterveranstaltungDetail', params: { unterveranstaltungId }, query: { tab: 4 } }"
+      :to="{ name: 'Ausschreibung Felder', params: { unterveranstaltungId } }"
     >
       Abbrechen
     </Button>

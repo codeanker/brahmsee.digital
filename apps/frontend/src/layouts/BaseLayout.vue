@@ -52,7 +52,7 @@ function getSearchCommand() {
         class="shrink-0 h-full p-6 w-72 absolute lg:relative z-50"
         :class="{ 'hidden lg:flex': !showMobileMenu, 'flex bg-white dark:bg-dark-secondary': showMobileMenu }"
       />
-      <div class="grow flex flex-col relative z-40">
+      <div class="grow min-w-0 flex flex-col relative z-40">
         <div
           v-if="showMobileMenu"
           class="inset-0 absolute bg-black/40 z-50"
