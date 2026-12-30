@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 
 import { customFieldSchema } from './schema/customField.schema.js'
 
@@ -13,11 +14,14 @@ export const customFieldsUnterveranstaltungCreate = defineProtectedMutateProcedu
     unterveranstaltungId: z.string().uuid(),
     data: customFieldSchema,
   }),
-  handler: ({ input }) =>
-    prisma.customField.create({
+  handler: async ({ ctx, input }) => {
+    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
+
+    return prisma.customField.create({
       data: {
         ...input.data,
         unterveranstaltungId: input.unterveranstaltungId,
       },
-    }),
+    })
+  },
 })

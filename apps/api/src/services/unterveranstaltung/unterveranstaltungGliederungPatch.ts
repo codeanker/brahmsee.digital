@@ -3,7 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 import { unterveranstaltungLandingSchema, unterveranstaltungUpdateSchema } from './schema/unterveranstaltung.schema.js'
 import { crudFiles } from './schema/crudFiles.js'
 import { crudMiscellaneousItems } from './schema/crudMiscellaneousItems.js'
@@ -17,7 +17,7 @@ export const unterveranstaltungGliederungPatchProcedure = defineProtectedMutateP
     landingSettings: unterveranstaltungLandingSchema.partial().optional(),
   }),
   async handler(options) {
-    await getGliederungRequireAdmin(options.ctx.accountId)
+    await requireManagedUnterveranstaltung(options.ctx, options.input.id)
 
     // Documents create, update, delete
     const documents = crudFiles(

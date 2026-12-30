@@ -1,6 +1,6 @@
 import z from 'zod'
 import { defineProtectedMutateProcedure } from '../../../types/defineProcedure.js'
-import { getGliederungRequireAdmin } from '../../../util/getGliederungRequireAdmin.js'
+import { requireManagedUnterveranstaltung } from '../../../util/accessScope.js'
 import { TRPCError } from '@trpc/server'
 import prisma from '../../../prisma.js'
 
@@ -12,14 +12,7 @@ export const customFieldUnterveranstaltungOrder = defineProtectedMutateProcedure
     fields: z.array(z.string().uuid()),
   }),
   handler: async ({ ctx, input }) => {
-    if (ctx.account.role === 'GLIEDERUNG_ADMIN') {
-      const gliederung = await getGliederungRequireAdmin(ctx.accountId)
-      if (gliederung.id !== input.unterveranstaltungId) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-        })
-      }
-    }
+    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
 
     const fields = await prisma.customField.findMany({
       where: {

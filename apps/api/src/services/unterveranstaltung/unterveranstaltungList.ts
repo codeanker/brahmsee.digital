@@ -4,7 +4,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { dayjs } from '@codeanker/helpers'
 
 export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
@@ -33,13 +33,14 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
     }),
   }),
   async handler({
-    ctx: { account },
+    ctx,
     input: {
       mode,
       table: { filter, pagination },
     },
   }) {
     const where: Prisma.UnterveranstaltungWhereInput = {
+      AND: managedUnterveranstaltungWhere(ctx),
       veranstaltungId: mode?.mode === 'veranstaltung' ? mode.veranstaltungId : undefined,
       gliederungId: mode?.mode === 'gliederung' ? mode.gliederungId : undefined,
       gliederung: {
@@ -56,12 +57,6 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
               gte: dayjs(filter.meldeschluss[0]).startOf('day').toDate(),
               lte: dayjs(filter.meldeschluss[1]).endOf('day').toDate(),
             },
-    }
-
-    // Role-based Filter
-    if (account.role !== Role.ADMIN) {
-      const gliederung = await getGliederungRequireAdmin(account.id)
-      where.gliederungId = gliederung.id // TODO:
     }
 
     const total = await prisma.unterveranstaltung.count({ where })

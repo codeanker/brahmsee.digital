@@ -3,6 +3,7 @@ import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
@@ -16,7 +17,7 @@ export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
     },
     orderBy: ['name', 'teilnahmegebuehr'],
   }),
-  async handler({ input: { pagination, filter, orderBy } }) {
+  async handler({ ctx, input: { pagination, filter, orderBy } }) {
     const where: Prisma.VeranstaltungWhereInput = {
       name: {
         contains: filter?.name,
@@ -70,6 +71,7 @@ export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
         maxTeilnehmende: true,
         teilnahmegebuehr: true,
         unterveranstaltungen: {
+          where: managedUnterveranstaltungWhere(ctx),
           select: {
             _count: {
               select: {

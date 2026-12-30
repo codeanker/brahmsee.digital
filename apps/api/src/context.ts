@@ -1,3 +1,4 @@
+import { AccountStatus } from '@prisma/client'
 import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch'
 import { getEntityIdFromHeader } from './authentication.js'
 import { logger } from './logger.js'
@@ -54,7 +55,8 @@ export async function createContext({ req }: FetchCreateContextFnOptions): Promi
 
     const account = await getAccountById(accountId)
 
-    if (account === null) {
+    // Ein deaktivierter Account verliert den Zugriff sofort, auch wenn sein Token noch gilt
+    if (account === null || account.status !== AccountStatus.AKTIV) {
       return {
         authenticated: false,
         accountId: undefined,

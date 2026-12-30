@@ -3,6 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { requireManagedAnmeldung } from '../../util/accessScope.js'
 
 export const anmeldungGliederungPatchProcedure = defineProtectedMutateProcedure({
   key: 'gliederungPatch',
@@ -14,6 +15,8 @@ export const anmeldungGliederungPatchProcedure = defineProtectedMutateProcedure(
     }),
   }),
   async handler(options) {
+    await requireManagedAnmeldung(options.ctx, options.input.id)
+
     return prisma.anmeldung.update({
       where: {
         id: options.input.id,

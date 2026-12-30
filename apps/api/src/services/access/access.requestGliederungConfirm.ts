@@ -44,9 +44,10 @@ export const requestGliederungAdminConfirmProcedure = definePublicMutateProcedur
             id: request.id,
           },
         })
-        await tx.account.update({
+        await tx.account.updateMany({
           where: {
             id: request.accountId,
+            role: { not: 'ADMIN' },
           },
           data: {
             role: 'USER',
@@ -73,9 +74,10 @@ export const requestGliederungAdminConfirmProcedure = definePublicMutateProcedur
             confirmedAt: new Date(),
           },
         })
-        await tx.account.update({
+        await tx.account.updateMany({
           where: {
             id: request.accountId,
+            role: { not: 'ADMIN' },
           },
           data: {
             role: 'GLIEDERUNG_ADMIN',

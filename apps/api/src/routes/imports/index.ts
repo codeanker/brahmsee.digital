@@ -1,5 +1,5 @@
 import * as csv from 'fast-csv'
-import { Role } from '@prisma/client'
+import { AccountStatus, Role } from '@prisma/client'
 import { getEntityIdFromHeader } from '../../authentication.js'
 import prisma from '../../prisma.js'
 import { makeApp } from '../../util/make-app.js'
@@ -11,12 +11,12 @@ const importRouter = makeApp()
 importRouter.post('/anmeldungen/:unterveranstaltungId', async (ctx) => {
   const authorization = ctx.req.header('Authorization')
   if (!authorization) {
-    return ctx.status(401)
+    return ctx.text('Unauthorized', 401)
   }
 
   const accountId = getEntityIdFromHeader(authorization)
   if (!accountId) {
-    return ctx.status(401)
+    return ctx.text('Unauthorized', 401)
   }
 
   const account = await prisma.account.findUnique({
@@ -25,6 +25,7 @@ importRouter.post('/anmeldungen/:unterveranstaltungId', async (ctx) => {
     },
     select: {
       role: true,
+      status: true,
       person: {
         select: {
           firstname: true,
@@ -33,8 +34,8 @@ importRouter.post('/anmeldungen/:unterveranstaltungId', async (ctx) => {
       },
     },
   })
-  if (!account || account.role !== Role.ADMIN) {
-    return ctx.status(401)
+  if (!account || account.role !== Role.ADMIN || account.status !== AccountStatus.AKTIV) {
+    return ctx.text('Unauthorized', 401)
   }
 
   const body = await ctx.req.parseBody({
@@ -66,6 +67,8 @@ importRouter.post('/anmeldungen/:unterveranstaltungId', async (ctx) => {
         .on('end', resolve)
     })
   }
+
+  return ctx.json({ ok: true }, 201)
 })
 
 export { importRouter }

@@ -38,7 +38,7 @@ const { state: currentPhotoUrl, execute: loadPhoto } = useAsyncState(
     if (!state.value?.person.photoId) {
       return null
     }
-    return await apiClient.file.fileGetUrl.query({ id: state.value.person.photoId })
+    return await apiClient.file.fileGetUrl.query({ id: state.value.person.photoId, accessToken })
   },
   null,
   { immediate: false }

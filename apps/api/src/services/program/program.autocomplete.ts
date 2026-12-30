@@ -4,7 +4,7 @@ import prisma from '../../prisma.js'
 
 export const programSearchLocationProcedure = defineProtectedQueryProcedure({
   key: 'searchLocation',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  roleIds: ['ADMIN'],
   inputSchema: z.string(),
   handler: async ({ input }) => {
     const results = await prisma.programmPunkt.findMany({
@@ -26,7 +26,7 @@ export const programSearchLocationProcedure = defineProtectedQueryProcedure({
 
 export const programSearchResponsiblesProcedure = defineProtectedQueryProcedure({
   key: 'searchResponsibles',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  roleIds: ['ADMIN'],
   inputSchema: z.string(),
   handler: async ({ input }) => {
     const results = await prisma.programmPunkt.findMany({

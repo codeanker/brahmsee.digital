@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import prisma from '../../prisma.js'
 import { customFieldValuesCreateMany, defineCustomFieldValues } from '../../types/defineCustomFieldValues.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
+import { requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
 import { sendMail } from '../../util/mail.js'
 import { getPersonCreateData, personSchema } from '../person/schema/person.schema.js'
@@ -78,16 +79,23 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       },
     })
 
-    const anmeldeLink = await prisma.anmeldungLink.findFirst({
-      where: {
-        accessToken: input.token,
-        unterveranstaltungId: unterveranstaltung.id,
-        usedAt: null,
-      },
-      select: {
-        id: true,
-      },
-    })
+    await requireFieldsOfUnterveranstaltung(
+      unterveranstaltung.id,
+      input.customFieldValues.map(({ fieldId }) => fieldId)
+    )
+
+    const anmeldeLink = input.token
+      ? await prisma.anmeldungLink.findFirst({
+          where: {
+            accessToken: input.token,
+            unterveranstaltungId: unterveranstaltung.id,
+            usedAt: null,
+          },
+          select: {
+            id: true,
+          },
+        })
+      : null
 
     // skip validations if a valid bypass link is being used
     if (anmeldeLink === null) {
@@ -174,19 +182,11 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
         data: {
           anmeldungId: anmeldung.id,
           usedAt: new Date(),
+          accessToken: null,
         },
       })
     }
 
-    await prisma.anmeldungLink.updateMany({
-      where: {
-        accessToken: input.token,
-        unterveranstaltungId: unterveranstaltung.id,
-      },
-      data: {
-        accessToken: null,
-      },
-    })
     await logActivity({
       type: 'CREATE',
       description: 'person created via public registration',

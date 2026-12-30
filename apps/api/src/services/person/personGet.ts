@@ -3,7 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { getPersonProtectionFilter } from './personList.js'
+import { accessiblePersonWhere } from '../../util/accessScope.js'
 
 export const personGetProcedure = defineProtectedQueryProcedure({
   key: 'get',
@@ -12,9 +12,8 @@ export const personGetProcedure = defineProtectedQueryProcedure({
     id: z.string().uuid(),
   }),
   handler: async ({ ctx, input }) => {
-    const protection = await getPersonProtectionFilter(ctx)
     const where: Prisma.PersonWhereUniqueInput = {
-      ...protection,
+      AND: accessiblePersonWhere(ctx),
       id: input.id,
     }
 

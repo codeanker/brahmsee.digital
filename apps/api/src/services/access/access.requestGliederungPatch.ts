@@ -60,9 +60,10 @@ export const requestGliederungAdminDecideProcedure = defineProtectedMutateProced
             id: requestId,
           },
         })
-        await tx.account.update({
+        await tx.account.updateMany({
           where: {
             id: request.accountId,
+            role: { not: 'ADMIN' },
           },
           data: {
             role: 'USER',
@@ -89,9 +90,10 @@ export const requestGliederungAdminDecideProcedure = defineProtectedMutateProced
             confirmedAt: new Date(),
           },
         })
-        await tx.account.update({
+        await tx.account.updateMany({
           where: {
             id: request.accountId,
+            role: { not: 'ADMIN' },
           },
           data: {
             role: 'GLIEDERUNG_ADMIN',

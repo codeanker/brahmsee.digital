@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
-import { TRPCError } from '@trpc/server'
+import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 
 export const customFieldsVeranstaltungDelete = defineProtectedMutateProcedure({
   key: 'veranstaltungDelete',
@@ -30,39 +30,12 @@ export const customFieldsUnterveranstaltungDelete = defineProtectedMutateProcedu
     fieldId: z.string().uuid(),
   }),
   async handler({ ctx, input }) {
-    if (ctx.account.role === Role.GLIEDERUNG_ADMIN) {
-      const { gliederungId: gliederungIdActor } = await prisma.person.findFirstOrThrow({
-        where: {
-          account: {
-            id: ctx.accountId,
-          },
-        },
-        select: {
-          gliederungId: true,
-        },
-      })
-      const customField = await prisma.customField.findUniqueOrThrow({
-        where: {
-          id: input.fieldId,
-        },
-        select: {
-          unterveranstaltung: {
-            select: {
-              gliederungId: true,
-            },
-          },
-        },
-      })
-      if (gliederungIdActor !== customField.unterveranstaltung?.gliederungId) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-        })
-      }
-    }
+    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
 
     await prisma.customField.delete({
       where: {
         id: input.fieldId,
+        unterveranstaltungId: input.unterveranstaltungId,
       },
     })
   },

@@ -1,9 +1,9 @@
 import { AnmeldungStatus, Prisma, Role } from '@prisma/client'
 import z from 'zod'
 
-import type { Context } from '../../context.js'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { accessibleAnmeldungWhere, type Actor } from '../../util/accessScope.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 const scopeSchema = z.discriminatedUnion('type', [
@@ -22,22 +22,19 @@ const scopeSchema = z.discriminatedUnion('type', [
 
 type ScopeSchema = z.infer<typeof scopeSchema>
 
-function getScope(ctx: Context, filter: ScopeSchema): Prisma.AnmeldungWhereInput {
+/**
+ * Der gewünschte Ausschnitt, begrenzt auf das, was der Account sehen darf.
+ */
+function getScope(actor: Actor, filter: ScopeSchema): Prisma.AnmeldungWhereInput {
+  const access = accessibleAnmeldungWhere(actor)
+
   if (filter.type === 'veranstaltung') {
-    return {
-      unterveranstaltung: {
-        veranstaltungId: filter.veranstaltungId,
-      },
-    }
+    return { AND: [access, { unterveranstaltung: { veranstaltungId: filter.veranstaltungId } }] }
   } else if (filter.type === 'unterveranstaltung') {
-    return {
-      unterveranstaltungId: filter.unterveranstaltungId,
-    }
+    return { AND: [access, { unterveranstaltungId: filter.unterveranstaltungId }] }
   }
 
-  return {
-    accountId: ctx.accountId,
-  }
+  return { accountId: actor.accountId }
 }
 
 export const anmeldungListProcedure = defineProtectedQueryProcedure({

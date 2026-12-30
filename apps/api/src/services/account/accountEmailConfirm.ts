@@ -17,6 +17,7 @@ export const accountEmailConfirmProcedure = definePublicMutateProcedure({
         id: true,
         role: true,
         activatedAt: true,
+        status: true,
       },
     })
 
@@ -31,7 +32,8 @@ export const accountEmailConfirmProcedure = definePublicMutateProcedure({
         id: account.id,
       },
       data: {
-        status: account.role === 'USER' ? 'AKTIV' : 'OFFEN',
+        // Ein deaktivierter oder schon freigegebener Account behält seinen Status
+        status: account.status === 'OFFEN' && account.role === 'USER' ? 'AKTIV' : account.status,
         activatedAt: new Date(),
         activationToken: null,
       },
