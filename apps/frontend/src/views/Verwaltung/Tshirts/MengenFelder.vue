@@ -36,7 +36,7 @@ const mengen = defineModel<Mengen>({ required: true })
             :disabled="max === 0"
             sofort
             null-zeigen
-            class="!w-[62px]"
+            breite="!w-[62px]"
             @update:model-value="(wert) => (mengen = { ...mengen, [groesse.id]: wert })"
           />
         </div>

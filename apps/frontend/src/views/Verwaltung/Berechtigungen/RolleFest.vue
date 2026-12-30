@@ -27,7 +27,7 @@ defineProps<{ rolle: keyof typeof festeRollen }>()
   </p>
   <div
     v-if="rolle === 'system-admin'"
-    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]"
+    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail"
   >
     <Card title="Rechte">
       <RechteTabelle

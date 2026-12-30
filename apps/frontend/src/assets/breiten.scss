@@ -1,0 +1,68 @@
+/* Größen auf großen Bildschirmen. Unter 1536px gelten die Werte aus tailwind.config.js. */
+
+@media (min-width: 1536px) {
+  .menue {
+    --schrift-xs: 13px;
+    --zeile-xs: 18px;
+    --schrift-sm: 14px;
+    --zeile-sm: 20px;
+    --schrift-base: 15px;
+    --zeile-base: 22px;
+    font-size: var(--schrift-base);
+    line-height: var(--zeile-base);
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --rechte-spalte: 400px;
+  }
+
+  /* Listen einer Auswahl hängen am body und nicht in der Blende */
+  .menue,
+  .blende,
+  body:has(.blende) > [data-reka-popper-content-wrapper] {
+    --schrift-xs: 14px;
+    --zeile-xs: 20px;
+    --schrift-sm: 15px;
+    --zeile-sm: 21px;
+    --schrift-base: 16px;
+    --zeile-base: 24px;
+    --schrift-lg: 18px;
+    --zeile-lg: 26px;
+    --schrift-xl: 20px;
+    --zeile-xl: 28px;
+    --schrift-feld: 16px;
+    --zeile-feld: 24px;
+    --abstand-feld: 11px;
+    font-size: var(--schrift-base);
+    line-height: var(--zeile-base);
+  }
+
+  .blende .dp__theme_light,
+  .blende .dp__theme_dark {
+    --dp-font-size: var(--schrift-feld);
+  }
+
+  /* Drei Ziffern passen auch mit größerer Schrift in das schmale Feld */
+  .blende .zahlfeld {
+    padding-inline: 7px !important;
+  }
+
+  /* Kurze Felder stehen in der Blende zu zweit nebeneinander, alles andere geht über die ganze Breite.
+     Ein kurzes Feld ohne kurzen Nachbarn bleibt ebenfalls breit. */
+  .blende .felder {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > .kurzes-feld:has(+ .kurzes-feld),
+    > .kurzes-feld + .kurzes-feld {
+      grid-column: auto;
+    }
+  }
+}

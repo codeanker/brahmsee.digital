@@ -148,7 +148,7 @@ const personText = computed(() =>
     </PageHeader>
 
     <ValidateForm @submit="speichern()">
-      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Zugang">
             <div class="grid gap-4 md:grid-cols-2">
@@ -188,7 +188,8 @@ const personText = computed(() =>
               <Button
                 v-if="!eigener"
                 color="outline"
-                class="flex items-center !py-1.5"
+                klein
+                class="flex items-center"
                 @click="vergeben = true"
               >
                 <PlusIcon class="size-5" />

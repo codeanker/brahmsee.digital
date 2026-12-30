@@ -50,7 +50,7 @@ const aktionen = (feld: Feld, index: number) => [
 <template>
   <div
     class="grid grid-cols-1 items-start gap-5"
-    :class="{ 'xl:grid-cols-[minmax(0,1fr)_300px]': offen }"
+    :class="{ 'xl:grid-cols-detail': offen }"
   >
     <div class="min-w-0">
       <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row">

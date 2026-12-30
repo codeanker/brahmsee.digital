@@ -62,7 +62,7 @@ const { mutate: speichern, isPending } = useMutation({
       "
     />
     <ValidateForm @submit="speichern()">
-      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
         <div class="flex min-w-0 flex-col gap-5">
           <VomLandesverband :veranstaltung="ausschreibung.veranstaltung" />
 

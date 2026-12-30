@@ -56,7 +56,7 @@ const betroffene = computed(() =>
     <p v-else-if="!gruppe">Für diese Ausschreibung gibt es keine Angaben zur Verpflegung.</p>
     <template v-else>
       <MengenKarten :mengen="gruppe.gesamt" />
-      <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="grid items-start gap-5 xl:grid-cols-detail">
         <p v-if="verpflegung.mahlzeiten.length === 0">Für diese Veranstaltung sind noch keine Mahlzeiten eingetragen.</p>
         <MahlzeitenTabelle
           v-else

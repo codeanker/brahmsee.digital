@@ -84,7 +84,10 @@ const eingabeId = computed(() => `dp-input-${feldId.value}`)
 </script>
 
 <template>
-  <div :data-error-scroll-anchor="feldId">
+  <div
+    class="kurzes-feld"
+    :data-error-scroll-anchor="feldId"
+  >
     <BasicFormGroup
       :id="eingabeId"
       :name="name"

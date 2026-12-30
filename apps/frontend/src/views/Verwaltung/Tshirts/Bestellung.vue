@@ -65,7 +65,7 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
       { text: 'zusammen', wert: summen.zusammen, farbe: 'gut' },
     ]"
   />
-  <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+  <div class="grid items-start gap-5 xl:grid-cols-detail">
     <MengenTabelle
       label="Bedarf je Größe"
       class="max-md:[&_td]:!px-1.5 max-md:[&_th]:!px-1.5"
@@ -120,7 +120,8 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
               :max="10000"
               :disabled="!bearbeitbar"
               null-zeigen
-              class="ml-auto block !w-14"
+              class="ml-auto block"
+              breite="!w-14"
               @update:model-value="(wert) => setzeReserve({ groesseId: groesse.id, reserve: wert })"
             />
           </td>

@@ -32,7 +32,7 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
   />
   <div
     v-else
-    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]"
+    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail"
   >
     <div class="flex min-w-0 flex-col gap-5">
       <Card title="Vorschau">

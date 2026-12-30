@@ -95,7 +95,7 @@ const url = computed(
       class="flex min-h-0 grow flex-col"
       @submit="erstellen"
     >
-      <div class="flex min-h-0 grow flex-col gap-4 overflow-y-auto px-7 pb-5">
+      <div class="felder flex min-h-0 grow flex-col gap-4 overflow-y-auto px-7 pb-5">
         <BasicSelect
           v-model="auswahl"
           label="Ausschreibung"

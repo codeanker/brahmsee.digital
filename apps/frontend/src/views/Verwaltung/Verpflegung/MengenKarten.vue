@@ -29,7 +29,7 @@ const ohne = [
       <span class="flex size-[46px] shrink-0 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-950 max-sm:size-9">
         <EssSymbol
           :art="art"
-          class="!size-6"
+          groesse="size-6"
         />
       </span>
       <div class="flex flex-col-reverse">

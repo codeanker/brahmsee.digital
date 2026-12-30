@@ -81,19 +81,19 @@ function beachten({ mahlzeiten }: Tag) {
             <th>
               <EssSymbol
                 art="OMNIVOR"
-                class="!size-4"
+                groesse="size-4"
               /><br />Omnivor
             </th>
             <th>
               <EssSymbol
                 art="VEGETARISCH"
-                class="!size-4"
+                groesse="size-4"
               /><br />Vegetarisch
             </th>
             <th>
               <EssSymbol
                 art="VEGAN"
-                class="!size-4"
+                groesse="size-4"
               /><br />Vegan
             </th>
             <th

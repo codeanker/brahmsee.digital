@@ -38,12 +38,17 @@ module.exports = {
       mono: ['"Inconsolate", monospace'],
     },
     extend: {
+      // 2xl beginnt bei 1536px
+      screens: {
+        '3xl': '1920px',
+      },
+      // Menü und Blende setzen die Variablen auf großen Bildschirmen höher, siehe assets/breiten.scss
       fontSize: {
-        xs: ['12px', '16px'],
-        sm: ['13px', '18px'],
-        base: ['14px', '20px'],
-        lg: ['16px', '24px'],
-        xl: ['18px', '26px'],
+        xs: ['var(--schrift-xs, 12px)', 'var(--zeile-xs, 16px)'],
+        sm: ['var(--schrift-sm, 13px)', 'var(--zeile-sm, 18px)'],
+        base: ['var(--schrift-base, 14px)', 'var(--zeile-base, 20px)'],
+        lg: ['var(--schrift-lg, 16px)', 'var(--zeile-lg, 24px)'],
+        xl: ['var(--schrift-xl, 18px)', 'var(--zeile-xl, 26px)'],
         '2xl': ['24px', '31px'],
       },
       borderRadius: {
@@ -86,6 +91,9 @@ module.exports = {
       },
       gridTemplateColumns: {
         switch: 'min-content minmax(0, 1fr)',
+        // Inhalt mit rechter Spalte
+        detail: 'minmax(0, 1fr) var(--rechte-spalte, 300px)',
+        'detail-breit': 'minmax(0, 1fr) var(--rechte-spalte, 320px)',
       },
       boxShadow: {
         hover: '0px 0px 12px 0px rgba(0,0,0,0.06);',

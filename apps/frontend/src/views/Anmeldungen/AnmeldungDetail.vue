@@ -203,7 +203,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
     </PageHeader>
 
     <!-- Unterhalb von xl liegen alle Karten in einem Raster, auf dem Tablet zweispaltig -->
-    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-detail-breit">
       <div class="flex min-w-0 flex-col gap-5 max-xl:contents">
         <Card title="Anmeldung" class="max-xl:order-[1] md:max-xl:col-span-2">
           <div class="flex flex-wrap items-center gap-4">

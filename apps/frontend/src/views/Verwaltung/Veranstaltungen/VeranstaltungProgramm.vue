@@ -190,7 +190,7 @@ const drucken = () => window.print()
     </Button>
   </PageHeader>
 
-  <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px] print:block">
+  <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail print:block">
     <div class="min-w-0">
       <DataTable
         :query="query"

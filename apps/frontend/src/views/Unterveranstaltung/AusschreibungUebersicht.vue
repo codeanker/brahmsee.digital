@@ -52,7 +52,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
   <GliederungUebersicht v-if="!verwaltend" />
   <div
     v-else-if="ausschreibung"
-    class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-5 items-start"
+    class="grid grid-cols-1 xl:grid-cols-detail gap-5 items-start"
   >
     <div class="flex flex-col gap-5 min-w-0">
       <section class="card">

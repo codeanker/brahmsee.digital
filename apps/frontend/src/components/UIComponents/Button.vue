@@ -11,12 +11,15 @@ withDefaults(
     disabled?: boolean
     /** Hoher Knopf für Seiten mit nur einem Formular */
     gross?: boolean
+    /** Niedriger Knopf im Kopf einer Karte */
+    klein?: boolean
   }>(),
   {
     color: 'primary',
     full: false,
     disabled: false,
     gross: false,
+    klein: false,
   }
 )
 type Color = 'primary' | 'secondary' | 'outline' | 'warning' | 'danger' | 'danger-outline' | 'info'
@@ -39,8 +42,8 @@ const colors: Record<Color, string> = {
     :type="href || to ? undefined : 'button'"
     v-bind="href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {}"
     :disabled="disabled"
-    :class="[{ 'w-full justify-center': full, 'cursor-not-allowed opacity-50': disabled }, gross ? 'h-[50px] text-[16px]' : 'text-base', colors[color]]"
-    class="space-x-2 rounded-lg transition text-center leading-5 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-700 py-[9px] px-4"
+    :class="[{ 'w-full justify-center': full, 'cursor-not-allowed opacity-50': disabled }, gross ? 'h-[50px] text-[16px]' : 'text-base', klein ? 'py-1.5' : 'py-[9px]', colors[color]]"
+    class="space-x-2 rounded-lg transition text-center leading-[var(--zeile-feld,1.25rem)] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-700 px-4"
     :to="to"
   >
     <slot />

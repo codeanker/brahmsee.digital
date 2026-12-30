@@ -100,7 +100,8 @@ const { druckt, drucken } = useDrucken<'transport'>()
             <td>
               <ZahlFeld
                 v-model="zelt.anzahl"
-                class="ml-auto !w-[58px]"
+                class="ml-auto"
+              breite="!w-[58px]"
                 :label="`${zelt.typ} von ${zelt.gehoert} einplanen`"
                 :max="Math.max(zelt.verfuegbar, zelt.eingeplant)"
                 sofort

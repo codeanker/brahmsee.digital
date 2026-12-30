@@ -7,6 +7,7 @@ const {
   max = 500,
   sofort = false,
   nullZeigen = false,
+  breite = '!w-[46px]',
 } = defineProps<{
   /** Beschreibt das Feld für Screenreader, die Überschrift steht über der Spalte */
   label: string
@@ -15,6 +16,8 @@ const {
   /** Meldet jeden Tastendruck, wenn sich beim Tippen schon Summen ändern sollen */
   sofort?: boolean
   nullZeigen?: boolean
+  /** Tailwind-Klasse */
+  breite?: string
 }>()
 const model = defineModel<number>({ required: true })
 
@@ -48,7 +51,8 @@ function eingabe(event: Event) {
     autocomplete="off"
     :aria-label="label"
     :disabled="disabled"
-    class="!h-8 !w-[46px] !rounded-md !border-slate-300 !bg-white !px-2.5 !py-0 !text-right !text-base tabular-nums dark:!border-gray-600 dark:!bg-transparent"
+    :class="breite"
+    class="zahlfeld !h-8 !rounded-md !border-slate-300 !bg-white !px-2.5 !py-0 !text-right !text-base tabular-nums dark:!border-gray-600 dark:!bg-transparent"
     @input="eingabe"
     @change="melden"
     @keydown.enter.prevent="melden"

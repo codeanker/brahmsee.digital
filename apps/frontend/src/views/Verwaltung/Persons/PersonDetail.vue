@@ -162,14 +162,15 @@ async function zusammengefuehrt(bleibtId: string) {
       </Button>
     </PageHeader>
 
-    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
       <div class="flex min-w-0 flex-col gap-5">
         <Card title="Anmeldungen">
           <template #aside>
             <Button
               v-if="darfIrgendwo('anmeldungen.bearbeiten')"
               color="outline"
-              class="flex items-center !py-1.5"
+              klein
+                class="flex items-center"
               @click="anmeldenOffen = true"
             >
               <PlusIcon class="size-5" />

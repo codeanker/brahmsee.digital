@@ -113,7 +113,7 @@ const blende = ref<'vergeben' | 'kopieren'>()
     </PageHeader>
 
     <ValidateForm @submit="speichern()">
-      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Rolle">
             <div class="grid gap-x-3.5 gap-y-4 md:grid-cols-2">

@@ -59,11 +59,11 @@ function getSearchCommand() {
     >
       <div class="relative flex min-h-0 grow print:block">
         <div
-          class="hidden shrink-0 lg:block lg:w-64 print:hidden"
+          class="hidden shrink-0 lg:block lg:w-64 2xl:w-72 3xl:w-80 print:hidden"
           :class="{ 'md:block md:w-[72px]': !teilnehmend }"
         >
           <Sidebar
-            class="absolute inset-y-0 left-0 w-full bg-gray-50 dark:bg-dark-secondary lg:w-64"
+            class="absolute inset-y-0 left-0 w-full bg-gray-50 dark:bg-dark-secondary lg:w-64 2xl:w-72 3xl:w-80"
             :class="menueOffen ? 'z-50 md:w-64 md:shadow-hover' : 'md:w-[72px]'"
             :schmal="istTablet && !menueOffen"
             @umschalten="menueOffen = !menueOffen"

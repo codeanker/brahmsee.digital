@@ -223,7 +223,8 @@ function absenden() {
             <ActionMenu :items="auswahl">
               <Button
                 color="secondary"
-                class="flex items-center !py-1.5"
+                klein
+                class="flex items-center"
               >
                 <PlusIcon class="size-5" />
                 <span>Veranstaltung</span>

@@ -39,6 +39,12 @@ pnpm -C apps/frontend run build
 - Geldbeträge sind ganze Cent.
 - Neue Bedienelemente mit shadcn-vue auf Reka UI, passend zu Tailwind 3 mit `important: true`. Texteditor ist TipTap.
 - Vorhandene Bausteine verwenden: `PageHeader`, `RouteTabs`, `DataTable`, `VeranstaltungCard`, `CircularProgress`.
+- Große Bildschirme: Breiten und Schriftgrößen stehen zentral in `BaseLayout`, `Sidebar`, `Sheet` und `src/assets/breiten.scss`, nie auf einer einzelnen Seite.
+  - Menü: 256 px, ab 1536 px 288 px mit Schrift 15 px, ab 1920 px 320 px mit Schrift 16 px.
+  - Blende: Smartphone volle Breite, danach 520 px, ab 1536 px 600 px, ab 1920 px 720 px mit Schrift und Feldern wie im Menü. Immer `FormSheet` oder `Sheet` verwenden, Kopf und Knöpfe bleiben beim Scrollen stehen. Kurze Felder stellt die Klasse `felder` ab 1920 px zu zweit nebeneinander, in `FormSheet` ist sie schon gesetzt.
+  - Rechte Spalte: `xl:grid-cols-detail` (300 px) oder `xl:grid-cols-detail-breit` (320 px), ab 1920 px sind beide 400 px breit.
+  - In Menü und Blende `text-xs` bis `text-xl` statt fester Pixelwerte, sonst wächst die Schrift nicht mit.
+  - Bis 1535 px gelten die Maße der Entwürfe.
 - Gespeichertes HTML nur über `SanitizedHtml` ausgeben, nie mit `v-html`.
 - Oberfläche auf Deutsch, mit dunkler Ansicht, Formulare mit Beschriftung und per Tastatur bedienbar.
 - Tests nicht überspringen, abschwächen oder mit Wartezeiten beruhigen. Regeln nicht abschalten.

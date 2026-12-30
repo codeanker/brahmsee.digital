@@ -31,10 +31,10 @@ function onInteractOutside(event: Event) {
     <DialogPortal>
       <DialogOverlay class="fixed inset-0 z-50 bg-primary-950/40" />
       <DialogContent
-        class="fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] flex-col bg-white text-primary-950 shadow-xl focus:outline-none dark:bg-dark-primary dark:text-gray-200 sm:rounded-l-3xl"
+        class="blende fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] flex-col bg-white text-primary-950 shadow-xl focus:outline-none dark:bg-dark-primary dark:text-gray-200 sm:rounded-l-3xl 2xl:max-w-[600px] 3xl:max-w-[720px]"
         @interact-outside="onInteractOutside"
       >
-        <div class="flex items-start justify-between gap-3 px-7 pt-6 pb-4">
+        <div class="flex shrink-0 items-start justify-between gap-3 px-7 pt-6 pb-4">
           <div>
             <DialogTitle class="mb-0 text-xl font-bold">{{ title }}</DialogTitle>
             <DialogDescription
