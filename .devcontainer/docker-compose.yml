@@ -7,6 +7,13 @@ services:
       dockerfile: ./.devcontainer/Dockerfile
     volumes:
       - ../:/workspaces:cached
+      # Anmeldung bei Claude Code bleibt nach einem Neubau erhalten
+      - claude-config:/home/node/.claude
+    environment:
+      CLAUDE_CONFIG_DIR: /home/node/.claude
 
     # Overrides default command so things don't shut down after the process ends.
     command: sleep infinity
+
+volumes:
+  claude-config:

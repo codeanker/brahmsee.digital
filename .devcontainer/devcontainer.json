@@ -11,6 +11,7 @@
   "service": "app",
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
       "dockerDashComposeVersion": "v2.32.3"
     }
@@ -36,7 +37,8 @@
         "YoavBls.pretty-ts-errors",
         "christian-kohler.path-intellisense",
         "herrmannplatz.npm-dependency-links",
-        "mskelton.npm-outdated"
+        "mskelton.npm-outdated",
+        "anthropic.claude-code"
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
