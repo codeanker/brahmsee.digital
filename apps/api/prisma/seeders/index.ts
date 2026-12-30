@@ -10,6 +10,7 @@ import createAnwesenheit from './anwesenheit.js'
 import createCrew from './crew.js'
 import createDoppeltePerson from './doppeltePerson.js'
 import importGliederungen from './gliederungen.js'
+import createFinanzen from './finanzen.js'
 import createFotos from './fotos.js'
 import createUnterbringung from './unterbringung.js'
 import createVerpflegung from './verpflegung.js'
@@ -20,6 +21,7 @@ import createOrte from './orte.js'
 import createVeranstaltung from './veranstaltung.js'
 import createWeitereVeranstaltungen from './weitereVeranstaltungen.js'
 import createProgramm from './programm.js'
+import createReisekosten from './reisekosten.js'
 import createRollen from './rollen.js'
 import createTicketangaben from './ticketangaben.js'
 import importKreditinstitute from './kreditinstitute.js'
@@ -56,6 +58,8 @@ const seeders: Seeder[] = (() => {
     createDoppeltePerson,
     createOrte,
     createFotos,
+    createFinanzen,
+    createReisekosten,
     createSuchindex,
   ]
 })()

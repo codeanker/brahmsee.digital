@@ -96,6 +96,13 @@ export function crewPerson(gliederungId: string) {
   return personMit({ firstname, lastname, alter: crewAlter, kontakt, gliederungId })
 }
 
+/** Teilnehmendes Kind mit den Kontaktdaten eines Elternteils */
+export function kindPerson(gliederungId: string) {
+  const [firstname, lastname] = [faker.person.firstName(), faker.person.lastName()]
+  const kontakt = { firstname: faker.person.firstName(), telefon: telefon(), email: adresse(firstname, lastname) }
+  return personMit({ firstname, lastname, alter: { min: 6, max: 13 }, kontakt, gliederungId })
+}
+
 const createAnmeldung: Seeder = async function (prisma: PrismaClient) {
   // Gleiche Personen bei jedem Aufbau
   faker.seed(2027)

@@ -27,4 +27,6 @@ export const testLogins = {
   gliederung: { email: 'gliederung@example.org', password: 'gliederung' },
   // Teilnehmende melden sich mit einem Code an. In der Entwicklung steht er in der Ausgabe der API.
   teilnehmer: { email: 'teilnehmer@example.org' },
+  // Aus der Crew, mit freigegebenen Reisekosten. Meldet sich auch mit einem Code an.
+  crew: { email: 'crew@example.org' },
 }
