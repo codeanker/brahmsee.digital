@@ -7,7 +7,5 @@ export const sheetQuerySchema = z
     unterveranstaltungId: z.string().uuid().optional(),
   })
   .refine((data) => !!data.veranstaltungId || !!data.unterveranstaltungId, {
-    message: 'Exactly one of veranstaltungId or unterveranstaltungId must be provided',
+    message: 'At least one of veranstaltungId or unterveranstaltungId must be provided',
   })
-
-export type SheetQuery = z.infer<typeof sheetQuerySchema>

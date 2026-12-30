@@ -10,7 +10,7 @@ import {
   defineTableInput,
 } from '../../types/defineTableProcedure.js'
 import { boolish } from '../../util/zod.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 
 const baseFilter = z.strictObject({
   entity: z.enum(['veranstaltung', 'unterveranstaltung']),
@@ -89,8 +89,8 @@ export const customFieldsList = defineProtectedQueryProcedure({
     }),
   }),
   async handler({ ctx, input }) {
-    if (ctx.account.role === 'GLIEDERUNG_ADMIN') {
-      await getGliederungRequireAdmin(ctx.accountId)
+    if (input.entity === 'unterveranstaltung') {
+      await requireManagedUnterveranstaltung(ctx, input.entityId)
     }
 
     const where: Prisma.CustomFieldWhereInput = {

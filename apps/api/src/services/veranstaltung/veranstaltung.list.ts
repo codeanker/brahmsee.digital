@@ -2,7 +2,7 @@ import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 
 export const veranstaltungSelect: Prisma.VeranstaltungSelect = {
   id: true,
@@ -59,16 +59,11 @@ export const veranstaltungListProcedure = defineProtectedQueryProcedure({
   roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
   inputSchema: z.void(),
   async handler({ ctx }) {
-    const gliederung =
-      ctx.account.role === Role.GLIEDERUNG_ADMIN ? await getGliederungRequireAdmin(ctx.accountId) : undefined
-
     const data = await prisma.veranstaltung.findMany({
       select: {
         ...veranstaltungSelect,
         unterveranstaltungen: {
-          where: {
-            gliederungId: gliederung?.id,
-          },
+          where: managedUnterveranstaltungWhere(ctx),
           select: unterveranstaltungSelect,
         },
       },

@@ -1,0 +1,106 @@
+import XLSX from '@e965/xlsx'
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import prisma from '../prisma.js'
+import { createAccount, createWorld, tokenFor, type World } from '../test/fixtures.js'
+import { isFileAccessValid, signFileAccess } from '../util/signedUrl.js'
+import { exportRouter, fileRouter, importRouter } from './index.js'
+
+let world: World
+
+beforeAll(async () => {
+  world = await createWorld()
+  await prisma.anmeldung.updateMany({
+    where: { id: { in: [world.eigene.anmeldung.id, world.fremde.anmeldung.id] } },
+    data: { status: 'BESTAETIGT' },
+  })
+})
+
+function request(path: string, account: { id: string } | undefined, query: Record<string, string>) {
+  const params = new URLSearchParams({ jwt: account ? tokenFor(account) : 'x', ...query })
+  return exportRouter.request(`${path}?${params.toString()}`)
+}
+
+async function rows(response: Response) {
+  const workbook = XLSX.read(await response.arrayBuffer())
+  return XLSX.utils.sheet_to_json<Record<string, string>>(workbook.Sheets[workbook.SheetNames[0]!]!)
+}
+
+describe('Exporte', () => {
+  const paths = [
+    '/sheet/teilnehmendenliste',
+    '/sheet/unterschriftenliste',
+    '/sheet/verpflegung',
+    '/archive/photos',
+    '/csv/rechnungsimport',
+  ]
+
+  it.each(paths)('%s nur mit Zugang zur Verwaltung', async (path) => {
+    const query = { veranstaltungId: world.veranstaltung.id, mode: 'group' }
+    const gesperrt = await createAccount('ADMIN', { status: 'DEAKTIVIERT' })
+
+    expect((await request(path, undefined, query)).status).toBe(401)
+    expect((await request(path, gesperrt, query)).status).toBe(401)
+    expect((await request(path, world.eigene.teilnehmer, query)).status).toBe(403)
+  })
+
+  it.each(paths.slice(0, 3))('%s enthält nur die angefragten und erlaubten Ausschreibungen', async (path) => {
+    const { eigene, fremde, veranstaltung, admin } = world
+    const anzahl = async (account: { id: string }, query: Record<string, string>) =>
+      (await rows(await request(path, account, query))).length
+
+    expect(await anzahl(admin, { veranstaltungId: veranstaltung.id })).toBe(2)
+    expect(await anzahl(admin, { unterveranstaltungId: fremde.ausschreibung.id })).toBe(1)
+    expect(await anzahl(eigene.leitung, { veranstaltungId: veranstaltung.id })).toBe(1)
+    expect(await anzahl(eigene.leitung, { unterveranstaltungId: eigene.ausschreibung.id })).toBe(1)
+    expect(await anzahl(eigene.leitung, { unterveranstaltungId: fremde.ausschreibung.id })).toBe(0)
+    expect(await anzahl(world.unbestaetigt, { veranstaltungId: veranstaltung.id })).toBe(0)
+  })
+
+  it('Rechnungsimport enthält nur erlaubte Anmeldungen', async () => {
+    const zeilen = async (account: { id: string }) => {
+      const response = await request('/csv/rechnungsimport', account, { veranstaltungId: world.veranstaltung.id })
+      return (await response.text()).split('\r\n').length - 1
+    }
+    expect(await zeilen(world.admin)).toBe(2)
+    expect(await zeilen(world.eigene.leitung)).toBe(1)
+  })
+
+  it('Fotos für die Automatisierung nur als ADMIN', async () => {
+    const query = { veranstaltungId: world.veranstaltung.id, mode: 'flat' }
+    expect((await request('/archive/photos', world.eigene.leitung, query)).status).toBe(403)
+  })
+})
+
+describe('Import', () => {
+  it('nur als ADMIN', async () => {
+    const path = `/anmeldungen/${world.eigene.ausschreibung.id}`
+    const send = (headers: Record<string, string>) =>
+      importRouter.request(path, { method: 'POST', body: new FormData(), headers })
+
+    expect((await send({})).status).toBe(401)
+    expect((await send({ Authorization: `Bearer ${tokenFor(world.eigene.leitung)}` })).status).toBe(401)
+    expect((await send({ Authorization: `Bearer ${tokenFor(world.admin)}` })).status).toBe(201)
+  })
+})
+
+describe('Dateien', () => {
+  it('Download nur mit gültigem Link', async () => {
+    const id = world.eigene.anmeldung.person.photoId!
+    const andere = world.fremde.anmeldung.person.photoId!
+
+    expect((await fileRouter.request(`/download/LOCAL/${id}`)).status).toBe(403)
+    expect((await fileRouter.request(`/download/LOCAL/${id}?${signFileAccess(andere, 60).toString()}`)).status).toBe(403)
+    expect((await fileRouter.request(`/download/LOCAL/${id}?${signFileAccess(id, -60).toString()}`)).status).toBe(403)
+
+    const unbekannt = crypto.randomUUID()
+    expect((await fileRouter.request(`/download/LOCAL/${unbekannt}?${signFileAccess(unbekannt, 60).toString()}`)).status).toBe(404)
+  })
+
+  it('Der Link lässt sich nicht verlängern', () => {
+    const params = Object.fromEntries(signFileAccess('datei', 60))
+    expect(isFileAccessValid('datei', params)).toBe(true)
+    expect(isFileAccessValid('datei', { ...params, expires: String(Number(params.expires) + 1) })).toBe(false)
+    expect(isFileAccessValid('datei', params, Date.now() + 61_000)).toBe(false)
+  })
+})

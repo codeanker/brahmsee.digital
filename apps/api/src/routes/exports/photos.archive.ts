@@ -1,7 +1,6 @@
 import { dayjs } from '@codeanker/helpers'
 import XLSX from '@e965/xlsx'
-import type { Gliederung } from '@prisma/client'
-import { TRPCError } from '@trpc/server'
+import type { Prisma } from '@prisma/client'
 import archiver from 'archiver'
 import type { Context } from 'hono'
 import { stream } from 'hono/streaming'
@@ -11,28 +10,15 @@ import prisma from '../../prisma.js'
 import { openFileStream } from '../../services/file/helpers/getFileUrl.js'
 import { getSecurityWorksheet } from './helpers/getSecurityWorksheet.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
-import { type SheetQuery } from './sheets.schema.js'
 
 const querySchema = z.object({
   mode: z.enum(['group', 'flat']),
 })
 
-function queryAnmeldungen(query: SheetQuery, gliederung?: Gliederung) {
+function queryAnmeldungen(unterveranstaltungWhere: Prisma.UnterveranstaltungWhereInput) {
   return prisma.anmeldung.findMany({
     where: {
-      OR: [
-        {
-          unterveranstaltungId: query.unterveranstaltungId,
-        },
-        {
-          unterveranstaltung: {
-            veranstaltungId: query.veranstaltungId,
-          },
-        },
-      ],
-      unterveranstaltung: {
-        gliederungId: gliederung?.id,
-      },
+      unterveranstaltung: unterveranstaltungWhere,
       status: 'BESTAETIGT',
       person: {
         photoId: {
@@ -105,16 +91,14 @@ function buildSheet(
 const baseDirectory = 'Fotos'
 
 export async function veranstaltungPhotoArchive(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { query, account, gliederung } = ctx.var
+  const { account, unterveranstaltungWhere } = ctx.var
   const { mode } = querySchema.parse(ctx.req.query())
 
   if (mode === 'flat' && account.role !== 'ADMIN') {
-    throw new TRPCError({
-      code: 'FORBIDDEN',
-    })
+    return ctx.text('Forbidden', 403)
   }
 
-  const anmeldungen = await queryAnmeldungen(query, gliederung)
+  const anmeldungen = await queryAnmeldungen(unterveranstaltungWhere)
 
   const zip = archiver('zip')
 

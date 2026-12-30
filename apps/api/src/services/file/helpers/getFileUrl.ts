@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { cwd } from 'node:process'
 import { azureStorage } from '../../../azureStorage.js'
 import config from '../../../config.js'
+import { signFileAccess } from '../../../util/signedUrl.js'
 
 const downloadUrlLifespan = 60 * 60 // 1 hour
 
@@ -14,7 +15,8 @@ export const uploadDir = join(cwd(), config.fileProviders.LOCAL.path)
 export async function getFileUrl(file: File) {
   if (file.provider === 'LOCAL') {
     if (!file.uploaded) throw new Error('File is not uploaded')
-    return new URL(`/api/file/download/${file.provider}/${file.id}`, config.clientUrl).href
+    const access = signFileAccess(file.id, downloadUrlLifespan)
+    return new URL(`/api/file/download/${file.provider}/${file.id}?${access.toString()}`, config.clientUrl).href
   }
 
   if (file.provider === 'AZURE' && azureStorage !== null) {

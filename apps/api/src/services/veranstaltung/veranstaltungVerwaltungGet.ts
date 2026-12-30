@@ -3,6 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { unterveranstaltungSelect, veranstaltungSelect } from './veranstaltung.list.js'
 
 export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure({
@@ -11,7 +12,7 @@ export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure
   inputSchema: z.strictObject({
     id: z.string().uuid(),
   }),
-  async handler({ input }) {
+  async handler({ ctx, input }) {
     const v = await prisma.veranstaltung.findUniqueOrThrow({
       where: {
         id: input.id,
@@ -20,6 +21,7 @@ export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure
         ...veranstaltungSelect,
         publicReadToken: true,
         unterveranstaltungen: {
+          where: managedUnterveranstaltungWhere(ctx),
           select: {
             ...unterveranstaltungSelect,
           },

@@ -3,8 +3,8 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { requireManagedAnmeldung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
 import { sendMail } from '../../util/mail.js'
 
 export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedure({
@@ -14,8 +14,8 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
     anmeldungId: z.string().uuid(),
   }),
   async handler(options) {
-    type AnmeldungWhereUniqueInput = Parameters<typeof prisma.anmeldung.update>[0]['where']
-    const where: AnmeldungWhereUniqueInput = { id: options.input.anmeldungId }
+    const { id } = await requireManagedAnmeldung(options.ctx, options.input.anmeldungId)
+    const where = { id }
 
     const anmeldung = await prisma.anmeldung.findUnique({
       where,
@@ -42,12 +42,6 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
       return "Status ist bereits 'ABGELEHNT'"
     }
 
-    if (options.ctx.account.role !== Role.ADMIN) {
-      const gliederung = await getGliederungRequireAdmin(options.ctx.accountId)
-      where.unterveranstaltung = {
-        gliederungId: gliederung.id,
-      }
-    }
     const res = await prisma.anmeldung.update({
       where,
       data: {

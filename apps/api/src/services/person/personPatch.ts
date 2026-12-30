@@ -3,6 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { accessiblePersonWhere } from '../../util/accessScope.js'
 
 import { getPersonCreateData, personSchemaOptional } from './schema/person.schema.js'
 import { TRPCError } from '@trpc/server'
@@ -16,56 +17,22 @@ export const personVerwaltungPatchProcedure = defineProtectedMutateProcedure({
     data: personSchemaOptional,
   }),
   async handler({ ctx, input }) {
-    if (ctx.account.role === 'GLIEDERUNG_ADMIN') {
-      const { gliederungId: gliederungIdActor } = await prisma.person.findFirstOrThrow({
-        where: {
-          account: {
-            id: ctx.accountId,
-          },
-        },
-        select: {
-          gliederungId: true,
-        },
-      })
-      const { gliederungId: gliederungIdTarget } = await prisma.person.findUniqueOrThrow({
-        where: {
-          id: input.id,
-        },
-        select: {
-          gliederungId: true,
-        },
-      })
-
-      if (gliederungIdTarget !== gliederungIdActor) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-        })
-      }
-    } else if (ctx.account.role === 'USER') {
-      const ownIds = await prisma.person.findMany({
-        where: {
-          anmeldungen: {
-            some: {
-              accountId: ctx.accountId,
-            },
-          },
-        },
-        select: {
-          id: true,
-        },
-      })
-      if (ownIds.findIndex((v) => v.id === input.id) === -1) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-        })
-      }
+    const accessible = await prisma.person.findFirst({
+      where: { AND: [{ id: input.id }, accessiblePersonWhere(ctx)] },
+      select: { id: true },
+    })
+    if (accessible === null) {
+      throw new TRPCError({ code: 'NOT_FOUND' })
     }
 
-    await prisma.notfallkontakt.deleteMany({
-      where: {
-        personId: input.id,
-      },
-    })
+    // Wer nur z.B. das Foto ändert, schickt keine Kontakte mit. Dann bleiben die vorhandenen stehen.
+    if (input.data.notfallkontaktPersonen !== undefined) {
+      await prisma.notfallkontakt.deleteMany({
+        where: {
+          personId: input.id,
+        },
+      })
+    }
     const person = await prisma.person.update({
       where: {
         id: input.id,

@@ -19,6 +19,11 @@ export const accountChangePasswordProcedure = defineProtectedMutateProcedure({
     password_confirm: z.string(),
   }),
   async handler(options) {
+    const isOwnAccount = options.ctx.accountId === options.input.id
+    if (!isOwnAccount && options.ctx.account.role !== Role.ADMIN) {
+      throw new TRPCError({ code: 'FORBIDDEN' })
+    }
+
     const { password } = await prisma.account.findUniqueOrThrow({
       where: {
         id: options.input.id,
@@ -28,7 +33,7 @@ export const accountChangePasswordProcedure = defineProtectedMutateProcedure({
       },
     })
 
-    if (options.ctx.accountId === options.input.id && !(await passwordMatches(password, options.input.password_old))) {
+    if (isOwnAccount && !(await passwordMatches(password, options.input.password_old))) {
       throw new TRPCError({
         code: 'UNAUTHORIZED',
         message: 'You must enter your old password to change it!',

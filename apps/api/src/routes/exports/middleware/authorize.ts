@@ -1,47 +1,53 @@
+import { AccountStatus, Role, type Prisma } from '@prisma/client'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
-import { zodSafe } from '../../../util/zod.js'
-import { sheetQuerySchema } from '../sheets.schema.js'
 import { getEntityIdFromHeader } from '../../../authentication.js'
 import prisma from '../../../prisma.js'
-import { Role, type Gliederung } from '@prisma/client'
-import { getGliederungRequireAdmin } from '../../../util/getGliederungRequireAdmin.js'
+import { managedUnterveranstaltungWhere } from '../../../util/accessScope.js'
+import { zodSafe } from '../../../util/zod.js'
+import { sheetQuerySchema } from '../sheets.schema.js'
 
-export type AuthorizeResults = Exclude<Awaited<ReturnType<typeof sheetAuthorize>>, false>
+export type AuthorizeResults = Omit<Extract<Awaited<ReturnType<typeof sheetAuthorize>>, { ok: true }>, 'ok'>
 
 export const authorize = createMiddleware<{
   Variables: AuthorizeResults
 }>(async (ctx, next) => {
-  const authorization = await sheetAuthorize(ctx)
-  if (!authorization) {
-    return ctx.text('Unauthorized', 401)
+  const result = await sheetAuthorize(ctx)
+  if (!result.ok) {
+    return ctx.text(result.message, result.status)
   }
 
-  const { query, account, gliederung } = authorization
-
-  ctx.set('query', query)
-  ctx.set('account', account)
-  ctx.set('gliederung', gliederung)
+  ctx.set('query', result.query)
+  ctx.set('account', result.account)
+  ctx.set('unterveranstaltungWhere', result.unterveranstaltungWhere)
 
   await next()
 })
 
+function getAccountId(jwt: string) {
+  try {
+    return getEntityIdFromHeader(`Bearer ${jwt}`)
+  } catch {
+    // abgelaufen oder ungültig
+    return undefined
+  }
+}
+
 async function sheetAuthorize(ctx: Context) {
   const [success, query] = await zodSafe(sheetQuerySchema, ctx.req.query())
   if (!success) {
-    ctx.status(400)
-    return false
+    return { ok: false, status: 400, message: 'Bad Request' } as const
   }
 
-  const accountId = getEntityIdFromHeader(`Bearer ${query.jwt}`)
-  if (typeof accountId !== 'string') {
-    ctx.status(401)
-    return false
+  const accountId = getAccountId(query.jwt)
+  if (accountId === undefined) {
+    return { ok: false, status: 401, message: 'Unauthorized' } as const
   }
 
   const account = await prisma.account.findUnique({
     where: {
       id: accountId,
+      status: AccountStatus.AKTIV,
     },
     select: {
       role: true,
@@ -54,21 +60,20 @@ async function sheetAuthorize(ctx: Context) {
     },
   })
 
-  if (account == null) {
-    ctx.status(401)
-    return false
+  if (account === null) {
+    return { ok: false, status: 401, message: 'Unauthorized' } as const
+  }
+  if (account.role !== Role.ADMIN && account.role !== Role.GLIEDERUNG_ADMIN) {
+    return { ok: false, status: 403, message: 'Forbidden' } as const
   }
 
-  let gliederung: Gliederung | undefined = undefined
-  if (account.role == Role.GLIEDERUNG_ADMIN) {
-    try {
-      gliederung = await getGliederungRequireAdmin(accountId)
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (error) {
-      ctx.status(401)
-      return false
-    }
+  // Die angefragten Ausschreibungen, begrenzt auf die, die der Account verwaltet
+  const unterveranstaltungWhere: Prisma.UnterveranstaltungWhereInput = {
+    AND: [
+      { id: query.unterveranstaltungId, veranstaltungId: query.veranstaltungId },
+      managedUnterveranstaltungWhere({ accountId, account }),
+    ],
   }
 
-  return { query, account, gliederung }
+  return { ok: true, query, account, unterveranstaltungWhere } as const
 }

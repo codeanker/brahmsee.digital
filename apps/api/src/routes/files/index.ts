@@ -4,6 +4,7 @@ import { stream } from 'hono/streaming'
 import { Readable } from 'node:stream'
 import prisma from '../../prisma.js'
 import { makeApp } from '../../util/make-app.js'
+import { isFileAccessValid } from '../../util/signedUrl.js'
 import { downloadFileLocal } from '../files/downloadFileLocal.js'
 import { uploadFileLocal } from '../files/uploadFileLocal.js'
 
@@ -11,9 +12,13 @@ const fileRouter = makeApp()
 
 fileRouter.get('/download/LOCAL/:id', async (ctx) => {
   const fileId = ctx.req.param('id')
+  if (!isFileAccessValid(fileId, ctx.req.query())) {
+    return ctx.text('Forbidden', 403)
+  }
+
   const result = await downloadFileLocal(fileId)
   if (result === null) {
-    return ctx.status(404)
+    return ctx.text('Not Found', 404)
   } else {
     ctx.header('Content-Disposition', `attachment; filename=${result.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`)
     ctx.header('Content-Type', result.mimetype)

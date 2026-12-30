@@ -1,10 +1,11 @@
+import { TRPCError } from '@trpc/server'
 import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { accessibleAnmeldungWhere, requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 
 export const customFieldValuesUpdate = defineProtectedMutateProcedure({
   key: 'valuesUpdate',
@@ -18,38 +19,20 @@ export const customFieldValuesUpdate = defineProtectedMutateProcedure({
     ),
     anmeldungId: z.string().uuid(),
   }),
-  async handler({ ctx: { account, accountId }, input }) {
-    type AnmeldungWhereUniqueInput = Parameters<typeof prisma.anmeldung.update>[0]['where']
-    const where: AnmeldungWhereUniqueInput = { id: input.anmeldungId }
-
-    if (account.role === Role.USER) {
-      where.accountId = accountId
-    } else if (account.role === Role.GLIEDERUNG_ADMIN) {
-      const gliederung = await getGliederungRequireAdmin(accountId)
-      where.unterveranstaltung = {
-        gliederungId: gliederung.id,
-      }
-    }
-
-    const anmeldung = await prisma.anmeldung.findUnique({
-      where,
-      select: {
-        id: true,
-        unterveranstaltung: {
-          select: {
-            veranstaltung: {
-              select: {
-                name: true,
-              },
-            },
-          },
-        },
-      },
+  async handler({ ctx, input }) {
+    const { accountId } = ctx
+    const anmeldung = await prisma.anmeldung.findFirst({
+      where: { AND: [{ id: input.anmeldungId }, accessibleAnmeldungWhere(ctx)] },
+      select: { unterveranstaltungId: true },
     })
-
     if (!anmeldung) {
-      return 'Keine Anmeldung gefunden'
+      throw new TRPCError({ code: 'NOT_FOUND' })
     }
+
+    await requireFieldsOfUnterveranstaltung(
+      anmeldung.unterveranstaltungId,
+      input.data.map(({ id }) => id)
+    )
 
     const res = await Promise.all(
       input.data.map(async (element) => {

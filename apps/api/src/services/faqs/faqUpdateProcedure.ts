@@ -2,6 +2,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 import { faqSchema } from './faqs.schema.js'
 
 export const faqUpdateProcedure = defineProtectedMutateProcedure({
@@ -12,10 +13,13 @@ export const faqUpdateProcedure = defineProtectedMutateProcedure({
     unterveranstaltungId: z.string().uuid(),
     faq: faqSchema,
   }),
-  handler: async ({ input: { id, unterveranstaltungId, faq } }) => {
+  handler: async ({ ctx, input: { id, unterveranstaltungId, faq } }) => {
+    await requireManagedUnterveranstaltung(ctx, unterveranstaltungId)
+
     await prisma.faq.update({
       where: {
         id,
+        category: { unterveranstaltungId },
       },
       data: {
         question: faq.question,

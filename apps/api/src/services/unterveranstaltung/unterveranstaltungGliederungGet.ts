@@ -3,6 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 
 export const unterveranstaltungGliederungGetProcedure = defineProtectedQueryProcedure({
   key: 'gliederungGet',
@@ -14,6 +15,7 @@ export const unterveranstaltungGliederungGetProcedure = defineProtectedQueryProc
     prisma.unterveranstaltung.findUniqueOrThrow({
       where: {
         id: options.input.id,
+        AND: managedUnterveranstaltungWhere(options.ctx),
       },
       select: {
         id: true,

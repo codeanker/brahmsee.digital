@@ -1,8 +1,8 @@
 import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
-import type { Context } from '../../context.js'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 const filterSchema = z.discriminatedUnion('type', [
@@ -18,7 +18,7 @@ const filterSchema = z.discriminatedUnion('type', [
 
 type FilterSchema = z.infer<typeof filterSchema>
 
-function getWhere(ctx: Context, filter: FilterSchema): Prisma.AnmeldungLinkWhereInput {
+function getSection(filter: FilterSchema): Prisma.AnmeldungLinkWhereInput {
   if (filter.type === 'veranstaltung') {
     return {
       unterveranstaltung: {
@@ -35,7 +35,7 @@ function getWhere(ctx: Context, filter: FilterSchema): Prisma.AnmeldungLinkWhere
 
 export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
+  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
   inputSchema: z.strictObject({
     section: filterSchema,
     table: defineTableInput({
@@ -46,7 +46,7 @@ export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
   }),
   async handler({ ctx, input }) {
     const where: Prisma.AnmeldungLinkWhereInput = {
-      ...getWhere(ctx, input.section),
+      AND: [getSection(input.section), { unterveranstaltung: managedUnterveranstaltungWhere(ctx) }],
     }
     if (input.table.filter?.status === 'used') {
       where.NOT = [{ usedAt: null }]

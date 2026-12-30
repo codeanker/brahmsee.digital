@@ -2,8 +2,8 @@ import { Prisma, Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
-import type { AuthenticatedContext } from '../../trpc.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { accessibleAnmeldungWhere } from '../../util/accessScope.js'
 
 const select = {
   id: true,
@@ -66,39 +66,25 @@ const select = {
   },
 } satisfies Prisma.AnmeldungSelect
 
-const inputSchema = z.strictObject({
-  anmeldungId: z.string().uuid().optional(),
-  personId: z.string().uuid().optional(),
-})
-
-type InputSchema = z.infer<typeof inputSchema>
-
-function getWhere({ ctx, input }: { ctx: AuthenticatedContext; input: InputSchema }): Prisma.AnmeldungWhereInput {
-  const where: Prisma.AnmeldungWhereInput = {
-    OR: [
-      {
-        personId: input.personId,
-      },
-      {
-        id: input.anmeldungId,
-      },
-    ],
-  }
-
-  if (ctx.account?.role === 'USER') {
-    where.accountId = ctx.accountId
-  }
-
-  return where
-}
-
 export const anmeldungGetProcedure = defineProtectedQueryProcedure({
   key: 'get',
   roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
-  inputSchema,
-  handler: ({ ctx, input }) =>
-    prisma.anmeldung.findMany({
-      where: getWhere({ ctx, input }),
-      select,
+  inputSchema: z
+    .strictObject({
+      anmeldungId: z.string().uuid().optional(),
+      personId: z.string().uuid().optional(),
+    })
+    .refine((input) => input.anmeldungId !== undefined || input.personId !== undefined, {
+      message: 'anmeldungId oder personId muss angegeben sein',
     }),
+  handler: ({ ctx, input }) => {
+    const requested: Prisma.AnmeldungWhereInput[] = []
+    if (input.anmeldungId !== undefined) requested.push({ id: input.anmeldungId })
+    if (input.personId !== undefined) requested.push({ personId: input.personId })
+
+    return prisma.anmeldung.findMany({
+      where: { AND: [{ OR: requested }, accessibleAnmeldungWhere(ctx)] },
+      select,
+    })
+  },
 })

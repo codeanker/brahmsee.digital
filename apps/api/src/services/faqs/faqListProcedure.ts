@@ -3,12 +3,13 @@ import z from 'zod'
 import { groupBy } from '@codeanker/helpers'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedUnterveranstaltungWhere, requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 
 export async function listFaqs(unterveranstaltungId: string) {
   const list = await prisma.faq.findMany({
     where: {
       unterveranstaltung: {
-        every: {
+        some: {
           id: unterveranstaltungId,
         },
       },
@@ -39,7 +40,10 @@ export const faqListProcedure = defineProtectedQueryProcedure({
   inputSchema: z.strictObject({
     unterveranstaltungId: z.string().uuid(),
   }),
-  handler: ({ input }) => listFaqs(input.unterveranstaltungId),
+  handler: async ({ ctx, input }) => {
+    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
+    return listFaqs(input.unterveranstaltungId)
+  },
 })
 
 export const faqCategorySearchProcedure = defineProtectedQueryProcedure({
@@ -48,7 +52,7 @@ export const faqCategorySearchProcedure = defineProtectedQueryProcedure({
   inputSchema: z.strictObject({
     term: z.string().optional(),
   }),
-  handler: async ({ input: { term } }) => {
+  handler: async ({ ctx, input: { term } }) => {
     const result = await prisma.faqCategory.findMany({
       take: 10,
       orderBy: {
@@ -58,6 +62,7 @@ export const faqCategorySearchProcedure = defineProtectedQueryProcedure({
         name: {
           contains: term,
         },
+        unterveranstaltung: managedUnterveranstaltungWhere(ctx),
       },
       select: {
         name: true,
