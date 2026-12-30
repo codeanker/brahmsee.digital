@@ -1,10 +1,12 @@
 <script setup lang="ts" generic="T extends string">
 import { useId } from 'vue'
 
+import Badge from './Badge.vue'
+
 /** Auswahl aus wenigen Möglichkeiten, die eine Erklärung brauchen */
 defineProps<{
   label: string
-  options: { value: T; label: string; description: string; /** Angabe am rechten Rand, z.B. ein Betrag */ wert?: string }[]
+  options: { value: T; label: string; description: string; /** Angabe am rechten Rand, z.B. ein Betrag */ wert?: string; /** Kurzer Hinweis vor dem Betrag */ hinweis?: string }[]
 }>()
 const model = defineModel<T>({ required: true })
 const name = useId()
@@ -35,6 +37,12 @@ const name = useId()
           <span class="block font-medium">{{ option.label }}</span>
           <span class="block text-sm text-slate-600 dark:text-gray-400">{{ option.description }}</span>
         </span>
+        <Badge
+          v-if="option.hinweis"
+          class="self-center"
+          color="secondary"
+          :text="option.hinweis"
+        />
         <span
           v-if="option.wert"
           class="self-center whitespace-nowrap font-semibold tabular-nums"

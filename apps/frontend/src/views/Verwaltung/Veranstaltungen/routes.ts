@@ -241,6 +241,108 @@ const veranstaltungRoutes: Route[] = [
         },
       },
       {
+        name: 'Verwaltung Veranstaltung Finanzen',
+        path: ':veranstaltungId/finanzen',
+        redirect: { name: 'Finanzen Plan' },
+        meta: { breadcrumbs: [detailCrumb] },
+        children: [
+          {
+            name: 'Finanzen Plan',
+            path: 'plan',
+            component: () => import('../Finanzen/PlanUndIst.vue'),
+            meta: { recht: 'finanzen.ansehen' },
+          },
+          {
+            name: 'Finanzen Kalkulation',
+            path: 'kalkulation',
+            component: () => import('../Finanzen/Kalkulation.vue'),
+            meta: { recht: 'finanzen.ansehen' },
+          },
+          {
+            name: 'Finanzen Belege',
+            path: 'belege',
+            component: () => import('../Finanzen/Belege.vue'),
+            meta: { recht: 'finanzen.ansehen' },
+          },
+          {
+            name: 'Finanzen Reisekosten',
+            path: 'reisekosten',
+            component: () => import('../Finanzen/Reisekosten.vue'),
+            meta: { recht: 'finanzen.ansehen' },
+          },
+          {
+            name: 'Finanzen Kasse',
+            path: 'kasse',
+            component: () => import('../Finanzen/Kasse.vue'),
+            meta: { recht: 'finanzen.ansehen' },
+          },
+          {
+            name: 'Finanzen Kiosk',
+            path: 'kiosk',
+            component: () => import('../Finanzen/Kiosk.vue'),
+            meta: { recht: 'kiosk.ansehen' },
+          },
+          {
+            name: 'Finanzen Abrechnung',
+            path: 'abrechnung',
+            component: () => import('../Finanzen/Abrechnung.vue'),
+            meta: { recht: 'finanzen.ansehen' },
+          },
+          {
+            name: 'Finanzen Beleg zuordnen',
+            path: 'belege/:belegId',
+            component: () => import('../Finanzen/BelegZuordnen.vue'),
+            meta: {
+              recht: 'finanzen.bearbeiten',
+              detailseite: true,
+              breadcrumbs: [
+                ({ params }) => ({ text: 'Finanzen', to: { name: 'Finanzen Plan', params: { veranstaltungId: params.veranstaltungId } } }),
+                ({ params }) => ({ text: 'Belegeingang', to: { name: 'Finanzen Belege', params: { veranstaltungId: params.veranstaltungId }, query: { ansicht: 'eingang' } } }),
+              ],
+            },
+          },
+          {
+            name: 'Reisekosten Sätze',
+            path: 'reisekosten/saetze',
+            component: () => import('../Finanzen/ReisekostenSaetze.vue'),
+            meta: {
+              recht: 'finanzen.ansehen',
+              detailseite: true,
+              breadcrumbs: [
+                ({ params }) => ({ text: 'Finanzen', to: { name: 'Finanzen Plan', params: { veranstaltungId: params.veranstaltungId } } }),
+                ({ params }) => ({ text: 'Reisekosten', to: { name: 'Finanzen Reisekosten', params: { veranstaltungId: params.veranstaltungId } } }),
+              ],
+            },
+          },
+          {
+            name: 'Reisekosten prüfen',
+            path: 'reisekosten/:reisekostenId',
+            component: () => import('../Finanzen/ReisekostenPruefen.vue'),
+            meta: {
+              recht: 'finanzen.ansehen',
+              detailseite: true,
+              breadcrumbs: [
+                ({ params }) => ({ text: 'Finanzen', to: { name: 'Finanzen Plan', params: { veranstaltungId: params.veranstaltungId } } }),
+                ({ params }) => ({ text: 'Reisekosten', to: { name: 'Finanzen Reisekosten', params: { veranstaltungId: params.veranstaltungId } } }),
+              ],
+            },
+          },
+          {
+            name: 'Finanzen Lauf',
+            path: 'abrechnung/:laufId',
+            component: () => import('../Finanzen/AbrechnungLauf.vue'),
+            meta: {
+              recht: 'finanzen.ansehen',
+              detailseite: true,
+              breadcrumbs: [
+                ({ params }) => ({ text: 'Finanzen', to: { name: 'Finanzen Plan', params: { veranstaltungId: params.veranstaltungId } } }),
+                ({ params }) => ({ text: 'Abrechnung', to: { name: 'Finanzen Abrechnung', params: { veranstaltungId: params.veranstaltungId } } }),
+              ],
+            },
+          },
+        ],
+      },
+      {
         name: 'Verwaltung Veranstaltung Exporte',
         path: ':veranstaltungId/exporte',
         component: () => import('./VeranstaltungExporte.vue'),

@@ -60,6 +60,24 @@ export async function handlePublicPhotoUpload(
   return await uploadFile(file, dbFile)
 }
 
+const belegarten: Record<string, RouterInput['finanzen']['belegDatei']['mimetype']> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  pdf: 'application/pdf',
+}
+
+/** Lädt ein Foto oder PDF eines Belegs hoch. Zu Fotos vom iPhone kennt nicht jeder Browser die Art, dann zählt die Endung. */
+export async function ladeBelegHoch(file: File) {
+  const mimetype = belegarten[file.name.split('.').pop()!.toLowerCase()] ?? (file.type as 'image/jpeg')
+  const dbFile = await apiClient.finanzen.belegDatei.mutate({ mimetype, size: file.size })
+  const { id } = await uploadFile(new File([file], file.name, { type: mimetype }), dbFile)
+  return id
+}
+
 /**
  * Internal helper function that uploads a file to the appropriate storage provider.
  * Supports both LOCAL (via HTTP) and AZURE (via Azure Blob Storage) providers.

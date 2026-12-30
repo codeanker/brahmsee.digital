@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /** Große Zahlen über einer Tabelle, jede mit ihrer Bedeutung darunter */
 defineProps<{
-  zahlen: { text: string; wert: number | string; farbe?: 'gut' | 'schlecht' }[]
+  zahlen: { text: string; wert: number | string; farbe?: 'gut' | 'schlecht' | 'offen' }[]
 }>()
 
-const farben = { gut: 'text-primary-700 dark:text-primary-400', schlecht: 'text-red-700 dark:text-red-400' }
+const farben = { gut: 'text-primary-700 dark:text-primary-400', schlecht: 'text-red-700 dark:text-red-400', offen: 'text-orange-800 dark:text-yellow-300' }
 </script>
 
 <template>

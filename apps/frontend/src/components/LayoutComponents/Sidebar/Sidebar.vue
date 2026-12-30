@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   ArchiveBoxIcon,
+  BanknotesIcon,
   ArrowDownTrayIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
@@ -191,6 +192,18 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       inLeiste: true,
       route: { name: 'Verwaltung Veranstaltung Anwesenheit', params },
     },
+    ...(darfHier('finanzen.ansehen') || darfHier('kiosk.ansehen')
+      ? [
+          {
+            name: 'Finanzen',
+            recht: '*' as const,
+            icon: BanknotesIcon,
+            // Wer nur den Kiosk führt, landet dort
+            route: { name: darfHier('finanzen.ansehen') ? 'Finanzen Plan' : 'Finanzen Kiosk', params },
+            activeFor: ['Verwaltung Veranstaltung Finanzen'],
+          },
+        ]
+      : []),
     { name: 'Listen & Exporte', recht: 'exporte.ansehen', icon: ArrowDownTrayIcon, route: { name: 'Verwaltung Veranstaltung Exporte', params } },
     { name: 'Einstellungen', recht: 'einstellungen.ansehen', icon: Cog6ToothIcon, route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
   ])
