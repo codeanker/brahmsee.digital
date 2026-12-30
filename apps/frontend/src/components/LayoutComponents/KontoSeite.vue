@@ -10,6 +10,7 @@ defineProps<{
   mobilOhneLogo?: boolean
   breit?: boolean
   logoGross?: boolean
+  ohneName?: boolean
 }>()
 
 const { logo, appname } = useAssets()
@@ -35,9 +36,10 @@ const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.
         <img
           :src="logo"
           alt=""
-          :class="logoGross ? 'size-[120px]' : 'size-24'"
+          :class="logoGross ? 'size-[120px]' : ohneName ? 'size-[104px]' : 'size-24'"
         />
         <span
+          v-if="!ohneName"
           class="font-light leading-tight tracking-tight text-primary-700 dark:text-primary-500"
           :class="logoGross ? 'text-[40px]' : 'text-[34px]'"
           >{{ appname }}</span

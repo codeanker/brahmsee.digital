@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import VueDatePicker, { type PartialTimeObj } from '@vuepic/vue-datepicker'
 
-import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import { computed } from 'vue'
@@ -68,9 +67,6 @@ const emit = defineEmits<{
   'update:modelValue': [boolean | undefined]
 }>()
 
-/** Die Bibliothek hängt die Kennung hinter `dp-input-`, nur so trifft die Beschriftung das Feld */
-const feldId = useFeldId(props)
-
 const minTime = computed<PartialTimeObj | undefined>(() => {
   if (!props.disabledDates?.to) {
     return
@@ -82,13 +78,15 @@ const minTime = computed<PartialTimeObj | undefined>(() => {
   }
 })
 
-const { model, errorMessage } = useValidationModel(props, emit)
+const { model, errorMessage, feldId } = useValidationModel(props, emit)
+/** Die Bibliothek hängt die Kennung hinter `dp-input-`, nur so trifft die Beschriftung das Feld */
+const eingabeId = computed(() => `dp-input-${feldId.value}`)
 </script>
 
 <template>
-  <div>
+  <div :data-error-scroll-anchor="feldId">
     <BasicFormGroup
-      :id="`dp-input-${feldId}`"
+      :id="eingabeId"
       :name="name"
       :label="label"
       :required="required"

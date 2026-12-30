@@ -34,36 +34,20 @@ const routesAusschreibungen: Route[] = [
           public: true,
         },
       },
-      {
-        name: 'Public Anmeldung',
-        path: 'anmeldung',
-        component: () => import('./PublicAnmeldungView.vue'),
-        meta: {
-          public: true,
-          hidePublicHeaderBgOnMobile: true,
-        },
-      },
-      {
-        name: 'Public Anmeldung Result',
-        path: 'anmeldung/result',
-        component: () => import('./PublicAnmeldungResultView.vue'),
-        meta: {
-          public: true,
-          hidePublicHeaderBgOnMobile: true,
-          useFullheight: true,
-        },
-      },
-      {
-        name: 'Public Anmeldung Fotoupload',
-        path: 'anmeldung/:anmeldungId/foto-upload',
-        component: () => import('./FotoUpload.vue'),
-        meta: {
-          public: true,
-          hidePublicHeaderBgOnMobile: true,
-          useFullheight: true,
-        },
-      },
     ],
+  },
+  {
+    name: 'Public Anmeldung',
+    path: '/ausschreibung/:unterveranstaltungId/anmeldung',
+    component: () => import('./AnmeldungView.vue'),
+    meta: { public: true },
+  },
+  {
+    // Der Link steht in E-Mails, die Adresse bleibt deshalb
+    name: 'Public Anmeldung Foto',
+    path: '/ausschreibung/:unterveranstaltungId/anmeldung/:anmeldungId/foto-upload',
+    component: () => import('./AnmeldungFotoView.vue'),
+    meta: { public: true },
   },
 ]
 

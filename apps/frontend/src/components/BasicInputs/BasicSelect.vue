@@ -30,13 +30,16 @@ const props = defineProps<
 const emit = defineEmits<{
   'update:modelValue': [string | number | undefined]
 }>()
-const { model, errorMessage } = useValidationModel(props, emit)
+const { model, errorMessage, feldId } = useValidationModel(props, emit)
 
 const dotClass = computed(() => props.options.find(({ value }) => value === model.value)?.dotClass)
 </script>
 
 <template>
-  <div :id="id">
+  <div
+    :id="id"
+    :data-error-scroll-anchor="feldId"
+  >
     <Listbox
       v-model="model"
       as="div"

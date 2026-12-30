@@ -25,7 +25,7 @@ export function personToForm(person: Person): PersonForm {
       firstname: person.firstname,
       lastname: person.lastname,
       birthday: person.birthday,
-      gender: person.gender ?? 'UNSPECIFIED',
+      gender: person.gender,
     },
     address: {
       street: person.address?.street ?? '',
@@ -46,7 +46,7 @@ export function personToForm(person: Person): PersonForm {
       })),
     },
     essen: {
-      essgewohnheit: person.essgewohnheit ?? 'OMNIVOR',
+      essgewohnheit: person.essgewohnheit,
       intoleranzen: { FRUCTOSE: hat('FRUCTOSE'), GLUTEN: hat('GLUTEN'), LAKTOSE: hat('LAKTOSE'), SCHWEIN: hat('SCHWEIN') },
       weitereIntoleranzen: [...person.weitereIntoleranzen],
     },
@@ -61,9 +61,10 @@ export function formToPatch(form: PersonForm, bereiche: readonly PersonBereich[]
   const { stammdaten, address, gliederung, kontakt, notfall, essen } = form
   const data: RouterInput['person']['patch']['data'] = {}
   if (bereiche.includes('person')) {
-    const { birthday, ...namen } = stammdaten
+    const { birthday, gender, ...namen } = stammdaten
     Object.assign(data, namen, {
       birthday: birthday ?? undefined,
+      gender: gender ?? undefined,
       address: hatAdresse(address) ? address : undefined,
       gliederungId: gliederung?.id,
     })
@@ -71,7 +72,7 @@ export function formToPatch(form: PersonForm, bereiche: readonly PersonBereich[]
   if (bereiche.includes('kontakt')) Object.assign(data, kontakt)
   if (bereiche.includes('notfall')) data.notfallkontaktPersonen = notfall.personen
   if (bereiche.includes('verpflegung')) {
-    data.essgewohnheit = essen.essgewohnheit
+    data.essgewohnheit = essen.essgewohnheit ?? undefined
     data.weitereIntoleranzen = essen.weitereIntoleranzen
     data.nahrungsmittelIntoleranzen = Object.entries(essen.intoleranzen)
       .filter(([, aktiv]) => aktiv)

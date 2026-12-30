@@ -173,8 +173,12 @@ describe('Anmeldungen bearbeiten', () => {
 })
 
 describe('Öffentliche Anmeldung', () => {
-  const anmelden = (unterveranstaltungId: string, gliederungId: string, extra: object = {}) =>
-    ohneLogin.anmeldung.publicCreate({
+  const anmelden = (
+    unterveranstaltungId: string,
+    gliederungId: string,
+    { caller = ohneLogin, data, ...extra }: { caller?: typeof ohneLogin; data?: object; [key: string]: unknown } = {}
+  ) =>
+    caller.anmeldung.publicCreate({
       data: {
         unterveranstaltungId,
         gliederungId,
@@ -188,10 +192,75 @@ describe('Öffentliche Anmeldung', () => {
         essgewohnheit: 'VEGAN',
         nahrungsmittelIntoleranzen: [],
         notfallkontaktPersonen: [],
+        ...data,
       } as never,
       customFieldValues: [],
       ...extra,
     })
+
+  it('Personen aus dem Profil meldet nur an, wem sie gehören, und je Veranstaltung einmal', async () => {
+    const [{ id: neueVeranstaltung }, kind] = await Promise.all([
+      createVeranstaltung(),
+      prisma.person.create({
+        data: {
+          firstname: 'Kaja',
+          lastname: 'Testkind',
+          email: 'alt@example.org',
+          telefon: '1',
+          gliederungId: world.fremde.gliederungId,
+          verwaltetVonId: world.eigene.teilnehmer.id,
+          notfallkontakte: { create: { firstname: 'Alt', lastname: 'Kontakt', telefon: '1' } },
+        },
+      }),
+    ])
+    const { gliederungId } = world.eigene
+    const { id } = await createUnterveranstaltung(neueVeranstaltung, gliederungId)
+    const mitPerson = (caller: typeof ohneLogin) =>
+      anmelden(id, gliederungId, { caller, data: { firstname: 'Kaja', personId: kind.id } })
+
+    await expect(mitPerson(ohneLogin)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(mitPerson(fremderTeilnehmer)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    const { anmeldungId } = await mitPerson(teilnehmer)
+    await expect(mitPerson(teilnehmer)).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+
+    expect(
+      await prisma.person.findUniqueOrThrow({ where: { id: kind.id }, include: { notfallkontakte: true, anmeldungen: true } })
+    ).toMatchObject({
+      email: 'mika@example.org',
+      gliederungId: world.fremde.gliederungId,
+      notfallkontakte: [],
+      anmeldungen: [{ id: anmeldungId, accountId: world.eigene.teilnehmer.id }],
+    })
+  })
+
+  it('Pflichtfragen brauchen eine Antwort, ohne Auswahl gelten alle Mahlzeiten und Nächte', async () => {
+    const { id: veranstaltungId } = await createVeranstaltung()
+    const { gliederungId } = world.eigene
+    const { id } = await createUnterveranstaltung(veranstaltungId, gliederungId)
+    const { id: mahlzeitId } = await prisma.mahlzeit.create({
+      data: { veranstaltungId, date: new Date(), type: 'MITTAGESSEN' },
+    })
+    const { id: fieldId } = await prisma.customField.create({
+      data: {
+        name: 'Schwimmabzeichen',
+        type: 'BASIC_INPUT',
+        required: true,
+        positions: ['PUBLIC_ANMELDUNG'],
+        unterveranstaltungId: id,
+      },
+    })
+    await expect(anmelden(id, gliederungId)).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    await expect(
+      anmelden(id, gliederungId, { customFieldValues: [{ fieldId, value: '' }] })
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    const { anmeldungId } = await anmelden(id, gliederungId, { customFieldValues: [{ fieldId, value: 'Bronze' }] })
+    const anmeldung = await prisma.anmeldung.findUniqueOrThrow({
+      where: { id: anmeldungId },
+      include: { mahlzeiten: true },
+    })
+    expect(anmeldung.mahlzeiten.map((m) => m.id)).toEqual([mahlzeitId])
+    expect(anmeldung.uebernachtungsTage.length).toBeGreaterThan(0)
+  })
 
   it('Nach Meldeschluss hilft nur der passende Anmeldelink, und der nur einmal', async () => {
     const { gliederungId, leitung: ersteller } = world.eigene

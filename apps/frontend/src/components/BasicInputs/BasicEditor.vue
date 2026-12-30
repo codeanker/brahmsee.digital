@@ -9,6 +9,7 @@ import { Editor, EditorContent } from '@tiptap/vue-3'
 import { useVModel } from '@vueuse/core'
 import { watch } from 'vue'
 
+import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicEditorMenu from './components/BasicEditorMenu.vue'
@@ -34,10 +35,11 @@ const emit = defineEmits<{
   focus: []
   blur: []
 }>()
-const { model, errorMessage } = props.disableValidation
+const { model, errorMessage, feldId } = props.disableValidation
   ? {
       model: useVModel(props, 'modelValue', emit),
       errorMessage: undefined,
+      feldId: useFeldId(props),
     }
   : useValidationModel(props, emit)
 
@@ -86,7 +88,7 @@ watch(
 
 <template>
   <BasicFormGroup
-    :id="id"
+    :id="feldId"
     :name="name"
     :label="label"
     :required="required"

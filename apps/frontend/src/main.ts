@@ -7,6 +7,9 @@ import { queryClient } from './queryClient'
 import router from './router'
 import PrimeVue from 'primevue/config'
 
+// Gilt auch auf Seiten ohne den Schalter dafür
+if (localStorage.getItem('darkMode') === 'true') document.documentElement.classList.add('dark')
+
 createApp(App)
   .use(router)
   .use(PrimeVue)

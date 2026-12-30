@@ -23,7 +23,7 @@ const { setTitle } = useRouteTitle()
 setTitle('Account anlegen')
 
 const router = useRouter()
-const stammdaten = ref<IStammdaten>({ firstname: '', lastname: '', birthday: null, gender: 'MALE' })
+const stammdaten = ref<IStammdaten>({ firstname: '', lastname: '', birthday: null, gender: null })
 const zugang = ref<{ email: string; password: string; roleId: RouterInput['account']['verwaltungCreate']['data']['roleId'] }>({
   email: '',
   password: '',
@@ -33,11 +33,13 @@ const zugang = ref<{ email: string; password: string; roleId: RouterInput['accou
 const { mutate: anlegen, isPending } = useMutation({
   mutationFn: () =>
     apiClient.account.verwaltungCreate.mutate({
-      // Das Formular verlangt den Geburtstag, bevor es abschickt
+      // Das Formular verlangt Geburtstag und Geschlecht, bevor es abschickt
       data: {
         ...zugang.value,
         password: zugang.value.roleId === 'USER' ? undefined : zugang.value.password,
-        ...stammdaten.value, birthday: stammdaten.value.birthday!,
+        ...stammdaten.value,
+        birthday: stammdaten.value.birthday!,
+        gender: stammdaten.value.gender!,
       },
     }),
   onSuccess: async ({ id }) => {

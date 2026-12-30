@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline'
 import { ref } from 'vue'
 
 import type { IStammdaten } from '../anmeldung/Stammdaten.vue'
@@ -12,8 +11,6 @@ import FormNotfallkontakteGeneral, { type INotfallKontakte } from './FormNotfall
 
 import { apiClient } from '@/api'
 import AddressFields, { type IAddress } from '@/components/BasicInputs/AddressFields.vue'
-import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
-import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
@@ -29,14 +26,12 @@ export interface FormPersonGeneralSubmit {
   notfallKontakte: INotfallKontakte
   essgewohnheiten: IEssgewohnheiten
   gliederung: Gliederung
-  comment: string
 }
 
 type Person = Awaited<RouterOutput['person']['get']>
 
 const props = defineProps<{
   isLoading: boolean
-  isPublicAnmeldung?: boolean
   person?: Person
   submitText?: string
   error?: Error
@@ -44,8 +39,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   submit: [data: FormPersonGeneralSubmit]
-  showTerms: []
-  showPrivacy: []
 }>()
 
 async function queryGliederungen(searchTerm: string) {
@@ -108,12 +101,7 @@ const essgewohnheitenForm = ref<IEssgewohnheiten>({
   weitereIntoleranzen: props.person?.weitereIntoleranzen ?? [],
 })
 
-const comment = ref('')
-
 const gliederung = ref<Gliederung | null>(props.person?.gliederung ?? null)
-
-const acceptTeilnahmebedingungen = ref(false)
-const acceptDatenschutz = ref(false)
 
 const submit = () => {
   emit('submit', {
@@ -123,7 +111,6 @@ const submit = () => {
     contact: contactForm.value,
     essgewohnheiten: essgewohnheitenForm.value,
     notfallKontakte: formatNotfallKontakte(notfallKontakteForm.value),
-    comment: comment.value,
   })
 }
 </script>
@@ -140,7 +127,6 @@ const submit = () => {
       <FormContactGeneral v-model="contactForm" />
       <hr class="my-5" />
 
-      <template v-if="!isPublicAnmeldung">
         <BasicTypeahead
           v-model="gliederung"
           :query="queryGliederungen"
@@ -152,7 +138,6 @@ const submit = () => {
           placeholder="Gliederung eingeben"
         />
         <hr class="my-5" />
-      </template>
 
       <FormNotfallkontakteGeneral v-model="notfallKontakteForm" />
       <hr class="my-5" />
@@ -160,54 +145,12 @@ const submit = () => {
       <FormEssgewohnheitGeneral v-model="essgewohnheitenForm" />
       <hr class="my-5" />
 
-      <template v-if="isPublicAnmeldung">
-        <BasicTextArea
-          v-model="comment"
-          label="Bemerkung"
-          :rows="3"
-        />
-        <hr class="my-5" />
-      </template>
 
-      <slot />
-
-      <template v-if="isPublicAnmeldung">
-        <BasicCheckbox
-          v-model="acceptTeilnahmebedingungen"
-          class="mt-1 font-medium"
-          required
-        >
-          <span>Ich habe die allgemeinen </span>
-          <u
-            class="cursor-pointer"
-            @click="emit('showTerms')"
-          >
-            <span>Teilnahmebedingungen</span>
-            <ArrowTopRightOnSquareIcon class="h-4 inline ml-1" />
-          </u>
-          <span> gelesen und akzeptiere diese.</span>
-        </BasicCheckbox>
-        <BasicCheckbox
-          v-model="acceptDatenschutz"
-          class="mt-1 font-medium"
-          required
-        >
-          <span>Ich habe die gesonderten </span>
-          <u
-            class="cursor-pointer"
-            @click="emit('showPrivacy')"
-          >
-            <span>Datenschutzerklärung</span>
-            <ArrowTopRightOnSquareIcon class="h-4 inline ml-1" />
-          </u>
-          <span> gelesen und akzeptiere diese.</span>
-        </BasicCheckbox>
-      </template>
 
       <Button
         color="primary"
         class="w-full justify-center mt-5 mb-20 disabled:bg-gray-300"
-        :disabled="isLoading || (isPublicAnmeldung && (!acceptTeilnahmebedingungen || !acceptDatenschutz))"
+        :disabled="isLoading"
         type="submit"
       >
         <template v-if="isLoading">

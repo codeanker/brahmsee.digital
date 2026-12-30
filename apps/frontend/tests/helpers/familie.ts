@@ -5,32 +5,28 @@ import { dayjs } from '@codeanker/helpers'
 
 import { codeAnfordern, codeEingeben } from './session'
 
-/**
- * Meldet ein eigenes Konto mit den Kindern Nele (bestätigt) und Ole (offen) an. Auch die Veranstaltung gehört nur
- * diesem Test, sonst ändern sich die Zahlen, die andere Tests auf der gemeinsamen prüfen.
- */
-export async function loginAlsFamilie(page: Page, name: string) {
-  const email = `${name}@e2e.example.org`
-  const account = await createTestAccount({ email, firstname: 'Fenja', lastname: 'Familie', role: 'USER' })
+type Zeitraum = { meldebeginn?: Date; meldeschluss?: Date }
+
+/** Eigene Veranstaltung samt Ausschreibung, damit sich die Zahlen der gemeinsamen Testveranstaltung nicht ändern */
+export async function eigeneAusschreibung(name: string, zeitraum: Zeitraum = {}) {
   const { id: gliederungId } = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.gliederung } })
   const { ortId, hostnameId, meldebeginn, meldeschluss, beginn, ende } = await prisma.veranstaltung.findFirstOrThrow({
     where: { name: testNamen.veranstaltung },
   })
+  const melden = { meldebeginn, meldeschluss, ...zeitraum }
   const veranstaltung = `Familienfreizeit ${name}`
-  const { id: unterveranstaltungId } = await prisma.unterveranstaltung.create({
+  const { id } = await prisma.unterveranstaltung.create({
     data: {
       gliederung: { connect: { id: gliederungId } },
       maxTeilnehmende: 20,
       teilnahmegebuehr: 50,
-      meldebeginn,
-      meldeschluss,
+      ...melden,
       veranstaltung: {
         create: {
           name: veranstaltung,
           beginn,
           ende,
-          meldebeginn,
-          meldeschluss,
+          ...melden,
           maxTeilnehmende: 40,
           teilnahmegebuehr: 50,
           ortId,
@@ -48,6 +44,14 @@ export async function loginAlsFamilie(page: Page, name: string) {
       },
     },
   })
+  return { id, gliederungId, veranstaltung }
+}
+
+/** Meldet ein eigenes Konto mit den Kindern Nele (bestätigt) und Ole (offen) an */
+export async function loginAlsFamilie(page: Page, name: string) {
+  const email = `${name}@e2e.example.org`
+  const account = await createTestAccount({ email, firstname: 'Fenja', lastname: 'Familie', role: 'USER' })
+  const { id: unterveranstaltungId, gliederungId, veranstaltung } = await eigeneAusschreibung(name)
   const anmelden = (firstname: string, status: 'OFFEN' | 'BESTAETIGT') =>
     prisma.anmeldung.create({
       data: {
@@ -57,6 +61,7 @@ export async function loginAlsFamilie(page: Page, name: string) {
         person: {
           create: {
             firstname,
+            gender: firstname === 'Nele' ? 'FEMALE' : 'MALE',
             lastname: 'Familie',
             email,
             telefon: '+49 4300 000003',

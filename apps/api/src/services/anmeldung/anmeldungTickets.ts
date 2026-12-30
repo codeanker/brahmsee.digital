@@ -5,6 +5,7 @@ import { dayjs, stornoBetrag, stornoWert, tageVorher } from '@codeanker/helpers'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { eigenePersonWhere } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
 import { requireEigeneLaufende } from './eigeneAnmeldung.js'
 
@@ -106,10 +107,7 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
       )
 
     const personen = await prisma.person.findMany({
-      where: {
-        gliederungId: { not: null },
-        OR: [{ account: { id: accountId } }, { verwaltetVonId: accountId }, { anmeldungen: { some: { accountId } } }],
-      },
+      where: { gliederungId: { not: null }, ...eigenePersonWhere(accountId) },
       select: { gliederungId: true },
     })
     const gliederungIds = new Set([

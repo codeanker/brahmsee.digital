@@ -21,6 +21,8 @@ import BasicTypeahead from './BasicTypeahead.vue'
 const props = defineProps<{
   /** Die Adresse darf ganz fehlen. Wer anfängt, füllt sie aber vollständig aus. */
   optional?: boolean
+  /** Nur die Suche zeigen, die einzelnen Felder erst auf Wunsch */
+  kompakt?: boolean
 }>()
 
 const address = defineModel<IAddress>({ required: true })
@@ -30,7 +32,16 @@ const pflicht = computed(
 )
 
 /** Ein Treffer füllt die Felder darunter, sie bleiben danach änderbar */
-const treffer = ref<IAddress | string | null>()
+const treffer = ref<IAddress | string | null | undefined>(vorhandene())
+function vorhandene() {
+  const { street, city } = address.value
+  return props.kompakt && street && city ? address.value : undefined
+}
+const vonHand = ref(false)
+const zeigtFelder = computed(() => !props.kompakt || vonHand.value)
+
+const ausgewaehlt = (wert: unknown) =>
+  (wert !== null && typeof wert === 'object') || 'Wähle eine Adresse aus der Liste oder trage sie von Hand ein.'
 
 async function suchen(query: string): Promise<IAddress[]> {
   if (query.trim().length < 3) return []
@@ -49,6 +60,8 @@ function uebernehmen(gefunden: unknown) {
     position,
     valid: true,
   }
+  // Zu einer Straße ohne Nummer fehlt noch etwas
+  if (!address.value.streetNumber) vonHand.value = true
 }
 
 // Nach einer Änderung von Hand passt die gefundene Position nicht mehr
@@ -75,53 +88,67 @@ const laenderSuchen = (query: string) =>
         name="adresse-suchen"
         label="Adresse suchen"
         placeholder="Straße, Postleitzahl oder Ort eingeben"
+        :required="!zeigtFelder"
+        :rules="zeigtFelder ? [] : [ausgewaehlt]"
         :query="suchen"
         :input-formatter="formatieren"
         :result-formatter="formatieren"
         @update:model-value="uebernehmen"
       />
       <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
-        Nicht gefunden? Trage die Adresse unten von Hand ein.
+        <template v-if="zeigtFelder">Nicht gefunden? Trage die Adresse unten von Hand ein.</template>
+        <template v-else>
+          Nicht gefunden?
+          <button
+            type="button"
+            class="link"
+            @click="vonHand = true"
+          >
+            Trage sie von Hand ein.
+          </button>
+        </template>
       </p>
     </div>
-    <div class="grid grid-cols-[2fr_1fr] gap-3.5">
-      <BasicInput
-        :model-value="address.street"
-        label="Straße"
+    <template v-if="zeigtFelder">
+      <div class="grid grid-cols-[minmax(0,1fr)_120px] sm:grid-cols-[2fr_1fr] gap-3.5">
+        <BasicInput
+          :model-value="address.street"
+          label="Straße"
+          :required="pflicht"
+          @update:model-value="setzen('street', $event)"
+        />
+        <BasicInput
+          :model-value="address.streetNumber"
+          label="Hausnummer"
+          :required="pflicht"
+          @update:model-value="setzen('streetNumber', $event)"
+        />
+      </div>
+      <div class="grid grid-cols-[1fr_2fr] gap-3.5">
+        <BasicInput
+          :model-value="address.zip"
+          label="Postleitzahl"
+          :required="pflicht"
+          @update:model-value="setzen('zip', $event)"
+        />
+        <BasicInput
+          :model-value="address.city"
+          label="Ort"
+          :required="pflicht"
+          @update:model-value="setzen('city', $event)"
+        />
+      </div>
+      <BasicTypeahead
+        :model-value="land"
+        name="land"
+        label="Land"
+        strict
         :required="pflicht"
-        @update:model-value="setzen('street', $event)"
+        :query="laenderSuchen"
+        :input-formatter="(l) => l?.nameDE"
+        :result-formatter="(l) => l.nameDE"
+        @update:model-value="(l) => l && typeof l === 'object' && setzen('country', (l as Land).ISO)"
       />
-      <BasicInput
-        :model-value="address.streetNumber"
-        label="Hausnummer"
-        :required="pflicht"
-        @update:model-value="setzen('streetNumber', $event)"
-      />
-    </div>
-    <div class="grid grid-cols-[1fr_2fr] gap-3.5">
-      <BasicInput
-        :model-value="address.zip"
-        label="Postleitzahl"
-        :required="pflicht"
-        @update:model-value="setzen('zip', $event)"
-      />
-      <BasicInput
-        :model-value="address.city"
-        label="Ort"
-        :required="pflicht"
-        @update:model-value="setzen('city', $event)"
-      />
-    </div>
-    <BasicTypeahead
-      :model-value="land"
-      name="land"
-      label="Land"
-      strict
-      :required="pflicht"
-      :query="laenderSuchen"
-      :input-formatter="(l) => l?.nameDE"
-      :result-formatter="(l) => l.nameDE"
-      @update:model-value="(l) => l && typeof l === 'object' && setzen('country', (l as Land).ISO)"
-    />
+    </template>
   </div>
 </template>

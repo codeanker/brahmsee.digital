@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicFormGroup from './components/BasicFormGroup.vue'
@@ -31,8 +30,7 @@ const emit = defineEmits<{
   focus: []
   blur: []
 }>()
-const { model, errorMessage } = useValidationModel(props, emit)
-const feldId = useFeldId(props)
+const { model, errorMessage, feldId } = useValidationModel(props, emit)
 </script>
 
 <template>

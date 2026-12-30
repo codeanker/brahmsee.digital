@@ -19,7 +19,7 @@ const { execute: create } = useAsyncState(
         gliederungId: anmeldung.gliederung.id,
         firstname: anmeldung.stammdaten.firstname,
         lastname: anmeldung.stammdaten.lastname,
-        gender: anmeldung.stammdaten.gender,
+        gender: anmeldung.stammdaten.gender!,
         birthday: anmeldung.stammdaten.birthday ?? new Date(),
         email: anmeldung.contact.email,
         telefon: anmeldung.contact.telefon,
@@ -29,7 +29,7 @@ const { execute: create } = useAsyncState(
         },
 
         notfallkontaktPersonen: anmeldung.notfallKontakte.personen,
-        essgewohnheit: anmeldung.essgewohnheiten.essgewohnheit,
+        essgewohnheit: anmeldung.essgewohnheiten.essgewohnheit!,
         nahrungsmittelIntoleranzen,
         weitereIntoleranzen: anmeldung.essgewohnheiten.weitereIntoleranzen,
       },

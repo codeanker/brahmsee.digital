@@ -2,6 +2,7 @@ import { computed } from 'vue'
 
 import { type RuleFunction, watchAndValidateValue } from '@codeanker/validation'
 import { required } from '@codeanker/validation/rules'
+import { useFeldId } from './useFeldId'
 
 export default function useValidationModel<T = unknown>(
   props: {
@@ -14,16 +15,17 @@ export default function useValidationModel<T = unknown>(
   },
   emit: (name: 'update:modelValue', ...args: any[]) => void
 ) {
-  const fieldName = getFieldName(props)
+  const feldId = useFeldId(props)
+  const label = props.label || props.name || props.id || 'ohne Namen'
 
   // add required to rules if it is a param
-  const rules = computed(() => {
-    const rules = props.rules ?? []
-    if (props.required !== undefined) rules.push(required(props.required))
-    return rules
-  })
+  const rules = computed(() => [
+    ...(props.rules ?? []),
+    ...(props.required === undefined ? [] : [required(props.required)]),
+  ])
 
-  const { errorMessage, meta } = watchAndValidateValue(() => props.modelValue, fieldName, rules)
+  // Unter der Kennung des Feldes, damit sich gleich beschriftete Felder in einem Formular nicht vermischen
+  const { errorMessage, meta } = watchAndValidateValue(() => props.modelValue, feldId.value, rules, label)
 
   // two way binding for the v-model
   const model = computed({
@@ -36,18 +38,9 @@ export default function useValidationModel<T = unknown>(
   })
   return {
     model,
+    feldId,
     errorMessage,
     valid: meta.valid,
     dirty: meta.dirty,
   }
-}
-
-function getFieldName(field: { id?: string; name?: string; label?: string }): string {
-  if (field.name === undefined && field.label === undefined)
-    console.warn("Field has no name or label but it's required for the error message")
-
-  if (field.id !== undefined && field.id !== '') return field.id
-  else if (field.name !== undefined && field.name !== '') return field.name
-  else if (field.label !== undefined && field.label !== '') return field.label
-  else return 'Field ' + Math.random().toString(16)
 }

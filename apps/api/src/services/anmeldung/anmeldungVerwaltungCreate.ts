@@ -1,5 +1,6 @@
 import { AnmeldungStatus, Role, type Prisma } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
+import dayjs from 'dayjs'
 import { randomUUID } from 'node:crypto'
 import z from 'zod'
 
@@ -7,8 +8,8 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { accessiblePersonWhere, managedUnterveranstaltungWhere, type Actor } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
+import { volleTeilnahme } from './verpflegung.js'
 
-const tag = 24 * 60 * 60 * 1000
 
 /** Ausschreibungen laufender und kommender Veranstaltungen, für die die Person noch nicht angemeldet ist */
 function moeglicheAusschreibungen(actor: Actor, personId: string): Prisma.UnterveranstaltungWhereInput {
@@ -18,7 +19,7 @@ function moeglicheAusschreibungen(actor: Actor, personId: string): Prisma.Unterv
       {
         veranstaltung: {
           entwurf: false,
-          ende: { gte: new Date(Date.now() - tag) },
+          ende: { gte: dayjs().subtract(1, 'day').toDate() },
           unterveranstaltungen: {
             none: {
               Anmeldung: { some: { personId, status: { in: [AnmeldungStatus.OFFEN, AnmeldungStatus.BESTAETIGT] } } },
@@ -84,16 +85,13 @@ export const anmeldungVerwaltungCreateProcedure = defineProtectedMutateProcedure
     const person = await requirePerson(ctx, personId)
     const ausschreibung = await prisma.unterveranstaltung.findFirst({
       where: { AND: [{ id: unterveranstaltungId }, moeglicheAusschreibungen(ctx, personId)] },
-      select: {
-        veranstaltung: { select: { id: true, beginn: true, ende: true, mahlzeiten: { select: { id: true } } } },
-      },
+      select: { veranstaltungId: true },
     })
     if (ausschreibung === null) {
       throw new TRPCError({ code: 'NOT_FOUND' })
     }
 
-    const { id: veranstaltungId, beginn, ende, mahlzeiten } = ausschreibung.veranstaltung
-    const naechte = Math.round((ende.getTime() - beginn.getTime()) / tag)
+    const { veranstaltungId } = ausschreibung
     const anmeldung = await prisma.anmeldung.create({
       data: {
         unterveranstaltungId,
@@ -101,8 +99,7 @@ export const anmeldungVerwaltungCreateProcedure = defineProtectedMutateProcedure
         // Ohne eigenes Konto sieht die Anmeldung, wer die Person zuletzt angemeldet hat, z.B. die Eltern
         accountId: person.account?.id ?? person.anmeldungen[0]?.accountId,
         accessToken: randomUUID(),
-        mahlzeiten: { connect: mahlzeiten },
-        uebernachtungsTage: Array.from({ length: naechte }, (_, i) => new Date(beginn.getTime() + i * tag)),
+        ...(await volleTeilnahme(veranstaltungId)),
       },
       select: { id: true },
     })

@@ -51,12 +51,12 @@ function essen({ essgewohnheit, nahrungsmittelIntoleranzen, weitereIntoleranzen 
 
 const neu = ref<IStammdaten>()
 function hinzufuegen() {
-  neu.value = { firstname: '', lastname: selbst.value?.lastname ?? '', birthday: null, gender: 'UNSPECIFIED' }
+  neu.value = { firstname: '', lastname: selbst.value?.lastname ?? '', birthday: null, gender: null }
 }
 const { mutate: anlegen, isPending: legtAn } = useMutation({
-  mutationFn: ({ birthday, ...angaben }: IStammdaten) =>
-    // Das Formular verlangt das Geburtsdatum, bevor es abschickt
-    apiClient.person.eigeneCreate.mutate({ ...angaben, birthday: birthday! }),
+  mutationFn: ({ birthday, gender, ...angaben }: IStammdaten) =>
+    // Das Formular verlangt beides, bevor es abschickt
+    apiClient.person.eigeneCreate.mutate({ ...angaben, birthday: birthday!, gender: gender! }),
   onSuccess: async ({ id }) => {
     await queryClient.invalidateQueries({ queryKey: ['person'] })
     toast.success(`${neu.value?.firstname} ist angelegt.`)

@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { MenuItem } from '@headlessui/vue'
-import { ChevronDownIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
 import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
-import BasicDropdown from '@/components/BasicInputs/BasicDropdown.vue'
 import BasicEditor from '@/components/BasicInputs/BasicEditor.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
@@ -79,48 +76,10 @@ const model = computed({
     :options="field.options.map((o) => ({ label: o, value: o }))"
   />
   <BasicSelect
-    v-if="field.type === 'BASIC_SELECT'"
+    v-if="field.type === 'BASIC_SELECT' || field.type === 'BASIC_DROPDOWN'"
     v-model="model"
     :label="field.name"
     :required="field.required"
     :options="field.options.map((o) => ({ label: o, value: o }))"
   />
-  <BasicDropdown
-    v-if="field.type === 'BASIC_DROPDOWN'"
-    :label="field.name"
-    :required="field.required"
-    :right="false"
-    :append="true"
-    class="w-full"
-    button-style="w-full text-left"
-  >
-    <template #buttonContent>
-      <button
-        type="button"
-        class="input-style w-full text-left flex justify-between items-center"
-      >
-        <slot>
-          <div class="flex space-x-2 items-center justify-between">
-            <div class="flex space-x-2 items-center">
-              <span>{{ model ?? 'Bitte auswählen…' }}</span>
-            </div>
-            <ChevronDownIcon class="h-5 text-gray-500" />
-          </div>
-        </slot>
-      </button>
-    </template>
-    <template #dropdownContent>
-      <MenuItem as="div">
-        <button
-          v-for="status in field.options"
-          :key="status"
-          type="button"
-          class="hover:bg-primary-light rounded items-center flex p-2 w-full space-x-2 text-left"
-          @click="model = status"
-        >
-          <span>{{ status }}</span>
-        </button>
-      </MenuItem>
-    </template>
-  </BasicDropdown>
 </template>

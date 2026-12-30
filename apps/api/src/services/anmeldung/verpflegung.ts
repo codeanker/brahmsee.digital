@@ -22,3 +22,18 @@ export async function requireVerpflegungOfVeranstaltung(
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Eine Übernachtung liegt außerhalb der Veranstaltung.' })
   }
 }
+
+const tag = 24 * 60 * 60 * 1000
+
+/** Alle Mahlzeiten und Übernachtungen. Das gilt, solange niemand etwas abwählt. */
+export async function volleTeilnahme(veranstaltungId: string) {
+  const { beginn, ende, mahlzeiten } = await prisma.veranstaltung.findUniqueOrThrow({
+    where: { id: veranstaltungId },
+    select: { beginn: true, ende: true, mahlzeiten: { select: { id: true } } },
+  })
+  const naechte = Math.round((ende.getTime() - beginn.getTime()) / tag)
+  return {
+    mahlzeiten: { connect: mahlzeiten },
+    uebernachtungsTage: Array.from({ length: naechte }, (_, i) => new Date(beginn.getTime() + i * tag)),
+  }
+}

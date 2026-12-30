@@ -29,10 +29,11 @@ const emit = defineEmits<{
   focus: []
   blur: []
 }>()
-const { model, errorMessage } = props.disableValidation
+const { model, errorMessage, feldId } = props.disableValidation
   ? {
       model: useVModel(props, 'modelValue', emit),
       errorMessage: undefined,
+      feldId: useFeldId(props),
     }
   : useValidationModel(props, emit)
 
@@ -52,7 +53,6 @@ onMounted(async () => {
 onUnmounted(() => {
   intl?.destroy()
 })
-const feldId = useFeldId(props)
 </script>
 
 <template>

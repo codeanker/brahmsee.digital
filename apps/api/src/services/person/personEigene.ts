@@ -5,20 +5,18 @@ import z from 'zod'
 import { deleteMeiliPerson, updateMeiliPerson } from '../../meilisearch/person.js'
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { eigenePersonWhere } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
 
 import { personSchema } from './schema/person.schema.js'
 
-/** Die eigene Person, die im Profil angelegten und alle, die über das Konto angemeldet wurden */
 export const personEigeneListProcedure = defineProtectedQueryProcedure({
   key: 'eigeneList',
   roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
   inputSchema: z.void(),
   async handler({ ctx: { accountId } }) {
     const personen = await prisma.person.findMany({
-      where: {
-        OR: [{ account: { id: accountId } }, { verwaltetVonId: accountId }, { anmeldungen: { some: { accountId } } }],
-      },
+      where: eigenePersonWhere(accountId),
       orderBy: [{ birthday: 'desc' }, { id: 'asc' }],
       select: {
         id: true,
@@ -31,15 +29,19 @@ export const personEigeneListProcedure = defineProtectedQueryProcedure({
         weitereIntoleranzen: true,
         verwaltetVonId: true,
         account: { select: { id: true } },
-        _count: { select: { anmeldungen: true } },
+        anmeldungen: { select: { status: true, unterveranstaltung: { select: { veranstaltungId: true } } } },
       },
     })
     return personen
-      .map(({ account, verwaltetVonId, _count, ...person }) => ({
+      .map(({ account, verwaltetVonId, anmeldungen, ...person }) => ({
         ...person,
         istSelbst: account?.id === accountId,
         /** Mit einer Anmeldung bleibt die Person der Gliederung erhalten */
-        loeschbar: verwaltetVonId === accountId && account === null && _count.anmeldungen === 0,
+        loeschbar: verwaltetVonId === accountId && account === null && anmeldungen.length === 0,
+        /** Veranstaltungen, für die eine offene oder bestätigte Anmeldung vorliegt */
+        angemeldetFuer: anmeldungen
+          .filter(({ status }) => status === 'OFFEN' || status === 'BESTAETIGT')
+          .map(({ unterveranstaltung }) => unterveranstaltung.veranstaltungId),
       }))
       .sort((a, b) => Number(a.istSelbst) - Number(b.istSelbst))
   },

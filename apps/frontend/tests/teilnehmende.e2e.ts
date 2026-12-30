@@ -65,6 +65,9 @@ test('Profil ändern, Person anlegen und wieder löschen', async ({ page }) => {
   const neu = page.getByRole('dialog', { name: 'Person hinzufügen' })
   await neu.getByLabel(/^Vorname/).fill('Pia')
   await neu.getByLabel(/^Geburtsdatum/).fill('04.05.2018')
+  await neu.getByLabel(/^Geburtsdatum/).press('Enter')
+  await neu.getByRole('button', { name: /Geschlecht/ }).click()
+  await page.getByRole('option', { name: 'Weiblich' }).click()
   await neu.getByRole('button', { name: 'Anlegen' }).click()
   await expect(page.getByRole('heading', { name: 'Pia Familie' })).toBeVisible()
 

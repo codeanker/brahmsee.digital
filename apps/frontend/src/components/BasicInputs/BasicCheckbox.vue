@@ -2,15 +2,13 @@
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
 import { type BasicInputDefaultProps } from './defaultProps'
 
-import { useFeldId } from '@/composables/useFeldId'
 import useValidationModel from '@/composables/useValidationModel'
 
 const props = defineProps<BasicInputDefaultProps<boolean>>()
 const emit = defineEmits<{
   'update:modelValue': [boolean | undefined]
 }>()
-const { model, errorMessage } = useValidationModel(props, emit)
-const feldId = useFeldId(props)
+const { model, errorMessage, feldId } = useValidationModel(props, emit)
 </script>
 
 <template>
@@ -26,12 +24,17 @@ const feldId = useFeldId(props)
       />
       <div class="ml-2">
         <label
-          v-if="label"
+          v-if="label || $slots.default"
           :for="feldId"
         >
           {{ label }}
+          <slot />
+          <span
+            v-if="required"
+            class="text-danger-600"
+            >*</span
+          >
         </label>
-        <slot />
       </div>
     </div>
     <BasicValidationFeedback :error-message="errorMessage" />

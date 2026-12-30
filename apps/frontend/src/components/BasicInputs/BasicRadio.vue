@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
@@ -17,18 +16,19 @@ const props = defineProps<
 const emit = defineEmits<{
   'update:modelValue': [eventArgs: string | number | boolean | undefined]
 }>()
-const { model, errorMessage } = useValidationModel(props, emit)
-const feldId = useFeldId(props)
+const { model, errorMessage, feldId } = useValidationModel(props, emit)
 </script>
 
 <template>
   <div
     role="radiogroup"
+    :data-error-scroll-anchor="feldId"
     :aria-labelledby="label ? feldId : undefined"
   >
     <span
       v-if="label"
       :id="feldId"
+      class="font-medium"
       >{{ label }}
       <span
         v-if="required"

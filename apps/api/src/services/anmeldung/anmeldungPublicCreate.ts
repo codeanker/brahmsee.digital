@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 import dayjs from 'dayjs'
 import { z } from 'zod'
@@ -8,8 +9,8 @@ import { customFieldValuesCreateMany, defineCustomFieldValues } from '../../type
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
 import { kontoAusAnmeldung } from '../account/helpers/kontoAusAnmeldung.js'
 import { findAccountByEmail } from '../authentication/loginCode.js'
-import { requireVerpflegungOfVeranstaltung } from './verpflegung.js'
-import { requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
+import { requireVerpflegungOfVeranstaltung, volleTeilnahme } from './verpflegung.js'
+import { eigenePersonWhere, requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
 import { sendMail } from '../../util/mail.js'
 import { getPersonCreateData, personSchema } from '../person/schema/person.schema.js'
@@ -18,6 +19,8 @@ import { updateMeiliPerson } from '../../meilisearch/person.js'
 export const inputSchema = z.strictObject({
   token: z.string().optional(),
   data: personSchema.omit({ photoId: true }).extend({
+    /** Eine Person aus dem Profil. Nur mit Login, ihre Angaben werden dabei aufgefrischt. */
+    personId: z.string().uuid().optional(),
     unterveranstaltungId: z.string().uuid(),
     mahlzeitenIds: z.array(z.string().uuid()).optional(),
     uebernachtungsTage: z.array(z.date()).optional(),
@@ -27,6 +30,52 @@ export const inputSchema = z.strictObject({
   }),
   customFieldValues: defineCustomFieldValues(),
 })
+
+/** Bricht ab, wenn eine Pflichtfrage der öffentlichen Anmeldung ohne Antwort ist */
+async function requirePflichtfelder(
+  unterveranstaltungId: string,
+  antworten: z.infer<typeof inputSchema>['customFieldValues']
+) {
+  const beantwortet = antworten.filter(({ value }) => value !== undefined && value !== '').map(({ fieldId }) => fieldId)
+  const fehlt = await prisma.customField.findFirst({
+    where: {
+      required: true,
+      positions: { has: 'PUBLIC_ANMELDUNG' },
+      id: { notIn: beantwortet },
+      OR: [
+        { unterveranstaltungId },
+        { veranstaltung: { unterveranstaltungen: { some: { id: unterveranstaltungId } } } },
+      ],
+    },
+    select: { name: true },
+  })
+  if (fehlt !== null) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `Die Frage „${fehlt.name}“ ist noch offen.` })
+  }
+}
+
+/** Bricht ab, wenn die Person nicht zum Konto gehört oder schon für die Veranstaltung angemeldet ist */
+async function requireAnmeldbarePerson(accountId: string | undefined, personId: string, veranstaltungId: string) {
+  const person =
+    accountId === undefined
+      ? null
+      : await prisma.person.findFirst({
+          where: { AND: [{ id: personId }, eigenePersonWhere(accountId)] },
+          select: {
+            firstname: true,
+            anmeldungen: {
+              where: { status: { in: ['OFFEN', 'BESTAETIGT'] }, unterveranstaltung: { veranstaltungId } },
+              select: { id: true },
+            },
+          },
+        })
+  if (person === null) {
+    throw new TRPCError({ code: 'NOT_FOUND' })
+  }
+  if (person.anmeldungen.length > 0) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `${person.firstname} ist schon angemeldet.` })
+  }
+}
 
 export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
   key: 'publicCreate',
@@ -89,6 +138,8 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       input.customFieldValues.map(({ fieldId }) => fieldId)
     )
 
+    await requirePflichtfelder(unterveranstaltung.id, input.customFieldValues)
+
     await requireVerpflegungOfVeranstaltung(unterveranstaltung.veranstaltung.id, input.data)
 
     const anmeldeLink = input.token
@@ -135,23 +186,37 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       }
     }
 
+    const { personId } = input.data
+    if (personId !== undefined) {
+      await requireAnmeldbarePerson(ctx.accountId, personId, unterveranstaltung.veranstaltung.id)
+    }
     const personData = await getPersonCreateData(input.data)
-    const person = await prisma.person.create({
-      data: personData,
-      select: {
-        id: true,
-        firstname: true,
-        lastname: true,
-        birthday: true,
-        email: true,
-        gliederung: {
-          select: {
-            id: true,
-            name: true,
-          },
+    const select = {
+      id: true,
+      firstname: true,
+      lastname: true,
+      birthday: true,
+      email: true,
+      gliederung: {
+        select: {
+          id: true,
+          name: true,
         },
       },
-    })
+    } satisfies Prisma.PersonSelect
+    const person =
+      personId === undefined
+        ? await prisma.person.create({ data: personData, select })
+        : await prisma.person.update({
+            where: { id: personId },
+            data: {
+              ...personData,
+              // Zu welcher Gliederung die Person gehört, steht im Profil und ändert sich mit der Anmeldung nicht
+              gliederungId: undefined,
+              notfallkontakte: { deleteMany: {}, create: input.data.notfallkontaktPersonen },
+            },
+            select,
+          })
 
     await updateMeiliPerson({
       id: person.id,
@@ -162,20 +227,17 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       gliederung: person.gliederung,
     })
 
+    const teilnahme = await volleTeilnahme(unterveranstaltung.veranstaltung.id)
+    if (input.data.mahlzeitenIds) teilnahme.mahlzeiten.connect = input.data.mahlzeitenIds.map((id) => ({ id }))
+    if (input.data.uebernachtungsTage) teilnahme.uebernachtungsTage = input.data.uebernachtungsTage
+
     const accessToken = randomUUID()
     const anmeldung = await prisma.anmeldung.create({
       data: {
         unterveranstaltungId: unterveranstaltung.id,
         accountId: ctx.accountId,
         personId: person.id,
-        mahlzeiten: input.data.mahlzeitenIds
-          ? {
-              connect: input.data.mahlzeitenIds.map((id) => ({
-                id,
-              })),
-            }
-          : undefined,
-        uebernachtungsTage: input.data.uebernachtungsTage,
+        ...teilnahme,
         comment: input.data.comment,
         createdAt: new Date(),
         customFieldValues: {
@@ -213,8 +275,11 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
     }
 
     await logActivity({
-      type: 'CREATE',
-      description: 'Person über das Anmeldeformular angelegt',
+      type: personId === undefined ? 'CREATE' : 'UPDATE',
+      description:
+        personId === undefined
+          ? 'Person über das Anmeldeformular angelegt'
+          : 'Angaben zur Person über das Anmeldeformular geändert',
       causerId: ctx.accountId ?? undefined,
       subjectType: 'person',
       subjectId: person.id,
@@ -245,5 +310,8 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
         adresse: input.data.email,
       },
     })
+
+    // Damit lässt sich direkt nach dem Abschicken das Foto hochladen, wie über den Link in der E-Mail
+    return { anmeldungId: anmeldung.id, accessToken }
   },
 })

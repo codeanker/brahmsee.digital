@@ -29,16 +29,6 @@ const unterveranstaltung = injectUnterveranstaltung()
         >
           Anmelden <span aria-hidden="true">&rarr;</span>
         </RouterLink>
-        <RouterLink
-          v-if="
-            router.currentRoute.value.name === 'Public Anmeldung' ||
-            router.currentRoute.value.name === 'Public Anmeldung Result'
-          "
-          class="cursor-pointer text-gray-900 hover:underline"
-          :to="{ name: 'Public Landing' }"
-        >
-          <span aria-hidden="true">&larr;</span> Ausschreibung
-        </RouterLink>
       </div>
     </nav>
   </header>

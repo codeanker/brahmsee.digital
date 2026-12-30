@@ -101,8 +101,11 @@ test.describe('Verwaltung als Admin', () => {
 
   test('Alle Veranstaltungen auflisten', async ({ page }) => {
     await page.goto('/verwaltung/veranstaltung/liste')
-    await expect(page.getByRole('cell', { name: testNamen.veranstaltung })).toBeVisible()
-    await expect(page.getByRole('cell', { name: testNamen.vergangeneVeranstaltung })).toBeVisible()
+    // Andere Tests legen eigene Veranstaltungen an, deshalb passen nicht alle auf die erste Seite
+    for (const name of [testNamen.veranstaltung, testNamen.vergangeneVeranstaltung]) {
+      await page.getByRole('searchbox', { name: 'Name suchen' }).fill(name)
+      await expect(page.getByRole('cell', { name })).toBeVisible()
+    }
   })
 })
 

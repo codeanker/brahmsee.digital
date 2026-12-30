@@ -35,10 +35,11 @@ export const unterveranstaltungPublicGetProcedure = definePublicQueryProcedure({
               },
             },
             datenschutz: true,
-            teilnahmeBedingungen: true,
             teilnahmeBedingungenPublic: true,
             zielgruppe: true,
             hostname: true,
+            maxTeilnehmende: true,
+            _count: { select: { mahlzeiten: true } },
           },
         },
         gliederung: {
@@ -106,10 +107,24 @@ export const unterveranstaltungPublicGetProcedure = definePublicQueryProcedure({
       }) ?? []
     )
 
-    const faqs = await listFaqs(input.id)
+    const [faqs, bestaetigtGesamt] = await Promise.all([
+      listFaqs(input.id),
+      prisma.anmeldung.count({
+        where: {
+          status: 'BESTAETIGT',
+          unterveranstaltung: { veranstaltungId: unterveranstaltung.veranstaltungId },
+        },
+      }),
+    ])
+    const { maxTeilnehmende, veranstaltung, _count } = unterveranstaltung
 
     return {
       ...unterveranstaltung,
+      /** Es gilt die engere Grenze: die der Ausschreibung oder die der ganzen Veranstaltung */
+      freiePlaetze: Math.max(
+        0,
+        Math.min(maxTeilnehmende - _count.Anmeldung, veranstaltung.maxTeilnehmende - bestaetigtGesamt)
+      ),
       heroImages,
       faqs,
     }

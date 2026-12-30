@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Switch } from '@headlessui/vue'
 
-import { useFeldId } from '../../composables/useFeldId'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
@@ -11,8 +10,7 @@ const props = defineProps<BasicInputDefaultProps<boolean>>()
 const emit = defineEmits<{
   'update:modelValue': [boolean]
 }>()
-const { model, errorMessage } = useValidationModel(props, emit)
-const feldId = useFeldId(props)
+const { model, errorMessage, feldId } = useValidationModel(props, emit)
 </script>
 
 <template>

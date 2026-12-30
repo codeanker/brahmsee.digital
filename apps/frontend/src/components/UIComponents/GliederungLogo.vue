@@ -14,13 +14,14 @@ const formattedName = computed(() => {
 </script>
 
 <template>
-  <div class="flex items-center h-12 lg:h-16 space-x-2.5">
+  <div class="flex items-center h-12 space-x-3">
     <img
       src="@/assets/images/dlrg-jugend-vollfarbe.svg"
       class="h-full"
+      alt=""
     />
     <div class="h-3/4 border-r-2 border-black dark:border-gray-200 rounded-full" />
-    <div class="text-black dark:text-gray-200 text-xl flex flex-col leading-6 mulish">
+    <div class="text-black dark:text-gray-200 text-[19px] flex flex-col leading-[22px] mulish">
       <div>DLRG-Jugend</div>
       <div>{{ formattedName }}</div>
     </div>
