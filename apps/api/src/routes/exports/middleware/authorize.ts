@@ -45,6 +45,19 @@ export const authorize = (recht: Recht) => createMiddleware<{
   }
 })
 
+export type AuthorizeAccountResults = Omit<Extract<Awaited<ReturnType<typeof accountAuthorize>>, { ok: true }>, 'ok'>
+
+/** Für Dateien, die zu keiner einzelnen Veranstaltung gehören */
+export const authorizeAccount = (recht: Recht) =>
+  createMiddleware<{ Variables: AuthorizeAccountResults }>(async (ctx, next) => {
+    const result = await accountAuthorize(ctx.req.query('jwt') ?? '', recht)
+    if (!result.ok) return ctx.text(result.message, result.status)
+    ctx.set('account', result.account)
+    ctx.set('accountId', result.accountId)
+    ctx.set('actor', result.actor)
+    await next()
+  })
+
 function readJwt(jwt: string) {
   try {
     return getAccountFromHeader(`Bearer ${jwt}`)
@@ -54,13 +67,9 @@ function readJwt(jwt: string) {
   }
 }
 
-async function sheetAuthorize(ctx: Context, recht: Recht) {
-  const [success, query] = await zodSafe(sheetQuerySchema, ctx.req.query())
-  if (!success) {
-    return { ok: false, status: 400, message: 'Bad Request' } as const
-  }
-
-  const token = readJwt(query.jwt)
+/** Prüft Login und Recht. Ohne Login gibt es 401, ohne Recht 403. */
+async function accountAuthorize(jwt: string, recht: Recht) {
+  const token = readJwt(jwt)
   if (token === undefined) {
     return { ok: false, status: 401, message: 'Unauthorized' } as const
   }
@@ -89,6 +98,18 @@ async function sheetAuthorize(ctx: Context, recht: Recht) {
   if (!hatRecht(actor, recht)) {
     return { ok: false, status: 403, message: 'Forbidden' } as const
   }
+
+  return { ok: true, accountId, account, actor } as const
+}
+
+async function sheetAuthorize(ctx: Context, recht: Recht) {
+  const [success, query] = await zodSafe(sheetQuerySchema, ctx.req.query())
+  if (!success) {
+    return { ok: false, status: 400, message: 'Bad Request' } as const
+  }
+  const login = await accountAuthorize(query.jwt, recht)
+  if (!login.ok) return login
+  const { accountId, account, actor } = login
 
   // Die angefragten Ausschreibungen, begrenzt auf die, die der Account verwaltet
   const unterveranstaltungWhere: Prisma.UnterveranstaltungWhereInput = {

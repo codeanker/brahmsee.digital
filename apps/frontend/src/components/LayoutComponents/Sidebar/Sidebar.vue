@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ArchiveBoxIcon,
   ArrowDownTrayIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
@@ -11,6 +12,7 @@ import {
   GlobeEuropeAfricaIcon,
   HandThumbUpIcon,
   HomeIcon,
+  HomeModernIcon,
   MapPinIcon,
   MegaphoneIcon,
   QueueListIcon,
@@ -150,6 +152,12 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
     },
     { name: 'Programm', recht: 'programm.ansehen', icon: CalendarDaysIcon, route: { name: 'Verwaltung Veranstaltung Programm', params } },
     {
+      name: 'Unterbringung',
+      recht: 'unterbringung.ansehen',
+      icon: HomeModernIcon,
+      route: { name: 'Verwaltung Veranstaltung Unterbringung', params },
+    },
+    {
       name: 'Anwesenheit',
       recht: 'anwesenheit.ansehen',
       icon: ClipboardDocumentCheckIcon,
@@ -183,6 +191,13 @@ const stammdatenNavigation = computed<Array<SidebarItem | DividerItem>>(() => {
       name: 'Orte',
       route: { name: 'Verwaltung Orte' },
       icon: GlobeEuropeAfricaIcon,
+      visible: darfIrgendwo('stammdaten.ansehen'),
+    },
+    {
+      type: 'SidebarItem',
+      name: 'Zelte',
+      route: { name: 'Verwaltung Zelte' },
+      icon: ArchiveBoxIcon,
       visible: darfIrgendwo('stammdaten.ansehen'),
     },
     {

@@ -1,0 +1,56 @@
+enum RaumArt {
+  ZIMMER
+  HUETTE
+  EINZELHUETTE
+  ZELT
+}
+
+/// Haus, Hüttendorf oder Zeltplatz bei einer Veranstaltung
+model Unterkunft {
+  id              String        @id @default(uuid(7))
+  name            String
+  /// Zweiter Name, z.B. wie das Haus früher hieß
+  zusatz          String?
+  position        Int           @default(0)
+  veranstaltungId String
+  veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  raeume          Schlafraum[]
+
+  @@index([veranstaltungId])
+}
+
+/// Zimmer, Hütte oder Zelt
+model Schlafraum {
+  id             String       @id @default(uuid(7))
+  name           String
+  art            RaumArt
+  plaetze        Int
+  position       Int          @default(0)
+  /// Für wen der Raum freigehalten wird. Seine Plätze zählen dann nicht als frei.
+  reserviertFuer String?
+  bemerkung      String?
+  unterkunftId   String
+  unterkunft     Unterkunft   @relation(fields: [unterkunftId], references: [id], onDelete: Cascade)
+  /// Nur bei Zelten: aus welchem Bestand das Zelt kommt
+  zeltbestandId  String?
+  zeltbestand    Zeltbestand? @relation(fields: [zeltbestandId], references: [id], onDelete: SetNull)
+  belegungen     Belegung[]
+  anmeldungen    Anmeldung[]
+
+  @@index([unterkunftId])
+}
+
+/// Wie viele Personen einer Ausschreibung in einem Raum schlafen
+model Belegung {
+  id                   String             @id @default(uuid(7))
+  weiblich             Int                @default(0)
+  maennlich            Int                @default(0)
+  divers               Int                @default(0)
+  schlafraumId         String
+  schlafraum           Schlafraum         @relation(fields: [schlafraumId], references: [id], onDelete: Cascade)
+  unterveranstaltungId String
+  unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
+
+  @@unique([schlafraumId, unterveranstaltungId])
+  @@index([unterveranstaltungId])
+}

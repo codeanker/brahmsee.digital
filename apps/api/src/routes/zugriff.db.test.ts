@@ -36,6 +36,8 @@ describe('Exporte', () => {
     '/sheet/fehlende',
     '/archive/photos',
     '/csv/rechnungsimport',
+    '/sheet/belegungsplan',
+    '/sheet/kuechenliste',
   ]
 
   it.each(paths)('%s nur mit Zugang zur Verwaltung', async (path) => {
@@ -118,6 +120,40 @@ describe('Exporte', () => {
     expect(await prisma.activity.findMany({ where, select: { causerId: true, subjectId: true } })).toEqual([
       { causerId: admin.id, subjectId: veranstaltung.id },
     ])
+  })
+
+  it('Belegungsplan und Küchenliste je Recht', async () => {
+    const { admin, eigene, veranstaltung } = world
+    const query = { veranstaltungId: veranstaltung.id }
+    const { raeume } = await prisma.unterkunft.create({
+      data: { name: 'Waldhaus', ...query, raeume: { create: { name: 'Zimmer 1', art: 'ZIMMER', plaetze: 4 } } },
+      include: { raeume: true },
+    })
+    await prisma.belegung.create({
+      data: { schlafraumId: raeume[0]!.id, unterveranstaltungId: eigene.ausschreibung.id, divers: 3 },
+    })
+    expect(await rows(await request('/sheet/belegungsplan', admin, query))).toMatchObject([
+      { Unterkunft: 'Waldhaus', Raum: 'Zimmer 1', 'Belegt von': 'Musterstadt', Divers: 3, Frei: 1 },
+    ])
+    // Der Plan zeigt alle Gliederungen, deshalb reicht die Rolle für eine nicht
+    expect((await request('/sheet/belegungsplan', eigene.leitung, query)).status).toBe(403)
+    expect((await request('/sheet/belegungsplan', eigene.teilnehmer, query)).status).toBe(403)
+
+    const gliederungen = async (account: TokenAccount) => {
+      const workbook = XLSX.read(await (await request('/sheet/kuechenliste', account, query)).arrayBuffer())
+      return XLSX.utils
+        .sheet_to_json<Record<string, string>>(workbook.Sheets['Nach Gliederung']!)
+        .map(({ Gliederung }) => Gliederung)
+    }
+    expect(await gliederungen(admin)).toEqual(['Beispielhausen', 'Musterstadt'])
+    expect(await gliederungen(eigene.leitung)).toEqual(['Musterstadt'])
+    expect((await request('/sheet/kuechenliste', eigene.teilnehmer, query)).status).toBe(403)
+  })
+
+  it('Einsätze der Zelte nur mit Zugang zu den Stammdaten', async () => {
+    expect((await request('/sheet/zelteinsaetze', world.admin, {})).status).toBe(201)
+    expect((await request('/sheet/zelteinsaetze', world.eigene.teilnehmer, {})).status).toBe(403)
+    expect((await request('/sheet/zelteinsaetze', undefined, {})).status).toBe(401)
   })
 
   it('Fotos für die Automatisierung nur als ADMIN', async () => {

@@ -19,8 +19,11 @@ import { rolleRouter } from './rolle/rolle.router.js'
 import { searchRouter } from './search/search.router.js'
 import { systemRouter } from './system/system.router.js'
 import { tableFilterRouter } from './tableFilter/tableFilter.router.js'
+import { unterbringungRouter } from './unterbringung/unterbringung.router.js'
 import { unterveranstaltungRouter } from './unterveranstaltung/unterveranstaltung.router.js'
 import { veranstaltungRouter } from './veranstaltung/veranstaltung.router.js'
+import { verpflegungRouter } from './verpflegung/verpflegung.router.js'
+import { zeltRouter } from './zelt/zelt.router.js'
 // Add Imports here - do not delete this line
 
 export const serviceRouter = router({
@@ -45,5 +48,8 @@ export const serviceRouter = router({
   tableFilter: tableFilterRouter,
   anwesenheit: anwesenheitRouter,
   rolle: rolleRouter,
+  unterbringung: unterbringungRouter,
+  zelt: zeltRouter,
+  verpflegung: verpflegungRouter,
   // Add Routers here - do not delete this line
 })

@@ -7,6 +7,7 @@ import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
 import { hatRechtFuer } from '../../util/zugriff.js'
 import { getFileUrl } from '../file/helpers/getFileUrl.js'
+import { ladeEssenszeiten, ladeUnterkunft } from './aufenthalt.js'
 import { getScope, scopeSchema } from './scope.js'
 
 /**
@@ -31,6 +32,7 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
         accountId: true,
         uebernachtungsTage: true,
         mahlzeiten: { select: { id: true } },
+        schlafraum: { select: { id: true, name: true, unterkunft: { select: { name: true } } } },
         customFieldValues: { select: { value: true, field: true } },
         person: {
           select: {
@@ -93,10 +95,11 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
       neighbour({ OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { gt: id } }] }, 'desc', 'asc'),
     ])
 
-    const { accountId, person, ...rest } = anmeldung
+    const { accountId, person, schlafraum, ...rest } = anmeldung
     const { landingSettings, ...unterveranstaltung } = anmeldung.unterveranstaltung
     const ziel = { veranstaltungId: unterveranstaltung.veranstaltung.id, gliederungId: unterveranstaltung.gliederung.id }
     const sichtbar = sichtbareAngaben(ctx, { accountId, ...ziel })
+    const darfSehen = (recht: 'unterbringung' | 'verpflegung') => hatRechtFuer(ctx, `${recht}.ansehen`, ziel)
     const bild = landingSettings?.heroImages[0]?.file
 
     return {
@@ -108,12 +111,17 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
       vorigeId: vorige?.id ?? null,
       naechsteId: naechste?.id ?? null,
       sichtbar,
+      /** Schlafplatz und Essenszeiten, soweit die Rolle sie zeigt */
+      unterkunft: darfSehen('unterbringung') ? await ladeUnterkunft(unterveranstaltung.id, schlafraum) : null,
+      essen: darfSehen('verpflegung') ? await ladeEssenszeiten(unterveranstaltung.id) : null,
       /** Der Account sieht die Anmeldung mit seiner Rolle, dazu Verlauf und Notizen */
       verwaltet: hatRechtFuer(ctx, 'anmeldungen.ansehen', ziel),
       darf: {
         bearbeiten: hatRechtFuer(ctx, 'anmeldungen.bearbeiten', ziel),
         entscheiden: hatRechtFuer(ctx, 'anmeldungen.entscheiden', ziel),
         abmelden: hatRechtFuer(ctx, 'anmeldungen.abmelden', ziel),
+        /** Den Schlafplatz vergibt nur, wer die ganze Veranstaltung unterbringt */
+        unterbringen: hatRechtFuer(ctx, 'unterbringung.bearbeiten', { veranstaltungId: ziel.veranstaltungId }),
       },
     }
   },

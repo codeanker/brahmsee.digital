@@ -1,17 +1,23 @@
 import { makeApp } from '../../util/make-app.js'
-import { authorize } from './middleware/authorize.js'
+import { authorize, authorizeAccount } from './middleware/authorize.js'
+import { veranstaltungBelegungsplan } from './belegungsplan.sheet.js'
 import { veranstaltungFehlende } from './fehlende.sheet.js'
+import { veranstaltungKuechenliste } from './kuechenliste.sheet.js'
 import { veranstaltungPhotoArchive } from './photos.archive.js'
 import { veranstaltungRechnungsimport } from './rechnungsimport.csv.js'
 import { veranstaltungTeilnehmendenliste } from './teilnehmendenliste.sheet.js'
 import { veranstaltungUnterschriftenliste } from './unterschriftenliste.sheet.js'
 import { veranstaltungVerpflegung } from './verpflegung.sheet.js'
+import { zelteinsaetzeSheet } from './zelteinsaetze.sheet.js'
 
 const exportRouter = makeApp()
   .get('/sheet/teilnehmendenliste', authorize('exporte.adressen'), veranstaltungTeilnehmendenliste)
   .get('/sheet/unterschriftenliste', authorize('exporte.adressen'), veranstaltungUnterschriftenliste)
   .get('/sheet/verpflegung', authorize('exporte.ansehen'), veranstaltungVerpflegung)
   .get('/sheet/fehlende', authorize('exporte.adressen'), veranstaltungFehlende)
+  .get('/sheet/belegungsplan', authorize('unterbringung.ansehen'), veranstaltungBelegungsplan)
+  .get('/sheet/kuechenliste', authorize('verpflegung.ansehen'), veranstaltungKuechenliste)
+  .get('/sheet/zelteinsaetze', authorizeAccount('stammdaten.ansehen'), zelteinsaetzeSheet)
   .get('/archive/photos', authorize('exporte.ansehen'), veranstaltungPhotoArchive)
   .get('/csv/rechnungsimport', authorize('exporte.adressen'), veranstaltungRechnungsimport)
 

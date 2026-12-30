@@ -4,29 +4,33 @@ enum UnterveranstaltungType {
 }
 
 model Unterveranstaltung {
-  id               String                       @id @default(uuid(7))
-  maxTeilnehmende  Int
-  teilnahmegebuehr Int
-  meldebeginn      DateTime
-  meldeschluss     DateTime
-  veranstaltungId  String
-  veranstaltung    Veranstaltung                @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
-  gliederungId     String
-  gliederung       Gliederung                   @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
-  Anmeldung        Anmeldung[]
-  beschreibung     String?
-  bedingungen      String?
-  type             UnterveranstaltungType       @default(GLIEDERUNG)
+  id                String                       @id @default(uuid(7))
+  maxTeilnehmende   Int
+  teilnahmegebuehr  Int
+  meldebeginn       DateTime
+  meldeschluss      DateTime
+  veranstaltungId   String
+  veranstaltung     Veranstaltung                @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  gliederungId      String
+  gliederung        Gliederung                   @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
+  Anmeldung         Anmeldung[]
+  beschreibung      String?
+  bedingungen       String?
+  type              UnterveranstaltungType       @default(GLIEDERUNG)
   /// Ohne Veröffentlichung sehen die Marketingseite nur Verwaltende und Personen mit Anmeldelink
-  veroeffentlicht  Boolean                      @default(false)
+  veroeffentlicht   Boolean                      @default(false)
   /// Treffpunkt und Abfahrt, steht beim Ticket
-  anreise          String?
-  rueckreise       String?
-  kontaktName      String?
-  kontaktTelefon   String?
-  packliste        String[]                     @default([])
-  customFields     CustomField[]
-  documents        UnterveranstaltungDocument[]
+  anreise           String?
+  rueckreise        String?
+  kontaktName       String?
+  kontaktTelefon    String?
+  packliste         String[]                     @default([])
+  customFields      CustomField[]
+  documents         UnterveranstaltungDocument[]
+  belegungen        Belegung[]
+  essenszuordnungen Essenszuordnung[]
+  essensortId       String?
+  essensort         Essensort?                   @relation(fields: [essensortId], references: [id], onDelete: SetNull)
 
   faqs          Faq[]
   faqCategories FaqCategory[]

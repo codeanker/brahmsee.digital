@@ -126,7 +126,8 @@ function plaetze(row: Row<TData>) {
 </template>
 
 <style scoped>
-.liste-angaben > span:not(:last-child)::after {
+/* Ein Bedienelement steht in einer eigenen Zeile, davor kein Komma */
+.liste-angaben > span:not(:last-child, :has(+ span > [data-eigene-zeile]))::after {
   content: ', ';
 }
 </style>

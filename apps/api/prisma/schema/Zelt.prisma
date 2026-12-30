@@ -1,0 +1,49 @@
+enum ZeltZustand {
+  EINSATZBEREIT
+  DEFEKT
+}
+
+model Zelttyp {
+  id        String        @id @default(uuid(7))
+  name      String        @unique
+  plaetze   Int
+  /// Grundfläche in Quadratmetern
+  flaeche   Float
+  /// Gewicht in Kilogramm
+  gewicht   Int
+  bestaende Zeltbestand[]
+}
+
+/// Gleiche Zelte einer Gliederung. Der Bestand gilt für alle Veranstaltungen.
+model Zeltbestand {
+  id             String        @id @default(uuid(7))
+  /// Leer bei Zelten des Landesverbands
+  gliederungId   String?
+  gliederung     Gliederung?   @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
+  zelttypId      String
+  zelttyp        Zelttyp       @relation(fields: [zelttypId], references: [id], onDelete: Restrict)
+  anzahl         Int
+  baujahr        Int?
+  zustand        ZeltZustand   @default(EINSATZBEREIT)
+  /// Was kaputt ist, z.B. „Stange gebrochen“
+  mangel         String?
+  lagerort       String?
+  ansprechperson String?
+  bemerkung      String?
+  einsaetze      Zelteinsatz[]
+  schlafraeume   Schlafraum[]
+
+  @@index([gliederungId])
+}
+
+/// Wie viele Zelte eines Bestands eine Veranstaltung braucht
+model Zelteinsatz {
+  id              String        @id @default(uuid(7))
+  anzahl          Int
+  veranstaltungId String
+  veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  zeltbestandId   String
+  zeltbestand     Zeltbestand   @relation(fields: [zeltbestandId], references: [id], onDelete: Cascade)
+
+  @@unique([veranstaltungId, zeltbestandId])
+}

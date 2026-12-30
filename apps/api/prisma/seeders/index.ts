@@ -10,6 +10,9 @@ import createAnwesenheit from './anwesenheit.js'
 import createDoppeltePerson from './doppeltePerson.js'
 import importGliederungen from './gliederungen.js'
 import createFotos from './fotos.js'
+import createUnterbringung from './unterbringung.js'
+import createVerpflegung from './verpflegung.js'
+import createZelte from './zelte.js'
 import createSuchindex from './suche.js'
 import createOrte from './orte.js'
 import createVeranstaltung from './veranstaltung.js'
@@ -41,6 +44,9 @@ const seeders: Seeder[] = (() => {
     createAnwesenheit,
     createProgramm,
     createWeitereVeranstaltungen,
+    createZelte,
+    createUnterbringung,
+    createVerpflegung,
     createRollen,
     createTicketangaben,
     createDoppeltePerson,

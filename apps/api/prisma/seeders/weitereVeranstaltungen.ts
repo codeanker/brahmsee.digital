@@ -26,6 +26,17 @@ const veranstaltungen: (Pick<Prisma.VeranstaltungCreateInput, 'art' | 'entwurf' 
     beitrag: 75,
     offen: true,
   },
+  {
+    // Überschneidet sich mit dem Landesjugendtreffen, damit bei den Zelten ein Engpass entsteht
+    name: `Sommerlager Nortorf ${jahr}`,
+    art: 'KINDER_FAMILIEN',
+    zielgruppe: '8 bis 14 Jahre',
+    woche: 6,
+    tage: 8,
+    plaetze: 60,
+    beitrag: 120,
+    offen: true,
+  },
   { name: 'Aufbauwochenende Brahmsee', art: 'CREW', woche: -4, tage: 3, plaetze: 30, beitrag: 0, offen: true },
   {
     name: 'Juleica-Lehrgang Modul 1',

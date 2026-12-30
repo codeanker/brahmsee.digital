@@ -4,6 +4,7 @@ import gliederungRoutes from './Gliederungen/routes'
 import orteRoutes from './Orte/routes'
 import routesPerson from './Persons/routes'
 import veranstaltungRoutes from './Veranstaltungen/routes'
+import zelteRoutes from './Zelte/routes'
 
 import type { Route } from '@/router'
 
@@ -15,6 +16,7 @@ const routesVerwaltung: Route[] = [
     children: [
       ...gliederungRoutes,
       ...orteRoutes,
+      ...zelteRoutes,
       ...routesPerson,
       ...veranstaltungRoutes,
       ...routesAccount,

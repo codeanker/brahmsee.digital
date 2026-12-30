@@ -63,6 +63,12 @@ const props = defineProps<{
   selectId?: (row: TData) => string
   /** Überschrift, unter der aufeinanderfolgende Zeilen zusammenstehen */
   groupBy?: (row: TData) => string
+  /** Angabe neben der Überschrift einer Gruppe, z.B. eine Summe */
+  groupInfo?: (row: TData) => string
+  /** Spalte, unter der die Angabe zur Gruppe steht. Ohne Spalte steht sie neben der Überschrift. */
+  groupInfoSpalte?: string
+  /** Was gezählt wird, in Einzahl und Mehrzahl. Ohne Angabe sind es Ergebnisse. */
+  einheit?: [eins: string, viele: string]
   /** Hebt die Zeile hervor, die gerade daneben geöffnet ist */
   isActive?: (row: TData) => boolean
   /** Alle Zeilen stehen auf einer Seite */
@@ -250,6 +256,13 @@ const visibleColumnCount = computed(
   () =>
     table.getVisibleLeafColumns().filter((c) => unref(c.columnDef.meta?.hidden) !== true).length +
     (props.selectId ? 1 : 0)
+)
+/** Wie viele Spalten vor der stehen, unter der die Angabe zur Gruppe steht. -1, wenn sie neben der Überschrift steht. */
+const infoIndex = computed(() =>
+  table
+    .getVisibleLeafColumns()
+    .filter((c) => unref(c.columnDef.meta?.hidden) !== true)
+    .findIndex(({ id }) => id === props.groupInfoSpalte)
 )
 
 // Ohne eigene Breite richtet sich eine Spalte nach ihrem Inhalt, 150 ist die Vorgabe von TanStack Table
@@ -511,12 +524,23 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
         >
           <tr v-if="groupTitle(index) !== undefined">
             <th
-              :colspan="visibleColumnCount"
+              :colspan="infoIndex > 0 ? infoIndex : visibleColumnCount"
               scope="rowgroup"
-              class="px-2 pt-5 pb-2 text-left text-base font-semibold"
+              class="px-2.5 pt-5 pb-2 text-left text-[16px] font-semibold"
             >
               {{ groupTitle(index) }}
+              <span
+                v-if="groupInfo && infoIndex <= 0"
+                class="ml-3.5 text-[14px] font-normal text-slate-600 dark:text-gray-400"
+                >{{ groupInfo(row.original) }}</span
+              >
             </th>
+            <template v-if="groupInfo && infoIndex > 0">
+              <td :class="cn('px-2.5 pt-5 pb-2 font-semibold', table.getColumn(groupInfoSpalte!)?.columnDef.meta?.class?.body)">
+                {{ groupInfo(row.original) }}
+              </td>
+              <td :colspan="visibleColumnCount - infoIndex - 1" />
+            </template>
           </tr>
           <tr
             class="transition-colors"
@@ -660,7 +684,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
       <span> Seite {{ table.getState().pagination.pageIndex + 1 }} von {{ Math.max(table.getPageCount(), 1) }} </span>
       <span
         >Insgesamt <u>{{ query.data.value.total }}</u>
-        {{ query.data.value.total === 1 ? 'Ergebnis' : 'Ergebnisse' }}</span
+        {{ (einheit ?? ['Ergebnis', 'Ergebnisse'])[query.data.value.total === 1 ? 0 : 1] }}</span
       >
     </div>
   </div>

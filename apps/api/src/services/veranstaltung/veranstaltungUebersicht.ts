@@ -124,7 +124,7 @@ export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
       verpflegung: {
         essgewohnheiten: Object.values(Essgewohnheit).map((art) => ({
           art,
-          anzahl: bestaetigt.filter(({ person }) => person.essgewohnheit === art).length,
+          anzahl: bestaetigt.filter(({ person }) => (person.essgewohnheit ?? 'OMNIVOR') === art).length,
         })),
         intoleranzen: Object.values(NahrungsmittelIntoleranz).map((art) => ({
           art,

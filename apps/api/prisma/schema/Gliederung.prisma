@@ -6,4 +6,5 @@ model Gliederung {
   unterveranstaltungen Unterveranstaltung[]
   personen             Person[]
   GliederungToAccount  GliederungToAccount[]
+  zelte                Zeltbestand[]
 }

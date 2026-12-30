@@ -6,6 +6,8 @@ defineProps<{
   plaetze: number
   /** Lässt die Zahlen hinter dem Balken weg */
   ohneText?: boolean
+  /** Mehr Personen als Plätze, auch wenn das nur einen einzelnen Raum betrifft */
+  zuViel?: boolean
 }>()
 </script>
 
@@ -20,7 +22,8 @@ defineProps<{
       :aria-valuemax="plaetze"
     >
       <div
-        class="h-full rounded-full bg-primary-600"
+        class="h-full rounded-full"
+        :class="zuViel ? 'bg-red-700 dark:bg-red-500' : 'bg-primary-600'"
         :style="{ width: `${Math.min(belegungInProzent(belegt, plaetze), 100)}%` }"
       />
     </div>

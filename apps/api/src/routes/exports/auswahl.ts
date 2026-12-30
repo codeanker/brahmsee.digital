@@ -30,6 +30,8 @@ const namen: Record<string, string> = {
   unterschriftenliste: 'Unterschriftenliste',
   verpflegung: 'Verpflegung',
   fehlende: 'Fehlende',
+  belegungsplan: 'Belegungsplan',
+  kuechenliste: 'Küchenliste',
   'photos-group': 'Fotos, gruppiert',
   'photos-flat': 'Fotos für die Weiterverarbeitung',
   rechnungsimport: 'Rechnungsimport',

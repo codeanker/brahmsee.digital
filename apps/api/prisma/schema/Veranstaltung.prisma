@@ -44,6 +44,12 @@ model Veranstaltung {
   publicReadToken            String?              @unique @default(cuid())
   art                        VeranstaltungArt     @default(SONSTIGE)
   rollenvergaben             Rollenvergabe[]
+  unterkuenfte               Unterkunft[]
+  zelteinsaetze              Zelteinsatz[]
+  essensorte                 Essensort[]
+  essensschichten            Essensschicht[]
+  /// Warnt in der Essensplanung, wenn eine Schicht mehr Personen als Plätze hat
+  essensplanungWarnen        Boolean              @default(true)
   /// Entwürfe sehen nur Admins und Personen mit einer Rolle in der Veranstaltung
   entwurf                    Boolean              @default(false)
 

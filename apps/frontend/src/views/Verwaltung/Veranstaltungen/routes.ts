@@ -99,6 +99,38 @@ const veranstaltungRoutes: Route[] = [
         },
       },
       {
+        name: 'Verwaltung Veranstaltung Unterbringung',
+        path: ':veranstaltungId/unterbringung',
+        component: () => import('../Unterbringung/VeranstaltungUnterbringung.vue'),
+        redirect: { name: 'Unterbringung Verteilen' },
+        meta: {
+          recht: 'unterbringung.ansehen',
+          breadcrumbs: [detailCrumb],
+        },
+        children: [
+          {
+            name: 'Unterbringung Verteilen',
+            path: 'verteilen',
+            component: () => import('../Unterbringung/UnterbringungVerteilen.vue'),
+          },
+          {
+            name: 'Unterbringung Plan',
+            path: 'plan',
+            component: () => import('../Unterbringung/UnterbringungPlan.vue'),
+          },
+          {
+            name: 'Unterbringung Tabelle',
+            path: 'tabelle',
+            component: () => import('../Unterbringung/UnterbringungTabelle.vue'),
+          },
+          {
+            name: 'Unterbringung Unterkünfte',
+            path: 'unterkuenfte',
+            component: () => import('../Unterbringung/UnterbringungHaeuser.vue'),
+          },
+        ],
+      },
+      {
         name: 'Verwaltung Veranstaltung Anwesenheit',
         path: ':veranstaltungId/anwesenheit',
         component: () => import('../Anwesenheit/VeranstaltungAnwesenheit.vue'),

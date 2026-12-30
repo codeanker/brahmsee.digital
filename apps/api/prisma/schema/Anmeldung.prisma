@@ -32,6 +32,10 @@ model Anmeldung {
   notizen AnmeldungNotiz[]
 
   anwesenheit Anwesenheit?
+
+  /// Zimmer, Hütte oder Zelt, sofern es für diese Person schon feststeht
+  schlafraumId String?
+  schlafraum   Schlafraum? @relation(fields: [schlafraumId], references: [id], onDelete: SetNull)
 }
 
 /// Stand vor Ort. Ohne Eintrag fehlt die Person noch.
