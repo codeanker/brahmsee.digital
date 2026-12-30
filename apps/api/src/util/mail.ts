@@ -1,5 +1,6 @@
 import { readFile } from 'fs/promises'
 import { join } from 'path'
+import { fileURLToPath } from 'url'
 
 import sgMail from '@sendgrid/mail'
 import { getProperty } from 'dot-prop'
@@ -69,7 +70,7 @@ Handlebars.registerHelper('year', () => new Date().getFullYear())
 Handlebars.registerHelper('config', (key) => getProperty(config, key))
 Handlebars.registerHelper('url', (path) => `${config.clientUrl}/${path}`)
 
-const templateDirectory = join(process.cwd(), 'email')
+const templateDirectory = fileURLToPath(new URL('../../email', import.meta.url))
 const { contents: layout } = await readTemplate('_layout')
 Handlebars.registerPartial('layout', layout)
 
@@ -102,6 +103,9 @@ async function compile(templateName: string, variables: Variables): Promise<stri
 
   return html
 }
+
+/** HTML einer E-Mail, ohne sie zu verschicken */
+export const mailVorschau = compile
 
 /**
  * Sends an email using SendGrid with template compilation support.

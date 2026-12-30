@@ -18,6 +18,7 @@ import { gliederungRouter } from './gliederung/gliederung.router.js'
 import { ortRouter } from './ort/ort.router.js'
 import { personRouter } from './person/person.router.js'
 import { programRouter } from './program/program.router.js'
+import { reisekostenRouter } from './reisekosten/reisekosten.router.js'
 import { rolleRouter } from './rolle/rolle.router.js'
 import { searchRouter } from './search/search.router.js'
 import { systemRouter } from './system/system.router.js'
@@ -59,5 +60,6 @@ export const serviceRouter = router({
   tshirt: tshirtRouter,
   finanzen: finanzenRouter,
   abrechnung: abrechnungRouter,
+  reisekosten: reisekostenRouter,
   // Add Routers here - do not delete this line
 })

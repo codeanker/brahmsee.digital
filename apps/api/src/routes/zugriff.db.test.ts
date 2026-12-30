@@ -39,6 +39,10 @@ describe('Exporte', () => {
     '/sheet/belegungsplan',
     '/sheet/kuechenliste',
     '/sheet/unvertraeglichkeiten',
+    '/sheet/finanzplan',
+    '/sheet/buchungen',
+    '/csv/abrechnungslauf',
+    '/archive/namenslisten',
   ]
 
   it.each(paths)('%s nur mit Zugang zur Verwaltung', async (path) => {
@@ -121,6 +125,50 @@ describe('Exporte', () => {
     expect(await prisma.activity.findMany({ where, select: { causerId: true, subjectId: true } })).toEqual([
       { causerId: admin.id, subjectId: veranstaltung.id },
     ])
+  })
+
+  it('Abrechnungsläufe gibt es erst festgeschrieben als Datei und nur für die ganze Veranstaltung', async () => {
+    const { admin, eigene } = world
+    const { veranstaltung } = await createWorld()
+    const query = { veranstaltungId: veranstaltung.id }
+    const { id: lauf } = await prisma.abrechnungslauf.create({
+      data: {
+        ...query,
+        nummer: 1,
+        rechnungsdatum: new Date('2027-05-01'),
+        positionen: {
+          create: {
+            person: 'Kim Testkind',
+            art: 'ANMELDUNG',
+            datum: new Date('2027-04-01'),
+            gliederungEdv: '0101',
+            gliederungName: 'Muster/stadt',
+            regel: 'Beitrag',
+            beitrag: 5000,
+            storno: 0,
+            tshirt: 0,
+            tshirtStueck: 0,
+            email: 'kim@example.org',
+          },
+        },
+      },
+    })
+    const lade = (path: string, account = admin) => request(path, account, { ...query, lauf })
+    expect((await lade('/csv/abrechnungslauf')).status).toBe(404)
+    await prisma.abrechnungslauf.update({ where: { id: lauf }, data: { stand: 'FESTGESCHRIEBEN' } })
+
+    for (const path of ['/csv/abrechnungslauf', '/archive/namenslisten']) {
+      expect((await lade(path, eigene.leitung)).status).toBe(403)
+      expect((await request(path, admin, { ...query, veranstaltungId: world.veranstaltung.id, lauf })).status).toBe(404)
+      expect((await request(path, admin, { ...query, lauf: 'x' })).status).toBe(400)
+      expect((await lade(path)).ok).toBe(true)
+    }
+    expect(await (await lade('/csv/abrechnungslauf')).text()).toContain('50,00')
+    expect((await prisma.abrechnungslauf.findUniqueOrThrow({ where: { id: lauf } })).exportiertAm).not.toBeNull()
+    for (const path of ['/sheet/finanzplan', '/sheet/buchungen']) {
+      expect((await request(path, eigene.leitung, query)).status).toBe(403)
+      expect((await request(path, admin, query)).ok).toBe(true)
+    }
   })
 
   it('Belegungsplan und Küchenliste je Recht', async () => {
