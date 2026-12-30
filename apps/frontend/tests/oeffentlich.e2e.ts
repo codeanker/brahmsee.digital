@@ -95,4 +95,35 @@ test.describe('Öffentliche Anmeldung', () => {
       await expect(page.getByLabel('Vorname')).toHaveCount(0)
     }
   })
+
+  test('Marketingseite, Programm und Datenschutz ohne Login', async ({ page }) => {
+    const { id, veranstaltung } = await eigeneAusschreibung('marketing')
+    await prisma.unterveranstaltungLandingSettings.create({
+      data: {
+        unterveranstaltungId: id,
+        heroTitle: 'Vier Tage am See',
+        heroSubtitle: 'Komm mit',
+        eventDetailsTitle: 'Darum geht es',
+        eventDetailsContent: '<p>Baden und zelten</p><img src="x" onerror="document.title=\'kaputt\'">',
+        miscellaneousVisible: true,
+        miscellaneousItems: { create: { title: 'Direkt am Wasser', content: 'Kurze Wege' } },
+        // Nur Webadressen werden verlinkt
+        instagramUrl: 'javascript:alert(1)',
+      },
+    })
+    await page.goto(`/ausschreibung/${id}`)
+    await expect(page.getByRole('heading', { name: 'Vier Tage am See', level: 1 })).toBeVisible()
+    await expect(page.getByText('Baden und zelten')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Direkt am Wasser' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Instagram' })).toHaveCount(0)
+    await expect(page).not.toHaveTitle('kaputt')
+
+    const { publicReadToken } = await prisma.veranstaltung.findFirstOrThrow({ where: { name: veranstaltung } })
+    await page.goto(`/veranstaltung/${publicReadToken}`)
+    await expect(page.getByRole('cell', { name: 'Nachtwanderung' })).toBeVisible()
+
+    await page.goto('/public/datenschutz')
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'Deine Rechte' }).click()
+    await expect(page.getByRole('heading', { name: 'Deine Rechte' })).toBeInViewport()
+  })
 })

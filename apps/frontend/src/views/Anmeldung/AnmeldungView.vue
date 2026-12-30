@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { apiClient } from '@/api'
 import { formToPatch } from '@/components/forms/person/personForm'
 import AusschreibungKarte from '@/components/oeffentlich/AusschreibungKarte.vue'
+import { anmeldungGesperrt } from '@/components/oeffentlich/marketing'
 import OeffentlicheSeite from '@/components/oeffentlich/OeffentlicheSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
@@ -14,7 +15,6 @@ import { loggedInAccount } from '@/composables/useAuthentication'
 import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
-import { dayjs } from '@codeanker/helpers'
 import { ValidateForm } from '@codeanker/validation'
 import { antwortAuf, bereiteWeiteresKindVor, useEntwurf } from './schritte/entwurf'
 import SchrittKind from './schritte/SchrittKind.vue'
@@ -38,13 +38,7 @@ const { data: tokenGilt, isLoading: prueftToken } = useQuery({
 /** Warum gerade niemand angemeldet werden kann. Ein gültiger Anmeldelink geht vor. */
 const gesperrt = computed(() => {
   if (!ausschreibung.value || tokenGilt.value) return undefined
-  const { meldebeginn, meldeschluss, freiePlaetze } = ausschreibung.value
-  if (dayjs().isBefore(meldebeginn)) {
-    return `Die Anmeldung beginnt am ${dayjs(meldebeginn).format('D. MMMM YYYY')}.`
-  }
-  if (dayjs().isAfter(meldeschluss)) return `Der Meldeschluss war am ${dayjs(meldeschluss).format('D. MMMM YYYY')}.`
-  if (freiePlaetze === 0) return 'Alle Plätze sind vergeben.'
-  return undefined
+  return anmeldungGesperrt(ausschreibung.value)
 })
 
 const { data: fragen } = useQuery({

@@ -99,12 +99,10 @@ export const unterveranstaltungPublicGetProcedure = definePublicQueryProcedure({
     })
 
     const heroImages = await Promise.all(
-      unterveranstaltung.landingSettings?.heroImages.map(async (image) => {
-        return {
-          ...image.file,
-          url: await getFileUrl(image.file),
-        }
-      }) ?? []
+      unterveranstaltung.landingSettings?.heroImages.map(async ({ name, file }) => ({
+        name,
+        url: await getFileUrl(file),
+      })) ?? []
     )
 
     const [faqs, bestaetigtGesamt] = await Promise.all([

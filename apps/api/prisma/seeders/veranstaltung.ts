@@ -32,9 +32,9 @@ const texte = {
 const landingSettings = (
   ort: string
 ): Prisma.UnterveranstaltungLandingSettingsCreateWithoutUnterveranstaltungInput => ({
-  heroTitle: `Mit der DLRG-Jugend ${ort} an den Brahmsee`,
-  heroSubtitle: 'Vier Tage Zelten, Baden und Spielen',
-  eventDetailsTitle: 'Darum geht es',
+  heroTitle: 'Vier Tage Brahmsee',
+  heroSubtitle: `Wir fahren mit der DLRG-Jugend ${ort} zum Landeskindertreffen. Komm mit!`,
+  eventDetailsTitle: 'Das erwartet dein Kind',
   eventDetailsContent:
     '<p>Wir fahren gemeinsam zum Landeskindertreffen. Tagsüber gibt es Wasserspiele und Werkstätten, abends sitzen wir am Lagerfeuer.</p>',
   miscellaneousVisible: true,

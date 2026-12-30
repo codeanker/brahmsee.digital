@@ -1,0 +1,30 @@
+import type { OeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
+import { dayjs } from '@codeanker/helpers'
+
+/** Alles, was die Marketingseite zeigt. Die Vorschau in der Verwaltung füllt es mit dem Entwurf. */
+export type Marketing = Pick<
+  OeffentlicheAusschreibung,
+  'id' | 'meldebeginn' | 'meldeschluss' | 'freiePlaetze' | 'teilnahmegebuehr' | 'faqs'
+> & {
+  gliederung: { name: string }
+  veranstaltung: Pick<OeffentlicheAusschreibung['veranstaltung'], 'beginn' | 'ende' | 'ort' | 'zielgruppe' | '_count'>
+  landingSettings: OeffentlicheAusschreibung['landingSettings']
+  heroImages: { url: string; name?: string | null }[]
+}
+
+/** Warum sich gerade niemand anmelden kann, sonst nichts */
+export function anmeldungGesperrt({
+  meldebeginn,
+  meldeschluss,
+  freiePlaetze,
+}: Pick<Marketing, 'meldebeginn' | 'meldeschluss' | 'freiePlaetze'>) {
+  if (dayjs().isBefore(meldebeginn)) return `Die Anmeldung beginnt am ${dayjs(meldebeginn).format('D. MMMM YYYY')}.`
+  if (dayjs().isAfter(meldeschluss)) return `Der Meldeschluss war am ${dayjs(meldeschluss).format('D. MMMM YYYY')}.`
+  if (freiePlaetze === 0) return 'Alle Plätze sind vergeben.'
+  return undefined
+}
+
+export function plaetzeText(freiePlaetze: number) {
+  if (freiePlaetze === 0) return 'Alle Plätze sind vergeben'
+  return freiePlaetze === 1 ? 'Noch 1 Platz frei' : `Noch ${freiePlaetze} Plätze frei`
+}

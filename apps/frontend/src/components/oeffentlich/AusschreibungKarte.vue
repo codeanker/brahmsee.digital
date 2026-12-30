@@ -1,20 +1,14 @@
 <script setup lang="ts">
 import { BanknotesIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from '@heroicons/vue/24/outline'
-import { computed } from 'vue'
 
 import steg from '@/assets/images/steg.webp'
 import InfoZeile from '@/components/ticket/InfoZeile.vue'
 import type { OeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
 import { formatCurrency } from '@codeanker/helpers'
+import { plaetzeText } from './marketing'
 
-const props = defineProps<{ ausschreibung: OeffentlicheAusschreibung }>()
-
-const plaetze = computed(() => {
-  const { freiePlaetze } = props.ausschreibung
-  if (freiePlaetze === 0) return 'Alle Plätze sind vergeben'
-  return freiePlaetze === 1 ? 'Noch 1 Platz frei' : `Noch ${freiePlaetze} Plätze frei`
-})
+defineProps<{ ausschreibung: OeffentlicheAusschreibung }>()
 </script>
 
 <template>
@@ -43,7 +37,7 @@ const plaetze = computed(() => {
             {{ formatCurrency(ausschreibung.teilnahmegebuehr)
             }}{{ ausschreibung.veranstaltung._count.mahlzeiten > 0 ? ' mit Verpflegung' : '' }}
           </InfoZeile>
-          <InfoZeile :icon="UsersIcon">{{ plaetze }}</InfoZeile>
+          <InfoZeile :icon="UsersIcon">{{ plaetzeText(ausschreibung.freiePlaetze) }}</InfoZeile>
         </ul>
       </div>
     </section>

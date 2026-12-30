@@ -1,13 +1,19 @@
-<script lang="ts" setup>
-import PublicHero from './components/PublicHero.vue'
-import PublicReasons from './components/PublicReasons.vue'
-import PublicFAQ from './components/PublicFAQ.vue'
-import PublicAusschreibungDaten from './components/PublicAusschreibungDaten.vue'
+<script setup lang="ts">
+import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
+import MarketingSeite from '@/components/oeffentlich/MarketingSeite.vue'
+import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
+
+const { ausschreibung, isError } = useOeffentlicheAusschreibung()
 </script>
 
 <template>
-  <PublicHero />
-  <PublicAusschreibungDaten />
-  <PublicReasons />
-  <PublicFAQ />
+  <main v-if="ausschreibung">
+    <MarketingSeite :seite="ausschreibung" />
+  </main>
+  <KontoSeite
+    v-else-if="isError"
+    ohne-name
+    title="Diese Seite gibt es nicht"
+    description="Die Adresse ist falsch oder die Seite ist noch nicht veröffentlicht. Frag am besten bei deiner Gliederung nach."
+  />
 </template>

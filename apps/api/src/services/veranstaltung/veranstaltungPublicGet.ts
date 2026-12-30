@@ -17,14 +17,12 @@ export const veranstaltungPublicGetProcedure = definePublicQueryProcedure({
         name: true,
         beginn: true,
         ende: true,
-        ort: true,
         programmPunkte: {
           select: {
             id: true,
             name: true,
             description: true,
             location: true,
-            responsible: true,
             startingAt: true,
             endingAt: true,
           },
