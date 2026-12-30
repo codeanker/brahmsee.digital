@@ -52,6 +52,8 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
         },
       },
       createdAt: true,
+      tshirtBestellt: true,
+      tshirtGroesse: { select: { name: true } },
       status: true,
       unterveranstaltung: {
         select: {
@@ -98,7 +100,7 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
     const customFields = anmeldung.customFieldValues
       .map((customField) => {
         return {
-          [customField.field.name]: customField.value,
+          [customField.field.name]: Array.isArray(customField.value) ? customField.value.join(', ') : customField.value,
         }
       })
       .reduce((acc, cur) => ({ ...acc, ...cur }), {})
@@ -128,6 +130,8 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
       PLZ: anmeldung.person.address?.zip ?? '',
       Stadt: anmeldung.person.address?.city ?? '',
       Straße: anmeldung.person.address?.street ?? '',
+
+      ...(anmeldung.tshirtBestellt && { 'T-Shirt': anmeldung.tshirtGroesse?.name ?? 'Größe fehlt' }),
 
       ...customFields,
 

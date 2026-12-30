@@ -44,11 +44,11 @@ export const beiMahlzeit = ({ gruppen }: Verpflegung, mahlzeitId: string) =>
 
 export const schichtText = ({ von, bis }: { von: string; bis: string }) => `${von} bis ${bis}`
 
-export type Tag = { wert: string; datum: Date; kurz: string; lang: string; mahlzeiten: Mahlzeit[] }
+export type Tag<T = Mahlzeit> = { wert: string; datum: Date; kurz: string; lang: string; mahlzeiten: T[] }
 
 /** Tage mit Mahlzeiten. Dauert die Veranstaltung länger als eine Woche, reicht der Wochentag allein nicht. */
-export function tage(mahlzeiten: Mahlzeit[]): Tag[] {
-  const liste: Tag[] = []
+export function tage<T extends { date: Date }>(mahlzeiten: T[]): Tag<T>[] {
+  const liste: Tag<T>[] = []
   for (const mahlzeit of mahlzeiten) {
     const datum = dayjs(mahlzeit.date)
     const wert = datum.format('YYYY-MM-DD')

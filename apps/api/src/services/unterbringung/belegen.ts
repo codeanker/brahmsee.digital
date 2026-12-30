@@ -61,7 +61,7 @@ export const belegenProcedure = defineProtectedMutateProcedure({
       )
       await tx.anmeldung.updateMany({
         where: { id: { in: ohneRaum.map(({ id }) => id) } },
-        data: { schlafraumId: null },
+        data: { schlafraumId: null, bett: null },
       })
     })
   },
@@ -75,7 +75,11 @@ export const schlafplatzPatchProcedure = defineProtectedMutateProcedure({
   async handler({ ctx, input: { anmeldungId, raumId } }) {
     const anmeldung = await prisma.anmeldung.findUnique({
       where: { id: anmeldungId },
-      select: { unterveranstaltungId: true, unterveranstaltung: { select: { veranstaltungId: true } } },
+      select: {
+        schlafraumId: true,
+        unterveranstaltungId: true,
+        unterveranstaltung: { select: { veranstaltungId: true } },
+      },
     })
     if (anmeldung === null) throw new TRPCError({ code: 'NOT_FOUND' })
     requireVeranstaltung(ctx, recht, anmeldung.unterveranstaltung.veranstaltungId)
@@ -88,6 +92,10 @@ export const schlafplatzPatchProcedure = defineProtectedMutateProcedure({
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Dieser Raum ist nicht für die Gliederung vorgesehen.' })
       }
     }
-    await prisma.anmeldung.update({ where: { id: anmeldungId }, data: { schlafraumId: raumId } })
+    await prisma.anmeldung.update({
+      where: { id: anmeldungId },
+      // Die Nummer des Betts gilt nur für das bisherige Zimmer
+      data: { schlafraumId: raumId, bett: raumId === anmeldung.schlafraumId ? undefined : null },
+    })
   },
 })

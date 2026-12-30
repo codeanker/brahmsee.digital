@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 import { randomUUID } from 'node:crypto'
 import prisma from '../../prisma.js'
-import { customFieldValuesCreateMany, defineCustomFieldValues } from '../../types/defineCustomFieldValues.js'
+import { customFieldValuesCreateMany, defineCustomFieldValues, requireAntworten } from '../../types/defineCustomFieldValues.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
 import { kontoAusAnmeldung } from '../account/helpers/kontoAusAnmeldung.js'
 import { findAccountByEmail } from '../authentication/loginCode.js'
@@ -14,6 +14,8 @@ import { eigenePersonWhere, requireFieldsOfUnterveranstaltung } from '../../util
 import logActivity from '../../util/activity.js'
 import { sendMail } from '../../util/mail.js'
 import { getPersonCreateData, personSchema } from '../person/schema/person.schema.js'
+import { tshirtAusAnmeldung } from '../tshirt/angebot.js'
+import { tagSchema } from '../veranstaltung/veranstaltung.schema.js'
 import { updateMeiliPerson } from '../../meilisearch/person.js'
 
 export const inputSchema = z.strictObject({
@@ -23,8 +25,14 @@ export const inputSchema = z.strictObject({
     personId: z.string().uuid().optional(),
     unterveranstaltungId: z.string().uuid(),
     mahlzeitenIds: z.array(z.string().uuid()).optional(),
-    uebernachtungsTage: z.array(z.date()).optional(),
-    tshirtBestellt: z.boolean().optional(),
+    uebernachtungsTage: z.array(tagSchema).optional(),
+    /** Nur bei der Crew: erster und letzter Tag vor Ort */
+    anreise: tagSchema.optional(),
+    abreise: tagSchema.optional(),
+    ankunft: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+    unterkunftWunsch: z.string().trim().max(500).optional(),
+    /** Ohne Größe kommt die Person ohne T-Shirt. Pflicht, solange sich T-Shirts bestellen lassen. */
+    tshirt: z.strictObject({ groesseId: z.string().uuid().nullable() }).optional(),
     email: z.string().email(),
     comment: z.string().optional(),
   }),
@@ -36,7 +44,9 @@ async function requirePflichtfelder(
   unterveranstaltungId: string,
   antworten: z.infer<typeof inputSchema>['customFieldValues']
 ) {
-  const beantwortet = antworten.filter(({ value }) => value !== undefined && value !== '').map(({ fieldId }) => fieldId)
+  const beantwortet = antworten
+    .filter(({ value }) => value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0))
+    .map(({ fieldId }) => fieldId)
   const fehlt = await prisma.customField.findFirst({
     where: {
       required: true,
@@ -88,6 +98,7 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       },
       select: {
         id: true,
+        type: true,
         veroeffentlicht: true,
         meldebeginn: true,
         meldeschluss: true,
@@ -134,14 +145,21 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       },
     })
 
-    await requireFieldsOfUnterveranstaltung(
+    const felder = await requireFieldsOfUnterveranstaltung(
       unterveranstaltung.id,
       input.customFieldValues.map(({ fieldId }) => fieldId)
     )
 
+    requireAntworten(felder, input.customFieldValues)
     await requirePflichtfelder(unterveranstaltung.id, input.customFieldValues)
 
-    await requireVerpflegungOfVeranstaltung(unterveranstaltung.veranstaltung.id, input.data)
+    const { type } = unterveranstaltung
+    const veranstaltungId = unterveranstaltung.veranstaltung.id
+    await requireVerpflegungOfVeranstaltung({ veranstaltungId, type }, input.data)
+    if (type === 'CREW' && (!input.data.anreise || !input.data.abreise)) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Trage ein, von wann bis wann du da bist.' })
+    }
+    const tshirt = await tshirtAusAnmeldung({ veranstaltungId, type }, input.data.tshirt)
 
     const anmeldeLink = input.token
       ? await prisma.anmeldungLink.findFirst({
@@ -231,9 +249,10 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       gliederung: person.gliederung,
     })
 
-    const teilnahme = await volleTeilnahme(unterveranstaltung.veranstaltung.id)
-    if (input.data.mahlzeitenIds) teilnahme.mahlzeiten.connect = input.data.mahlzeitenIds.map((id) => ({ id }))
+    const teilnahme = await volleTeilnahme(veranstaltungId)
     if (input.data.uebernachtungsTage) teilnahme.uebernachtungsTage = input.data.uebernachtungsTage
+    if (input.data.mahlzeitenIds) teilnahme.mahlzeiten.connect = input.data.mahlzeitenIds.map((id) => ({ id }))
+    const { anreise, abreise, ankunft, unterkunftWunsch } = input.data
 
     const accessToken = randomUUID()
     const anmeldung = await prisma.anmeldung.create({
@@ -242,6 +261,8 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
         accountId: ctx.accountId,
         personId: person.id,
         ...teilnahme,
+        ...tshirt,
+        ...(type === 'CREW' && { anreise, abreise, ankunft, unterkunftWunsch: unterkunftWunsch || null }),
         comment: input.data.comment,
         createdAt: new Date(),
         customFieldValues: {

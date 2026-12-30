@@ -12,6 +12,7 @@ export const veranstaltungSelect: Prisma.VeranstaltungSelect = {
   entwurf: true,
   beginn: true,
   ende: true,
+  aufbauBeginn: true,
   ort: {
     select: {
       name: true,

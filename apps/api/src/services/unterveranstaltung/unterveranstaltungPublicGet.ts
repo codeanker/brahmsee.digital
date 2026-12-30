@@ -6,6 +6,7 @@ import prisma from '../../prisma.js'
 import { definePublicQueryProcedure } from '../../types/defineProcedure.js'
 import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { listFaqs } from '../faqs/faqListProcedure.js'
+import { ladeAngebot } from '../tshirt/angebot.js'
 import { getFileUrl } from '../file/helpers/getFileUrl.js'
 
 /**
@@ -49,6 +50,7 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
           name: true,
           beginn: true,
           ende: true,
+          aufbauBeginn: true,
           ort: {
             select: {
               name: true,
@@ -59,7 +61,7 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
           zielgruppe: true,
           hostname: true,
           maxTeilnehmende: true,
-          _count: { select: { mahlzeiten: true } },
+          _count: { select: { mahlzeiten: { where: { nurCrew: false } } } },
         },
       },
       gliederung: {
@@ -128,7 +130,17 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
     })) ?? []
   )
 
-  const [faqs, bestaetigtGesamt] = await Promise.all([
+  const { type, veranstaltungId } = unterveranstaltung
+  const [tshirt, mahlzeiten, faqs, bestaetigtGesamt] = await Promise.all([
+    ladeAngebot(veranstaltungId, type),
+    // Nur die Crew wählt ihre Mahlzeiten einzeln
+    type === 'CREW'
+      ? prisma.mahlzeit.findMany({
+          where: { veranstaltungId },
+          orderBy: { date: 'asc' },
+          select: { id: true, type: true, date: true },
+        })
+      : [],
     listFaqs(unterveranstaltung.id),
     prisma.anmeldung.count({
       where: {
@@ -148,6 +160,8 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
     ),
     heroImages,
     faqs,
+    tshirt,
+    mahlzeiten,
   }
 }
 

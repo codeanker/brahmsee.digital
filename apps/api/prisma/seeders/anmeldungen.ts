@@ -43,6 +43,59 @@ function zusatzangabe({ type, options, name }: { type: string; options: string[]
   return undefined
 }
 
+/** Person mit zufälligen Angaben und den Kontakten, die sie im Notfall braucht */
+function personMit({
+  firstname,
+  lastname,
+  alter,
+  kontakt,
+  gliederungId,
+}: {
+  firstname: string
+  lastname: string
+  alter: { min: number; max: number }
+  kontakt: { firstname: string; telefon: string; email: string }
+  gliederungId: string
+}): Prisma.PersonCreateInput {
+  return {
+    firstname,
+    lastname,
+    birthday: alsDatum(dayjs(faker.date.birthdate({ ...alter, mode: 'age' }))),
+    gender: faker.helpers.arrayElement(['MALE', 'FEMALE', 'UNSPECIFIED']),
+    email: kontakt.email,
+    telefon: kontakt.telefon,
+    essgewohnheit: essgewohnheit(),
+    nahrungsmittelIntoleranzen: faker.datatype.boolean(0.15)
+      ? [faker.helpers.arrayElement(['GLUTEN', 'LAKTOSE', 'FRUCTOSE'] as const)]
+      : [],
+    gliederung: { connect: { id: gliederungId } },
+    address: {
+      create: {
+        street: faker.location.street(),
+        streetNumber: faker.location.buildingNumber(),
+        zip: `24${faker.string.numeric(3)}`,
+        city: faker.location.city(),
+        country: 'DE',
+      },
+    },
+    notfallkontakte: {
+      create: [
+        { firstname: kontakt.firstname, lastname, telefon: kontakt.telefon, istErziehungsberechtigt: true },
+        ...(faker.datatype.boolean() ? [{ firstname: faker.person.firstName(), lastname, telefon: telefon() }] : []),
+      ],
+    },
+  }
+}
+
+const crewAlter = { min: 16, max: 45 }
+
+/** Jemand aus der Crew mit eigenen Kontaktdaten */
+export function crewPerson(gliederungId: string) {
+  const [firstname, lastname] = [faker.person.firstName(), faker.person.lastName()]
+  const kontakt = { firstname: faker.person.firstName(), telefon: telefon(), email: adresse(firstname, lastname) }
+  return personMit({ firstname, lastname, alter: crewAlter, kontakt, gliederungId })
+}
+
 const createAnmeldung: Seeder = async function (prisma: PrismaClient) {
   // Gleiche Personen bei jedem Aufbau
   faker.seed(2027)
@@ -76,41 +129,11 @@ const createAnmeldung: Seeder = async function (prisma: PrismaClient) {
       const testfamilie = gliederung.edv === edv.eckernfoerde && i < 2
       const firstname = testfamilie ? ['Mila', 'Jonte'][i]! : faker.person.firstName()
       const lastname = testfamilie ? 'Petersen' : faker.person.lastName()
-      const alter = type === 'CREW' ? { min: 16, max: 45 } : { min: 6, max: 13 }
+      const alter = type === 'CREW' ? crewAlter : { min: 6, max: 13 }
       const kontakt = testfamilie
         ? { firstname: 'Jana', telefon: '0151 00000000', email: testLogins.teilnehmer.email }
         : { firstname: faker.person.firstName(), telefon: telefon(), email: adresse(firstname, lastname) }
-
-      const person: Prisma.PersonCreateInput = {
-        firstname,
-        lastname,
-        birthday: alsDatum(dayjs(faker.date.birthdate({ ...alter, mode: 'age' }))),
-        gender: faker.helpers.arrayElement(['MALE', 'FEMALE', 'UNSPECIFIED']),
-        email: kontakt.email,
-        telefon: kontakt.telefon,
-        essgewohnheit: essgewohnheit(),
-        nahrungsmittelIntoleranzen: faker.datatype.boolean(0.15)
-          ? [faker.helpers.arrayElement(['GLUTEN', 'LAKTOSE', 'FRUCTOSE'] as const)]
-          : [],
-        gliederung: { connect: { id: gliederungId } },
-        address: {
-          create: {
-            street: faker.location.street(),
-            streetNumber: faker.location.buildingNumber(),
-            zip: `24${faker.string.numeric(3)}`,
-            city: faker.location.city(),
-            country: 'DE',
-          },
-        },
-        notfallkontakte: {
-          create: [
-            { firstname: kontakt.firstname, lastname, telefon: kontakt.telefon, istErziehungsberechtigt: true },
-            ...(faker.datatype.boolean()
-              ? [{ firstname: faker.person.firstName(), lastname, telefon: telefon() }]
-              : []),
-          ],
-        },
-      }
+      const person = personMit({ firstname, lastname, alter, kontakt, gliederungId })
 
       const angaben = [...veranstaltung.customFields, ...customFields].flatMap((feld) => {
         const value = zusatzangabe(feld)

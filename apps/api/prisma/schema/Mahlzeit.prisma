@@ -8,6 +8,8 @@ model Mahlzeit {
   id              String        @id @default(uuid(7))
   type            MahlzeitType
   date            DateTime      @db.Date
+  /// Beim Aufbau isst nur die Crew mit
+  nurCrew         Boolean       @default(false)
   veranstaltungId String
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   anmeldung       Anmeldung[]

@@ -132,7 +132,7 @@ export const raumPatchProcedure = defineProtectedMutateProcedure({
       })
       await tx.anmeldung.updateMany({
         where: { schlafraumId: id, unterveranstaltungId: { notIn: belegungen.map(({ gruppeId }) => gruppeId) } },
-        data: { schlafraumId: null },
+        data: { schlafraumId: null, bett: null },
       })
     })
   },

@@ -81,6 +81,38 @@ const veranstaltungRoutes: Route[] = [
         },
       },
       {
+        name: 'Verwaltung Veranstaltung Crew',
+        path: ':veranstaltungId/crew',
+        component: () => import('../Crew/VeranstaltungCrew.vue'),
+        redirect: { name: 'Crew Übernachtung' },
+        meta: {
+          recht: 'crew.ansehen',
+          breadcrumbs: [detailCrumb],
+        },
+        children: [
+          {
+            name: 'Crew Übernachtung',
+            path: 'uebernachtung',
+            component: () => import('../Crew/CrewUebernachtung.vue'),
+          },
+          {
+            name: 'Crew Betten',
+            path: 'betten',
+            component: () => import('../Crew/CrewBetten.vue'),
+          },
+          {
+            name: 'Crew Mahlzeiten',
+            path: 'mahlzeiten',
+            component: () => import('../Crew/CrewMahlzeiten.vue'),
+          },
+          {
+            name: 'Crew Angaben',
+            path: 'angaben',
+            component: () => import('../Crew/CrewAngaben.vue'),
+          },
+        ],
+      },
+      {
         name: 'Verwaltung Veranstaltung Ausschreibungen',
         path: ':veranstaltungId/ausschreibungen',
         component: () => import('./VeranstaltungAusschreibungen.vue'),

@@ -5,7 +5,7 @@ import z from 'zod'
 import { geltungsbereich, type Actor } from '../../util/zugriff.js'
 
 /** Tag ohne Uhrzeit, so wie ihn die Datenbank speichert */
-const tagSchema = z.date().transform((date) => new Date(date.toISOString().slice(0, 10)))
+export const tagSchema = z.date().transform((date) => new Date(date.toISOString().slice(0, 10)))
 
 export const veranstaltungDataSchema = z.strictObject({
   name: z.string().trim().min(1),
@@ -13,6 +13,8 @@ export const veranstaltungDataSchema = z.strictObject({
   entwurf: z.boolean().optional(),
   beginn: tagSchema,
   ende: tagSchema,
+  /** Erster Tag der Crew vor Ort, `null` ohne eigenen Aufbau */
+  aufbauBeginn: tagSchema.nullish(),
   ortId: z.string().uuid(),
   meldebeginn: z.date(),
   meldeschluss: z.date(),
@@ -49,9 +51,18 @@ export const stornoSchema = z
     { message: 'Mehr als 100 Prozent sind nicht möglich' }
   )
 
-export function requireZeitraum(data: { beginn: Date; ende: Date; meldebeginn: Date; meldeschluss: Date }) {
+export function requireZeitraum(data: {
+  beginn: Date
+  ende: Date
+  aufbauBeginn?: Date | null
+  meldebeginn: Date
+  meldeschluss: Date
+}) {
   if (data.ende < data.beginn) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Das Ende liegt vor dem Beginn.' })
+  }
+  if (data.aufbauBeginn && data.beginn < data.aufbauBeginn) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Der Aufbau liegt nach dem Beginn.' })
   }
   if (data.meldeschluss < data.meldebeginn) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Der Meldeschluss liegt vor dem Meldebeginn.' })

@@ -12,6 +12,8 @@ export const CustomFieldTypeMapping = defineEnumMapping<CustomFieldType>({
   BASIC_CHECKBOX: { human: 'Ja oder Nein (Kästchen)', description: 'z.B. für einfache Ja-Nein-Fragen' },
   BASIC_RADIO: { human: 'Auswahl aus sichtbaren Optionen', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
   BASIC_SELECT: { human: 'Auswahl aus einer Liste', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
+  BASIC_MULTI_SELECT: { human: 'Mehrfachauswahl', description: 'z.B. für Fahrzeuge oder Sprachen' },
+  BASIC_DATE: { human: 'Datum', description: 'z.B. für das Ende einer Gültigkeit' },
   BASIC_DROPDOWN: { human: 'Auswahl aus einem Menü', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
 })
 

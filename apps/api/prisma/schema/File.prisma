@@ -18,5 +18,6 @@ model File {
   uploadedBy                      Account?                          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   UnterveranstaltungDocument      UnterveranstaltungDocument?
   Persons                         Person[]
+  tshirtAngebot                   TshirtAngebot?
   UnterveranstaltungLandingImages UnterveranstaltungLandingImages[]
 }

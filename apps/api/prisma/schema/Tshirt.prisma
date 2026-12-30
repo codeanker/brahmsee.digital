@@ -1,0 +1,82 @@
+/// T-Shirts einer Veranstaltung. Alle Preise in Cent.
+model TshirtAngebot {
+  veranstaltungId    String          @id
+  veranstaltung      Veranstaltung   @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  /// Ohne Angebot fehlen der Menüpunkt und die Frage im Formular
+  aktiv              Boolean         @default(false)
+  bezeichnung        String
+  /// Letzter Tag, an dem Teilnehmende ein T-Shirt bestellen
+  bestellschluss     DateTime?       @db.Date
+  text               String?
+  preisVorbestellt   Int             @default(0)
+  preisVorOrt        Int             @default(0)
+  crewKostenlos      Boolean         @default(true)
+  imBeitragEnthalten Boolean         @default(false)
+  druckerei          String?
+  lieferungBis       DateTime?       @db.Date
+  motivId            String?         @unique
+  motiv              File?           @relation(fields: [motivId], references: [id], onDelete: SetNull)
+  groessen           TshirtGroesse[]
+  buchungen          TshirtBuchung[]
+}
+
+model TshirtGroesse {
+  id              String         @id @default(uuid(7))
+  name            String
+  kinder          Boolean        @default(false)
+  aktiv           Boolean        @default(true)
+  position        Int            @default(0)
+  /// Stück für den freien Verkauf, die zusätzlich bestellt werden
+  reserve         Int            @default(0)
+  veranstaltungId String
+  angebot         TshirtAngebot  @relation(fields: [veranstaltungId], references: [veranstaltungId], onDelete: Cascade)
+  anmeldungen     Anmeldung[]
+  posten          TshirtPosten[]
+
+  @@unique([veranstaltungId, name])
+}
+
+enum TshirtBuchungArt {
+  /// Bei der Druckerei bestellt, erhöht den Bestand
+  BESTELLUNG
+  /// An eine Gliederung oder die Crew ausgegeben
+  AUSGABE
+  /// Vor Ort frei verkauft
+  VERKAUF
+  /// Unterschied zwischen gezähltem und erwartetem Bestand, kann negativ sein
+  ZAEHLUNG
+}
+
+model TshirtBuchung {
+  id                   String              @id @default(uuid(7))
+  createdAt            DateTime            @default(now())
+  art                  TshirtBuchungArt
+  datum                DateTime            @db.Date
+  /// Nur bei Bestellungen
+  druckerei            String?
+  geliefertAm          DateTime?           @db.Date
+  /// Kosten der Bestellung oder Einnahme des Verkaufs in Cent
+  betrag               Int?
+  veranstaltungId      String
+  angebot              TshirtAngebot       @relation(fields: [veranstaltungId], references: [veranstaltungId], onDelete: Cascade)
+  /// Nur bei Ausgaben
+  unterveranstaltungId String?
+  unterveranstaltung   Unterveranstaltung? @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
+  createdById          String?
+  createdBy            Account?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  posten               TshirtPosten[]
+
+  @@index([veranstaltungId])
+  @@index([unterveranstaltungId])
+}
+
+model TshirtPosten {
+  id        String        @id @default(uuid(7))
+  menge     Int
+  buchungId String
+  buchung   TshirtBuchung @relation(fields: [buchungId], references: [id], onDelete: Cascade)
+  groesseId String
+  groesse   TshirtGroesse @relation(fields: [groesseId], references: [id], onDelete: Cascade)
+
+  @@unique([buchungId, groesseId])
+}

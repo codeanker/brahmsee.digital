@@ -24,6 +24,8 @@ model Veranstaltung {
   name                       String
   beginn                     DateTime             @db.Date
   ende                       DateTime             @db.Date
+  /// Erster Tag der Crew vor Ort, wenn sie vor dem Beginn aufbaut
+  aufbauBeginn               DateTime?            @db.Date
   meldebeginn                DateTime
   meldeschluss               DateTime
   ortId                      String?
@@ -46,6 +48,8 @@ model Veranstaltung {
   rollenvergaben             Rollenvergabe[]
   unterkuenfte               Unterkunft[]
   zelteinsaetze              Zelteinsatz[]
+  crewAufgaben               CrewAufgabe[]
+  tshirts                    TshirtAngebot?
   essensorte                 Essensort[]
   essensschichten            Essensschicht[]
   /// Warnt in der Essensplanung, wenn eine Schicht mehr Personen als Plätze hat

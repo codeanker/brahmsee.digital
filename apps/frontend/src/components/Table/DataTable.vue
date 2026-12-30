@@ -130,6 +130,7 @@ const serverSorting = computed<SortingState>(() =>
 const defaultVisibility: VisibilityState = Object.fromEntries(
   props.columns.filter((c) => c.meta?.optional === true).map((c) => [columnId(c), false])
 )
+const istLetzteEbene = (ebene: number) => ebene === table.getHeaderGroups().length - 1
 const columnVisibility = computed<VisibilityState>(() => ({ ...defaultVisibility, ...storedVisibility.value }))
 
 const query = props.query(pagination, columnFilters, serverSorting)
@@ -454,7 +455,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
     <table class="w-full">
       <thead>
         <tr
-          v-for="headerGroup in table.getHeaderGroups()"
+          v-for="(headerGroup, ebene) in table.getHeaderGroups()"
           :key="headerGroup.id"
         >
           <th
@@ -480,19 +481,21 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
               :class="
                 cn(
                   'text-left font-semibold whitespace-nowrap px-2.5 py-3 border-b-2 border-gray-300 dark:border-gray-700',
-                  header.column.columnDef.meta?.class?.header
+                  header.column.columnDef.meta?.class?.header,
+                  // Bei Spalten in Gruppen steht die Linie nur unter der letzten Zeile
+                  !istLetzteEbene(ebene) && 'border-b-0 pb-0'
                 )
               "
               :style="{ width: columnWidth(header.column) }"
             >
               <component
                 :is="isSortingEnabled(header) ? 'button' : 'div'"
+                v-if="!header.isPlaceholder"
                 :type="isSortingEnabled(header) ? 'button' : undefined"
                 class="flex flex-row gap-x-2 items-center font-semibold"
                 @click="() => toggleSorting(header.column)"
               >
                 <FlexRender
-                  v-if="!header.isPlaceholder"
                   :render="header.column.columnDef.header"
                   :props="header.getContext()"
                 />
@@ -601,7 +604,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
       </tbody>
       <tfoot v-if="hatFuss">
         <tr
-          v-for="footerGroup in table.getFooterGroups()"
+          v-for="footerGroup in table.getFooterGroups().slice(0, 1)"
           :key="footerGroup.id"
         >
           <template

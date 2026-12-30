@@ -8,6 +8,8 @@ enum CustomFieldType {
   BASIC_RADIO
   BASIC_SELECT
   BASIC_DROPDOWN
+  BASIC_MULTI_SELECT
+  BASIC_DATE
 }
 
 enum CustomFieldPosition {
@@ -26,6 +28,8 @@ model CustomField {
   role                 Role[]
   values               CustomFieldValue[]
   positions            CustomFieldPosition[]
+  /// Eigene Spalte bei den Angaben der Crew
+  crewSpalte           Boolean               @default(false)
   veranstaltungId      String?
   unterveranstaltungId String?
   veranstaltung        Veranstaltung?        @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)

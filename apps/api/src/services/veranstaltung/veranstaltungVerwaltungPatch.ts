@@ -25,6 +25,7 @@ export const veranstaltungVerwaltungPatchProcedure = defineProtectedMutateProced
         select: {
           beginn: true,
           ende: true,
+          aufbauBeginn: true,
           meldebeginn: true,
           meldeschluss: true,
           mahlzeiten: { distinct: ['type'], select: { type: true } },
@@ -33,13 +34,14 @@ export const veranstaltungVerwaltungPatchProcedure = defineProtectedMutateProced
       const aktualisiert = await tx.veranstaltung.update({
         where: { id },
         data,
-        select: { id: true, beginn: true, ende: true, meldebeginn: true, meldeschluss: true },
+        select: { id: true, beginn: true, ende: true, aufbauBeginn: true, meldebeginn: true, meldeschluss: true },
       })
       requireZeitraum(aktualisiert)
 
       const neuerZeitraum =
         vorher.beginn.getTime() !== aktualisiert.beginn.getTime() ||
-        vorher.ende.getTime() !== aktualisiert.ende.getTime()
+        vorher.ende.getTime() !== aktualisiert.ende.getTime() ||
+        vorher.aufbauBeginn?.getTime() !== aktualisiert.aufbauBeginn?.getTime()
       if (mahlzeiten !== undefined || neuerZeitraum) {
         await syncMahlzeiten(tx, aktualisiert, mahlzeiten ?? vorher.mahlzeiten.map(({ type }) => type))
       }

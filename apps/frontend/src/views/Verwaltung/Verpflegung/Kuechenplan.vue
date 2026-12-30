@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import DruckSeite from '@/components/UIComponents/DruckSeite.vue'
-import { aufzaehlung } from '../Unterbringung/rechnen'
+import { aufzaehlung } from '@/helpers/aufzaehlung'
 import EssSymbol from './EssSymbol.vue'
 import {
   artNamen,

@@ -9,12 +9,12 @@ import ZahlFeld from '@/components/BasicInputs/ZahlFeld.vue'
 import FormSheet from '@/components/UIComponents/FormSheet.vue'
 import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
+import { aufzaehlung } from '@/helpers/aufzaehlung'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import {
   addiere,
   arten,
   aufteilen,
-  aufzaehlung,
   niemand,
   personen,
   vorschlag,

@@ -28,6 +28,7 @@ model Unterveranstaltung {
   customFields      CustomField[]
   documents         UnterveranstaltungDocument[]
   belegungen        Belegung[]
+  tshirtBuchungen   TshirtBuchung[]
   essenszuordnungen Essenszuordnung[]
   essensortId       String?
   essensort         Essensort?                   @relation(fields: [essensortId], references: [id], onDelete: SetNull)

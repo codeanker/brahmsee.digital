@@ -45,6 +45,7 @@ model Account {
   rollen                 Rollenvergabe[]
   vergebeneRollen        Rollenvergabe[]       @relation("RolleVergebenVon")
   geaenderteRollen       Rolle[]               @relation("RolleGeaendertVon")
+  tshirtBuchungen        TshirtBuchung[]
 }
 
 /// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.

@@ -14,6 +14,7 @@ import {
   HandThumbUpIcon,
   HomeIcon,
   HomeModernIcon,
+  IdentificationIcon,
   MapPinIcon,
   MegaphoneIcon,
   QueueListIcon,
@@ -144,6 +145,12 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       route: { name: 'Verwaltung Veranstaltung Anmeldungen', params },
       activeFor: ['Verwaltung Veranstaltung Anmeldung'],
       ...offeneAnmeldungen.value,
+    },
+    {
+      name: 'Crew',
+      recht: 'crew.ansehen',
+      icon: IdentificationIcon,
+      route: { name: 'Verwaltung Veranstaltung Crew', params },
     },
     {
       name: 'Ausschreibungen',

@@ -8,10 +8,12 @@ export const customFieldSchema = z
     type: z.nativeEnum(CustomFieldType),
     required: z.boolean(),
     options: z.array(z.string()),
+    /** Eigene Spalte bei den Angaben der Crew */
+    crewSpalte: z.boolean().optional(),
     positions: z.nativeEnum(CustomFieldPosition).array().min(1),
   })
   .superRefine((values, ctx) => {
-    const optionTypes = ['BASIC_DROPDOWN', 'BASIC_RADIO', 'BASIC_SELECT'] as CustomFieldType[]
+    const optionTypes = ['BASIC_DROPDOWN', 'BASIC_RADIO', 'BASIC_SELECT', 'BASIC_MULTI_SELECT'] as CustomFieldType[]
     if (optionTypes.includes(values.type) && values.options.length === 0) {
       ctx.addIssue({
         code: 'custom',

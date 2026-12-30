@@ -7,6 +7,7 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { eigenePersonWhere } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
+import { ladeAngebot } from '../tshirt/angebot.js'
 import { requireEigeneLaufende } from './eigeneAnmeldung.js'
 
 const veranstaltungSelect = {
@@ -44,6 +45,10 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
         id: true,
         status: true,
         comment: true,
+        anreise: true,
+        abreise: true,
+        tshirtBestellt: true,
+        tshirtGroesse: { select: { id: true, name: true } },
         person: {
           select: {
             id: true,
@@ -57,6 +62,7 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
         unterveranstaltung: {
           select: {
             id: true,
+            type: true,
             anreise: true,
             rueckreise: true,
             packliste: true,
@@ -79,6 +85,13 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
       },
     })
 
+    const angebote = new Map(
+      await Promise.all(
+        anmeldungen.map(async ({ id, unterveranstaltung: { type, veranstaltung } }) => {
+          return [id, await ladeAngebot(veranstaltung.id, type)] as const
+        })
+      )
+    )
     const jetzt = new Date()
     const heute = new Date(dayjs(jetzt).format('YYYY-MM-DD'))
     const tickets = anmeldungen
@@ -90,6 +103,7 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
         const wert = stornoWert({ stornoEinheit, stornoStufen, stornoNachBeginn }, tage)
         return {
           ...anmeldung,
+          tshirtAngebot: angebote.get(anmeldung.id) ?? null,
           ausschreibung: {
             ...ausschreibung,
             gliederung: gliederung.name,

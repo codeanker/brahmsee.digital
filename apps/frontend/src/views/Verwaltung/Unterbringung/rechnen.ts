@@ -1,3 +1,4 @@
+import { aufzaehlung } from '@/helpers/aufzaehlung'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import type { RouterOutput } from '@codeanker/api'
 
@@ -29,9 +30,6 @@ export const zahlenText = (zahlen: Zahlen, kurz = false) =>
     .filter(({ art }) => zahlen[art] > 0)
     .map((art) => `${zahlen[art.art]} ${kurz ? art.kurz : art.name}`)
     .join(', ')
-
-export const aufzaehlung = (namen: string[]) =>
-  namen.length < 2 ? namen.join('') : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`
 
 type Platz = Pick<Raum, 'plaetze' | 'reserviertFuer' | 'belegungen'>
 

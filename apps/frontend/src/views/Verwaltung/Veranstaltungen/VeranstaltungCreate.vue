@@ -60,8 +60,8 @@ watch(felder, (value) => (feldIds.value = value?.map(({ id }) => id) ?? []))
 // Name und Termine gibt man neu ein, alles andere kommt aus der Vorlage
 watch(vorlage, (value) => {
   if (!value || value.id !== vorlageId.value) return
-  const { name, beginn, ende, meldebeginn, meldeschluss } = form.value
-  form.value = { ...toVeranstaltungForm(value), name, beginn, ende, meldebeginn, meldeschluss }
+  const { name, beginn, ende, aufbauBeginn, meldebeginn, meldeschluss } = form.value
+  form.value = { ...toVeranstaltungForm(value), name, beginn, ende, aufbauBeginn, meldebeginn, meldeschluss }
 })
 
 const { mutate: anlegen, isPending } = useMutation({
@@ -80,8 +80,9 @@ const { mutate: anlegen, isPending } = useMutation({
 })
 
 const reihenfolgeFehler = computed(() => {
-  const { beginn, ende, meldebeginn, meldeschluss } = form.value
+  const { beginn, ende, aufbauBeginn, meldebeginn, meldeschluss } = form.value
   if (beginn && ende && ende < beginn) return 'Das Ende liegt vor dem Beginn.'
+  if (beginn && aufbauBeginn && beginn < aufbauBeginn) return 'Der Aufbau liegt nach dem Beginn.'
   if (meldebeginn && meldeschluss && meldeschluss < meldebeginn) return 'Der Meldeschluss liegt vor dem Meldebeginn.'
   return undefined
 })
@@ -161,7 +162,7 @@ function weiter() {
       >
         <VeranstaltungFields
           v-model="form"
-          :gruppen="['zeitraum', 'ort', 'anmeldung']"
+          :gruppen="['zeitraum', 'aufbau', 'ort', 'anmeldung']"
         />
         <p
           v-if="reihenfolgeFehler"

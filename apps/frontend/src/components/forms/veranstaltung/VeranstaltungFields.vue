@@ -12,7 +12,7 @@ import { VeranstaltungArtMapping } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
 import { toTag, type VeranstaltungForm } from './veranstaltungForm'
 
-type Gruppe = 'name' | 'art' | 'hostname' | 'zeitraum' | 'ort' | 'beschreibung' | 'anmeldung'
+type Gruppe = 'name' | 'art' | 'hostname' | 'zeitraum' | 'aufbau' | 'ort' | 'beschreibung' | 'anmeldung'
 
 defineProps<{
   /** Felder in der Reihenfolge, in der sie erscheinen */
@@ -29,10 +29,12 @@ const { data: hostnames } = useQuery({
   queryFn: () => apiClient.system.hostnamesGet.query({}),
 })
 
-type Datum = 'beginn' | 'ende' | 'meldebeginn' | 'meldeschluss'
+type Datum = 'beginn' | 'ende' | 'aufbauBeginn' | 'meldebeginn' | 'meldeschluss'
 
 function setDatum(feld: Datum, value: Date | null) {
-  if (!value) form.value[feld] = undefined
+  // Den Aufbau gibt es nicht immer. `null` löscht den gespeicherten Tag.
+  if (!value && feld === 'aufbauBeginn') form.value[feld] = null
+  else if (!value) form.value[feld] = undefined
   else if (feld === 'meldebeginn') form.value[feld] = dayjs(value).startOf('day').toDate()
   // Am Tag des Meldeschlusses kann man sich noch anmelden
   else if (feld === 'meldeschluss') form.value[feld] = dayjs(value).endOf('day').toDate()
@@ -105,6 +107,22 @@ function setDatum(feld: Datum, value: Date | null) {
           @update:model-value="(value: any) => setDatum('ende', value)"
         />
       </template>
+
+      <div
+        v-else-if="gruppe === 'aufbau'"
+        class="sm:col-span-2"
+      >
+        <BasicDatepicker
+          :model-value="form.aufbauBeginn"
+          label="Aufbau ab"
+          placeholder="TT.MM.JJJJ"
+          :enable-time-picker="false"
+          @update:model-value="(value: any) => setDatum('aufbauBeginn', value)"
+        />
+        <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+          Ab diesem Tag kann die Crew übernachten und mitessen. Ohne eigenen Aufbau bleibt das Feld leer.
+        </p>
+      </div>
 
       <BasicSelect
         v-else-if="gruppe === 'ort'"

@@ -13,7 +13,7 @@ export const mahlzeitTypen: { type: MahlzeitType; name: string }[] = [
 ]
 
 /** Felder, die noch leer sein dürfen, solange das Formular offen ist */
-type Offen = 'beginn' | 'ende' | 'ortId' | 'meldebeginn' | 'meldeschluss' | 'maxTeilnehmende' | 'teilnahmegebuehr'
+type Offen = 'beginn' | 'ende' | 'aufbauBeginn' | 'ortId' | 'meldebeginn' | 'meldeschluss' | 'maxTeilnehmende' | 'teilnahmegebuehr'
 
 export type VeranstaltungForm = Required<Omit<Data, Offen | 'entwurf' | 'hostnameId'>> &
   Partial<Pick<Data, Offen | 'hostnameId'>>
@@ -37,6 +37,7 @@ export function toVeranstaltungForm(v: Veranstaltung): VeranstaltungForm {
     zielgruppe: htmlToText(v.zielgruppe),
     beginn: v.beginn,
     ende: v.ende,
+    aufbauBeginn: v.aufbauBeginn,
     ortId: v.ort?.id,
     beschreibung: v.beschreibung ?? '',
     meldebeginn: v.meldebeginn,

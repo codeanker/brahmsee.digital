@@ -6,7 +6,7 @@ import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
 import type { RouterOutput } from '@codeanker/api'
-import { aufzaehlung } from '../Unterbringung/rechnen'
+import { aufzaehlung } from '@/helpers/aufzaehlung'
 
 type Engpass = RouterOutput['zelt']['einsaetze']['engpaesse'][number]
 

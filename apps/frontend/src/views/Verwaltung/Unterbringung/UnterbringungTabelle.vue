@@ -8,11 +8,11 @@ import ZahlFeld from '@/components/BasicInputs/ZahlFeld.vue'
 import DataTable from '@/components/Table/DataTable.vue'
 import { lokaleQuery } from '@/components/Table/lokaleQuery'
 import { useSpeichern } from '@/composables/useSpeichern'
+import { aufzaehlung } from '@/helpers/aufzaehlung'
 import type { RouterInput } from '@codeanker/api'
 import RaumSheet from './RaumSheet.vue'
 import {
   addiere,
-  aufzaehlung,
   belegt,
   frei,
   offen,
@@ -119,7 +119,7 @@ const columns = [
     header: 'Zimmer',
     enableSorting: true,
     enableColumnFilter: true,
-    meta: { filter: { type: 'text', label: 'Zimmer oder Gliederung suchen' } },
+    meta: { filter: { type: 'text', label: 'Zimmer oder Gliederung' } },
   }),
   column.accessor('plaetze', { header: 'Plätze', enableSorting: true, meta: { mobil: false } }),
   column.accessor('von', {

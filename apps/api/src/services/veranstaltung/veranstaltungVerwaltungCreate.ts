@@ -4,7 +4,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
-import { getMahlzeiten } from './mahlzeiten.js'
+import { getMahlzeitenMitAufbau } from './mahlzeiten.js'
 import { mahlzeitTypenSchema, requireZeitraum, veranstaltungDataSchema } from './veranstaltung.schema.js'
 
 export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProcedure({
@@ -32,6 +32,7 @@ export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProce
           customFields: { where: { id: { in: vorlage.feldIds } } },
           programmPunkte: true,
           stornoStufen: true,
+          crewAufgaben: true,
         },
       }))
     const versatz = quelle ? data.beginn.getTime() - quelle.beginn.getTime() : 0
@@ -40,7 +41,7 @@ export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProce
     const veranstaltung = await prisma.veranstaltung.create({
       data: {
         ...data,
-        mahlzeiten: { create: getMahlzeiten(data.beginn, data.ende, mahlzeiten) },
+        mahlzeiten: { create: getMahlzeitenMitAufbau(data, mahlzeiten) },
         ...(quelle && {
           stornoBezug: quelle.stornoBezug,
           stornoEinheit: quelle.stornoEinheit,
@@ -49,9 +50,12 @@ export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProce
           stornoTshirtVoll: quelle.stornoTshirtVoll,
           stornoBegruendung: quelle.stornoBegruendung,
           stornoStufen: { create: quelle.stornoStufen.map(({ tage, wert }) => ({ tage, wert })) },
+          crewAufgaben: {
+            create: quelle.crewAufgaben.map(({ name, beschreibung, position }) => ({ name, beschreibung, position })),
+          },
           customFields: {
             create: quelle.customFields.map(
-              ({ name, description, order, type, required, options, role, positions }) => ({
+              ({ name, description, order, type, required, options, role, positions, crewSpalte }) => ({
                 name,
                 description,
                 order,
@@ -60,6 +64,7 @@ export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProce
                 options,
                 role,
                 positions,
+                crewSpalte,
               })
             ),
           },

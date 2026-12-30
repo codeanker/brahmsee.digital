@@ -1,0 +1,20 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Für {{ vorname }} ist ein T-Shirt zu {{ veranstaltung }} bestellt, aber die Größe fehlt noch. Wähle sie bitte beim Ticket aus, damit wir das T-Shirt bestellen können.
+</mj-text>
+
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ ticketUrl }}"
+>
+  Größe auswählen
+</mj-button>
+
+{{/layout}}

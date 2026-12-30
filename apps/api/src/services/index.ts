@@ -8,6 +8,7 @@ import { anmeldungRouter } from './anmeldung/anmeldung.router.js'
 import { anmeldungLinkRouter } from './anmeldungLink/anmeldungLink.router.js'
 import { anwesenheitRouter } from './anwesenheit/anwesenheit.router.js'
 import { authenticationRouter } from './authentication/authentication.router.js'
+import { crewRouter } from './crew/crew.router.js'
 import { customFieldsRouter } from './customFields/customFields.router.js'
 import { faqsRouter } from './faqs/faqs.router.js'
 import { fileRouter } from './file/file.router.js'
@@ -19,6 +20,7 @@ import { rolleRouter } from './rolle/rolle.router.js'
 import { searchRouter } from './search/search.router.js'
 import { systemRouter } from './system/system.router.js'
 import { tableFilterRouter } from './tableFilter/tableFilter.router.js'
+import { tshirtRouter } from './tshirt/tshirt.router.js'
 import { unterbringungRouter } from './unterbringung/unterbringung.router.js'
 import { unterveranstaltungRouter } from './unterveranstaltung/unterveranstaltung.router.js'
 import { veranstaltungRouter } from './veranstaltung/veranstaltung.router.js'
@@ -51,5 +53,7 @@ export const serviceRouter = router({
   unterbringung: unterbringungRouter,
   zelt: zeltRouter,
   verpflegung: verpflegungRouter,
+  crew: crewRouter,
+  tshirt: tshirtRouter,
   // Add Routers here - do not delete this line
 })

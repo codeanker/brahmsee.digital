@@ -120,11 +120,11 @@ export async function requireManagedCustomField(actor: Actor, fieldId: string) {
 }
 
 /**
- * Bricht ab, wenn ein Feld weder zur Ausschreibung noch zu deren Veranstaltung gehört.
+ * Liefert die Felder und bricht ab, wenn eins davon weder zur Ausschreibung noch zu deren Veranstaltung gehört.
  */
 export async function requireFieldsOfUnterveranstaltung(unterveranstaltungId: string, fieldIds: string[]) {
   const ids = Array.from(new Set(fieldIds))
-  const count = await prisma.customField.count({
+  const felder = await prisma.customField.findMany({
     where: {
       id: { in: ids },
       OR: [
@@ -132,10 +132,12 @@ export async function requireFieldsOfUnterveranstaltung(unterveranstaltungId: st
         { veranstaltung: { unterveranstaltungen: { some: { id: unterveranstaltungId } } } },
       ],
     },
+    select: { id: true, name: true, type: true, options: true },
   })
-  if (count !== ids.length) {
+  if (felder.length !== ids.length) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Ein Feld gehört nicht zu dieser Ausschreibung.' })
   }
+  return felder
 }
 
 /**
@@ -151,6 +153,7 @@ export async function requireOwnNewFiles(accountId: string | null, fileIds: stri
       UnterveranstaltungDocument: { is: null },
       UnterveranstaltungLandingImages: { none: {} },
       Persons: { none: {} },
+      tshirtAngebot: { is: null },
     },
   })
   if (count !== ids.length) {

@@ -121,7 +121,7 @@ export const unterveranstaltungVorlageProcedure = defineProtectedQueryProcedure(
           teilnahmegebuehr: true,
           zielgruppe: true,
           ort: { select: { name: true } },
-          _count: { select: { mahlzeiten: true } },
+          _count: { select: { mahlzeiten: { where: { nurCrew: false } } } },
         },
       }),
       prisma.anmeldung.count({ where: { status: 'BESTAETIGT', unterveranstaltung: { veranstaltungId } } }),

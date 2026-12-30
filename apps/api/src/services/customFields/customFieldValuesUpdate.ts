@@ -4,6 +4,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { customFieldValueSchema, requireAntworten } from '../../types/defineCustomFieldValues.js'
 import logActivity from '../../util/activity.js'
 import { accessibleAnmeldungWhere, requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 
@@ -14,7 +15,7 @@ export const customFieldValuesUpdate = defineProtectedMutateProcedure({
     data: z.array(
       z.strictObject({
         id: z.string().uuid(),
-        value: z.union([z.string(), z.boolean(), z.undefined()]),
+        value: customFieldValueSchema,
       })
     ),
     anmeldungId: z.string().uuid(),
@@ -29,9 +30,13 @@ export const customFieldValuesUpdate = defineProtectedMutateProcedure({
       throw new TRPCError({ code: 'NOT_FOUND' })
     }
 
-    await requireFieldsOfUnterveranstaltung(
+    const felder = await requireFieldsOfUnterveranstaltung(
       anmeldung.unterveranstaltungId,
       input.data.map(({ id }) => id)
+    )
+    requireAntworten(
+      felder,
+      input.data.map(({ id, value }) => ({ fieldId: id, value }))
     )
 
     const res = await Promise.all(

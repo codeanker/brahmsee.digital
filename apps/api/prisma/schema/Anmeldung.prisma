@@ -36,6 +36,34 @@ model Anmeldung {
   /// Zimmer, Hütte oder Zelt, sofern es für diese Person schon feststeht
   schlafraumId String?
   schlafraum   Schlafraum? @relation(fields: [schlafraumId], references: [id], onDelete: SetNull)
+
+  /// Nur bei der Crew: erster und letzter Tag vor Ort. Ohne Angabe ergeben sie sich aus den Übernachtungen.
+  anreise          DateTime?    @db.Date
+  abreise          DateTime?    @db.Date
+  /// Ungefähre Uhrzeit wie "18:00"
+  ankunft          String?
+  unterkunftWunsch String?
+  /// Nummer des Betts im Schlafraum, ab 1. Ohne Nummer sucht die Planung ein freies.
+  bett             Int?
+  crewAufgabeId    String?
+  crewAufgabe      CrewAufgabe? @relation(fields: [crewAufgabeId], references: [id], onDelete: SetNull)
+
+  tshirtBestellt  Boolean        @default(false)
+  tshirtGroesseId String?
+  tshirtGroesse   TshirtGroesse? @relation(fields: [tshirtGroesseId], references: [id], onDelete: SetNull)
+}
+
+/// Bereich, in dem jemand aus der Crew arbeitet, z.B. ORGA oder SAN
+model CrewAufgabe {
+  id              String        @id @default(uuid(7))
+  name            String
+  beschreibung    String?
+  position        Int           @default(0)
+  veranstaltungId String
+  veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  anmeldungen     Anmeldung[]
+
+  @@index([veranstaltungId])
 }
 
 /// Stand vor Ort. Ohne Eintrag fehlt die Person noch.
