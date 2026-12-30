@@ -22,6 +22,14 @@ for (const { fenster, breite, alsSpalte } of [
     await page.getByRole('link', { name: 'Ort anlegen' }).click()
     const drawer = page.getByRole('dialog')
     expect((await drawer.boundingBox())?.width).toBe(breite)
+    await expect(drawer.getByLabel('Name', { exact: false }).first()).toBeFocused()
+    // Nur der Inhalt scrollt, neben ihm bleibt kein Streifen frei
+    const kante = await drawer.evaluate((element) => ({
+      drawer: element.getBoundingClientRect().right,
+      fenster: document.documentElement.clientWidth,
+      zuHoch: document.documentElement.scrollHeight - window.innerHeight,
+    }))
+    expect(kante).toEqual({ drawer: fenster, fenster, zuHoch: 0 })
 
     await drawer.getByLabel('Land').scrollIntoViewIfNeeded()
     await expect(drawer.getByRole('heading')).toBeInViewport({ ratio: 1 })

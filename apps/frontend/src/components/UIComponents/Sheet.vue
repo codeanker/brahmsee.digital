@@ -22,7 +22,7 @@ defineProps<{
 
 const open = defineModel<boolean>('open', { required: true })
 
-const { istBreit } = useBildschirm()
+const { istBreit, istSmartphone } = useBildschirm()
 const route = useRoute()
 const spalte = inject(drawerSpalteKey, undefined)
 /** Neben Tabellen und Plänen steht der Drawer als Spalte, der Inhalt daneben bleibt bedienbar */
@@ -35,6 +35,15 @@ function onInteractOutside(event: Event) {
   if (target instanceof Element && target.closest('.dp__outer_menu_wrap, .dp__menu, [data-sonner-toaster]')) {
     event.preventDefault()
   }
+}
+
+const feld = 'input:not([type="hidden"], [type="file"], :disabled), textarea:not(:disabled), select:not(:disabled)'
+/** Der Fokus beginnt im ersten Feld statt auf „Schließen“. Auf dem Smartphone würde sich sonst gleich die Tastatur öffnen. */
+function onOpenAutoFocus(event: Event) {
+  const erstes = istSmartphone.value ? null : (event.target as HTMLElement).querySelector<HTMLElement>(feld)
+  if (!erstes) return
+  event.preventDefault()
+  erstes.focus()
 }
 </script>
 
@@ -54,6 +63,7 @@ function onInteractOutside(event: Event) {
             ? 'w-[440px] border-l border-gray-200 dark:border-gray-700'
             : 'fixed inset-y-0 right-0 z-50 w-full max-w-[520px] shadow-xl sm:rounded-l-3xl'
         "
+        @open-auto-focus="onOpenAutoFocus"
         @interact-outside="onInteractOutside"
       >
         <div class="flex shrink-0 items-start justify-between gap-3 px-7 pt-6 pb-4">

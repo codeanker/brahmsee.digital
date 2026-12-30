@@ -4,20 +4,18 @@
 @use './breiten.scss';
 @use './fonts.scss';
 
+/* Öffentliche Seiten scrollen im Fenster, in der Verwaltung scrollt nur der Inhaltsbereich */
 html {
+  height: 100%;
+  overflow-x: hidden;
   font-size: 14px;
-}
-
-html,
-body,
-#app {
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-  overflow-y: overlay;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
-  scrollbar-gutter: stable;
+}
+
+body,
+#app {
+  min-height: 100%;
 }
 
 body {

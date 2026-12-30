@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { Unvertraeglichkeit } from '@codeanker/api'
 import type { RouteLocationRaw } from 'vue-router'
 
 import EssSymbol from './EssSymbol.vue'
 import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
-import { artNamen, tage, type Mahlzeit, type Mengen } from './rechnen'
+import OhneZahl from './OhneZahl.vue'
+import { artNamen, ohneSpalten, tage, type Mahlzeit, type Mengen } from './rechnen'
 
 /** Alle Mahlzeiten der Veranstaltung, nach Tagen getrennt */
 const { mahlzeiten } = defineProps<{
@@ -14,6 +16,10 @@ const { mahlzeiten } = defineProps<{
   ziel?: (mahlzeit: Mahlzeit) => RouteLocationRaw
   /** Wo und wann gegessen wird, für eine einzelne Gliederung */
   wo?: (mahlzeit: Mahlzeit) => string
+  /** Spalten mit Unverträglichkeiten zeigen */
+  mitOhne?: boolean
+  /** Liste der Personen, die bei der Mahlzeit etwas nicht vertragen */
+  ohneZiel?: (mahlzeit: Mahlzeit, art: Unvertraeglichkeit) => RouteLocationRaw | undefined
 }>()
 
 const alleTage = computed(() => tage(mahlzeiten))
@@ -53,6 +59,15 @@ const arten = [
             ></span
           >
         </th>
+        <template v-if="mitOhne">
+          <th
+            v-for="{ feld, name } in ohneSpalten"
+            :key="feld"
+            scope="col"
+          >
+            {{ name }}
+          </th>
+        </template>
       </tr>
     </thead>
     <tbody
@@ -62,7 +77,7 @@ const arten = [
       <tr class="gruppe">
         <th
           scope="rowgroup"
-          :colspan="wo ? 6 : 5"
+          :colspan="5 + (wo ? 1 : 0) + (mitOhne ? ohneSpalten.length : 0)"
         >
           {{ tag.lang }}
         </th>
@@ -100,6 +115,18 @@ const arten = [
           <td>{{ zahlen.omnivor }}</td>
           <td>{{ zahlen.vegetarisch }}</td>
           <td>{{ zahlen.vegan }}</td>
+          <template v-if="mitOhne">
+            <td
+              v-for="{ feld, name, art } in ohneSpalten"
+              :key="feld"
+            >
+              <OhneZahl
+                :anzahl="zahlen[feld]"
+                :name="name"
+                :ziel="ohneZiel?.(mahlzeit, art)"
+              />
+            </td>
+          </template>
         </tr>
       </template>
     </tbody>

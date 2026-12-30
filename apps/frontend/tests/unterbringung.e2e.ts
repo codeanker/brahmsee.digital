@@ -81,6 +81,8 @@ test.describe('Als System Admin', () => {
     await page.goto(`/verwaltung/veranstaltung/${id}/verpflegung/essensplanung`)
     await page.getByRole('button', { name: 'Orte und Schichten festlegen' }).click()
     const blende = page.getByRole('dialog', { name: 'Orte und Schichten' })
+    await expect(page.getByRole('button', { name: 'Orte und Schichten festlegen' })).toHaveCount(0)
+    await expect(blende.getByLabel('Essensort').first()).toBeFocused()
     await blende.getByLabel('Essensort').first().fill('Speisesaal')
     await blende.getByLabel('Plätze').first().pressSequentially('50')
     await blende.getByRole('button', { name: /Schicht hinzufügen.*Abendessen/ }).click()
@@ -100,6 +102,37 @@ test.describe('Als System Admin', () => {
     await page.goto(`/verwaltung/veranstaltung/${id}/verpflegung`)
     await page.getByRole('link', { name: 'Abendessen' }).first().click()
     await expect(page.getByRole('row', { name: /18:00 bis 18:45/ })).toContainText(testNamen.gliederung)
+  })
+
+  test('Unverträglichkeiten filtern, der Filter steht in der Adresse', async ({ page }) => {
+    const { id } = await veranstaltung()
+    const { id: anmeldungId, personId } = await prisma.anmeldung.findFirstOrThrow({ where: { person: { firstname: 'Momo' } } })
+    await prisma.person.update({
+      where: { id: personId },
+      data: { nahrungsmittelIntoleranzen: ['LAKTOSE', 'GLUTEN'], weitereIntoleranzen: ['Nüsse'] },
+    })
+    await page.goto(`/verwaltung/veranstaltung/${id}/verpflegung`)
+    await page.getByRole('link', { name: '1 Ohne Laktose, Namen anzeigen' }).first().click()
+    await expect(page).toHaveURL(/unvertraeglichkeiten\?art=LAKTOSE$/)
+
+    // Eine Zeile je Person, alle Angaben nebeneinander
+    const zeile = page.getByRole('row', { name: /Momo Testkind/ })
+    await expect(zeile).toHaveCount(1)
+    for (const angabe of ['Laktose', 'Gluten', 'Nüsse']) await expect(zeile.getByText(angabe, { exact: true })).toBeVisible()
+
+    const schnellfilter = page.getByRole('group', { name: 'Unverträglichkeit' })
+    await schnellfilter.getByRole('button', { name: 'Schweinefleisch 0' }).click()
+    await expect(zeile).toHaveCount(0)
+    await schnellfilter.getByRole('button', { name: 'Weitere 1' }).click()
+    await page.getByRole('button', { name: 'Nach Gliederung filtern' }).click()
+    await page.getByRole('checkbox', { name: testNamen.gliederung }).check()
+    await expect(page).toHaveURL(/art=WEITERE&gliederung=/)
+    await page.reload()
+    await expect(schnellfilter.getByRole('button', { name: 'Weitere 1' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('link', { name: 'Als Excel' })).toHaveAttribute('href', /unvertraeglichkeiten.*art=WEITERE&gliederung=/)
+
+    await zeile.click()
+    await expect(page).toHaveURL(new RegExp(anmeldungId))
   })
 })
 

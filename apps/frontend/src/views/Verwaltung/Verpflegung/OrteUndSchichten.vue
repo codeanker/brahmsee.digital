@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
-import { computed, reactive, useId } from 'vue'
+import { PlusIcon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { computed, nextTick, reactive, useId } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import Zeitfeld from '@/components/BasicInputs/Zeitfeld.vue'
-import Button from '@/components/UIComponents/Button.vue'
 import FormSheet from '@/components/UIComponents/FormSheet.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { arten, artNamen, type Art, type Verpflegung } from './rechnen'
@@ -27,7 +26,12 @@ const form = reactive({
 })
 const neuerOrt = () => form.orte.push({ key: `neu-${naechster++}`, name: '', plaetze: undefined, verantwortlich: '' })
 if (form.orte.length === 0) neuerOrt()
-const neueSchicht = (type: Art) => form.schichten.push({ key: `neu-${naechster++}`, type, von: '', bis: '' })
+async function neueSchicht(type: Art) {
+  const key = `neu-${naechster++}`
+  form.schichten.push({ key, type, von: '', bis: '' })
+  await nextTick()
+  document.getElementById(`${id}-${key}-von`)?.focus()
+}
 
 const entfernen = <T extends { key: string }>(liste: T[], key: string) =>
   liste.splice(
@@ -79,7 +83,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       <h3 class="mb-3 text-base font-semibold">Essensorte</h3>
       <div
         v-if="form.orte.length > 0"
-        class="mb-1.5 hidden grid-cols-[minmax(0,1fr)_64px_minmax(0,1.2fr)_36px] gap-2 font-medium 2xl:grid"
+        class="mb-1.5 hidden grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_28px] gap-1.5 font-medium 2xl:grid"
         aria-hidden="true"
       >
         <span>Essensort <span class="text-danger-600">*</span></span>
@@ -89,7 +93,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       <div
         v-for="(ort, i) in form.orte"
         :key="ort.key"
-        class="2xl:[&_label]:sr-only mb-3.5 grid grid-cols-[minmax(0,1fr)_76px_36px] items-end gap-2 sm:grid-cols-[minmax(0,1.1fr)_76px_minmax(0,1fr)_36px] 2xl:mb-2 2xl:grid-cols-[minmax(0,1fr)_64px_minmax(0,1.2fr)_36px]"
+        class="ort mb-3.5 grid grid-cols-[minmax(0,1fr)_70px_28px] items-end gap-1.5 sm:grid-cols-[minmax(0,1fr)_70px_minmax(0,1fr)_28px] 2xl:mb-1.5 2xl:[&_label]:sr-only"
       >
         <BasicInput
           v-model="ort.name"
@@ -118,85 +122,88 @@ const { mutate: speichern, isPending } = useSpeichern(
         />
         <button
           type="button"
-          class="mb-1.5 rounded-md p-2 text-slate-600 hover:text-red-700 dark:text-gray-400"
+          class="flex h-10 items-center justify-center rounded-md text-slate-600 hover:text-red-700 dark:text-gray-400"
           :aria-label="`${ort.name || 'Essensort'} entfernen`"
           @click="entfernen(form.orte, ort.key)"
         >
           <TrashIcon class="size-5" />
         </button>
       </div>
-      <Button
-        color="secondary"
-        class="flex items-center"
+      <button
+        type="button"
+        class="flex items-center gap-1.5 py-1.5 font-medium text-primary-700 hover:underline dark:text-primary-400"
         @click="neuerOrt()"
       >
-        <PlusIcon class="size-5" />
-        <span>Essensort hinzufügen</span>
-      </Button>
+        <PlusIcon class="size-4" />Essensort hinzufügen
+      </button>
     </section>
 
     <section>
       <h3 class="mb-3 text-base font-semibold">Schichten</h3>
-      <div
-        v-for="art in arten"
-        :key="art"
-        class="grid items-start gap-x-3 border-t border-gray-200 py-3 dark:border-gray-700 sm:grid-cols-[110px_minmax(0,1fr)]"
-        role="group"
-        :aria-label="artNamen[art]"
-      >
-        <span class="font-medium leading-10">{{ artNamen[art] }}</span>
-        <div class="flex flex-col gap-2">
-          <div
-            v-for="schicht in form.schichten.filter(({ type }) => type === art)"
-            :key="schicht.key"
-            class="flex items-center gap-2"
-          >
-            <label
-              :for="`${id}-${schicht.key}-von`"
-              class="sr-only"
-              >{{ artNamen[art] }} von</label
+      <div class="flex flex-col gap-[7px]">
+        <div
+          v-for="art in arten"
+          :key="art"
+          class="flex gap-2"
+          role="group"
+          :aria-label="artNamen[art]"
+        >
+          <span class="w-[90px] shrink-0 font-medium leading-[36px]">{{ artNamen[art] }}</span>
+          <div class="flex min-w-0 grow flex-wrap items-center gap-1.5">
+            <div
+              v-for="schicht in form.schichten.filter(({ type }) => type === art)"
+              :key="schicht.key"
+              class="schicht flex h-9 items-center rounded-lg bg-gray-100 pl-1.5 focus-within:ring-1 focus-within:ring-primary-700 dark:bg-dark-secondary"
             >
-            <Zeitfeld
-              :id="`${id}-${schicht.key}-von`"
-              v-model="schicht.von"
-              class="!w-[86px]"
-              required
-            />
-            bis
-            <label
-              :for="`${id}-${schicht.key}-bis`"
-              class="sr-only"
-              >{{ artNamen[art] }} bis</label
-            >
-            <Zeitfeld
-              :id="`${id}-${schicht.key}-bis`"
-              v-model="schicht.bis"
-              class="!w-[86px]"
-              required
-            />
+              <label
+                :for="`${id}-${schicht.key}-von`"
+                class="sr-only"
+                >{{ artNamen[art] }} von</label
+              >
+              <Zeitfeld
+                :id="`${id}-${schicht.key}-von`"
+                v-model="schicht.von"
+                platzhalter="00:00"
+                required
+              />
+              <span class="mx-0.5 leading-5">bis</span>
+              <label
+                :for="`${id}-${schicht.key}-bis`"
+                class="sr-only"
+                >{{ artNamen[art] }} bis</label
+              >
+              <Zeitfeld
+                :id="`${id}-${schicht.key}-bis`"
+                v-model="schicht.bis"
+                platzhalter="00:00"
+                required
+              />
+              <button
+                type="button"
+                class="flex h-9 w-[18px] items-center justify-center rounded-md text-slate-600 hover:text-red-700 dark:text-gray-400"
+                :aria-label="`${artNamen[art]} ${schicht.von} entfernen`"
+                @click="entfernen(form.schichten, schicht.key)"
+              >
+                <XMarkIcon class="size-3.5" />
+              </button>
+            </div>
             <button
               type="button"
-              class="rounded-md p-2 text-slate-600 hover:text-red-700 dark:text-gray-400"
-              :aria-label="`${artNamen[art]} ${schicht.von} entfernen`"
-              @click="entfernen(form.schichten, schicht.key)"
+              class="flex size-6 items-center justify-center rounded-md text-primary-700 hover:bg-primary-100 dark:text-primary-400 dark:hover:bg-primary-950"
+              :aria-label="`Schicht hinzufügen, ${artNamen[art]}`"
+              title="Schicht hinzufügen"
+              @click="neueSchicht(art)"
             >
-              <TrashIcon class="size-5" />
+              <PlusIcon class="size-4" />
             </button>
           </div>
-          <button
-            type="button"
-            class="flex items-center gap-1.5 self-start py-1.5 font-medium text-primary-700 hover:underline dark:text-primary-400"
-            @click="neueSchicht(art)"
-          >
-            <PlusIcon class="size-4" />Schicht hinzufügen<span class="sr-only">, {{ artNamen[art] }}</span>
-          </button>
         </div>
       </div>
     </section>
 
     <BasicSwitch
       v-model="form.warnen"
-      label="Warnen, wenn eine Schicht mehr Personen als Plätze hat"
+      label="Bei zu vielen Personen warnen"
     />
     <p
       v-if="verlierenPlatz > 0"
@@ -208,3 +215,19 @@ const { mutate: speichern, isPending } = useSpeichern(
     </p>
   </FormSheet>
 </template>
+
+<style scoped>
+/* Schmale Felder, damit eine Zeile in den Drawer passt */
+.ort :deep(input) {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+.schicht :deep(input) {
+  width: 38px;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  text-align: center;
+  font-size: 14px !important;
+}
+</style>

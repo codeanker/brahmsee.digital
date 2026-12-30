@@ -9,6 +9,7 @@ import { veranstaltungRechnungsimport } from './rechnungsimport.csv.js'
 import { veranstaltungTeilnehmendenliste } from './teilnehmendenliste.sheet.js'
 import { veranstaltungTshirts } from './tshirts.sheet.js'
 import { veranstaltungUnterschriftenliste } from './unterschriftenliste.sheet.js'
+import { veranstaltungUnvertraeglichkeiten } from './unvertraeglichkeiten.sheet.js'
 import { veranstaltungVerpflegung } from './verpflegung.sheet.js'
 import { zelteinsaetzeSheet } from './zelteinsaetze.sheet.js'
 
@@ -19,6 +20,7 @@ const exportRouter = makeApp()
   .get('/sheet/fehlende', authorize('exporte.adressen'), veranstaltungFehlende)
   .get('/sheet/belegungsplan', authorize('unterbringung.ansehen'), veranstaltungBelegungsplan)
   .get('/sheet/kuechenliste', authorize('verpflegung.ansehen'), veranstaltungKuechenliste)
+  .get('/sheet/unvertraeglichkeiten', authorize('verpflegung.ansehen'), veranstaltungUnvertraeglichkeiten)
   .get('/sheet/crew', authorize('crew.ansehen'), veranstaltungCrew)
   .get('/sheet/tshirts', authorize('tshirts.ansehen'), veranstaltungTshirts)
   .get('/sheet/zelteinsaetze', authorizeAccount('stammdaten.ansehen'), zelteinsaetzeSheet)

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ohneSpalten, type Mengen } from './rechnen'
+import OhneZahl from './OhneZahl.vue'
+import { ohneSpalten, type Mengen, type OhneZiel } from './rechnen'
 
-defineProps<{ mengen: Mengen; weitere?: boolean }>()
+defineProps<{ mengen: Mengen; ziel?: OhneZiel }>()
 </script>
 
 <template>
@@ -11,16 +12,13 @@ defineProps<{ mengen: Mengen; weitere?: boolean }>()
   <td>{{ mengen.vegetarisch }}</td>
   <td>{{ mengen.vegan }}</td>
   <td
-    v-for="{ feld } in ohneSpalten"
+    v-for="{ feld, name, art } in ohneSpalten"
     :key="feld"
-    :class="{ 'text-slate-600 dark:text-gray-400': mengen[feld] === 0 }"
   >
-    {{ mengen[feld] }}
-  </td>
-  <td
-    v-if="weitere"
-    :class="{ 'text-slate-600 dark:text-gray-400': mengen.weitere === 0 }"
-  >
-    {{ mengen.weitere }}
+    <OhneZahl
+      :anzahl="mengen[feld]"
+      :name="name"
+      :ziel="ziel?.(art)"
+    />
   </td>
 </template>

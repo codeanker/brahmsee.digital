@@ -10,7 +10,7 @@ import { mehrzahl } from '@/helpers/mehrzahl'
 import Betroffene from './Betroffene.vue'
 import MahlzeitenTabelle from './MahlzeitenTabelle.vue'
 import MengenKarten from './MengenKarten.vue'
-import { schichtText, type Mahlzeit } from './rechnen'
+import { angabenVon, schichtText, type Mahlzeit } from './rechnen'
 import { useVerpflegung } from './useVerpflegung'
 
 /** Mengen und Essenszeiten einer einzelnen Gliederung. Planen lässt sich nur in der Veranstaltung. */
@@ -31,10 +31,10 @@ function wo({ id }: Mahlzeit) {
 const betroffene = computed(() =>
   verpflegung
     .value!.betroffene.filter(({ gruppeId }) => gruppeId === gruppe.value!.id)
-    .map(({ id, name, angaben, mahlzeitIds }) => ({
+    .map(({ id, name, arten, weitere, mahlzeitIds }) => ({
       id,
       name,
-      angaben,
+      angaben: angabenVon({ arten, weitere }),
       text: mehrzahl(mahlzeitIds.length, 'Mahlzeit', 'Mahlzeiten'),
       ziel: darfHier('anmeldungen.ansehen')
         ? {

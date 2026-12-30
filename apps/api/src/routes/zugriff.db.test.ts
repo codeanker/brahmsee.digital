@@ -38,6 +38,7 @@ describe('Exporte', () => {
     '/csv/rechnungsimport',
     '/sheet/belegungsplan',
     '/sheet/kuechenliste',
+    '/sheet/unvertraeglichkeiten',
   ]
 
   it.each(paths)('%s nur mit Zugang zur Verwaltung', async (path) => {
@@ -148,6 +149,26 @@ describe('Exporte', () => {
     expect(await gliederungen(admin)).toEqual(['Beispielhausen', 'Musterstadt'])
     expect(await gliederungen(eigene.leitung)).toEqual(['Musterstadt'])
     expect((await request('/sheet/kuechenliste', eigene.teilnehmer, query)).status).toBe(403)
+  })
+
+  it('Unverträglichkeiten enthalten die gefilterten Personen der eigenen Gliederungen', async () => {
+    const { admin, eigene, fremde, veranstaltung } = world
+    const person = { nahrungsmittelIntoleranzen: ['GLUTEN' as const], weitereIntoleranzen: ['Nüsse'] }
+    await prisma.person.update({ where: { id: eigene.anmeldung.person.id }, data: person })
+    await prisma.person.update({
+      where: { id: fremde.anmeldung.person.id },
+      data: { ...person, nahrungsmittelIntoleranzen: ['LAKTOSE'] },
+    })
+    const zeilen = async (account: TokenAccount, filter: Record<string, string> = {}) =>
+      (await rows(await request('/sheet/unvertraeglichkeiten', account, { veranstaltungId: veranstaltung.id, ...filter }))).map(
+        ({ Gliederung, Unverträglichkeit }) => [Gliederung, Unverträglichkeit]
+      )
+    const eigeneZeile = ['Musterstadt', 'Gluten, Nüsse']
+    expect(await zeilen(admin)).toHaveLength(2)
+    expect(await zeilen(admin, { art: 'WEITERE' })).toHaveLength(2)
+    expect(await zeilen(admin, { art: 'GLUTEN' })).toEqual([eigeneZeile])
+    expect(await zeilen(admin, { gliederung: eigene.ausschreibung.id })).toEqual([eigeneZeile])
+    expect(await zeilen(eigene.leitung)).toEqual([eigeneZeile])
   })
 
   it('Einsätze der Zelte nur mit Zugang zu den Stammdaten', async () => {

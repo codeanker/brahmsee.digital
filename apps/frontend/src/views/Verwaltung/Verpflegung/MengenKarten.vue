@@ -1,21 +1,15 @@
 <script setup lang="ts">
 import EssSymbol from './EssSymbol.vue'
-import type { Mengen } from './rechnen'
+import OhneZahl from './OhneZahl.vue'
+import { ohneSpalten, type Mengen, type OhneZiel } from './rechnen'
 
 /** Wie viele was essen und was sie nicht vertragen */
-defineProps<{ mengen: Mengen }>()
+defineProps<{ mengen: Mengen; ziel?: OhneZiel }>()
 
 const essen = [
   { art: 'OMNIVOR', feld: 'omnivor', name: 'Omnivor' },
   { art: 'VEGETARISCH', feld: 'vegetarisch', name: 'Vegetarisch' },
   { art: 'VEGAN', feld: 'vegan', name: 'Vegan' },
-] as const
-const ohne = [
-  { feld: 'ohneSchwein', name: 'ohne Schwein' },
-  { feld: 'ohneLaktose', name: 'ohne Laktose' },
-  { feld: 'ohneGluten', name: 'ohne Gluten' },
-  { feld: 'ohneFructose', name: 'ohne Fructose' },
-  { feld: 'weitere', name: 'Weitere' },
 ] as const
 </script>
 
@@ -39,12 +33,18 @@ const ohne = [
     </div>
     <div class="col-span-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl border border-gray-200 px-4 py-3 dark:border-gray-700 xl:col-span-1 xl:gap-x-2">
       <div
-        v-for="{ feld, name } in ohne"
+        v-for="{ feld, name, art } in ohneSpalten"
         :key="feld"
         class="flex flex-col-reverse"
       >
-        <dt class="whitespace-nowrap text-[12px] text-slate-600 dark:text-gray-400">{{ name }}</dt>
-        <dd class="mb-0 text-lg font-semibold leading-6">{{ mengen[feld] }}</dd>
+        <dt class="whitespace-nowrap text-[12px] text-slate-600 dark:text-gray-400">{{ name.replace('Ohne', 'ohne') }}</dt>
+        <dd class="mb-0 text-lg font-semibold leading-6">
+          <OhneZahl
+            :anzahl="mengen[feld]"
+            :name="name"
+            :ziel="ziel?.(art)"
+          />
+        </dd>
       </div>
     </div>
   </dl>

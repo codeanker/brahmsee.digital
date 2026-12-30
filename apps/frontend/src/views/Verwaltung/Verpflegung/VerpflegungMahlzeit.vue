@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PrinterIcon } from '@heroicons/vue/24/outline'
+import { ExclamationTriangleIcon, PrinterIcon } from '@heroicons/vue/24/outline'
 import { computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -9,12 +9,10 @@ import Loading from '@/components/UIComponents/Loading.vue'
 import NichtGefunden from '@/components/UIComponents/NichtGefunden.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import Umschalter from '@/components/UIComponents/Umschalter.vue'
-import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useDrucken } from '@/composables/useDrucken'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { exportLink } from '@/helpers/exportLink'
 import { mehrzahl } from '@/helpers/mehrzahl'
-import Betroffene from './Betroffene.vue'
 import Kuechenplan from './Kuechenplan.vue'
 import MengenKarten from './MengenKarten.vue'
 import MengenKopf from './MengenKopf.vue'
@@ -22,12 +20,10 @@ import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import MengenZellen from './MengenZellen.vue'
 import { artNamen, beiMahlzeit, jeOrtUndSchicht, schichtText, tage } from './rechnen'
 import { useVerpflegung } from './useVerpflegung'
-import WeitereKarte from './WeitereKarte.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { darfHier } = useAktiveVeranstaltung()
-const { verpflegung, veranstaltungId } = useVerpflegung()
+const { verpflegung, veranstaltungId, unvertraeglich } = useVerpflegung()
 const { druckt, drucken } = useDrucken()
 
 const alleTage = computed(() => tage(verpflegung.value?.mahlzeiten ?? []))
@@ -57,28 +53,6 @@ const beschreibung = computed(() => {
   const personen = mehrzahl(mengen.value.personen, 'Person', 'Personen')
   return orte > 0 ? `${personen} in ${mehrzahl(orte, 'Essensort', 'Essensorten')}` : personen
 })
-const betroffene = computed(() =>
-  bloecke.value.flatMap(({ ort, zeilen }) =>
-    zeilen.flatMap(({ schicht, gruppen }) =>
-      gruppen.flatMap((gruppe) =>
-        verpflegung
-          .value!.betroffene.filter((p) => p.gruppeId === gruppe.id && p.mahlzeitIds.includes(mahlzeit.value!.id))
-          .map(({ id, name, angaben }) => ({
-            id,
-            name,
-            angaben,
-            text: [gruppe.name, [ort?.name, schicht?.von].filter(Boolean).join(' ')].filter(Boolean).join(', '),
-            ziel: darfHier('anmeldungen.ansehen')
-              ? {
-                  name: 'Verwaltung Veranstaltung Anmeldung',
-                  params: { veranstaltungId: veranstaltungId.value, anmeldungId: id },
-                }
-              : undefined,
-          }))
-      )
-    )
-  )
-)
 </script>
 
 <template>
@@ -89,6 +63,15 @@ const betroffene = computed(() =>
       :title="titel"
       :description="beschreibung"
     >
+      <Button
+        v-if="unvertraeglich()"
+        color="outline"
+        class="flex items-center"
+        :to="unvertraeglich({ mahlzeit: mahlzeit.id })"
+      >
+        <ExclamationTriangleIcon class="size-5" />
+        <span>Unverträglichkeiten</span>
+      </Button>
       <ExportKnopf :href="exportLink('sheet/kuechenliste', { veranstaltungId })" />
       <Button
         class="flex items-center max-md:!hidden"
@@ -110,7 +93,10 @@ const betroffene = computed(() =>
         label="Mahlzeit"
       />
     </div>
-    <MengenKarten :mengen="mengen" />
+    <MengenKarten
+      :mengen="mengen"
+      :ziel="(art) => unvertraeglich({ art, mahlzeit: mahlzeit!.id })"
+    />
     <MengenTabelle label="Mengen je Schicht">
       <thead>
         <tr>
@@ -125,7 +111,7 @@ const betroffene = computed(() =>
         <tr class="gruppe">
           <th
             scope="rowgroup"
-            colspan="10"
+            colspan="11"
           >
             {{ ort?.name ?? 'Ohne Essensort' }}
           </th>
@@ -150,15 +136,6 @@ const betroffene = computed(() =>
         </tr>
       </tbody>
     </MengenTabelle>
-    <div class="mt-6 grid items-start gap-5 lg:grid-cols-2">
-      <WeitereKarte :weitere="verpflegung.weitere.jeMahlzeit[mahlzeit.id] ?? []" />
-      <Betroffene
-        titel="Für die Ausgabe"
-        beschreibung="Wer braucht etwas anderes und wann kommt die Person?"
-        :sichtbar="verpflegung.namenSichtbar"
-        :personen="betroffene"
-      />
-    </div>
     <Kuechenplan
       v-if="druckt"
       :verpflegung="verpflegung"

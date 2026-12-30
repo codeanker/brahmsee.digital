@@ -3,7 +3,6 @@ import EssSymbol from './EssSymbol.vue'
 import { ohneSpalten } from './rechnen'
 
 /** Spaltenköpfe der Mengentabellen, passend zu `MengenZellen` */
-defineProps<{ weitere?: boolean }>()
 </script>
 
 <template>
@@ -24,11 +23,5 @@ defineProps<{ weitere?: boolean }>()
     scope="col"
   >
     {{ name }}
-  </th>
-  <th
-    v-if="weitere"
-    scope="col"
-  >
-    Weitere
   </th>
 </template>

@@ -29,6 +29,8 @@ import {
 } from './rechnen'
 import { useVerpflegung } from './useVerpflegung'
 
+/** Solange der Drawer offen ist, braucht es den Knopf dorthin nicht */
+defineProps<{ stelltEin?: boolean }>()
 const emit = defineEmits<{ einstellen: [] }>()
 
 const route = useRoute()
@@ -120,7 +122,7 @@ const verschieben = (gruppe: Gruppe) => [
         jede sieht ihre Essenszeiten.
       </p>
       <Button
-        v-if="bearbeitbar"
+        v-if="bearbeitbar && !stelltEin"
         @click="emit('einstellen')"
         >Orte und Schichten festlegen</Button
       >

@@ -1,11 +1,11 @@
+import { dayjs } from '@codeanker/helpers'
 import { MahlzeitType } from '@prisma/client'
 
 import prisma from '../../prisma.js'
 import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { sichtbareAngaben } from '../../util/angaben.js'
 import { gruppenname, nachGruppe } from '../../util/gruppe.js'
-import type { Actor } from '../../util/zugriff.js'
-import { NahrungsmittelIntoleranzMapping } from '../../types/enums/mappings/index.js'
+import { hatRechtFuer, type Actor } from '../../util/zugriff.js'
 import { schichtAm, zaehle, zaehleWeitere } from './zaehlen.js'
 
 const reihenfolge = Object.values(MahlzeitType)
@@ -46,9 +46,12 @@ export async function ladeVerpflegung(actor: Actor, veranstaltungId: string) {
               orderBy: [{ person: { lastname: 'asc' } }, { id: 'asc' }],
               select: {
                 id: true,
+                comment: true,
                 mahlzeiten: { select: { id: true } },
                 person: {
                   select: {
+                    id: true,
+                    photoId: true,
                     firstname: true,
                     lastname: true,
                     birthday: true,
@@ -103,17 +106,38 @@ export async function ladeVerpflegung(actor: Actor, veranstaltungId: string) {
   const mitNamen = unterveranstaltungen.filter(
     ({ gliederung }) => sichtbareAngaben(actor, { veranstaltungId, gliederungId: gliederung.id }).gesundheit
   )
-  const betroffene = mitNamen.flatMap(({ id: gruppeId, Anmeldung }) =>
-    Anmeldung.flatMap(({ id, mahlzeiten, person }) => {
-      const angaben = [
-        ...person.weitereIntoleranzen.map((text) => text.trim()).filter((text) => text !== ''),
-        ...person.nahrungsmittelIntoleranzen.map((art) => NahrungsmittelIntoleranzMapping[art].human.replace(/^ohne /i, '')),
-      ]
-      if (angaben.length === 0) return []
-      const { firstname, lastname } = person
-      return [{ id, gruppeId, name: `${firstname} ${lastname}`, angaben, mahlzeitIds: mahlzeiten.map((m) => m.id) }]
+  const betroffene = mitNamen
+    .flatMap(({ id: gruppeId, type, gliederung, essensortId, Anmeldung }) => {
+      const mitBemerkung = hatRechtFuer(actor, 'anmeldungen.ansehen', { veranstaltungId, gliederungId: gliederung.id })
+      return Anmeldung.flatMap(({ id, comment, mahlzeiten, person }) => {
+        const arten = person.nahrungsmittelIntoleranzen
+        const weitere = person.weitereIntoleranzen.map((text) => text.trim()).filter((text) => text !== '')
+        if (arten.length === 0 && weitere.length === 0) return []
+        const { firstname, lastname, birthday } = person
+        return [
+          {
+            id,
+            personId: person.id,
+            photoId: person.photoId,
+            firstname,
+            lastname,
+            name: `${firstname} ${lastname}`,
+            /** Am ersten Tag der Veranstaltung */
+            alter: birthday && dayjs(beginn).diff(birthday, 'year'),
+            gruppeId,
+            gruppe: gruppenname({ type, gliederung }),
+            essensortId,
+            essgewohnheit: person.essgewohnheit ?? ('OMNIVOR' as const),
+            arten,
+            weitere,
+            /** Bemerkung der Anmeldung. Leer, wenn der Account die Anmeldung nicht öffnen darf. */
+            hinweis: (mitBemerkung && comment) || '',
+            mahlzeitIds: mahlzeiten.map((m) => m.id),
+          },
+        ]
+      })
     })
-  )
+    .sort((a, b) => a.lastname.localeCompare(b.lastname, 'de') || a.firstname.localeCompare(b.firstname, 'de'))
 
   return {
     veranstaltung,

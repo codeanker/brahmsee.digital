@@ -1,6 +1,7 @@
 import { mehrzahl } from '@/helpers/mehrzahl'
-import type { RouterOutput } from '@codeanker/api'
+import { NahrungsmittelIntoleranzMapping, type RouterOutput, type Unvertraeglichkeit } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
+import type { RouteLocationRaw } from 'vue-router'
 
 export type Verpflegung = RouterOutput['verpflegung']['get']
 export type Gruppe = Verpflegung['gruppen'][number]
@@ -8,6 +9,9 @@ export type Mahlzeit = Verpflegung['mahlzeiten'][number]
 export type Schicht = Verpflegung['schichten'][number]
 export type Art = Mahlzeit['type']
 export type Mengen = Gruppe['gesamt']
+export type Betroffener = Verpflegung['betroffene'][number]
+/** Liste der Personen zu einer Zahl, `undefined` ohne Recht auf die Namen */
+export type OhneZiel = (art: Unvertraeglichkeit) => RouteLocationRaw | undefined
 
 export const artNamen: Record<Art, string> = {
   FRUEHSTUECK: 'Frühstück',
@@ -17,11 +21,18 @@ export const artNamen: Record<Art, string> = {
 export const arten = Object.keys(artNamen) as Art[]
 
 export const ohneSpalten = [
-  { feld: 'ohneSchwein', name: 'Ohne Schwein' },
-  { feld: 'ohneLaktose', name: 'Ohne Laktose' },
-  { feld: 'ohneGluten', name: 'Ohne Gluten' },
-  { feld: 'ohneFructose', name: 'Ohne Fructose' },
-] as const satisfies { feld: keyof Mengen; name: string }[]
+  { feld: 'ohneSchwein', name: 'Ohne Schwein', art: 'SCHWEIN' },
+  { feld: 'ohneLaktose', name: 'Ohne Laktose', art: 'LAKTOSE' },
+  { feld: 'ohneGluten', name: 'Ohne Gluten', art: 'GLUTEN' },
+  { feld: 'ohneFructose', name: 'Ohne Fructose', art: 'FRUCTOSE' },
+  { feld: 'weitere', name: 'Weitere', art: 'WEITERE' },
+] as const satisfies { feld: keyof Mengen; name: string; art: Unvertraeglichkeit }[]
+
+/** Alles, was eine Person nicht verträgt, einzeln */
+export const angabenVon = ({ arten, weitere }: Pick<Betroffener, 'arten' | 'weitere'>) => [
+  ...arten.map((art) => NahrungsmittelIntoleranzMapping[art].human),
+  ...weitere,
+]
 
 const felder: (keyof Mengen)[] = [
   'personen',

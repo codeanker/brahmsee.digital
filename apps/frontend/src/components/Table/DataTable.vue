@@ -107,7 +107,16 @@ const pagination = ref<PaginationState>(
     pageSize: 10,
   }
 )
-const columnFilters = ref<ColumnFiltersState>(props.initialFilters ?? [])
+/** Filter, die außerhalb liegen, z.B. in der Adresse. Ohne Angabe merkt sie sich die Tabelle selbst. */
+const filters = defineModel<ColumnFiltersState>('filters')
+const eigeneFilter = ref<ColumnFiltersState>(props.initialFilters ?? [])
+const columnFilters = computed<ColumnFiltersState>({
+  get: () => filters.value ?? eigeneFilter.value,
+  set: (werte) => {
+    eigeneFilter.value = werte
+    filters.value = werte
+  },
+})
 const columnSorting = ref<SortingState>(props.initialSort ?? [])
 
 const route = useRoute()

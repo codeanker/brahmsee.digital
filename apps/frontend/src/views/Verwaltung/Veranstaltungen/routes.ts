@@ -178,6 +178,11 @@ const veranstaltungRoutes: Route[] = [
             component: () => import('../Verpflegung/VerpflegungAuswertung.vue'),
           },
           {
+            name: 'Verpflegung Unverträglichkeiten',
+            path: 'unvertraeglichkeiten',
+            component: () => import('../Verpflegung/Unvertraeglichkeiten.vue'),
+          },
+          {
             name: 'Verpflegung Essensplanung',
             path: 'essensplanung',
             component: () => import('../Verpflegung/Essensplanung.vue'),

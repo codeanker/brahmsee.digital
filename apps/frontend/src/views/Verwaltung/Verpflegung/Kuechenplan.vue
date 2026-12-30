@@ -8,7 +8,7 @@ import {
   artNamen,
   beiMahlzeit,
   jeOrtUndSchicht,
-  ohneSpalten,
+  ohneSpalten as alleOhne,
   schichtText,
   tage,
   type Mahlzeit,
@@ -25,6 +25,8 @@ const untertitel = computed(() => {
   const { name, ort } = verpflegung.veranstaltung
   return ort ? `${name}, ${ort.name}` : name
 })
+// Was als Text angegeben ist, steht unter den Tabellen
+const ohneSpalten = alleOhne.filter(({ feld }) => feld !== 'weitere')
 const spalten: { feld: keyof Mengen; fett?: boolean }[] = [
   { feld: 'personen', fett: true },
   { feld: 'omnivor' },

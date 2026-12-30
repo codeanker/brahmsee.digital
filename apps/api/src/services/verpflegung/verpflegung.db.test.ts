@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto'
+
 import { beforeEach, expect, it } from 'vitest'
 
 import prisma from '../../prisma.js'
-import { callerFor, createWorld, type World } from '../../test/fixtures.js'
+import { callerFor, createAccount, createWorld, type World } from '../../test/fixtures.js'
 
 let world: World
 let admin: Awaited<ReturnType<typeof callerFor>>
@@ -55,6 +57,33 @@ it('zeigt Gliederungen nur die eigenen Zahlen und Namen', async () => {
 
   await expect((await callerFor(world.eigene.teilnehmer)).verpflegung.get({ veranstaltungId })).rejects.toMatchObject({
     code: 'FORBIDDEN',
+  })
+})
+
+it('nennt Namen nur mit dem Recht auf Gesundheitsangaben und Bemerkungen nur mit dem auf Anmeldungen', async () => {
+  await prisma.anmeldung.update({ where: { id: world.eigene.anmeldung.id }, data: { comment: 'Reist später an' } })
+  const mitRechten = async (rechte: string[]) => {
+    const account = await createAccount('USER')
+    await prisma.account.update({ where: { id: account.id }, data: { zugang: 'VERWALTUNG' } })
+    const rolle = await prisma.rolle.create({ data: { name: randomUUID(), beschreibung: '', geltung: 'VERANSTALTUNG', rechte } })
+    await prisma.rollenvergabe.create({ data: { accountId: account.id, rolleId: rolle.id, veranstaltungId } })
+    return (await callerFor({ ...account, zugang: 'VERWALTUNG' })).verpflegung.get({ veranstaltungId })
+  }
+  const mengen = await mitRechten(['verpflegung.ansehen'])
+  expect(mengen).toMatchObject({ namenSichtbar: false, betroffene: [] })
+  expect(mengen.gruppen.map(({ gesamt }) => gesamt.weitere)).toEqual([1, 1])
+
+  const namen = await mitRechten(['verpflegung.ansehen', 'gesundheit.ansehen'])
+  expect(namen.betroffene).toHaveLength(2)
+  expect(namen.betroffene.map(({ hinweis }) => hinweis)).toEqual(['', ''])
+
+  const alles = await mitRechten(['verpflegung.ansehen', 'gesundheit.ansehen', 'anmeldungen.ansehen'])
+  expect(alles.betroffene.find(({ id }) => id === world.eigene.anmeldung.id)).toMatchObject({
+    name: 'Kim Testkind',
+    gruppe: 'Musterstadt',
+    essgewohnheit: 'VEGAN',
+    weitere: ['Erdnuss'],
+    hinweis: 'Reist später an',
   })
 })
 
