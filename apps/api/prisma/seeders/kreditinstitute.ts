@@ -99765,6 +99765,8 @@ export const kreditinstitute: { blz: number; name: string; shortName: string; bi
 ]
 
 const importKreditinstitute: Seeder = async (prisma: PrismaClient) => {
+  if ((await prisma.kreditinstitute.count()) > 0) return
+
   await prisma.kreditinstitute.createMany({
     data: kreditinstitute,
   })

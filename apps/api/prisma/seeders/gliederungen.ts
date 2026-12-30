@@ -7963,6 +7963,7 @@ export const gliederungen: Gliederung[] = [
 const importGliederungen: Seeder = async (prisma: PrismaClient) => {
   await prisma.gliederung.createMany({
     data: gliederungen,
+    skipDuplicates: true,
   })
 
   await logActivity({

@@ -21,7 +21,14 @@ async function createUser() {
     }),
   })
 
-  async function selectGliederung(): Promise<string> {
+  // In einer leeren Datenbank gibt es noch keine Gliederung. Nur GLIEDERUNG_ADMIN braucht zwingend eine.
+  const brauchtGliederung = roleId === Role.GLIEDERUNG_ADMIN
+  if (brauchtGliederung && (await prisma.gliederung.count()) === 0) {
+    console.error('Es gibt noch keine Gliederung. Lege zuerst als System Admin eine an.')
+    process.exit(1)
+  }
+
+  async function selectGliederung(): Promise<string | undefined> {
     return await search({
       message: 'Deine Gliederung',
       source: async (term) => {
@@ -34,10 +41,10 @@ async function createUser() {
           },
         })
 
-        return results.map((v) => ({
-          name: v.name,
-          value: v.id,
-        }))
+        return [
+          ...results.map((v) => ({ name: v.name, value: v.id })),
+          ...(brauchtGliederung ? [] : [{ name: 'Ohne Gliederung', value: undefined }]),
+        ]
       },
     })
   }
@@ -51,7 +58,7 @@ async function createUser() {
     roleId: roleId,
     isActiv: true,
     gliederungId,
-    adminInGliederungId: roleId === Role.GLIEDERUNG_ADMIN ? gliederungId : undefined,
+    adminInGliederungId: brauchtGliederung ? gliederungId : undefined,
     birthday: new Date(),
     gender: 'FEMALE',
   })

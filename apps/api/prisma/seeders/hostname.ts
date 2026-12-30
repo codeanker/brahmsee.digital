@@ -3,9 +3,10 @@ import type { Seeder } from './index.js'
 import logActivity from '../../src/util/activity.js'
 
 const importHostnames: Seeder = async (prisma: PrismaClient) => {
-  await prisma.hostname.createMany({
-    data: [{ hostname: 'brahmsee.digital' }, { hostname: 'landes.digital' }],
-  })
+  for (const hostname of ['brahmsee.digital', 'landes.digital']) {
+    const vorhanden = await prisma.hostname.findFirst({ where: { hostname } })
+    if (vorhanden === null) await prisma.hostname.create({ data: { hostname } })
+  }
 
   await logActivity({
     type: 'CREATE',

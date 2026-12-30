@@ -1,71 +1,56 @@
 import { PrismaClient } from '@prisma/client'
 
-import { isProduction } from '../../src/util/is-production.js'
-
+import { beginn, veranstaltungsname } from './daten.js'
 import type { Seeder } from './index.js'
 
-import dayjs from 'dayjs'
+const programm = [
+  { tag: 0, von: 17, bis: 18, name: 'Ankommen und Zelte beziehen', location: 'Zeltplatz', responsible: 'Crew' },
+  {
+    tag: 0,
+    von: 20,
+    bis: 22,
+    name: 'Eröffnung am Lagerfeuer',
+    location: 'Feuerstelle',
+    responsible: 'Landesjugendvorstand',
+  },
+  { tag: 1, von: 10, bis: 12, name: 'Wasserspiele', location: 'Badestelle', responsible: 'Badeaufsicht' },
+  {
+    tag: 1,
+    von: 14,
+    bis: 17,
+    name: 'Werkstätten',
+    location: 'Waldheim',
+    responsible: 'Crew',
+    description: 'Knoten, Siebdruck und Holz',
+  },
+  { tag: 1, von: 21, bis: 23, name: 'Nachtwanderung', location: 'Treffpunkt Tor', responsible: 'Crew' },
+  { tag: 2, von: 10, bis: 13, name: 'Geländespiel', location: 'Wald', responsible: 'Spieleteam' },
+  { tag: 2, von: 15, bis: 17, name: 'Bootsfahrt', location: 'Steg', responsible: 'Badeaufsicht' },
+  { tag: 2, von: 20, bis: 23, name: 'Bunter Abend', location: 'Große Wiese', responsible: 'Alle Gliederungen' },
+  {
+    tag: 3,
+    von: 10,
+    bis: 11,
+    name: 'Abschluss und Abreise',
+    location: 'Große Wiese',
+    responsible: 'Landesjugendvorstand',
+  },
+]
 
 const createProgramm: Seeder = async (prisma: PrismaClient) => {
-  // create default user in development
-  if (isProduction()) {
-    return
-  }
-
-  const veranstaltung = await prisma.veranstaltung.findFirst()
-  if (!veranstaltung) {
-    return
-  }
+  const { id, _count } = await prisma.veranstaltung.findFirstOrThrow({
+    where: { name: veranstaltungsname },
+    select: { id: true, _count: { select: { programmPunkte: true } } },
+  })
+  if (_count.programmPunkte > 0) return
 
   await prisma.programmPunkt.createMany({
-    data: [
-      {
-        veranstaltungId: veranstaltung.id,
-        name: 'Eröffnungsveranstaltung',
-        description: 'Wir freuen uns auf die Eröffnungsveranstaltung!',
-        location: 'Sahara',
-        responsible: 'Crew',
-        startingAt: dayjs(veranstaltung.beginn).hour(18).minute(0).toDate(),
-        endingAt: dayjs(veranstaltung.beginn).hour(20).minute(0).toDate(),
-      },
-
-      {
-        veranstaltungId: veranstaltung.id,
-        name: 'Punkt 1',
-        location: 'Tippi',
-        responsible: 'AK JuKi',
-        startingAt: dayjs(veranstaltung.beginn).add(1, 'day').hour(8).minute(0).toDate(),
-        endingAt: dayjs(veranstaltung.beginn).add(1, 'day').hour(10).minute(0).toDate(),
-      },
-
-      {
-        veranstaltungId: veranstaltung.id,
-        name: 'Punkt 2',
-        location: 'Strand',
-        responsible: 'Crew',
-        startingAt: dayjs(veranstaltung.beginn).add(1, 'day').hour(13).minute(0).toDate(),
-        endingAt: dayjs(veranstaltung.beginn).add(1, 'day').hour(16).minute(0).toDate(),
-      },
-
-      {
-        veranstaltungId: veranstaltung.id,
-        name: 'Punkt 3',
-        location: 'Haus der Stille',
-        responsible: 'Adventure Camp',
-        startingAt: dayjs(veranstaltung.beginn).add(1, 'day').hour(8).minute(0).toDate(),
-        endingAt: dayjs(veranstaltung.beginn).add(1, 'day').hour(18).minute(0).toDate(),
-      },
-
-      {
-        veranstaltungId: veranstaltung.id,
-        name: 'Abschlussveranstaltung',
-        description: 'Wir freuen uns auf die Abschlussveranstaltung!',
-        location: 'Sahara',
-        responsible: 'Crew',
-        startingAt: dayjs(veranstaltung.beginn).add(2, 'day').hour(18).minute(0).toDate(),
-        endingAt: dayjs(veranstaltung.beginn).add(2, 'day').hour(20).minute(0).toDate(),
-      },
-    ],
+    data: programm.map(({ tag, von, bis, ...punkt }) => ({
+      ...punkt,
+      veranstaltungId: id,
+      startingAt: beginn.add(tag, 'day').hour(von).toDate(),
+      endingAt: beginn.add(tag, 'day').hour(bis).toDate(),
+    })),
   })
 }
 

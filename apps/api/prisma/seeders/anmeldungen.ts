@@ -1,119 +1,150 @@
 import { fakerDE as faker } from '@faker-js/faker'
-import {
-  AnmeldungStatus,
-  Essgewohnheit,
-  Gender,
-  NahrungsmittelIntoleranz,
-  PrismaClient,
-  type Unterveranstaltung,
-} from '@prisma/client'
+import { AnmeldungStatus, PrismaClient, type Essgewohnheit, type Prisma } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
 
 import logActivity from '../../src/util/activity.js'
 
+import { dayjs } from '@codeanker/helpers'
+import { beginn, edv, ende, testLogins, veranstaltungsname, alsDatum } from './daten.js'
 import type { Seeder } from './index.js'
 
-const ENTRY_COUNT = 100
+const anzahl: Record<string, number> = {
+  [edv.eckernfoerde]: 45,
+  [edv.nortorf]: 28,
+  [edv.preetz]: 14,
+  [edv.landesverband]: 22,
+}
 
-async function create(prisma: PrismaClient, unterveranstaltung: Unterveranstaltung): Promise<void> {
-  const address = await prisma.address.create({
-    data: {
-      city: faker.location.city(),
-      zip: faker.location.zipCode(),
-      street: faker.location.street(),
-      streetNumber: faker.location.buildingNumber(),
-      country: 'DE',
-    },
-    select: {
-      id: true,
-    },
-  })
+const status = () =>
+  faker.helpers.weightedArrayElement<AnmeldungStatus>([
+    { value: 'BESTAETIGT', weight: 75 },
+    { value: 'OFFEN', weight: 17 },
+    { value: 'STORNIERT', weight: 5 },
+    { value: 'ABGELEHNT', weight: 3 },
+  ])
 
-  await logActivity({
-    type: 'CREATE',
-    subjectType: 'address',
-    subjectId: address.id,
-    description: 'address created via db seeder',
-  })
+const essgewohnheit = () =>
+  faker.helpers.weightedArrayElement<Essgewohnheit>([
+    { value: 'OMNIVOR', weight: 75 },
+    { value: 'VEGETARISCH', weight: 20 },
+    { value: 'VEGAN', weight: 5 },
+  ])
 
-  // Make sure the email isn't NOT based on the person's name
-  const firstName = faker.person.firstName()
-  const lastName = faker.person.lastName()
-  const mail = faker.internet.email({ firstName, lastName })
+/** Nur Adressen auf example.org, damit nie eine echte Person gemeint ist */
+const adresse = (firstname: string, lastname: string) =>
+  `${faker.helpers.slugify(`${firstname}.${lastname}`).toLowerCase()}.${faker.string.alphanumeric(4).toLowerCase()}@example.org`
 
-  const account = await prisma.account.create({
-    data: {
-      email: mail,
-      role: 'USER',
-      activatedAt: new Date(),
-      status: 'AKTIV',
-      person: {
-        create: {
-          firstname: firstName,
-          lastname: lastName,
-          birthday: faker.date.birthdate({ min: 12, max: 30, mode: 'age' }),
-          gender: faker.helpers.enumValue(Gender),
-          email: mail,
-          telefon: faker.string.numeric('+49151########'),
-          essgewohnheit: faker.helpers.enumValue(Essgewohnheit),
-          nahrungsmittelIntoleranzen: faker.helpers.arrayElements(Object.values(NahrungsmittelIntoleranz)),
-          addressId: address.id,
-          gliederungId: unterveranstaltung.gliederungId,
-          notfallkontakte: {
-            create: [
-              {
-                firstname: faker.person.firstName(),
-                lastname: faker.person.lastName(),
-                telefon: faker.string.numeric('+49151########'),
-                istErziehungsberechtigt: faker.datatype.boolean(),
-              },
-            ],
-          },
-        },
-      },
-    },
-    select: {
-      id: true,
-      personId: true,
-    },
-  })
+const telefon = () => `0151 ${faker.string.numeric('0000####')}`
 
-  await logActivity({
-    type: 'CREATE',
-    subjectType: 'person',
-    subjectId: account.id,
-    description: 'person created via db seeder',
-  })
-
-  const anmeldung = await prisma.anmeldung.create({
-    data: {
-      unterveranstaltungId: unterveranstaltung.id,
-      status: faker.helpers.enumValue(AnmeldungStatus),
-      personId: account.personId,
-      accountId: account.id,
-      comment: faker.lorem.sentence(),
-    },
-    select: {
-      id: true,
-    },
-  })
-
-  await logActivity({
-    type: 'CREATE',
-    subjectType: 'anmeldung',
-    subjectId: anmeldung.id,
-    description: 'anmeldung created via db seeder',
-  })
+function zusatzangabe({ type, options, name }: { type: string; options: string[]; name: string }) {
+  if (options.length > 0) return faker.helpers.arrayElement(options)
+  if (type === 'BASIC_SWITCH') return faker.datatype.boolean(0.8)
+  if (name === 'Zeltwunsch' && faker.datatype.boolean(0.4)) return `mit ${faker.person.firstName()}`
+  return undefined
 }
 
 const createAnmeldung: Seeder = async function (prisma: PrismaClient) {
-  const unterveranstaltung = await prisma.unterveranstaltung.findFirstOrThrow()
+  // Gleiche Personen bei jedem Aufbau
+  faker.seed(2027)
 
-  const promises: Promise<void>[] = []
-  for (let i = 0; i < ENTRY_COUNT; i++) {
-    promises.push(create(prisma, unterveranstaltung))
+  const veranstaltung = await prisma.veranstaltung.findFirstOrThrow({
+    where: { name: veranstaltungsname },
+    select: {
+      mahlzeiten: { select: { id: true } },
+      customFields: true,
+      unterveranstaltungen: {
+        orderBy: { id: 'asc' },
+        select: {
+          id: true,
+          type: true,
+          gliederungId: true,
+          customFields: true,
+          gliederung: { select: { edv: true } },
+          _count: { select: { Anmeldung: true } },
+        },
+      },
+    },
+  })
+  const eltern = await prisma.account.findUniqueOrThrow({ where: { email: testLogins.teilnehmer.email } })
+  const naechte = Array.from({ length: ende.diff(beginn, 'day') }, (_, i) => alsDatum(beginn.add(i, 'day')))
+
+  for (const { id, type, gliederungId, gliederung, customFields, _count } of veranstaltung.unterveranstaltungen) {
+    if (_count.Anmeldung > 0) continue
+
+    for (let i = 0; i < (anzahl[gliederung.edv] ?? 0); i++) {
+      // Zwei Kinder gehören zum Account der Testfamilie, bei ihnen ist auch das Foto offen
+      const testfamilie = gliederung.edv === edv.eckernfoerde && i < 2
+      const firstname = testfamilie ? ['Mila', 'Jonte'][i]! : faker.person.firstName()
+      const lastname = testfamilie ? 'Petersen' : faker.person.lastName()
+      const alter = type === 'CREW' ? { min: 16, max: 45 } : { min: 6, max: 13 }
+      const kontakt = testfamilie
+        ? { firstname: 'Jana', telefon: '0151 00000000', email: testLogins.teilnehmer.email }
+        : { firstname: faker.person.firstName(), telefon: telefon(), email: adresse(firstname, lastname) }
+
+      const person: Prisma.PersonCreateInput = {
+        firstname,
+        lastname,
+        birthday: alsDatum(dayjs(faker.date.birthdate({ ...alter, mode: 'age' }))),
+        gender: faker.helpers.arrayElement(['MALE', 'FEMALE', 'UNSPECIFIED']),
+        email: kontakt.email,
+        telefon: kontakt.telefon,
+        essgewohnheit: essgewohnheit(),
+        nahrungsmittelIntoleranzen: faker.datatype.boolean(0.15)
+          ? [faker.helpers.arrayElement(['GLUTEN', 'LAKTOSE', 'FRUCTOSE'] as const)]
+          : [],
+        gliederung: { connect: { id: gliederungId } },
+        address: {
+          create: {
+            street: faker.location.street(),
+            streetNumber: faker.location.buildingNumber(),
+            zip: `24${faker.string.numeric(3)}`,
+            city: faker.location.city(),
+            country: 'DE',
+          },
+        },
+        notfallkontakte: {
+          create: [
+            { firstname: kontakt.firstname, lastname, telefon: kontakt.telefon, istErziehungsberechtigt: true },
+            ...(faker.datatype.boolean()
+              ? [{ firstname: faker.person.firstName(), lastname, telefon: telefon() }]
+              : []),
+          ],
+        },
+      }
+
+      const angaben = [...veranstaltung.customFields, ...customFields].flatMap((feld) => {
+        const value = zusatzangabe(feld)
+        return value === undefined ? [] : [{ value, fieldId: feld.id }]
+      })
+
+      const anmeldung = await prisma.anmeldung.create({
+        data: {
+          unterveranstaltung: { connect: { id } },
+          person: { create: person },
+          account: testfamilie ? { connect: { id: eltern.id } } : undefined,
+          status: testfamilie ? (['OFFEN', 'BESTAETIGT'] as const)[i]! : status(),
+          createdAt: faker.date.recent({ days: 25 }),
+          accessToken: randomUUID(),
+          comment:
+            testfamilie && i === 0
+              ? `${firstname} kommt am Freitag erst gegen 18 Uhr an.`
+              : faker.datatype.boolean(0.1)
+                ? 'Möchte gern mit den Geschwistern in ein Zelt.'
+                : undefined,
+          mahlzeiten: { connect: veranstaltung.mahlzeiten },
+          uebernachtungsTage: naechte,
+          customFieldValues: { create: angaben },
+        },
+        select: { id: true, createdAt: true },
+      })
+      await logActivity({
+        type: 'CREATE',
+        subjectType: 'anmeldung',
+        subjectId: anmeldung.id,
+        description: 'anmeldung created via db seeder',
+      })
+    }
   }
-
-  await Promise.all(promises)
 }
 
 export default createAnmeldung
