@@ -4,6 +4,7 @@ import {
   ArrowDownTrayIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
+  CakeIcon,
   CalendarDaysIcon,
   ClipboardDocumentCheckIcon,
   Cog6ToothIcon,
@@ -99,6 +100,7 @@ function gliederungNavigation(unterveranstaltungId: string): Bereich[] {
       activeFor: ['Ausschreibung Marketingseite'],
     },
     { name: 'Programm', recht: 'programm.ansehen', icon: CalendarDaysIcon, route: { name: 'Ausschreibung Programm', params } },
+    { name: 'Verpflegung', recht: 'verpflegung.ansehen', icon: CakeIcon, route: { name: 'Ausschreibung Verpflegung', params } },
     {
       name: 'Anwesenheit',
       recht: 'anwesenheit.ansehen',
@@ -156,6 +158,13 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       recht: 'unterbringung.ansehen',
       icon: HomeModernIcon,
       route: { name: 'Verwaltung Veranstaltung Unterbringung', params },
+    },
+    {
+      name: 'Verpflegung',
+      recht: 'verpflegung.ansehen',
+      icon: CakeIcon,
+      route: { name: 'Verwaltung Veranstaltung Verpflegung', params },
+      activeFor: ['Verpflegung Mahlzeit'],
     },
     {
       name: 'Anwesenheit',

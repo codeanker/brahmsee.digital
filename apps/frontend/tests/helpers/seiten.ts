@@ -42,7 +42,7 @@ export async function alleRouten(page: Page) {
 async function parameter(rolle: Rolle): Promise<Record<string, string>> {
   const gliederung = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.gliederung } })
   const veranstaltung = await prisma.veranstaltung.findFirstOrThrow({ where: { name: testNamen.veranstaltung } })
-  const [ausschreibung, anmeldung, ort, account, standardrolle] = await Promise.all([
+  const [ausschreibung, anmeldung, ort, account, standardrolle, mahlzeit, zelt] = await Promise.all([
     prisma.unterveranstaltung.findFirstOrThrow({
       where: { gliederungId: gliederung.id, veranstaltungId: veranstaltung.id },
     }),
@@ -52,6 +52,8 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
       where: { email: testAccounts[rolle === 'ohne Login' ? 'teilnehmer' : rolle].email },
     }),
     prisma.rolle.findFirstOrThrow({ where: { name: 'Finanzen' } }),
+    prisma.mahlzeit.findFirstOrThrow({ where: { veranstaltungId: veranstaltung.id } }),
+    prisma.zeltbestand.findFirstOrThrow({ where: { zelttyp: { name: testNamen.zelttyp } } }),
   ])
   return {
     veranstaltungId: veranstaltung.id,
@@ -61,6 +63,8 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     ortId: ort.id,
     accountId: account.id,
     rolleId: standardrolle.id,
+    mahlzeitId: mahlzeit.id,
+    zeltId: zelt.id,
     personId: rolle === 'teilnehmer' ? account.personId : anmeldung.personId,
     publicReadToken: veranstaltung.publicReadToken ?? '',
     abschnitt: 'kopfbereich',

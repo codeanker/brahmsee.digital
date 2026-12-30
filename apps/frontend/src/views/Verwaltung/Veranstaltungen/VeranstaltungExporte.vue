@@ -4,6 +4,7 @@ import {
   CakeIcon,
   CameraIcon,
   DocumentDuplicateIcon,
+  HomeModernIcon,
   ReceiptPercentIcon,
   UsersIcon,
 } from '@heroicons/vue/24/outline'
@@ -13,7 +14,7 @@ import { computed, ref, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
-import { getJwt } from '@/helpers/session'
+import { exportLink } from '@/helpers/exportLink'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -117,6 +118,16 @@ const alleDateien: Datei[] = [
     recht: 'exporte.ansehen',
   },
   {
+    name: 'Belegungsplan',
+    text: 'Häuser, Zimmer und Zelte mit Gliederung und Personenzahl',
+    format: 'Excel',
+    icon: HomeModernIcon,
+    farbe: 'bg-teal-700',
+    pfad: 'sheet/belegungsplan',
+    recht: 'unterbringung.ansehen',
+    nurGanze: true,
+  },
+  {
     name: 'Fotos, gruppiert',
     text: 'Alle Fotos, geordnet nach Ausschreibung',
     format: 'ZIP',
@@ -151,13 +162,7 @@ const alleDateien: Datei[] = [
 
 const dateien = computed(() => alleDateien.filter(({ recht, nurGanze }) => (!nurGanze || verwaltend.value) && darfHier(recht)))
 
-function href(pfad: string, mode?: string) {
-  const params = new URLSearchParams({ jwt: getJwt() ?? '' })
-  for (const [key, value] of Object.entries({ ...auswahl.value, mode })) {
-    if (value !== undefined) params.set(key, value)
-  }
-  return `/api/export/${pfad}?${params.toString()}`
-}
+const href = (pfad: string, mode?: string) => exportLink(pfad, { ...auswahl.value, mode })
 
 // Den Download übernimmt der Browser. Kurz danach steht er im Protokoll.
 const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate: false })

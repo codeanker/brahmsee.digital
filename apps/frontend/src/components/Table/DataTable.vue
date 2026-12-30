@@ -257,6 +257,8 @@ const visibleColumnCount = computed(
     table.getVisibleLeafColumns().filter((c) => unref(c.columnDef.meta?.hidden) !== true).length +
     (props.selectId ? 1 : 0)
 )
+/** Ohne Angaben im Fuß gibt es keine Fußzeile, sonst liest ein Screenreader eine leere Zeile vor */
+const hatFuss = computed(() => table.getVisibleLeafColumns().some(({ columnDef }) => columnDef.footer !== undefined))
 /** Wie viele Spalten vor der stehen, unter der die Angabe zur Gruppe steht. -1, wenn sie neben der Überschrift steht. */
 const infoIndex = computed(() =>
   table
@@ -597,7 +599,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
           </td>
         </tr>
       </tbody>
-      <tfoot>
+      <tfoot v-if="hatFuss">
         <tr
           v-for="footerGroup in table.getFooterGroups()"
           :key="footerGroup.id"

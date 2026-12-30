@@ -248,7 +248,7 @@ describe('Rollen vergeben', () => {
   })
 
   it('Unbekannte Adressen bekommen ein Konto und einen Link für das Passwort', async () => {
-    const person = { email: 'neu@example.org', firstname: 'Neu', lastname: 'Person' }
+    const person = { email: 'unbekannt@example.org', firstname: 'Neu', lastname: 'Person' }
     await prisma.account.deleteMany({ where: { email: person.email } })
     vi.mocked(sendMail).mockClear()
     const zeitraum = { von: heute(), bis: inTagen(30) }

@@ -20,6 +20,7 @@ export const testNamen = {
   gliederung: 'Ortsgruppe Musterstadt',
   fremdeGliederung: 'Ortsgruppe Beispielhausen',
   programmpunkt: 'Lagerfeuer am Steg',
+  zelttyp: 'Testzelt 10',
 } as const
 
 /** Ersetzt den zuletzt verschickten Code durch einen bekannten. */
@@ -126,6 +127,7 @@ export async function seedTestData() {
           endingAt: beginn.hour(21).toDate(),
         },
       },
+      mahlzeiten: { create: { type: 'ABENDESSEN', date: new Date(`${beginn.format('YYYY-MM-DD')}T00:00:00Z`) } },
     },
   })
   await prisma.rollenvergabe.create({
@@ -198,6 +200,18 @@ export async function seedTestData() {
     anmeldung(eigeneAusschreibung.id, gliederung.id, 'Pelle', 'OFFEN'),
     anmeldung(fremdeAusschreibung.id, fremdeGliederung.id, 'Ylvi', 'OFFEN'),
   ])
+
+  await prisma.anmeldung.update({
+    where: { id: eigeneAnmeldung.id },
+    data: { mahlzeiten: { connect: await prisma.mahlzeit.findMany({ where: { veranstaltung: { id: veranstaltung.id } } }) } },
+  })
+  await prisma.zeltbestand.create({
+    data: {
+      anzahl: 2,
+      gliederung: { connect: { id: gliederung.id } },
+      zelttyp: { create: { name: testNamen.zelttyp, plaetze: 10, flaeche: 23.7, gewicht: 71 } },
+    },
+  })
 
   // Noch nicht angemeldet, damit sich das Anmelden durch die Verwaltung prüfen lässt
   await prisma.person.create({

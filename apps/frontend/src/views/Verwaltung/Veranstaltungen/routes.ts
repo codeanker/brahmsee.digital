@@ -131,6 +131,43 @@ const veranstaltungRoutes: Route[] = [
         ],
       },
       {
+        name: 'Verwaltung Veranstaltung Verpflegung',
+        path: ':veranstaltungId/verpflegung',
+        component: () => import('../Verpflegung/VeranstaltungVerpflegung.vue'),
+        redirect: { name: 'Verpflegung Auswertung' },
+        meta: {
+          recht: 'verpflegung.ansehen',
+          breadcrumbs: [detailCrumb],
+        },
+        children: [
+          {
+            name: 'Verpflegung Auswertung',
+            path: 'auswertung',
+            component: () => import('../Verpflegung/VerpflegungAuswertung.vue'),
+          },
+          {
+            name: 'Verpflegung Essensplanung',
+            path: 'essensplanung',
+            component: () => import('../Verpflegung/Essensplanung.vue'),
+          },
+        ],
+      },
+      {
+        name: 'Verpflegung Mahlzeit',
+        path: ':veranstaltungId/verpflegung/mahlzeit/:mahlzeitId',
+        component: () => import('../Verpflegung/VerpflegungMahlzeit.vue'),
+        meta: {
+          recht: 'verpflegung.ansehen',
+          breadcrumbs: [
+            detailCrumb,
+            ({ params }) => ({
+              text: 'Verpflegung',
+              to: { name: 'Verpflegung Auswertung', params: { veranstaltungId: params.veranstaltungId } },
+            }),
+          ],
+        },
+      },
+      {
         name: 'Verwaltung Veranstaltung Anwesenheit',
         path: ':veranstaltungId/anwesenheit',
         component: () => import('../Anwesenheit/VeranstaltungAnwesenheit.vue'),

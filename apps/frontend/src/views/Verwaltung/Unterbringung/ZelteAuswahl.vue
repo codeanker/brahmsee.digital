@@ -198,7 +198,7 @@ const { druckt, drucken } = useDrucken<'transport'>()
           >
             <td><span class="block size-4 border border-black" /></td>
             <td class="font-semibold">{{ zelt.gehoert }}</td>
-            <td>{{ zelt.anzahl }} × {{ zelt.typ }}</td>
+            <td class="whitespace-nowrap">{{ zelt.anzahl }} × {{ zelt.typ }}</td>
             <td>{{ zelt.lagerort }}</td>
             <td>{{ zelt.ansprechperson }}</td>
             <td class="whitespace-nowrap text-right">{{ gewichtText(zelt.anzahl * zelt.gewicht) }}</td>

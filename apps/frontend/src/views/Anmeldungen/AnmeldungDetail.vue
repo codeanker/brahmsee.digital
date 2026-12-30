@@ -42,6 +42,7 @@ import {
 } from '@codeanker/api'
 import { dayjs, formatCurrency } from '@codeanker/helpers'
 import AnmeldungBearbeiten, { type Bereich } from './AnmeldungBearbeiten.vue'
+import AufenthaltKarte from './AufenthaltKarte.vue'
 import AnmeldungVerlauf from './AnmeldungVerlauf.vue'
 import MahlzeitenTabelle from './MahlzeitenTabelle.vue'
 
@@ -256,6 +257,13 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             :uebernachtungs-tage="anmeldung.uebernachtungsTage"
           />
         </Card>
+
+        <AufenthaltKarte
+          v-if="anmeldung.unterkunft || anmeldung.essen"
+          class="max-xl:order-[6] md:max-xl:col-span-2"
+          :anmeldung="anmeldung"
+          @gespeichert="refresh()"
+        />
 
         <Card
           title="Zusätzliche Angaben"

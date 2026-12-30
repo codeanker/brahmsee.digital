@@ -68,6 +68,12 @@ export const routesUnterveranstaltung: Route[] = [
         meta: { recht: 'programm.ansehen' },
       },
       {
+        name: 'Ausschreibung Verpflegung',
+        path: ':unterveranstaltungId/verpflegung',
+        component: () => import('@/views/Verwaltung/Verpflegung/GliederungVerpflegung.vue'),
+        meta: { recht: 'verpflegung.ansehen' },
+      },
+      {
         name: 'Ausschreibung Anwesenheit',
         path: ':unterveranstaltungId/anwesenheit',
         component: () => import('@/views/Verwaltung/Anwesenheit/VeranstaltungAnwesenheit.vue'),

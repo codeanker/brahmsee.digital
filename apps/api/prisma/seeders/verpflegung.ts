@@ -21,12 +21,31 @@ const plan: Record<string, { ort: string; schicht: number; ohne?: MahlzeitType }
 
 const weitere = ['Erdnuss', 'Haselnuss', 'Fisch', 'Ei', 'Erdnuss']
 
+/** Nur wenn noch niemand so eine Angabe hat, eigene Änderungen bleiben stehen */
+async function weitereUnvertraeglichkeiten(prisma: PrismaClient, veranstaltungId: string) {
+  const anmeldungen = await prisma.anmeldung.findMany({
+    where: {
+      status: 'BESTAETIGT',
+      accountId: null,
+      unterveranstaltung: { veranstaltungId },
+      person: { nahrungsmittelIntoleranzen: { isEmpty: false } },
+    },
+    orderBy: { id: 'asc' },
+    select: { person: { select: { id: true, weitereIntoleranzen: true } } },
+  })
+  if (anmeldungen.some(({ person }) => person.weitereIntoleranzen.length > 0)) return
+  for (const [i, { person }] of anmeldungen.slice(0, weitere.length).entries()) {
+    await prisma.person.update({ where: { id: person.id }, data: { weitereIntoleranzen: [weitere[i]!] } })
+  }
+}
+
 /** Essensorte, Schichten und einige weitere Unverträglichkeiten */
 const createVerpflegung: Seeder = async (prisma: PrismaClient) => {
   const { id: veranstaltungId, _count } = await prisma.veranstaltung.findFirstOrThrow({
     where: { name: veranstaltungsname },
     select: { id: true, _count: { select: { essensorte: true } } },
   })
+  await weitereUnvertraeglichkeiten(prisma, veranstaltungId)
   if (_count.essensorte > 0) return
 
   const orte = new Map<string, string>()
@@ -60,22 +79,6 @@ const createVerpflegung: Seeder = async (prisma: PrismaClient) => {
         },
       },
     })
-  }
-
-  // Nur Personen ohne solche Angabe, eigene Änderungen bleiben stehen
-  const personen = await prisma.anmeldung.findMany({
-    where: {
-      status: 'BESTAETIGT',
-      accountId: null,
-      unterveranstaltung: { veranstaltungId },
-      person: { weitereIntoleranzen: { isEmpty: true }, nahrungsmittelIntoleranzen: { isEmpty: false } },
-    },
-    orderBy: { id: 'asc' },
-    take: weitere.length,
-    select: { personId: true },
-  })
-  for (const [i, { personId }] of personen.entries()) {
-    await prisma.person.update({ where: { id: personId }, data: { weitereIntoleranzen: [weitere[i]!] } })
   }
 }
 

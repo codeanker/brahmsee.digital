@@ -11,7 +11,10 @@ const { logoSmall } = useAssets()
 
 const fuss = 'font: 9pt sans-serif; color: #475569;'
 useStyleTag(`@media print {
+  /* Sonst endet der Ausdruck nach der ersten Seite */
+  html, body { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; }
   body:has(> .druckseite) > :not(.druckseite) { display: none !important; }
+  .druckseite + .druckseite { break-before: page; }
   @page {
     size: A4${quer ? ' landscape' : ''};
     margin: 12mm 12mm 16mm;

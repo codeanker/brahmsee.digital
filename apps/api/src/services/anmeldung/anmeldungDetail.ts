@@ -55,6 +55,7 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
         unterveranstaltung: {
           select: {
             id: true,
+            type: true,
             beschreibung: true,
             teilnahmegebuehr: true,
             gliederung: { select: { id: true, name: true } },
