@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { summe } from '@codeanker/api'
-import { formatCurrency, formatDate } from '@codeanker/helpers'
+import { formatCent, formatDate } from '@codeanker/helpers'
 import { TrashIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
@@ -55,7 +55,7 @@ const { mutate: loeschen, isPending } = useSpeichern(
           </span>
           <span class="flex shrink-0 items-center gap-2">
             <b class="font-semibold">{{
-              buchung.betrag === null ? `${summe(buchung.mengen)} Stück` : formatCurrency(buchung.betrag, false, true)
+              buchung.betrag === null ? `${summe(buchung.mengen)} Stück` : formatCent(buchung.betrag)
             }}</b>
             <ConfirmDialog
               v-if="bearbeitbar"

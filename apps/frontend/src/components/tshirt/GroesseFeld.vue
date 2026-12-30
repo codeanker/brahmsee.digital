@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import type { RouterOutput } from '@codeanker/api'
-import { formatCurrency } from '@codeanker/helpers'
+import { formatCent } from '@codeanker/helpers'
 import { OHNE } from './groesse'
 
 type Angebot = NonNullable<RouterOutput['unterveranstaltung']['publicGet']['tshirt']>
@@ -17,7 +17,7 @@ const optionen = computed(() => [
   { value: OHNE, label: 'Ohne T-Shirt' },
 ])
 const hinweis = computed(() =>
-  [angebot.preis > 0 && `Kostet ${formatCurrency(angebot.preis / 100)} zusätzlich zum Beitrag.`, angebot.text]
+  [angebot.preis > 0 && `Kostet ${formatCent(angebot.preis)} zusätzlich zum Beitrag.`, angebot.text]
     .filter(Boolean)
     .join(' ')
 )

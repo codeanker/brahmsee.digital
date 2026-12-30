@@ -10,7 +10,7 @@ import { useAusschreibung } from '@/composables/useAusschreibung'
 import { belegungInProzent } from '@/helpers/belegung'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import { AnmeldungStatusMapping } from '@codeanker/api'
-import { formatCurrency, formatDateWith } from '@codeanker/helpers'
+import { formatCent, formatDateWith } from '@codeanker/helpers'
 import GliederungUebersicht from './gliederung/GliederungUebersicht.vue'
 
 const { ausschreibung, summary, verwaltend, darfHier } = useAusschreibung()
@@ -30,7 +30,7 @@ const infos = computed(() => {
     { title: 'Meldebeginn', value: formatDateWith(meldebeginn, dateFormat) },
     { title: 'Meldeschluss', value: formatDateWith(meldeschluss, dateFormat) },
     { title: 'Ort', value: veranstaltung.ort?.name ?? '' },
-    { title: 'Teilnahmebeitrag', value: formatCurrency(teilnahmegebuehr) },
+    { title: 'Teilnahmebeitrag', value: formatCent(teilnahmegebuehr) },
     { title: 'Plätze', value: String(maxTeilnehmende) },
     { title: 'Zielgruppe', value: veranstaltung.zielgruppe ?? '' },
   ]

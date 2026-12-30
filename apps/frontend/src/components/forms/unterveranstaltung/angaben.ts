@@ -19,7 +19,7 @@ type Quelle = Pick<
 export function toAngaben(quelle: Quelle) {
   return {
     maxTeilnehmende: quelle.maxTeilnehmende as number | undefined,
-    teilnahmegebuehr: quelle.teilnahmegebuehr as number | undefined,
+    teilnahmegebuehr: quelle.teilnahmegebuehr as number | null | undefined,
     meldebeginn: quelle.meldebeginn as Date | undefined,
     meldeschluss: quelle.meldeschluss as Date | undefined,
     beschreibung: quelle.beschreibung ?? '',

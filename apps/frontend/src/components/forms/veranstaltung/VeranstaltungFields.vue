@@ -5,6 +5,7 @@ import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
 import BasicEditor from '@/components/BasicInputs/BasicEditor.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
+import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import { mappingOptions } from '@/components/Table/filterOptions'
@@ -173,15 +174,10 @@ function setDatum(feld: Datum, value: Date | null) {
             {{ bestaetigt }} sind bereits bestätigt
           </p>
         </div>
-        <BasicInputNumber
+        <GeldFeld
           v-model="form.teilnahmegebuehr"
           required
           label="Teilnahmegebühr"
-          placeholder="0,00 €"
-          :min="0"
-          :min-fraction-digits="2"
-          :max-fraction-digits="2"
-          suffix=" €"
         />
       </template>
     </template>

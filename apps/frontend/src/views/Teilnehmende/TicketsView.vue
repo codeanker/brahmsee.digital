@@ -31,7 +31,7 @@ import { istAktiv, useTickets } from '@/composables/useTickets'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { offlineBereit } from '@/helpers/serviceWorker'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
-import { dayjs, formatCurrency } from '@codeanker/helpers'
+import { dayjs, formatCent } from '@codeanker/helpers'
 
 const { setTitle } = useRouteTitle()
 setTitle('Tickets')
@@ -116,7 +116,7 @@ const abmeldenText = computed(() => {
   // Solange die Gliederung nicht bestätigt hat, ist die Anmeldung nicht verbindlich
   const kosten =
     status === 'BESTAETIGT' && stornoCent > 0
-      ? `Nach den Storno-Regeln fallen heute ${formatCurrency(stornoCent / 100)} an.`
+      ? `Nach den Storno-Regeln fallen heute ${formatCent(stornoCent)} an.`
       : 'Es entstehen keine Kosten.'
   return `${person.firstname} fährt dann nicht mit und der Platz wird frei. ${kosten}`
 })

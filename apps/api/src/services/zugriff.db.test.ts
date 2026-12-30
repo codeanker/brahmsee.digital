@@ -976,7 +976,7 @@ describe('Veranstaltung verwalten', () => {
     meldebeginn: new Date('2028-05-01'),
     meldeschluss: new Date('2028-09-01'),
     maxTeilnehmende: 80,
-    teilnahmegebuehr: 40,
+    teilnahmegebuehr: 40_00,
     ortId: '',
   })
   const ort = () => prisma.ort.create({ data: { name: 'Testgelände' } })

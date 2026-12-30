@@ -16,7 +16,7 @@ export const mahlzeitTypen: { type: MahlzeitType; name: string }[] = [
 type Offen = 'beginn' | 'ende' | 'aufbauBeginn' | 'ortId' | 'meldebeginn' | 'meldeschluss' | 'maxTeilnehmende' | 'teilnahmegebuehr'
 
 export type VeranstaltungForm = Required<Omit<Data, Offen | 'entwurf' | 'hostnameId'>> &
-  Partial<Pick<Data, Offen | 'hostnameId'>>
+  Partial<Omit<Pick<Data, Offen | 'hostnameId'>, 'teilnahmegebuehr'>> & { teilnahmegebuehr?: number | null }
 
 export function emptyVeranstaltung(): VeranstaltungForm {
   return {

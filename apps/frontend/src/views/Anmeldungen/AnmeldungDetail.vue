@@ -43,7 +43,7 @@ import {
   NahrungsmittelIntoleranzMapping,
   type AnmeldungStatus,
 } from '@codeanker/api'
-import { dayjs, formatCurrency } from '@codeanker/helpers'
+import { dayjs, formatCent } from '@codeanker/helpers'
 import AnmeldungBearbeiten, { type Bereich } from './AnmeldungBearbeiten.vue'
 import AufenthaltKarte from './AufenthaltKarte.vue'
 import AnmeldungVerlauf from './AnmeldungVerlauf.vue'
@@ -89,7 +89,7 @@ const tshirtOffen = ref(false)
 const tshirtPreis = computed(() => {
   if (!anmeldung.value?.tshirtBestellt) return undefined
   const preis = anmeldung.value.tshirtAngebot?.preis ?? 0
-  return preis > 0 ? formatCurrency(preis / 100) : 'kostenlos'
+  return preis > 0 ? formatCent(preis) : 'kostenlos'
 })
 
 const bereich = ref<Bereich>()
@@ -222,7 +222,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             </div>
             <p class="mb-0 sm:text-right">
               <span class="block text-lg font-semibold">{{
-                formatCurrency(anmeldung.unterveranstaltung.teilnahmegebuehr)
+                formatCent(anmeldung.unterveranstaltung.teilnahmegebuehr)
               }}</span>
               <span class="text-sm text-gray-500 dark:text-gray-400">Teilnahmebeitrag</span>
             </p>
@@ -333,7 +333,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           <dl class="mb-0">
             <div class="flex justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-900">
               <dt class="font-medium">Teilnahmebeitrag</dt>
-              <dd class="mb-0">{{ formatCurrency(anmeldung.unterveranstaltung.teilnahmegebuehr) }}</dd>
+              <dd class="mb-0">{{ formatCent(anmeldung.unterveranstaltung.teilnahmegebuehr) }}</dd>
             </div>
             <div
               v-if="tshirtPreis"

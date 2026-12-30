@@ -5,10 +5,10 @@ import BasicInputNumber from './BasicInputNumber.vue'
 
 /** Betrag in Euro, gespeichert als ganze Cent. Ein leeres Feld ist `null`. */
 defineProps<{ label: string; required?: boolean; disabled?: boolean }>()
-const cent = defineModel<number | null>({ required: true })
+const cent = defineModel<number | null | undefined>({ required: true })
 
 const euro = computed({
-  get: () => (cent.value === null ? undefined : cent.value / 100),
+  get: () => (cent.value == null ? undefined : cent.value / 100),
   set: (wert: unknown) => (cent.value = typeof wert === 'number' ? Math.round(wert * 100) : null),
 })
 </script>

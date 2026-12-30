@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
+import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import { dayjs } from '@codeanker/helpers'
 import type { Angaben } from './angaben'
@@ -43,15 +44,10 @@ function setMeldeschluss(value: Date | null) {
         {{ hinweis }}
       </p>
     </div>
-    <BasicInputNumber
+    <GeldFeld
       v-model="form.teilnahmegebuehr"
       required
       label="Teilnahmebeitrag"
-      placeholder="0,00 €"
-      :min="0"
-      :min-fraction-digits="2"
-      :max-fraction-digits="2"
-      suffix=" €"
     />
     <BasicDatepicker
       :model-value="form.meldebeginn"

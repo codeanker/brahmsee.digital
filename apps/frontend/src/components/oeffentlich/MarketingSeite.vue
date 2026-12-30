@@ -10,7 +10,7 @@ import zelt from '@/assets/images/zelt.webp'
 import GliederungLogo from '@/components/UIComponents/GliederungLogo.vue'
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
-import { dayjs, formatCurrency } from '@codeanker/helpers'
+import { dayjs, formatCent } from '@codeanker/helpers'
 import { anmeldungGesperrt, plaetzeText, type Marketing } from './marketing'
 import SeitenFuss from './SeitenFuss.vue'
 
@@ -35,13 +35,14 @@ const anmeldung = computed(() => ({
 }))
 const fakten = computed(() => {
   const { veranstaltung, teilnahmegebuehr } = props.seite
-  const beitrag = formatCurrency(teilnahmegebuehr)
-  return [
+  const beitrag = formatCent(teilnahmegebuehr)
+  const liste: [name: string, wert: string | null | undefined][] = [
     ['Wann', formatZeitraum(veranstaltung.beginn, veranstaltung.ende)],
     ['Wo', veranstaltung.ort?.name],
     ['Für wen', veranstaltung.zielgruppe],
     ['Beitrag', veranstaltung._count.mahlzeiten > 0 ? `${beitrag}, Essen inklusive` : beitrag],
-  ].filter(([, wert]) => !!wert)
+  ]
+  return liste.filter(([, wert]) => !!wert)
 })
 const gruende = computed(() => (texte.value?.miscellaneousVisible ? texte.value.miscellaneousItems : []))
 const fragen = computed(() => (texte.value?.faqVisible ? Object.values(props.seite.faqs).flat() : []))

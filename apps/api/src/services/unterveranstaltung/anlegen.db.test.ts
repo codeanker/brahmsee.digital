@@ -24,7 +24,7 @@ beforeEach(async () => {
 /** Pflichtangaben mit dem Meldezeitraum der Hauptveranstaltung */
 async function angaben() {
   const { meldebeginn, meldeschluss } = await prisma.veranstaltung.findUniqueOrThrow({ where: { id: veranstaltungId } })
-  return { veranstaltungId, meldebeginn, meldeschluss, maxTeilnehmende: 20, teilnahmegebuehr: 60 }
+  return { veranstaltungId, meldebeginn, meldeschluss, maxTeilnehmende: 20, teilnahmegebuehr: 60_00 }
 }
 
 const seite = (id: string) =>

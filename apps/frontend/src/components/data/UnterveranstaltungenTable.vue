@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { apiClient } from '@/api'
 import type { StatusColors } from '@/helpers/getAccountStatusColors'
 import { UnterveranstaltungTypeMapping, type RouterOutput } from '@codeanker/api'
-import { formatCurrency, formatDate } from '@codeanker/helpers'
+import { formatCent, formatDate } from '@codeanker/helpers'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { h } from 'vue'
@@ -108,7 +108,7 @@ const columns = [
   column.accessor('teilnahmegebuehr', {
     header: 'Gebühr',
     enableSorting: true,
-    cell: ({ getValue }) => formatCurrency(getValue()),
+    cell: ({ getValue }) => formatCent(getValue()),
     meta: { mobil: false },
   }),
   column.accessor('veroeffentlicht', {

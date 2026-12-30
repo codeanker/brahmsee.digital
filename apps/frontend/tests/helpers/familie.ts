@@ -19,7 +19,7 @@ export async function eigeneAusschreibung(name: string, zeitraum: Zeitraum = {})
     data: {
       gliederung: { connect: { id: gliederungId } },
       maxTeilnehmende: 20,
-      teilnahmegebuehr: 50,
+      teilnahmegebuehr: 50_00,
       veroeffentlicht: true,
       ...melden,
       veranstaltung: {
@@ -29,7 +29,7 @@ export async function eigeneAusschreibung(name: string, zeitraum: Zeitraum = {})
           ende,
           ...melden,
           maxTeilnehmende: 40,
-          teilnahmegebuehr: 50,
+          teilnahmegebuehr: 50_00,
           ortId,
           hostnameId,
           programmPunkte: {

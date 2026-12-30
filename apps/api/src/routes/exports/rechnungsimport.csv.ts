@@ -95,7 +95,7 @@ export async function veranstaltungRechnungsimport(ctx: Context<{ Variables: Aut
 
   const rechnungsbezeichnung = veranstaltung.name.substring(0, 70)
   const positionsbezeichnung = `Teilnahmegebühr ${veranstaltung.name}`.substring(0, 70)
-  const preis = veranstaltung.teilnahmegebuehr.toFixed(2).replace('.', ',')
+  const preis = (veranstaltung.teilnahmegebuehr / 100).toFixed(2).replace('.', ',')
 
   const rows = anmeldungenList.map((anmeldung) => {
     const mitgliedsnummerValue = anmeldung.customFieldValues.find(

@@ -15,7 +15,7 @@ import {
   NahrungsmittelIntoleranzMapping,
   type CustomField,
 } from '@codeanker/api'
-import { dayjs, formatCurrency } from '@codeanker/helpers'
+import { dayjs, formatCent } from '@codeanker/helpers'
 import { antwortAuf, type Entwurf, type Schritt } from './entwurf'
 
 const props = defineProps<{
@@ -37,7 +37,7 @@ const tshirt = computed(() => {
   const { tshirt: angebot } = props.ausschreibung
   if (!angebot?.offen) return []
   const groesse = angebot.groessen.find(({ id }) => id === entwurf.value.tshirt)
-  const preis = groesse && angebot.preis > 0 ? `, ${formatCurrency(angebot.preis / 100)}` : ''
+  const preis = groesse && angebot.preis > 0 ? `, ${formatCent(angebot.preis)}` : ''
   return [['T-Shirt', groesse ? `${groesse.name}${preis}` : 'Ohne T-Shirt']]
 })
 

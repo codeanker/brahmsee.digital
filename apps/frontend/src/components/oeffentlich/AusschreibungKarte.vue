@@ -7,7 +7,7 @@ import steg from '@/assets/images/steg.webp'
 import InfoZeile from '@/components/ticket/InfoZeile.vue'
 import type { OeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
-import { dayjs, formatCurrency } from '@codeanker/helpers'
+import { dayjs, formatCent } from '@codeanker/helpers'
 import { plaetzeText } from './marketing'
 
 const { ausschreibung } = defineProps<{ ausschreibung: OeffentlicheAusschreibung }>()
@@ -50,7 +50,7 @@ const crew = computed(() => ausschreibung.type === 'CREW')
             v-else
             :icon="BanknotesIcon"
           >
-            {{ formatCurrency(ausschreibung.teilnahmegebuehr)
+            {{ formatCent(ausschreibung.teilnahmegebuehr)
             }}{{ ausschreibung.veranstaltung._count.mahlzeiten > 0 ? ' mit Verpflegung' : '' }}
           </InfoZeile>
           <InfoZeile

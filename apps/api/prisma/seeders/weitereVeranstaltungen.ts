@@ -13,6 +13,7 @@ const veranstaltungen: (Pick<Prisma.VeranstaltungCreateInput, 'art' | 'entwurf' 
   woche: number
   tage: number
   plaetze: number
+  /** In Euro */
   beitrag: number
   offen?: boolean
 })[] = [
@@ -92,7 +93,7 @@ const createWeitereVeranstaltungen: Seeder = async (prisma: PrismaClient) => {
         meldebeginn: start.subtract(offen ? 8 : 3, 'month').toDate(),
         meldeschluss: start.subtract(4, 'week').endOf('day').toDate(),
         maxTeilnehmende: plaetze,
-        teilnahmegebuehr: beitrag,
+        teilnahmegebuehr: beitrag * 100,
         datenschutz: haupt.datenschutz,
         teilnahmeBedingungenPublic: haupt.teilnahmeBedingungenPublic,
         hostname: haupt.hostnameId ? { connect: { id: haupt.hostnameId } } : undefined,

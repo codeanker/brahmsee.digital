@@ -336,7 +336,7 @@ describe('Rollen vergeben', () => {
         meldebeginn: new Date(),
         meldeschluss: new Date(),
         maxTeilnehmende: 10,
-        teilnahmegebuehr: 10,
+        teilnahmegebuehr: 10_00,
       },
     })
     const { account } = await mitRolle('Küche', { bis: inTagen(20) })

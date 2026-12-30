@@ -19,6 +19,7 @@ export const veranstaltungDataSchema = z.strictObject({
   meldebeginn: z.date(),
   meldeschluss: z.date(),
   maxTeilnehmende: z.number().int().min(0),
+  /** In Cent */
   teilnahmegebuehr: z.number().int().min(0),
   beschreibung: z.string().optional(),
   datenschutz: z.string().optional(),

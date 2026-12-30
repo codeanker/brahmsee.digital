@@ -6,6 +6,7 @@ enum UnterveranstaltungType {
 model Unterveranstaltung {
   id                String                       @id @default(uuid(7))
   maxTeilnehmende   Int
+  /// In Cent
   teilnahmegebuehr  Int
   meldebeginn       DateTime
   meldeschluss      DateTime

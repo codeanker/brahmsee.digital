@@ -31,6 +31,7 @@ model Veranstaltung {
   ortId                      String?
   ort                        Ort?                 @relation(fields: [ortId], references: [id], onDelete: SetNull)
   maxTeilnehmende            Int
+  /// In Cent
   teilnahmegebuehr           Int
   unterveranstaltungen       Unterveranstaltung[]
   mahlzeiten                 Mahlzeit[]

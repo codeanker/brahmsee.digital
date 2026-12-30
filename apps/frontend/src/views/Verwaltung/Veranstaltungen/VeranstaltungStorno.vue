@@ -15,7 +15,7 @@ import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { errorMessage, useVeranstaltungPatch } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
-import { dayjs, formatCurrency, formatDate, stornoBetrag, stornoWert, tageVorher } from '@codeanker/helpers'
+import { dayjs, formatCent, formatDate, stornoBetrag, stornoWert, tageVorher } from '@codeanker/helpers'
 import { ValidateForm } from '@codeanker/validation'
 
 type Storno = RouterInput['veranstaltung']['stornoPatch']['data']
@@ -53,7 +53,7 @@ const { mutate: save, isPending } = useMutation({
   onError: (error) => toast.error(errorMessage(error, 'Die Storno-Regeln konnten nicht gespeichert werden.')),
 })
 
-const beitrag = computed(() => (veranstaltung.value?.teilnahmegebuehr ?? 0) * 100)
+const beitrag = computed(() => veranstaltung.value?.teilnahmegebuehr ?? 0)
 const prozent = computed(() => form.value?.stornoEinheit === 'PROZENT')
 const bezugsTag = computed(() => {
   const v = veranstaltung.value
@@ -65,7 +65,7 @@ const sortiert = computed(() => [...(form.value?.stornoStufen ?? [])].sort((a, b
 const doppelt = computed(() => new Set(sortiert.value.map(({ tage }) => tage)).size !== sortiert.value.length)
 
 const vorBezug = (tage: number, format = 'DD.MM.') => dayjs(bezugsTag.value).subtract(tage, 'day').format(format)
-const betrag = (wert: number) => formatCurrency(stornoBetrag(beitrag.value, form.value!.stornoEinheit, wert), false, true)
+const betrag = (wert: number) => formatCent(stornoBetrag(beitrag.value, form.value!.stornoEinheit, wert))
 
 /** Die nächsthöhere Stufe begrenzt den Zeitraum nach vorne */
 function hoehereStufe(tage: number) {
@@ -178,7 +178,7 @@ function uebernehmen() {
                   <th class="px-2.5 py-2.5 font-semibold">Zeitraum</th>
                   <th class="px-2.5 py-2.5 font-semibold">Storno</th>
                   <th class="px-2.5 py-2.5 text-right font-semibold">
-                    Bei {{ formatCurrency(veranstaltung.teilnahmegebuehr, true) }} Beitrag
+                    Bei {{ formatCent(veranstaltung.teilnahmegebuehr, { ganz: veranstaltung.teilnahmegebuehr % 100 === 0 }) }} Beitrag
                   </th>
                   <th><span class="sr-only">Löschen</span></th>
                 </tr>

@@ -113,7 +113,7 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
           veranstaltung: rest,
           vergangen: veranstaltung.ende < heute,
           /** Was eine Absage heute kostet, in Cent */
-          stornoCent: stornoBetrag(teilnahmegebuehr * 100, stornoEinheit, wert),
+          stornoCent: stornoBetrag(teilnahmegebuehr, stornoEinheit, wert),
         }
       })
       .sort(

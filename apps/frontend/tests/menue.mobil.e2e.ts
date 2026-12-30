@@ -32,7 +32,7 @@ test('Anwesenheit auf dem Smartphone abhaken', async ({ page }) => {
           veranstaltungId: veranstaltung.id,
           gliederungId: gliederung.id,
           maxTeilnehmende: 20,
-          teilnahmegebuehr: 50,
+          teilnahmegebuehr: 50_00,
           meldebeginn: veranstaltung.meldebeginn,
           meldeschluss: veranstaltung.meldeschluss,
         },

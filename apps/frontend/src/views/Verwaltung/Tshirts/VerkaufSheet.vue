@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { rechneBestand, summe, type Mengen } from '@codeanker/api'
-import { formatCurrency } from '@codeanker/helpers'
+import { formatCent } from '@codeanker/helpers'
 import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
@@ -56,8 +56,8 @@ const { mutate: speichern, isPending } = useSpeichern(
       :zeilen="zeilen"
     />
     <Ergebnis
-      :text="`${stueck} Stück zu ${formatCurrency(preis, false, true)}`"
-      :wert="formatCurrency(stueck * preis, false, true)"
+      :text="`${stueck} Stück zu ${formatCent(preis)}`"
+      :wert="formatCent(stueck * preis)"
     />
   </FormSheet>
 </template>

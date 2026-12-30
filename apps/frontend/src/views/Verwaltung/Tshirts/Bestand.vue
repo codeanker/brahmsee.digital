@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { rechneBestand, summe } from '@codeanker/api'
-import { formatCurrency, formatDate } from '@codeanker/helpers'
+import { formatCent, formatDate } from '@codeanker/helpers'
 import { PencilSquareIcon, PlusIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
@@ -175,14 +175,14 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
             <dt>
               Verkauft
               <span class="block text-sm text-slate-600 dark:text-gray-400"
-                >Infostand, {{ formatCurrency(tshirts.angebot.preisVorOrt, false, true) }} je Stück</span
+                >Infostand, {{ formatCent(tshirts.angebot.preisVorOrt) }} je Stück</span
               >
             </dt>
             <dd class="mb-0 shrink-0 font-semibold">{{ zusammen('verkauft') }} Stück</dd>
           </div>
           <div>
             <dt>Eingenommen</dt>
-            <dd class="mb-0 shrink-0 font-semibold">{{ formatCurrency(eingenommen, false, true) }}</dd>
+            <dd class="mb-0 shrink-0 font-semibold">{{ formatCent(eingenommen) }}</dd>
           </div>
         </dl>
         <div class="flex flex-col gap-3">
