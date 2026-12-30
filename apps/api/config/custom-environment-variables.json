@@ -30,7 +30,8 @@
 
   "meilisearch": {
     "host": "MEILISEARCH_HOST",
-    "apiKey": "MEILISEARCH_KEY"
+    "apiKey": "MEILISEARCH_KEY",
+    "indexPrefix": "MEILISEARCH_INDEX_PREFIX"
   },
 
   "fileDefaultProvider": "FILE_DEFAULT_PROVIDER",

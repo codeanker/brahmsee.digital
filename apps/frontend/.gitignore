@@ -4,3 +4,8 @@ dist
 dist-ssr
 *.local
 /tests/screenshots/
+
+# Playwright
+test-results/
+playwright-report/
+tests/.auth/

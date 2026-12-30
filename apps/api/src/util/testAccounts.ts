@@ -1,0 +1,13 @@
+/**
+ * Erfundene Accounts für die Tests, einer je Rolle.
+ */
+export const testPassword = 'Testpasswort-2026!'
+
+export const testAccounts = {
+  admin: { email: 'admin@e2e.example.org', firstname: 'Ada', lastname: 'Adminsen' },
+  gliederung: { email: 'gliederung@e2e.example.org', firstname: 'Gero', lastname: 'Gliedermann' },
+  fremdeGliederung: { email: 'fremd@e2e.example.org', firstname: 'Frida', lastname: 'Fremdling' },
+  teilnehmer: { email: 'teilnehmer@e2e.example.org', firstname: 'Tilda', lastname: 'Teilnehmer' },
+} as const
+
+export type TestAccount = keyof typeof testAccounts

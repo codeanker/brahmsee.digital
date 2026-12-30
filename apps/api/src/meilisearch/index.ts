@@ -20,4 +20,7 @@ const updateSettings = {
   filterableAttributes: ['gliederung'],
 }
 
-export { meilisearchClient, updateSettings }
+/** Eigene Indizes für Tests, damit sie nicht in den Suchindex der Entwicklung schreiben */
+const personIndex = `${meilisearchConf.indexPrefix}person`
+
+export { meilisearchClient, personIndex, updateSettings }

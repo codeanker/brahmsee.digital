@@ -1,8 +1,6 @@
 import prisma from '../prisma.js'
 
-import { meilisearchClient, updateSettings } from './index.js'
-
-const searchIndex = 'person'
+import { meilisearchClient, personIndex as searchIndex, updateSettings } from './index.js'
 
 type MeiliPerson = {
   id: string

@@ -1,51 +1,191 @@
-import { AccountStatus, Role } from '@prisma/client'
-
-import { authenticationLogin } from '../authentication.js'
-import prisma from '../prisma.js'
+import { AccountStatus, GliederungAccountRole, Role } from '@prisma/client'
 
 import { hashPassword } from '@codeanker/authentication'
+import { dayjs } from '@codeanker/helpers'
 
-export async function createMock(runId: string) {
-  const accountPassword = 'test'
-  const email = `log+${runId}@codeanker.de`
-  const account = await prisma.account.create({
+import prisma from '../prisma.js'
+
+import { testAccounts, testPassword, type TestAccount } from './testAccounts.js'
+
+export { testAccounts, testPassword, type TestAccount } from './testAccounts.js'
+export { testDatabaseUrl } from './testDatabase.js'
+export { default as prisma } from '../prisma.js'
+
+/** Feste Namen, auf die sich die Tests beziehen. Alle Angaben sind erfunden. */
+export const testNamen = {
+  veranstaltung: 'Sommerlager am Testsee',
+  vergangeneVeranstaltung: 'Winterlager am Testsee',
+  ort: 'Waldheim Testsee',
+  gliederung: 'Ortsgruppe Musterstadt',
+  fremdeGliederung: 'Ortsgruppe Beispielhausen',
+  programmpunkt: 'Lagerfeuer am Steg',
+} as const
+
+export async function createTestAccount({
+  role,
+  gliederungId,
+  ...person
+}: {
+  email: string
+  firstname: string
+  lastname: string
+  role: Role
+  gliederungId?: string
+}) {
+  return prisma.account.create({
     data: {
-      email,
-      password: await hashPassword(accountPassword),
+      email: person.email,
+      password: await hashPassword(testPassword),
       activatedAt: new Date(),
-      role: Role.ADMIN,
-      person: {
-        create: {
-          firstname: 'Test',
-          lastname: 'User',
-          email,
-          telefon: '+49 123 4567890',
-        },
-      },
       status: AccountStatus.AKTIV,
+      role,
+      person: {
+        create: { ...person, telefon: '+49 4300 000000', birthday: new Date('1990-05-17'), gliederungId },
+      },
+      GliederungToAccount:
+        role === Role.GLIEDERUNG_ADMIN && gliederungId
+          ? {
+              create: {
+                createdAt: new Date(),
+                gliederungId,
+                role: GliederungAccountRole.DELEGATIONSLEITER,
+                confirmedAt: new Date(),
+                confirmedByGliederung: true,
+              },
+            }
+          : undefined,
     },
   })
-  const { accessToken } = await authenticationLogin({
-    email: account.email,
-    password: accountPassword,
-  })
-
-  const veranstaltung = await prisma.veranstaltung.findFirstOrThrow({
-    take: 1,
-    select: {
-      id: true,
-    },
-  })
-
-  return { account, accountPassword, accessToken, veranstaltung }
 }
 
-export async function cleanup(runId: string) {
-  await prisma.person.deleteMany({
-    where: {
-      account: {
-        email: `log+${runId}@codeanker.de`,
+/**
+ * Füllt eine leere Testdatenbank mit einem kleinen, festen Datenbestand:
+ * zwei Gliederungen mit je einer Ausschreibung und Anmeldungen, dazu ein Account je Rolle.
+ */
+export async function seedTestData() {
+  const [gliederung, fremdeGliederung] = await Promise.all([
+    prisma.gliederung.create({ data: { name: testNamen.gliederung, edv: '9900001' } }),
+    prisma.gliederung.create({ data: { name: testNamen.fremdeGliederung, edv: '9900002' } }),
+  ])
+
+  const account = (name: TestAccount, role: Role, gliederungId?: string) =>
+    createTestAccount({ ...testAccounts[name], role, gliederungId })
+  const [admin, gliederungAdmin, fremderAdmin, teilnehmer] = await Promise.all([
+    account('admin', Role.ADMIN),
+    account('gliederung', Role.GLIEDERUNG_ADMIN, gliederung.id),
+    account('fremdeGliederung', Role.GLIEDERUNG_ADMIN, fremdeGliederung.id),
+    account('teilnehmer', Role.USER, gliederung.id),
+  ])
+
+  const ort = await prisma.ort.create({
+    data: {
+      name: testNamen.ort,
+      address: { create: { street: 'Seeweg', streetNumber: '1', zip: '24999', city: 'Testdorf', country: 'DE' } },
+    },
+  })
+  const hostname = await prisma.hostname.create({ data: { hostname: 'localhost:8181' } })
+
+  const beginn = dayjs().add(2, 'month').startOf('day')
+  const veranstaltung = await prisma.veranstaltung.create({
+    data: {
+      name: testNamen.veranstaltung,
+      beginn: beginn.toDate(),
+      ende: beginn.add(4, 'day').toDate(),
+      meldebeginn: dayjs().subtract(1, 'month').toDate(),
+      meldeschluss: beginn.subtract(2, 'week').toDate(),
+      maxTeilnehmende: 100,
+      teilnahmegebuehr: 9500,
+      beschreibung: '<p>Eine erfundene Veranstaltung für die Tests.</p>',
+      teilnahmeBedingungenPublic: '<p>Öffentliche Testbedingungen</p>',
+      teilnahmeBedingungen: '<p>Interne Testbedingungen</p>',
+      datenschutz: '<p>Testhinweise zum Datenschutz</p>',
+      zielgruppe: 'Kinder von 8 bis 12 Jahren',
+      ortId: ort.id,
+      hostnameId: hostname.id,
+      programmPunkte: {
+        create: {
+          name: testNamen.programmpunkt,
+          location: 'Steg',
+          responsible: 'Crew',
+          startingAt: beginn.hour(19).toDate(),
+          endingAt: beginn.hour(21).toDate(),
+        },
       },
     },
   })
+  const vergangenerBeginn = dayjs().subtract(10, 'month').startOf('day')
+  await prisma.veranstaltung.create({
+    data: {
+      name: testNamen.vergangeneVeranstaltung,
+      beginn: vergangenerBeginn.toDate(),
+      ende: vergangenerBeginn.add(2, 'day').toDate(),
+      meldebeginn: vergangenerBeginn.subtract(3, 'month').toDate(),
+      meldeschluss: vergangenerBeginn.subtract(1, 'month').toDate(),
+      maxTeilnehmende: 40,
+      teilnahmegebuehr: 5000,
+      ortId: ort.id,
+      hostnameId: hostname.id,
+    },
+  })
+
+  const ausschreibung = (gliederungId: string, beschreibung: string) =>
+    prisma.unterveranstaltung.create({
+      data: {
+        veranstaltungId: veranstaltung.id,
+        gliederungId,
+        beschreibung,
+        maxTeilnehmende: 20,
+        teilnahmegebuehr: 9900,
+        meldebeginn: veranstaltung.meldebeginn,
+        meldeschluss: veranstaltung.meldeschluss,
+        bedingungen: '<p>Bedingungen der Gliederung</p>',
+      },
+    })
+  const [eigeneAusschreibung, fremdeAusschreibung] = await Promise.all([
+    ausschreibung(gliederung.id, 'Mit Musterstadt zum Testsee'),
+    ausschreibung(fremdeGliederung.id, 'Mit Beispielhausen zum Testsee'),
+  ])
+
+  const anmeldung = (
+    unterveranstaltungId: string,
+    gliederungId: string,
+    firstname: string,
+    status: 'OFFEN' | 'BESTAETIGT',
+    accountId?: string
+  ) =>
+    prisma.anmeldung.create({
+      data: {
+        unterveranstaltung: { connect: { id: unterveranstaltungId } },
+        status,
+        account: accountId ? { connect: { id: accountId } } : undefined,
+        person: {
+          create: {
+            firstname,
+            lastname: 'Testkind',
+            email: `${firstname.toLowerCase()}@e2e.example.org`,
+            telefon: '+49 4300 000001',
+            birthday: dayjs().subtract(10, 'year').toDate(),
+            gliederung: { connect: { id: gliederungId } },
+          },
+        },
+      },
+    })
+  const [eigeneAnmeldung, offeneAnmeldung, fremdeAnmeldung] = await Promise.all([
+    anmeldung(eigeneAusschreibung.id, gliederung.id, 'Momo', 'BESTAETIGT', teilnehmer.id),
+    anmeldung(eigeneAusschreibung.id, gliederung.id, 'Pelle', 'OFFEN'),
+    anmeldung(fremdeAusschreibung.id, fremdeGliederung.id, 'Ylvi', 'OFFEN'),
+  ])
+
+  return {
+    accounts: { admin, gliederung: gliederungAdmin, fremdeGliederung: fremderAdmin, teilnehmer },
+    gliederung,
+    fremdeGliederung,
+    ort,
+    veranstaltung,
+    eigeneAusschreibung,
+    fremdeAusschreibung,
+    eigeneAnmeldung,
+    offeneAnmeldung,
+    fremdeAnmeldung,
+  }
 }
