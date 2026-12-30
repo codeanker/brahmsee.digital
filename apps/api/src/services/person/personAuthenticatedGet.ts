@@ -7,6 +7,8 @@ import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 export const personSelfSelect = {
   id: true,
   role: true,
+  zugang: true,
+  email: true,
   status: true,
   person: {
     select: {
@@ -22,6 +24,7 @@ export const personSelfSelect = {
 export const personAuthenticatedGetProcedure = defineProtectedQueryProcedure({
   key: 'authenticatedGet',
   roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
+  ohneZugriff: true,
   inputSchema: z.void(),
   handler: (options) =>
     prisma.account.findUniqueOrThrow({

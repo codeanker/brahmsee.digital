@@ -1,0 +1,38 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Mit deiner E-Mail-Adresse wollte sich jemand für die Gliederung {{ gliederung }} registrieren. Du hast aber schon ein Konto.
+</mj-text>
+
+{{#if teilnehmend}}
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Melde dich an und frage den Zugriff in deinem Profil unter „Ich organisiere mit“ an.
+</mj-text>
+
+{{else}}
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Melde dich mit deinem Passwort oder über das ISC an. Das Passwort kannst du dort auch zurücksetzen.
+</mj-text>
+
+{{/if}}
+
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ loginUrl }}"
+>
+  Zum Login
+</mj-button>
+
+{{/layout}}

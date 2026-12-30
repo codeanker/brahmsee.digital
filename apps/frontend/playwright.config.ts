@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { testDatabaseUrl } from '@codeanker/api/test-database'
 
+import { iscClientId } from './tests/helpers/isc'
+
 const apiPort = 3131
 const frontendUrl = 'https://localhost:8181'
 
@@ -14,11 +16,19 @@ process.env.E2E_DATABASE_URL ??= testDatabaseUrl(
 )
 process.env.DATABASE_URL = process.env.E2E_DATABASE_URL
 
+/** Ein eigener Realm je Lauf, siehe tests/helpers/keycloak.ts */
+process.env.E2E_KEYCLOAK_URL ??= 'http://keycloak:6060'
+process.env.E2E_KEYCLOAK_REALM ??= `e2e-${Date.now()}`
+
 const apiEnv = {
   NODE_ENV: 'test',
   DATABASE_URL: process.env.E2E_DATABASE_URL,
   SERVER_PORT: String(apiPort),
   CLIENT_URL: frontendUrl,
+  AUTHENTICATION_DLRG_ISSUER: `${process.env.E2E_KEYCLOAK_URL}/realms/${process.env.E2E_KEYCLOAK_REALM}`,
+  AUTHENTICATION_DLRG_CLIENTID: iscClientId,
+  AUTHENTICATION_DLRG_CLIENTSECRET: '',
+  AUTHENTICATION_DLRG_ALLOWINSECURE: 'true',
   MEILISEARCH_INDEX_PREFIX: 'e2e_',
   FILE_PROVIDER_LOCAL_PATH: path.resolve('test-results/uploads'),
   // Tests verschicken nie eine E-Mail und rufen keine bezahlten Dienste auf
@@ -28,6 +38,7 @@ const apiEnv = {
 }
 
 export default defineConfig({
+  globalSetup: './tests/helpers/keycloak.ts',
   globalTeardown: './tests/helpers/removeDatabase.ts',
   testDir: './tests',
   testMatch: '**/*.e2e.ts',

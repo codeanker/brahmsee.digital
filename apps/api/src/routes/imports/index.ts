@@ -1,6 +1,6 @@
 import * as csv from 'fast-csv'
 import { AccountStatus, Role } from '@prisma/client'
-import { getEntityIdFromHeader } from '../../authentication.js'
+import { getAccountFromHeader } from '../../authentication.js'
 import prisma from '../../prisma.js'
 import { makeApp } from '../../util/make-app.js'
 import { ReadStream } from 'node:fs'
@@ -14,15 +14,13 @@ importRouter.post('/anmeldungen/:unterveranstaltungId', async (ctx) => {
     return ctx.text('Unauthorized', 401)
   }
 
-  const accountId = getEntityIdFromHeader(authorization)
-  if (!accountId) {
+  const token = getAccountFromHeader(authorization)
+  if (!token) {
     return ctx.text('Unauthorized', 401)
   }
 
   const account = await prisma.account.findUnique({
-    where: {
-      id: accountId,
-    },
+    where: token,
     select: {
       role: true,
       status: true,

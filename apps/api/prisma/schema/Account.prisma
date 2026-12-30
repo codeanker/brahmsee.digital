@@ -10,27 +10,51 @@ enum AccountStatus {
   DEAKTIVIERT
 }
 
+/// Bestimmt den Login. TEILNEHMEND: nur Code per E-Mail. VERWALTUNG: nur Passwort oder ISC.
+/// Mit der Rolle USER und dem Zugang VERWALTUNG wartet jemand auf den Zugriff auf eine Gliederung.
+enum AccountZugang {
+  TEILNEHMEND
+  VERWALTUNG
+}
+
 model Account {
-  id                  String                @id @default(uuid(7))
-  email               String                @unique
-  dlrgOauthId         String?               @unique
-  password            String?
-  role                Role
-  personId            String                @unique
-  person              Person                @relation(fields: [personId], references: [id], onDelete: Cascade)
-  activatedAt         DateTime?
-  GliederungToAccount GliederungToAccount[]
-  lastLoginAt         DateTime?
-  activationToken     String?               @unique
-  status              AccountStatus         @default(OFFEN)
-  passwordResetToken  String?               @unique
-  activities          Activity[]
-  Anmeldung           Anmeldung[]
-  AnmeldungLink       AnmeldungLink[]
-  uploadedFiles       File[]
-  tableFilters        TableFilter[]
-  notizen             AnmeldungNotiz[]
-  abgehakt            Anwesenheit[]
+  id                     String                @id @default(uuid(7))
+  email                  String                @unique
+  dlrgOauthId            String?               @unique
+  password               String?
+  role                   Role
+  zugang                 AccountZugang         @default(VERWALTUNG)
+  personId               String                @unique
+  person                 Person                @relation(fields: [personId], references: [id], onDelete: Cascade)
+  activatedAt            DateTime?
+  GliederungToAccount    GliederungToAccount[]
+  lastLoginAt            DateTime?
+  activationToken        String?               @unique
+  status                 AccountStatus         @default(OFFEN)
+  passwordResetToken     String?               @unique
+  passwordResetExpiresAt DateTime?
+  loginCodes             LoginCode[]
+  activities             Activity[]
+  Anmeldung              Anmeldung[]
+  AnmeldungLink          AnmeldungLink[]
+  uploadedFiles          File[]
+  tableFilters           TableFilter[]
+  notizen                AnmeldungNotiz[]
+  abgehakt               Anwesenheit[]
+}
+
+/// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.
+model LoginCode {
+  id        String    @id @default(uuid(7))
+  createdAt DateTime  @default(now())
+  accountId String
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  hash      String
+  expiresAt DateTime
+  versuche  Int       @default(0)
+  usedAt    DateTime?
+
+  @@index([accountId, createdAt])
 }
 
 /// Gespeicherte Filter einer Tabelle. Jeder Account sieht nur die eigenen.

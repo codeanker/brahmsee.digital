@@ -4,8 +4,38 @@
   font-size="16px"
   line-height="1.5"
 >
-  {{#if decision}} Deinem Zugriffsantrag auf die Gliederung {{ gliederung }} wurde zugestimmt. {{else}} Dein
-  Zugriffsantrag auf die Gliederung {{ gliederung }} wurde abgelehnt. {{/if}}
+  {{#if decision}} Du hast jetzt Zugriff auf die Gliederung {{ gliederung }}. {{else}} Dein Antrag auf Zugriff auf die Gliederung {{ gliederung }} wurde abgelehnt. {{/if}}
 </mj-text>
+
+{{#if passwortUrl}}
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Du meldest dich ab jetzt in der Verwaltung an, nicht mehr mit einem Code. Lege dafür ein Passwort fest. Der Link gilt sieben Tage.
+</mj-text>
+
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ passwortUrl }}"
+>
+  Passwort festlegen
+</mj-button>
+
+{{else}} {{#if decision}}
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ loginUrl }}"
+>
+  Zum Login der Verwaltung
+</mj-button>
+
+{{/if}} {{/if}}
 
 {{/layout}}

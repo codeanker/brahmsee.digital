@@ -4,6 +4,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
+import { zugangOhneRolle } from './helpers/zugang.js'
 import { sendMail } from '../../util/mail.js'
 import { AccountStatusMapping } from '../../types/enums/mappings/AccountStatus.js'
 
@@ -34,7 +35,15 @@ export const accountVerwaltungPatchProcedure = defineProtectedMutateProcedure({
         where: {
           id: options.input.id,
         },
-        data: options.input.data,
+        data: {
+          ...options.input.data,
+          zugang:
+            options.input.data.role !== 'USER'
+              ? 'VERWALTUNG'
+              : options.input.data.role === oldAccount.role
+                ? undefined
+                : await zugangOhneRolle(tx, options.input.id),
+        },
         select: {
           id: true,
           status: true,

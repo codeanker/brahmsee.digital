@@ -1,66 +1,55 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { apiClient } from '../api'
 
+import { clearJwt, getJwt, saveJwt } from '@/helpers/session'
 import router from '@/router'
-import type { RouterOutput } from '@codeanker/api'
+import type { RouterInput, RouterOutput } from '@codeanker/api'
 
-type LoggedInAccount = RouterOutput['authentication']['login']['account']
+type LoggedInAccount = RouterOutput['person']['authenticatedGet']
 
 export const loggedInAccount = ref<LoggedInAccount>()
 
-export const loginPending = ref(false)
-export const loginError = ref<Error | null>(null)
+/** Login der Verwaltung ohne Rolle: wartet auf den Zugriff auf eine Gliederung und sieht nur die eigene Anfrage */
+export const wartetAufZugriff = computed(
+  () => loggedInAccount.value?.role === 'USER' && loggedInAccount.value.zugang === 'VERWALTUNG'
+)
 
-export async function login({ email, password }: { email: string; password: string }) {
-  loginPending.value = true
-  loginError.value = null
-  try {
-    const { accessToken, account } = await apiClient.authentication.login.mutate({ email, password })
+export async function login(input: RouterInput['authentication']['login']) {
+  const { accessToken, account } = await apiClient.authentication.login.mutate(input)
+  saveJwt(accessToken)
+  loggedInAccount.value = account
+}
 
-    loggedInAccount.value = account
-    localStorage.setItem('jwt', accessToken)
-    loginPending.value = false
-
-    return { accessToken, account }
-  } catch (error) {
-    loginPending.value = false
-    loginError.value = error as Error
-  }
+export async function loginMitCode(input: RouterInput['authentication']['codeEinloesen']) {
+  const { accessToken, account } = await apiClient.authentication.codeEinloesen.mutate(input)
+  saveJwt(accessToken, input.angemeldetBleiben)
+  loggedInAccount.value = account
 }
 
 export async function reAuthenticate() {
-  const storedJwt = localStorage.getItem('jwt')
+  const storedJwt = getJwt()
   if (storedJwt === null) return false
-  const payload = parseJwt(storedJwt)
-  const expirationDate = new Date(payload.exp * 1000)
-  const now = new Date()
-  if (expirationDate < now) {
-    localStorage.removeItem('jwt')
+  if (new Date(parseJwt(storedJwt).exp * 1000) < new Date()) {
+    clearJwt()
     return false
   }
   try {
     loggedInAccount.value = await apiClient.person.authenticatedGet.query()
     return loggedInAccount.value
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (error) {
+  } catch {
     return false
   }
 }
 
-export async function logout(redirect: boolean = true) {
-  localStorage.removeItem('jwt')
-  if (redirect) {
-    router.push({ name: 'Login' })
-  }
+export async function logout() {
+  const login = loggedInAccount.value?.zugang === 'VERWALTUNG' ? 'LoginVerwaltung' : 'Login'
+  clearJwt()
   loggedInAccount.value = undefined
+  await router.push({ name: login })
 }
 
 function parseJwt(jwt: string) {
   const [, payload] = jwt.split('.')
-  return JSON.parse(atob(payload)) as {
-    exp: number
-    iat: number
-    sub: string
-  }
+  return JSON.parse(atob(payload)) as { exp: number }
 }

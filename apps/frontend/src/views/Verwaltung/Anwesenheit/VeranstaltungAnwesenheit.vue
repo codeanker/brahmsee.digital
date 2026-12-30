@@ -7,6 +7,7 @@ import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
+import { getJwt } from '@/helpers/session'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
@@ -145,7 +146,7 @@ const telLink = (nummer: string) => `tel:${nummer.replaceAll(' ', '')}`
 
 const exportLink = computed(() => {
   const params = new URLSearchParams({
-    jwt: localStorage.getItem('jwt') ?? '',
+    jwt: getJwt() ?? '',
     veranstaltungId: veranstaltungId.value,
     status: 'BESTAETIGT',
   })

@@ -1,7 +1,7 @@
 import type { AccountStatus, Prisma, Role } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 
-import { sign } from '../authentication.js'
+import { signAccount, type TokenAccount } from '../authentication.js'
 import { createContext } from '../context.js'
 import { appRouter } from '../index.js'
 import prisma from '../prisma.js'
@@ -22,6 +22,7 @@ export async function createAccount(
     data: {
       email,
       role,
+      zugang: role === 'USER' ? 'TEILNEHMEND' : 'VERWALTUNG',
       status,
       person: { create: { firstname: 'Test', lastname: role, email, telefon: '', gliederungId } },
       GliederungToAccount:
@@ -146,14 +147,14 @@ export async function createWorld() {
 
 export type World = Awaited<ReturnType<typeof createWorld>>
 
-export function tokenFor(account: { id: string }) {
-  return sign({ sub: account.id })
+export function tokenFor(account: TokenAccount) {
+  return signAccount(account)
 }
 
 /**
  * Ruft die API so auf wie ein Request mit dem Token des Accounts, ohne Account wie ein öffentlicher Besuch.
  */
-export async function callerFor(account?: { id: string }) {
+export async function callerFor(account?: TokenAccount) {
   const headers = new Headers({ authorization: account ? `Bearer ${tokenFor(account)}` : '' })
   const req = new Request('http://localhost/api/trpc', { headers })
   return appRouter.createCaller(await createContext({ req, resHeaders: new Headers(), info: {} as never }))

@@ -85,7 +85,7 @@ const logActivityMiddleware = middleware(async (opts) => {
   return result
 })
 
-const isAuthed = (roles: Role[]) =>
+const isAuthed = (roles: Role[], ohneZugriff: boolean) =>
   t.middleware((opts) => {
     if (!opts.ctx.authenticated) {
       throw new TRPCError({
@@ -99,6 +99,15 @@ const isAuthed = (roles: Role[]) =>
       throw new TRPCError({
         code: 'FORBIDDEN',
         message: `You are not allowed to access this resource with "${opts.ctx.account.role}"`,
+      })
+    }
+
+    // Rolle USER mit dem Login der Verwaltung: wartet auf den Zugriff und nimmt nicht teil
+    const { role, zugang } = opts.ctx.account
+    if (role === 'USER' && zugang === 'VERWALTUNG' && !ohneZugriff) {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'Dafür brauchst du zuerst den Zugriff auf eine Gliederung.',
       })
     }
 
@@ -132,5 +141,9 @@ export const publicProcedure = t.procedure.use(loggerMiddleware).use(notFoundMid
  *
  * @see https://trpc.io/docs/procedures
  */
-export const protectedProcedure = (roles: Role[]) =>
-  t.procedure.use(loggerMiddleware).use(notFoundMiddleware).use(isAuthed(roles)).use(logActivityMiddleware)
+export const protectedProcedure = (roles: Role[], ohneZugriff = false) =>
+  t.procedure
+    .use(loggerMiddleware)
+    .use(notFoundMiddleware)
+    .use(isAuthed(roles, ohneZugriff))
+    .use(logActivityMiddleware)

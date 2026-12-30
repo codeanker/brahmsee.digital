@@ -1,87 +1,54 @@
 <script setup lang="ts">
-import { CheckCircleIcon, FaceFrownIcon, QuestionMarkCircleIcon } from '@heroicons/vue/24/outline'
-import { useAsyncState } from '@vueuse/core'
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { CheckCircleIcon, FaceFrownIcon } from '@heroicons/vue/24/outline'
+import { useQuery } from '@tanstack/vue-query'
+import { useRouteParams } from '@vueuse/router'
 
 import { apiClient } from '@/api'
-import PublicFooter from '@/components/LayoutComponents/PublicFooter.vue'
-import PublicHeader from '@/components/LayoutComponents/PublicHeader.vue'
-import Loading from '@/components/UIComponents/Loading.vue'
+import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
+import Loading from '@/components/UIComponents/Loading.vue'
 
-const route = useRoute()
-const router = useRouter()
+const token = useRouteParams<string>('activationToken')
 
-const { state: account, isLoading: isLoading } = useAsyncState(async () => {
-  return apiClient.account.emailConfirm.mutate({ activationToken: route.params.activationToken as string })
-}, null)
-
-const feedback = computed(() => {
-  if (account.value?.status == 'InvalidLink') {
-    return {
-      title: 'Der Link ist ungültig.',
-      message: 'Stelle sicher, dass der Token in der URL Leiste richtig ist.',
-      showLoginButton: false,
-      icon: QuestionMarkCircleIcon,
-    }
-  }
-  if (account.value?.status == 'AccountActivated') {
-    return {
-      title: 'E-Mail erfolgreich bestätigt.',
-      message: 'Danke, dass Du deine E-Mail bestätigt hast. Du kannst dich jetzt einloggen.',
-      showLoginButton: true,
-      icon: CheckCircleIcon,
-    }
-  }
-
-  return {
-    title: 'Fehler',
-    message: 'Etwas ist schiefgelaufen.',
-    showLoginButton: true,
-    icon: FaceFrownIcon,
-  }
+// Der Link gilt einmal: nur beim Öffnen einlösen, nicht noch einmal beim Zurückkehren in den Tab
+const { data: bestaetigt, isLoading } = useQuery({
+  queryKey: ['emailConfirm', token],
+  queryFn: async () => {
+    const { status } = await apiClient.account.emailConfirm.mutate({ activationToken: token.value })
+    return status === 'AccountActivated'
+  },
+  staleTime: Infinity,
+  retry: false,
 })
 </script>
 
 <template>
-  <div class="lg:py-10 lg:px-20 xl:px-28 2xl:px-40 flex flex-col h-full grow">
-    <!-- Header -->
-    <PublicHeader />
-    <div
+  <KontoSeite
+    :title="isLoading ? 'Einen Moment' : bestaetigt ? 'E-Mail-Adresse bestätigt' : 'Der Link gilt nicht mehr'"
+    :description="
+      isLoading
+        ? 'Wir prüfen deinen Link.'
+        : bestaetigt
+          ? 'Du kannst dich jetzt anmelden.'
+          : 'Vielleicht hast du ihn schon benutzt. Versuche dich anzumelden.'
+    "
+  >
+    <Loading
       v-if="isLoading"
-      class="grow justify-center items-center flex flex-col text-center space-y-3"
-    >
-      <Loading
-        size="md"
-        class="mb-2 text-primary-700"
-      />
-      <div class="text-3xl font-medium">Wir prüfen deine Anfrage</div>
-      <div>Wir brauchen einen Moment um deine Anfrage zu bestätigen</div>
-    </div>
-    <div
-      v-if="!isLoading"
-      class="grow justify-center items-center flex flex-col text-center space-y-3"
-    >
+      class="self-center"
+    />
+    <template v-else>
       <component
-        :is="feedback?.icon"
-        class="w-14 h-14 text-primary-700"
+        :is="bestaetigt ? CheckCircleIcon : FaceFrownIcon"
+        class="size-12 self-center text-primary-700 dark:text-primary-500"
       />
-
-      <div class="text-3xl font-medium">
-        {{ feedback?.title }}
-      </div>
-      <div>{{ feedback?.message }}</div>
       <Button
-        v-if="feedback?.showLoginButton"
-        @click="router.push({ name: 'Login' })"
+        :to="{ name: 'Login' }"
+        class="flex items-center"
+        gross
+        full
+        >Zum Login</Button
       >
-        Jetzt anmelden
-      </Button>
-    </div>
-
-    <div class="flex flex-col">
-      <PublicFooter />
-    </div>
-  </div>
+    </template>
+  </KontoSeite>
 </template>

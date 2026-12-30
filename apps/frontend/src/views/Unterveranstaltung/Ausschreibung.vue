@@ -11,6 +11,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { computed, watch } from 'vue'
 
+import { getJwt } from '@/helpers/session'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
@@ -63,7 +64,7 @@ const tabs = computed(() => [
 
 function exportUrl(path: string, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({
-    jwt: localStorage.getItem('jwt') ?? '',
+    jwt: getJwt() ?? '',
     unterveranstaltungId: id.value,
     ...extra,
   })

@@ -34,7 +34,11 @@ const { mutate: anlegen, isPending } = useMutation({
   mutationFn: () =>
     apiClient.account.verwaltungCreate.mutate({
       // Das Formular verlangt den Geburtstag, bevor es abschickt
-      data: { ...zugang.value, ...stammdaten.value, birthday: stammdaten.value.birthday! },
+      data: {
+        ...zugang.value,
+        password: zugang.value.roleId === 'USER' ? undefined : zugang.value.password,
+        ...stammdaten.value, birthday: stammdaten.value.birthday!,
+      },
     }),
   onSuccess: async ({ id }) => {
     toast.success('Account angelegt')
@@ -70,12 +74,20 @@ const { mutate: anlegen, isPending } = useMutation({
           required
           :options="getEnumOptions(roleMapping)"
         />
-        <BasicPassword
-          v-model="zugang.password"
-          label="Passwort"
-          required
-        />
-        <PasswordStrength :password="zugang.password" />
+        <p
+          v-if="zugang.roleId === 'USER'"
+          class="mb-0 text-gray-500 dark:text-gray-400 lg:col-span-2"
+        >
+          Teilnehmende brauchen kein Passwort. Sie melden sich mit einem Code an, den wir an diese Adresse schicken.
+        </p>
+        <template v-else>
+          <BasicPassword
+            v-model="zugang.password"
+            label="Passwort"
+            required
+          />
+          <PasswordStrength :password="zugang.password" />
+        </template>
       </div>
     </Card>
     <div class="flex justify-end gap-2">

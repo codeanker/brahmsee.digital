@@ -25,5 +25,6 @@ export const edv = {
 export const testLogins = {
   admin: { email: 'admin@example.org', password: 'admin' },
   gliederung: { email: 'gliederung@example.org', password: 'gliederung' },
-  teilnehmer: { email: 'teilnehmer@example.org', password: 'teilnehmer' },
+  // Teilnehmende melden sich mit einem Code an. In der Entwicklung steht er in der Ausgabe der API.
+  teilnehmer: { email: 'teilnehmer@example.org' },
 }

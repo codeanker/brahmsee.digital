@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import prisma from '../../prisma.js'
+import { giveVerwaltungszugang } from '../account/helpers/zugang.js'
+import { sendAccessDecision } from './helpers.js'
 
 export const createAccessForGliederungProcedure = defineProtectedMutateProcedure({
   key: 'createForGliederung',
@@ -10,7 +12,7 @@ export const createAccessForGliederungProcedure = defineProtectedMutateProcedure
     gliederungId: z.string().uuid(),
   }),
   handler: async ({ ctx, input }) => {
-    await prisma.$transaction(async (tx) => {
+    const gliederung = await prisma.$transaction(async (tx) => {
       const record = await tx.gliederungToAccount.create({
         data: {
           createdAt: new Date(),
@@ -40,16 +42,7 @@ export const createAccessForGliederungProcedure = defineProtectedMutateProcedure
           },
         },
       })
-      // Admins behalten ihre Rolle
-      await tx.account.updateMany({
-        where: {
-          id: input.accountId,
-          role: { not: 'ADMIN' },
-        },
-        data: {
-          role: 'GLIEDERUNG_ADMIN',
-        },
-      })
+      await giveVerwaltungszugang(tx, input.accountId)
 
       const description = `
       Der Account von ${record.account.person.firstname} ${record.account.person.lastname} (${record.account.email}) hat
@@ -65,6 +58,8 @@ export const createAccessForGliederungProcedure = defineProtectedMutateProcedure
           description,
         },
       })
+      return record.gliederung.name
     })
+    await sendAccessDecision(input.accountId, gliederung, true)
   },
 })

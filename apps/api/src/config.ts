@@ -39,7 +39,8 @@ export const configSchema = z.strictObject({
       issuer: z.string().url(),
       clientId: z.string(),
       clientSecret: z.string().optional().transform(zEmptyStringAsUndefined),
-      allowInsecure: z.coerce.boolean(),
+      // Aus der Umgebung kommt Text, und auch 'false' wäre als Boolean wahr
+      allowInsecure: z.union([z.boolean(), z.enum(['true', 'false']).transform((wert) => wert === 'true')]),
     }),
   }),
 

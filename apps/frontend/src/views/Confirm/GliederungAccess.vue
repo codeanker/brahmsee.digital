@@ -1,175 +1,110 @@
 <script setup lang="ts">
-import { apiClient } from '@/api'
-import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
-import Button from '@/components/UIComponents/Button.vue'
-import Loading from '@/components/UIComponents/Loading.vue'
-import { useAssets } from '@/composables/useAssets'
-import type { RouterInput } from '@codeanker/api'
+import { CheckIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useRouteParams } from '@vueuse/router'
-import { RouterLink } from 'vue-router'
 
-const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.env.VITE_APP_COMMIT_HASH || 'unknown'}`
-
-const { logo, appname } = useAssets()
+import { apiClient } from '@/api'
+import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
+import Button from '@/components/UIComponents/Button.vue'
+import Loading from '@/components/UIComponents/Loading.vue'
+import UserLogo from '@/components/UIComponents/UserLogo.vue'
 
 const token = useRouteParams<string>('token')
 
-const { data, error, isError } = useQuery({
-  queryKey: ['requestGliederungAccessValidate', token.value],
-  queryFn: () => {
-    if (!token.value) {
-      return false
-    }
-
-    return apiClient.access.requestGliederungAccessValidate.query({ token: token.value })
-  },
+const { data: anfrage, isLoading } = useQuery({
+  queryKey: ['requestGliederungAccessValidate', token],
+  queryFn: () => apiClient.access.requestGliederungAccessValidate.query({ token: token.value }),
+  retry: false,
+  // Nach der Entscheidung gilt der Link nicht mehr. Das soll die Bestätigung nicht überdecken.
+  refetchOnWindowFocus: false,
 })
 
 const {
-  mutateAsync,
-  data: decision,
-  error: decideError,
-  isError: decideIsError,
-  isSuccess: decideIsSuccess,
-  isPending: decideIsPending,
+  mutate: entscheiden,
+  data: entscheidung,
+  isSuccess,
+  isPending,
+  isError,
 } = useMutation({
-  mutationKey: ['requestGliederungAdminConfirm'],
-  mutationFn: (input: RouterInput['access']['requestGliederungAdminConfirm']) =>
-    apiClient.access.requestGliederungAdminConfirm.mutate(input),
+  mutationFn: (decision: boolean) =>
+    apiClient.access.requestGliederungAdminConfirm.mutate({ token: token.value, decision }),
 })
-
-async function doDecide(decision: boolean) {
-  if (!data.value) {
-    return
-  }
-
-  await mutateAsync({
-    token: token.value,
-    decision,
-  })
-}
 </script>
 
 <template>
-  <div class="h-svh flex flex-col items-center w-full p-6 lg:p-0">
-    <div class="flex h-full flex-col lg:justify-center w-full lg:max-w-xl space-y-12">
-      <!-- Title Header -->
-      <div class="flex flex-col items-center justify-center relative space-y-4">
-        <img
-          :src="logo"
-          alt="Website Logo"
-          class="size-28"
-        />
-        <h2 class="text-center text-4xl tracking-tight text-primary-700 dark:text-primary-600">{{ appname }}</h2>
-        <div class="absolute right-0 top-0">
-          <DarkModeSwitch />
+  <KontoSeite
+    v-if="isLoading"
+    title="Einen Moment"
+  >
+    <Loading class="self-center" />
+  </KontoSeite>
+  <KontoSeite
+    v-else-if="!anfrage"
+    title="Der Link gilt nicht mehr"
+    description="Über die Anfrage wurde schon entschieden oder die Adresse ist unvollständig."
+  />
+  <KontoSeite
+    v-else-if="isSuccess"
+    :title="entscheidung ? 'Zugriff bestätigt' : 'Anfrage abgelehnt'"
+    :description="`${anfrage.account.person.firstname} ${anfrage.account.person.lastname} bekommt eine E-Mail dazu.`"
+  />
+  <KontoSeite
+    v-else
+    breit
+  >
+    <section class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+      <div class="flex flex-col gap-3.5 p-5">
+        <h1 class="mb-0 text-[16px] font-semibold leading-6">Zugriff bestätigen?</h1>
+        <div class="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3.5 dark:bg-dark-secondary">
+          <UserLogo
+            :firstname="anfrage.account.person.firstname"
+            :lastname="anfrage.account.person.lastname"
+            css-classes="size-11 shrink-0"
+          />
+          <div class="min-w-0">
+            <div class="font-medium">{{ anfrage.account.person.firstname }} {{ anfrage.account.person.lastname }}</div>
+            <div class="truncate text-sm text-slate-600 dark:text-gray-400">{{ anfrage.account.email }}</div>
+          </div>
         </div>
-      </div>
-
-      <div
-        v-if="isError === true"
-        class="bg-danger-100 text-danger-600 rounded p-2 text-center"
-      >
-        {{ error }}
-      </div>
-      <div
-        v-if="decideIsError === true"
-        class="bg-danger-100 text-danger-600 rounded p-2 text-center"
-      >
-        {{ decideError }}
-      </div>
-
-      <div
-        v-if="data === false"
-        class="bg-danger-100 text-danger-600 rounded p-2 text-center"
-      >
-        Der Link ist leider ungültig.
-      </div>
-      <div
-        v-else-if="!decideIsSuccess"
-        class="flex flex-col items-center text-center gap-y-8"
-      >
-        <p>
-          <span class="text-yellow-600 font-medium"
-            >{{ data?.account.person.firstname }} {{ data?.account.person.lastname }}</span
-          >
-          hat eine Anfrage gestellt, für die Gliederung
-          <span class="text-yellow-600 font-medium">{{ data?.gliederung.name }}</span>
-          als Verantwortlicher zu agieren.
+        <p class="mb-0">
+          {{ anfrage.account.person.firstname }} {{ anfrage.account.person.lastname }} möchte für die Gliederung
+          <b class="font-semibold">{{ anfrage.gliederung.name }}</b> verantwortlich handeln und darf dann:
         </p>
-
-        <p>Diese Berechtigung umfasst folgende Befugnisse:</p>
-
-        <ol class="list-decimal list-inside space-y-2">
-          <li>Anlegen und Verwalten von Ausschreibungen</li>
-          <li>Einsichtnahme und Verwaltung von Daten der eigenen Teilnehmenden verfügbarer Veranstaltungen</li>
-        </ol>
-
-        <p>
-          Wir empfehlen,
-          <span class="text-yellow-600 font-medium"
-            >{{ data?.account.person.firstname }} {{ data?.account.person.lastname }}</span
-          >
-          über die datenschutzrechtlichen Pflichten zu belehren, welche mit den genannten Befugnissen einhergehen.
+        <ul class="flex list-disc flex-col gap-1 pl-[22px]">
+          <li>Ausschreibungen anlegen und bearbeiten</li>
+          <li>Daten eurer Teilnehmenden sehen und ändern</li>
+        </ul>
+        <p class="mb-0 text-slate-600 dark:text-gray-400">
+          Weise die Person vorher auf ihre Pflichten beim Datenschutz hin.
         </p>
-
-        <hr class="w-full border-t border-gray-600" />
-
-        <p>
-          Bitte entscheide im Folgenden über die Anfrage von
-          <span class="text-yellow-600 font-medium"
-            >{{ data?.account.person.firstname }} {{ data?.account.person.lastname }}</span
-          >:
-        </p>
-
-        <div class="grid grid-cols-2 gap-x-4">
-          <Button
-            color="primary"
-            @click="() => doDecide(true)"
-            >Bestätigen</Button
-          >
-          <Button
-            color="danger"
-            @click="() => doDecide(false)"
-            >Ablehnen</Button
-          >
-        </div>
-
-        <div v-if="decideIsPending">
-          <Loading />
-        </div>
-      </div>
-      <div
-        v-else
-        class="text-center"
-      >
-        <p v-if="decision">Die Anfrage wurde <span class="text-primary-600 font-bold">bestätigt</span>.</p>
-        <p v-else>Die Anfrage wurde <span class="text-danger-600">abgelehnt</span>.</p>
-      </div>
-
-      <hr class="w-full border-t border-gray-600" />
-
-      <p class="text-center text-sm dark:text-gray-200">
-        Noch kein Konto?
-        <RouterLink
-          :to="{ name: 'Registrierung' }"
-          class="font-semibold text-primary-600 hover:text-primary-500"
+        <p
+          v-if="isError"
+          role="alert"
+          class="mb-0 text-danger-600"
         >
-          Registriere dich jetzt
-        </RouterLink>
-      </p>
-      <p class="flex items-center justify-center text-center text-xs darl:text-gray-200">
-        {{ version }}
-        <span class="mx-1">-</span>
-        <a
-          href="https://codeanker.de?utm_source=brahmsee.digital"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-medium hover:text-primary-500"
-          >Supported by CODEANKER</a
+          Die Entscheidung konnte nicht gespeichert werden. Versuche es noch einmal.
+        </p>
+      </div>
+      <div
+        class="flex flex-wrap justify-between gap-3 border-t border-gray-200 bg-gray-50 px-5 py-3.5 dark:border-gray-700 dark:bg-dark-secondary"
+      >
+        <Button
+          color="outline"
+          gross
+          :disabled="isPending"
+          @click="entscheiden(false)"
+          >Ablehnen</Button
         >
-      </p>
-    </div>
-  </div>
+        <Button
+          class="flex items-center"
+          gross
+          :disabled="isPending"
+          @click="entscheiden(true)"
+        >
+          <CheckIcon class="size-5" />
+          <span>Zugriff bestätigen</span>
+        </Button>
+      </div>
+    </section>
+  </KontoSeite>
 </template>

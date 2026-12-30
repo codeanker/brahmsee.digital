@@ -5,6 +5,7 @@ import prisma from '../../prisma.js'
 export const listOwnGliederungAdminRequestsProcedure = defineProtectedQueryProcedure({
   key: 'listOwnGliederungAdminRequests',
   roleIds: ['USER', 'GLIEDERUNG_ADMIN'],
+  ohneZugriff: true,
   inputSchema: z.void(),
   handler: async ({ ctx }) => {
     const requests = await prisma.gliederungToAccount.findMany({

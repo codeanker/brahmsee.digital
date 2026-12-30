@@ -35,54 +35,20 @@
   E-Mail.
 </mj-text>
 
-{{#if assignmentCode}}
+{{#if mitKonto}}
 <mj-text
   font-size="16px"
   line-height="1.5"
 >
-  <b>Noch ein wichtiger Hinweis</b>: Die Anmeldung wurde keinem Account zugeordnet, da du nicht angemeldet warst, als
-  die Daten abgeschickt worden sind.
+  Status, Ticket und Programm findest du jederzeit in deinem Konto. Melde dich dafür mit {{ adresse }} auf
+  <a href="{{ url 'login' }}">{{ hostname }}</a> an. Du bekommst einen Code per E-Mail, ein Passwort brauchst du nicht.
 </mj-text>
-
+{{/if}} {{#if assignmentCode}}
 <mj-text
   font-size="16px"
   line-height="1.5"
 >
-  Das macht aber nichts, denn wir haben einen sog. <b>Zuordnungscode</b> für dich erstellt. Solltest du dich in Zukunft
-  dazu entscheiden, einen Account bei <b>{{ hostname }}</b> zu erstellen, kannst du den Code nutzen, um die Anmeldung
-  deinem Account zuzuordnen.
-</mj-text>
-
-<mj-text
-  font-size="16px"
-  line-height="1.5"
->
-  <p>Dazu befolgt du einfach die folgenden Schritte:</p>
-
-  <ol>
-    <li>
-      Du erstellst dir einen Account auf
-      <a
-        href="https://{{ hostname }}/registrierung"
-        rel="noreferrer"
-        >{{ hostname }}</a
-      >
-    </li>
-    <li>
-      Du gibst den unten genannten <b>Zuordnungscode</b> auf der folgenden Seite ein:
-      <a
-        href="https://{{ hostname }}/my/anmeldung-zuordnen"
-        rel="noreferrer"
-        >Anmeldung per Code zuordnen</a
-      >
-    </li>
-  </ol>
-</mj-text>
-
-<mj-text
-  font-size="16px"
-  line-height="1.5"
->
-  Dein Code lautet: <u>{{ assignmentCode }}</u>
+  Zu deiner E-Mail-Adresse gehört schon ein Konto. Damit die Anmeldung dort erscheint, melde dich an und gib auf der Seite
+  <a href="{{ url 'my/anmeldung-zuordnen' }}">Anmeldung zuordnen</a> diesen Code ein: <b>{{ assignmentCode }}</b>
 </mj-text>
 {{/if}} {{/layout}}

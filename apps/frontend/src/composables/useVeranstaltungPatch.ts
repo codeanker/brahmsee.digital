@@ -6,8 +6,8 @@ import { toast } from 'vue-sonner'
 import { apiClient } from '@/api'
 
 /** Meldung des Servers, falls er eine verständliche geschickt hat */
-export function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof TRPCClientError && error.data?.code === 'BAD_REQUEST' && !error.message.startsWith('[')
+export function errorMessage(error: unknown, fallback: string, codes = ['BAD_REQUEST']): string {
+  return error instanceof TRPCClientError && codes.includes(error.data?.code) && !error.message.startsWith('[')
     ? error.message
     : fallback
 }

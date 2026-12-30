@@ -13,6 +13,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
+import { getJwt } from '@/helpers/session'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -124,7 +125,7 @@ const dateien = [
 ]
 
 function href(pfad: string, mode?: string) {
-  const params = new URLSearchParams({ jwt: localStorage.getItem('jwt') ?? '' })
+  const params = new URLSearchParams({ jwt: getJwt() ?? '' })
   for (const [key, value] of Object.entries({ ...auswahl.value, mode })) {
     if (value !== undefined) params.set(key, value)
   }

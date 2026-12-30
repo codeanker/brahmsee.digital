@@ -1,7 +1,6 @@
 import { AccountStatus } from '@prisma/client'
 import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch'
-import { getEntityIdFromHeader } from './authentication.js'
-import { logger } from './logger.js'
+import { getAccountFromHeader, type TokenAccount } from './authentication.js'
 import prisma from './prisma.js'
 
 function getAuthorizationHeader(headers: FetchCreateContextFnOptions['req']['headers']) {
@@ -12,16 +11,18 @@ function getAuthorizationHeader(headers: FetchCreateContextFnOptions['req']['hea
   }
 }
 
-function getAccountById(accountId: string) {
+function getAccount({ id, zugang }: TokenAccount) {
   return prisma.account.findFirst({
     where: {
-      id: accountId,
+      id,
+      zugang,
     },
     select: {
       id: true,
       activatedAt: true,
       email: true,
       role: true,
+      zugang: true,
       status: true,
       GliederungToAccount: {
         select: {
@@ -39,44 +40,24 @@ function getAccountById(accountId: string) {
   })
 }
 
-export async function createContext({ req }: FetchCreateContextFnOptions): Promise<Context> {
+function readToken(headers: FetchCreateContextFnOptions['req']['headers']) {
   try {
-    const authorization = getAuthorizationHeader(req.headers)
-    if (authorization === null) throw new Error('No authorization header found.')
-
-    const accountId = getEntityIdFromHeader(authorization)
-    if (accountId === undefined) {
-      return {
-        authenticated: false,
-        account: undefined,
-        accountId: undefined,
-      }
-    }
-
-    const account = await getAccountById(accountId)
-
-    // Ein deaktivierter Account verliert den Zugriff sofort, auch wenn sein Token noch gilt
-    if (account === null || account.status !== AccountStatus.AKTIV) {
-      return {
-        authenticated: false,
-        accountId: undefined,
-        account: undefined,
-      }
-    }
-
-    return {
-      authenticated: true,
-      accountId,
-      account,
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      logger.error(error.message)
-    } else {
-      logger.error('An unknown error occurred')
-    }
-    throw error
+    return getAccountFromHeader(getAuthorizationHeader(headers) ?? undefined)
+  } catch {
+    // Abgelaufen oder ungültig. Öffentliche Seiten und der Login müssen trotzdem gehen.
+    return undefined
   }
+}
+
+export async function createContext({ req }: FetchCreateContextFnOptions): Promise<Context> {
+  const token = readToken(req.headers)
+  const account = token && (await getAccount(token))
+
+  // Ein deaktivierter Account verliert den Zugriff sofort, auch wenn sein Token noch gilt
+  if (!account || account.status !== AccountStatus.AKTIV) {
+    return { authenticated: false, accountId: undefined, account: undefined }
+  }
+  return { authenticated: true, accountId: account.id, account }
 }
 
 type AuthContext =
@@ -88,7 +69,7 @@ type AuthContext =
   | {
       authenticated: true
       accountId: string
-      account: NonNullable<Awaited<ReturnType<typeof getAccountById>>>
+      account: NonNullable<Awaited<ReturnType<typeof getAccount>>>
     }
 
 export type Context = AuthContext

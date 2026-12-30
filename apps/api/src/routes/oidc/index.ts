@@ -2,11 +2,11 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { HTTPException } from 'hono/http-exception'
 import * as oauth from 'oauth4webapi'
 import { z } from 'zod'
-import { sign } from '../../authentication.js'
+import { signAccount } from '../../authentication.js'
 import config from '../../config.js'
 import prisma from '../../prisma.js'
 import { makeApp } from '../../util/make-app.js'
-import type { Account } from '@prisma/client'
+import { findAccountByEmail } from '../../services/authentication/loginCode.js'
 
 export const oidcRouter = makeApp()
 
@@ -70,58 +70,15 @@ oidcRouter.get('/dlrg/callback', async (c) => {
   })
   const profileRaw = (await userInfoResponse.json()) as Record<string, unknown>
   const profile = ZProfile.parse(profileRaw)
-  const existingUser = await prisma.account.findUnique({
-    where: {
-      dlrgOauthId: profile.sub,
-    },
-  })
+  const { account, fehler } = await findOrCreateAccount(profile)
 
-  let account: Account
-
-  // if user exists, return jwt
-  if (existingUser) {
-    account = await prisma.account.update({
-      where: {
-        id: existingUser.id,
-      },
-      data: {
-        lastLoginAt: new Date(),
-        person: {
-          update: {
-            firstname: profile.given_name,
-            lastname: profile.family_name,
-          },
-        },
-      },
-    })
+  const redirectUri = new URL('/login/verwaltung', config.clientUrl)
+  if (account === undefined) {
+    redirectUri.searchParams.set('fehler', fehler)
   } else {
-    account = await prisma.account.create({
-      data: {
-        dlrgOauthId: profile.sub,
-        email: profile.email,
-        password: '',
-        role: 'USER',
-        status: 'AKTIV',
-        activatedAt: new Date(),
-        lastLoginAt: new Date(),
-        person: {
-          create: {
-            firstname: profile.given_name,
-            lastname: profile.family_name,
-            email: profile.email,
-            telefon: '',
-          },
-        },
-      },
-    })
+    // Das Fragment bleibt im Browser und landet in keinem Serverprotokoll
+    redirectUri.hash = new URLSearchParams({ jwt: signAccount(account) }).toString()
   }
-
-  const redirectUri = new URL('/login', config.clientUrl)
-  const jwt = sign({
-    sub: account.id.toString(),
-  })
-  redirectUri.searchParams.set('jwt', jwt)
-
   return c.redirect(redirectUri)
 })
 
@@ -138,41 +95,9 @@ oidcRouter.get('/dlrg/login', async (c) => {
   const as = await oauth.processDiscoveryResponse(issuer, discoveryRequestResponse)
   const authorizationUrl = new URL(as.authorization_endpoint!)
 
-  const requestHost = c.req.header('Host')?.trim().toLowerCase()
-  if (!requestHost) {
-    return c.text('Invalid domain', 400)
-  }
-
-  // Accept hostnames stored as plain host, with port, or as full URL.
-  const hostFromHeader = new URL(`http://${requestHost}`)
-  const candidateHostnames = Array.from(
-    new Set([
-      requestHost,
-      hostFromHeader.host,
-      hostFromHeader.hostname,
-      `https://${hostFromHeader.host}`,
-      `https://${hostFromHeader.hostname}`,
-      `http://${hostFromHeader.host}`,
-      `http://${hostFromHeader.hostname}`,
-    ])
-  )
-
-  const host = await prisma.hostname.findFirst({
-    where: {
-      hostname: {
-        in: candidateHostnames,
-      },
-    },
-  })
-  if (host === null) {
-    return c.text('Invalid domain', 400)
-  }
-
-  const redirectBase =
-    host.hostname.startsWith('http://') || host.hostname.startsWith('https://')
-      ? host.hostname
-      : `https://${host.hostname}`
-  const redirectUri = new URL('/api/connect/dlrg/callback', redirectBase)
+  // Nur hinterlegte Adressen und die eigene. Hinter einem HTTP/2-Proxy fehlt der ursprüngliche Host.
+  const host = c.req.header('Host')?.trim().toLowerCase()
+  const redirectUri = new URL('/api/connect/dlrg/callback', (host && (await findHostname(host))) || config.clientUrl)
   const registerAs = c.req.query('as')?.trim()
   if (registerAs !== undefined && registerAs?.length > 0) {
     redirectUri.searchParams.set('as', registerAs)
@@ -199,3 +124,59 @@ oidcRouter.get('/dlrg/login', async (c) => {
 
   return c.redirect(authorizationUrl)
 })
+
+/** Findet die Adresse zu einem Host, der in der Verwaltung hinterlegt ist: als Name, mit Port oder als ganze URL. */
+async function findHostname(requestHost: string) {
+  const { host, hostname } = new URL(`http://${requestHost}`)
+  const namen = [host, hostname]
+  const treffer = await prisma.hostname.findFirst({
+    where: { hostname: { in: namen.flatMap((name) => [name, `https://${name}`, `http://${name}`]) } },
+  })
+  if (treffer === null) return null
+  return /^https?:\/\//.test(treffer.hostname) ? treffer.hostname : `https://${treffer.hostname}`
+}
+
+/**
+ * Das ISC öffnet nur Konten der Verwaltung. Beim ersten Mal entsteht ein Konto ohne Rolle in der Verwaltung:
+ * Es sieht nur die Seite, auf der es Zugriff auf eine Gliederung anfragt.
+ */
+export async function findOrCreateAccount(profile: z.infer<typeof ZProfile>) {
+  const name = { firstname: profile.given_name, lastname: profile.family_name }
+  const vorhanden = await prisma.account.findUnique({
+    where: { dlrgOauthId: profile.sub },
+    select: { id: true, zugang: true, status: true },
+  })
+
+  if (vorhanden === null) {
+    // Ein vorhandenes Konto wird nicht allein wegen der gleichen Adresse mit dem ISC verbunden
+    const gleicheAdresse = await findAccountByEmail(profile.email)
+    if (gleicheAdresse !== null) {
+      return { fehler: gleicheAdresse.zugang === 'TEILNEHMEND' ? 'teilnehmend' : 'adresse-vergeben' } as const
+    }
+
+    const account = await prisma.account.create({
+      data: {
+        dlrgOauthId: profile.sub,
+        email: profile.email,
+        role: 'USER',
+        zugang: 'VERWALTUNG',
+        status: 'AKTIV',
+        activatedAt: new Date(),
+        lastLoginAt: new Date(),
+        person: { create: { ...name, email: profile.email, telefon: '' } },
+      },
+      select: { id: true, zugang: true },
+    })
+    return { account } as const
+  }
+
+  if (vorhanden.zugang !== 'VERWALTUNG') return { fehler: 'teilnehmend' } as const
+  if (vorhanden.status !== 'AKTIV') return { fehler: 'nicht-aktiv' } as const
+
+  const account = await prisma.account.update({
+    where: { id: vorhanden.id },
+    data: { lastLoginAt: new Date(), person: { update: name } },
+    select: { id: true, zugang: true },
+  })
+  return { account } as const
+}

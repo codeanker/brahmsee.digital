@@ -9,7 +9,8 @@ export const accountSchema = z.strictObject({
   lastname: z.string(),
   birthday: z.date(),
   gender: z.nativeEnum(Gender),
-  password: z.string(),
+  /** Nur für den Login der Verwaltung, Teilnehmende bekommen einen Code */
+  password: z.string().optional(),
   email: z.string().email(),
   roleId: z.nativeEnum(Role),
   isActiv: z.boolean().optional(),
@@ -22,18 +23,13 @@ export const accountSchema = z.strictObject({
 
 export type TAccountSchema = z.infer<typeof accountSchema>
 
-export const ZGetAccountCreateDataSchema = accountSchema.extend({
-  password: z.string().optional(), // optional, because oauth login does not have a password
-})
-
-type TGetAccountCreateDataSchema = z.infer<typeof ZGetAccountCreateDataSchema>
-
-export async function getAccountCreateData(data: TGetAccountCreateDataSchema): Promise<Prisma.AccountCreateInput> {
+export async function getAccountCreateData(data: TAccountSchema): Promise<Prisma.AccountCreateInput> {
   return {
     email: data.email,
 
-    password: data.password ? await hashPassword(data.password) : undefined,
+    password: data.password && data.roleId !== 'USER' ? await hashPassword(data.password) : undefined,
     role: data.roleId,
+    zugang: data.roleId === 'USER' ? 'TEILNEHMEND' : 'VERWALTUNG',
     person: {
       create: {
         firstname: data.firstname,

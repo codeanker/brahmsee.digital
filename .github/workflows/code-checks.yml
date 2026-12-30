@@ -89,8 +89,15 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Install Chromium
         run: pnpm -C apps/frontend exec playwright install --with-deps chromium
+      # Vertritt das ISC. Zugang wie in docker-compose-services.yml, der Dienst lebt nur für diesen Lauf.
+      - name: Keycloak starten
+        run: |
+          docker run -d -p 6060:6060 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -e KC_HTTP_PORT=6060 quay.io/keycloak/keycloak:26.4.7 start-dev
+          timeout 120 sh -c 'until curl -fs http://localhost:6060/realms/master > /dev/null; do sleep 2; done'
       - name: E2E-Tests
         run: pnpm test:e2e
+        env:
+          E2E_KEYCLOAK_URL: http://localhost:6060
       - name: Bericht sichern
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4

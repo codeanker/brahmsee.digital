@@ -1,171 +1,175 @@
 <script setup lang="ts">
+import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
+import { useMutation } from '@tanstack/vue-query'
+import { PinInputInput, PinInputRoot } from 'reka-ui'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
 
+import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import BasicPassword from '@/components/BasicInputs/BasicPassword.vue'
-import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
+import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import Loading from '@/components/UIComponents/Loading.vue'
-import { login, loginError, loginPending } from '@/composables/useAuthentication'
+import { loginMitCode } from '@/composables/useAuthentication'
+import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { ValidateForm } from '@codeanker/validation'
-import { useAssets } from '@/composables/useAssets'
 
 const router = useRouter()
 const route = useRoute()
 
-const { logo, appname } = useAssets()
-
 const email = ref('')
-const password = ref('')
+const schritt = ref<'email' | 'code'>('email')
+const ziffern = ref<string[]>([])
+const bleiben = ref(true)
+const code = computed(() => ziffern.value.join(''))
 
-// read "jwt" from url hashbang
-if (location.search) {
-  const hashParams = new URLSearchParams(location.search)
-  const jwt = hashParams.get('jwt')
-  if (jwt) {
-    localStorage.setItem('jwt', jwt)
-    location.search = ''
-    router.push({ name: 'Dashboard' })
-  }
-  const error = hashParams.get('error')
-  if (error) {
-    loginError.value = new Error(error)
-  }
-}
-
-async function loginWithRecirect() {
-  const response = await login({ email: email.value, password: password.value })
-  if (response) {
-    if (route.query.redirect) {
-      return router.push(route.query.redirect as string)
-    } else {
-      return router.push({ name: 'Dashboard' })
-    }
-  }
-}
-
-const formatLoginError = computed(() => {
-  return loginError.value ? loginError.value.message.replace('TRPCClientError: ', '') : ''
+const { mutate: senden, isPending: sendet } = useMutation({
+  mutationFn: () => apiClient.authentication.codeAnfordern.mutate({ email: email.value.trim() }),
+  onSuccess: () => {
+    ziffern.value = []
+    if (schritt.value === 'code') toast.success('Ein neuer Code ist unterwegs.')
+    schritt.value = 'code'
+  },
+  onError: () => toast.error('Der Code konnte nicht angefordert werden. Prüfe die Adresse und deine Verbindung.'),
 })
 
-const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.env.VITE_APP_COMMIT_HASH || 'unknown'}`
+const {
+  mutate: anmelden,
+  isPending: meldetAn,
+  error,
+  reset,
+} = useMutation({
+  mutationFn: () => loginMitCode({ email: email.value.trim(), code: code.value, angemeldetBleiben: bleiben.value }),
+  onSuccess: () => router.push(typeof route.query.redirect === 'string' ? route.query.redirect : { name: 'Dashboard' }),
+  onError: () => (ziffern.value = []),
+})
 
-const oauthHref = `/api/connect/dlrg/login`
+function adresseAendern() {
+  reset()
+  schritt.value = 'email'
+}
 </script>
 
 <template>
-  <div class="h-svh flex flex-col items-center w-full p-6 lg:p-0">
-    <div class="flex h-full flex-col lg:justify-center w-full lg:max-w-xl space-y-12">
-      <!-- Title Header -->
-      <div class="flex flex-col items-center justify-center relative space-y-4">
-        <img
-          :src="logo"
-          alt="Website Logo"
-          class="size-28"
-        />
-        <h2 class="text-center text-4xl tracking-tight text-primary-700 dark:text-primary-600">{{ appname }}</h2>
-        <p class="text-center dark:text-gray-200">Melde dich zu deinem Konto an</p>
-        <div class="absolute right-0 top-0">
-          <DarkModeSwitch />
-        </div>
-      </div>
-
-      <!-- Login Error -->
-      <div
-        v-if="loginError"
-        class="bg-danger-100 text-danger-600 rounded p-2 text-center"
+  <KontoSeite
+    v-if="schritt === 'email'"
+    title="Melde dich mit deiner E-Mail an"
+    description="Wir schicken dir einen Code. Ein Passwort brauchst du nicht."
+    logo-gross
+  >
+    <ValidateForm
+      class="flex flex-col gap-[22px]"
+      @submit="senden()"
+    >
+      <BasicInput
+        id="email"
+        v-model="email"
+        type="email"
+        label="E-Mail-Adresse"
+        placeholder="name@example.org"
+        input-class="h-[50px] text-[16px]"
+        required
+      />
+      <Button
+        type="submit"
+        gross
+        full
+        :disabled="sendet"
+        >Code senden</Button
       >
-        {{ formatLoginError }}
-      </div>
-
-      <!-- Login Form -->
-      <ValidateForm
-        class="space-y-8"
-        @submit="loginWithRecirect"
+    </ValidateForm>
+    <p class="mb-0 text-center text-[14px] text-slate-600 dark:text-gray-400">
+      Du verwaltest Veranstaltungen?
+      <RouterLink
+        :to="{ name: 'LoginVerwaltung', query: route.query }"
+        class="link"
+        >Zum Login der Verwaltung</RouterLink
       >
-        <BasicInput
-          id="E-Mail"
-          v-model="email"
-          type="email"
-          class="w-full"
-          placeholder="E-Mail"
-          label="E-Mail"
-          required
-        />
-        <BasicPassword
-          id="Passwort"
-          v-model="password"
-          class="w-full"
-          placeholder="Passwort"
-          label="Passwort"
-          required
-        />
-        <div class="flex items-center justify-center">
-          <div class="text-sm">
-            <RouterLink
-              :to="{ name: 'PasswortReset' }"
-              class="font-semibold text-primary-600 hover:text-primary-500"
-            >
-              Passwort vergessen?
-            </RouterLink>
-          </div>
-        </div>
-        <Button
-          color="primary"
-          type="submit"
-          :disabled="loginPending"
-          full
-        >
-          <template v-if="loginPending">
-            <Loading class="text-white mx-auto" />
-          </template>
-          <template v-else> Anmelden </template>
-        </Button>
-        <!-- Alternative Login Methods -->
-        <div class="relative">
-          <div
-            class="absolute inset-0 flex items-center"
-            aria-hidden="true"
-          >
-            <div class="w-full border-t border-gray-200 dark:border-gray-600" />
-          </div>
-          <div class="relative flex justify-center text-sm font-medium">
-            <span class="bg-white dark:bg-dark-primary dark:text-gray-200 px-6">oder anmelden mit</span>
-          </div>
-        </div>
+    </p>
+  </KontoSeite>
 
-        <a
-          :href="oauthHref"
-          class="flex w-full items-center justify-center gap-2 rounded-md bg-[#e30613] px-3 py-2 text-sm font-semibold hover:bg-[#CA0511] focus-visible:ring-transparent"
-        >
-          <img
-            src="@/assets/images/svg/isc.svg"
-            alt="ISC Logo"
-            class="h-5"
-          />
-        </a>
-      </ValidateForm>
-      <p class="text-center text-sm dark:text-gray-200">
-        Noch kein Konto?
-        <RouterLink
-          :to="{ name: 'Registrierung' }"
-          class="font-semibold text-primary-600 hover:text-primary-500"
-        >
-          Registriere dich jetzt
-        </RouterLink>
+  <KontoSeite
+    v-else
+    title="Code eingeben"
+    mobil-ohne-logo
+  >
+    <template #oben>
+      <button
+        type="button"
+        class="flex h-11 items-center gap-2 self-start font-medium sm:hidden"
+        @click="adresseAendern"
+      >
+        <ArrowLeftIcon class="size-5" />
+        Zurück
+      </button>
+    </template>
+    <template #description>
+      Wir haben sechs Ziffern an <b class="font-semibold text-primary-950 dark:text-gray-200">{{ email }}</b> geschickt.
+    </template>
+    <form
+      class="flex flex-col gap-[22px]"
+      @submit.prevent="code.length === 6 && !meldetAn && anmelden()"
+    >
+      <PinInputRoot
+        v-model="ziffern"
+        type="text"
+        otp
+        class="grid grid-cols-6 gap-2 sm:gap-2.5"
+        :disabled="meldetAn"
+      >
+        <PinInputInput
+          v-for="(_, index) in 6"
+          :key="index"
+          :index="index"
+          :aria-label="`Ziffer ${index + 1}`"
+          :autofocus="index === 0"
+          inputmode="numeric"
+          class="h-[62px] w-full min-w-0 rounded-[10px] border border-slate-400 bg-white p-0 text-center text-[26px] font-semibold text-primary-950 focus:border-2 focus:border-primary-700 focus:bg-white dark:border-gray-600 dark:bg-dark-secondary dark:text-gray-100 dark:focus:bg-dark-primary sm:h-[66px] sm:border-gray-100 sm:bg-gray-100 dark:sm:bg-dark-secondary"
+        />
+      </PinInputRoot>
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 rounded-lg bg-danger-100 p-3 text-center text-[15px] text-danger-700 dark:bg-red-950 dark:text-red-300"
+      >
+        {{ errorMessage(error, 'Die Anmeldung hat nicht geklappt. Versuche es noch einmal.', ['UNAUTHORIZED']) }}
       </p>
-      <p class="flex items-center justify-center text-center text-xs darl:text-gray-200">
-        {{ version }}
-        <span class="mx-1">-</span>
-        <a
-          href="https://codeanker.de?utm_source=brahmsee.digital"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-medium hover:text-primary-500"
-          >Supported by CODEANKER</a
-        >
-      </p>
+      <label class="flex items-center gap-3">
+        <input
+          v-model="bleiben"
+          type="checkbox"
+          class="size-[18px]"
+        />
+        Auf diesem Gerät angemeldet bleiben
+      </label>
+      <Button
+        type="submit"
+        gross
+        full
+        :disabled="code.length < 6 || meldetAn"
+        >Anmelden</Button
+      >
+    </form>
+    <div
+      class="text-slate-600 dark:text-gray-400 max-sm:rounded-[10px] max-sm:bg-gray-100 max-sm:px-4 max-sm:py-3.5 max-sm:text-[15px] max-sm:dark:bg-dark-secondary sm:text-center"
+    >
+      Nichts angekommen? Schau im Spam-Ordner nach. Codes gibt es nur für Adressen, mit denen schon jemand angemeldet ist.
+      <button
+        type="button"
+        class="link font-semibold"
+        :disabled="sendet"
+        @click="senden()"
+      >
+        Code noch einmal schicken
+      </button>
+      oder
+      <button
+        type="button"
+        class="link font-semibold"
+        @click="adresseAendern"
+      >
+        Adresse ändern
+      </button>
     </div>
-  </div>
+  </KontoSeite>
 </template>

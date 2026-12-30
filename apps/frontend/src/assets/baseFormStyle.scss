@@ -58,6 +58,10 @@ select,
   @apply block rounded-xl border border-gray-200 dark:border-gray-700 p-5;
 }
 
+.link {
+  @apply text-primary-700 underline dark:text-primary-400;
+}
+
 .btn-primary {
   @apply border bg-primary-700 border-primary-700 active:bg-primary-800 text-white rounded-lg;
 }

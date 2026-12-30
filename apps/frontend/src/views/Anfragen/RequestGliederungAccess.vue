@@ -1,135 +1,103 @@
 <script setup lang="ts">
+import { ClockIcon } from '@heroicons/vue/24/outline'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { ref } from 'vue'
+import { toast } from 'vue-sonner'
+
 import { apiClient } from '@/api'
-import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
+import GliederungSuche from '@/components/forms/access/GliederungSuche.vue'
+import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
-import Modal from '@/components/UIComponents/Modal.vue'
-import { loggedInAccount } from '@/composables/useAuthentication'
-import { CheckCircleIcon, PlusIcon, XMarkIcon } from '@heroicons/vue/24/outline'
-import { useMutation, useQuery } from '@tanstack/vue-query'
-import { computed, ref, useTemplateRef } from 'vue'
-import { useRouter } from 'vue-router'
+import { loggedInAccount, logout, wartetAufZugriff } from '@/composables/useAuthentication'
+import { errorMessage } from '@/composables/useVeranstaltungPatch'
+import { formatDate } from '@codeanker/helpers'
+import { ValidateForm } from '@codeanker/validation'
 
-const router = useRouter()
+const gliederungId = ref<string>()
 
-if (loggedInAccount.value?.role !== 'USER') {
-  router.replace({
-    name: 'Dashboard',
-  })
-}
-
-const { data: requests, refetch } = useQuery({
+const {
+  data: anfragen,
+  isLoading,
+  refetch,
+} = useQuery({
   queryKey: ['listOwnGliederungAdminRequests'],
   queryFn: () => apiClient.access.listOwnGliederungAdminRequests.query(),
-  initialData: [],
 })
 
-const gliederung = ref({ id: null })
-const isValid = computed(() => typeof gliederung.value.id === 'string')
-
-async function queryObjectGliederungen(searchTerm: string) {
-  return apiClient.gliederung.publicList.query({
-    filter: { name: searchTerm },
-    orderBy: [],
-    pagination: { take: 100, skip: 0 },
-  })
-}
-
-const modalAdd = useTemplateRef('modalAdd')
-
-const { mutate, error, isPending, isSuccess, isError } = useMutation({
-  mutationKey: ['requestGliederungAdminCreate'],
-  mutationFn: async () => {
-    if (gliederung.value.id === null) {
-      throw new Error('Gliederung must be selected')
-    }
-
-    await apiClient.access.requestGliederungAdminCreate.mutate({ gliederungId: gliederung.value.id })
-    modalAdd.value?.hide()
+const { mutate, isPending } = useMutation({
+  // Das Formular verlangt die Gliederung, bevor es abschickt
+  mutationFn: () => apiClient.access.requestGliederungAdminCreate.mutate({ gliederungId: gliederungId.value! }),
+  onSuccess: async () => {
+    toast.success('Anfrage gesendet')
     await refetch()
   },
+  onError: (error) => toast.error(errorMessage(error, 'Die Anfrage konnte nicht gesendet werden.', ['FORBIDDEN'])),
 })
 </script>
 
 <template>
-  <div class="col-span-2">
-    <div class="my-4 flex items-center justify-between">
-      <div>
-        <p class="text-xl font-bold">Gliederungsanfragen</p>
-        <p class="text-sm">Hier findest deine Zugriffsanfragen auf Gliederungen.</p>
-      </div>
-      <span
-        v-if="requests.length === 0"
-        class="text-primary-500 flex items-center cursor-pointer"
-        @click="() => modalAdd?.show()"
-      >
-        <PlusIcon class="h-5 w-5 mr-1" />
-        <span>Anfrage erstellen</span>
-      </span>
-    </div>
-
-    <ul>
+  <KontoSeite
+    title="Zugriff auf eine Gliederung"
+    :description="
+      anfragen?.length
+        ? 'Sobald die Gliederung zustimmt, bekommst du eine E-Mail.'
+        : 'Für welche Gliederung organisierst du mit? Sie bestätigt danach deinen Zugriff.'
+    "
+  >
+    <Loading
+      v-if="isLoading"
+      class="self-center"
+    />
+    <ul
+      v-else-if="anfragen?.length"
+      class="flex flex-col gap-2"
+    >
       <li
-        v-for="request in requests"
-        :key="request.gliederungId"
-        class="list-disc list-inside"
+        v-for="anfrage in anfragen"
+        :key="anfrage.id"
+        class="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3.5 dark:bg-dark-secondary"
       >
-        <span>{{ request.gliederung.name }}</span>
+        <ClockIcon class="size-6 shrink-0 text-slate-600 dark:text-gray-400" />
+        <span>
+          <span class="block font-medium">{{ anfrage.gliederung.name }}</span>
+          <span class="block text-sm text-slate-600 dark:text-gray-400"
+            >Angefragt am {{ formatDate(anfrage.createdAt) }}, noch nicht bestätigt</span
+          >
+        </span>
       </li>
     </ul>
-  </div>
-
-  <template v-if="requests.length === 0">
-    <Teleport to="body">
-      <Modal ref="modalAdd" size="xl">
-        <template #content>
-          <div class="text-xl font-bold mb-8">Zugriff auf Gliederung anfragen</div>
-
-          <p>
-            Suche nachfolgend nach einer Gliederung, auf welche du Zugriff erhalten möchtest. Die Anfrage muss von der
-            Gliederung bestätigt werden. Über Aktualisierungen wirst du per E-Mail auf dem Laufenden gehalten.
-          </p>
-
-          <BasicTypeahead
-            v-model="gliederung"
-            :query="queryObjectGliederungen"
-            :input-formatter="(result) => result?.name"
-            :result-formatter="(result) => result.name"
-            :strict="true"
-            label="Gliederung"
-            required
-            placeholder="Gliederung eingeben"
-          />
-
-          <div class="mt-8 flex gap-4">
-            <Button
-              type="submit"
-              color="primary"
-              :disabled="!isValid || isSuccess"
-              @click="mutate"
-            >
-              <template v-if="isPending">
-                <Loading class="text-white mx-auto" />
-              </template>
-              <span>Speichern</span>
-            </Button>
-          </div>
-
-          <template v-if="isSuccess">
-            <div class="flex flex-col text-center items-center justify-center">
-              <CheckCircleIcon class="h-10 mb-2 text-primary-600" />
-              <span> Wir haben deine Anfrage erhalten. </span>
-            </div>
-          </template>
-
-          <template v-if="isError">
-            <div class="flex flex-col text-center items-center justify-center text-danger-600">
-              <XMarkIcon class="h-10 mb-2" />
-              <span> {{ error }} </span>
-            </div>
-          </template>
-        </template>
-      </Modal>
-    </Teleport>
-  </template>
+    <ValidateForm
+      v-else
+      class="flex flex-col gap-[22px]"
+      @submit="mutate()"
+    >
+      <GliederungSuche v-model="gliederungId" />
+      <Button
+        type="submit"
+        gross
+        full
+        :disabled="isPending"
+        >Zugriff anfragen</Button
+      >
+    </ValidateForm>
+    <p class="mb-0 text-center text-[14px] text-slate-600 dark:text-gray-400">
+      <template v-if="wartetAufZugriff">
+        Angemeldet als {{ loggedInAccount?.email }}.
+        <button
+          type="button"
+          class="link"
+          @click="logout()"
+        >
+          Abmelden
+        </button>
+      </template>
+      <RouterLink
+        v-else
+        :to="{ name: 'Meine Personen' }"
+        class="link"
+        >Zurück</RouterLink
+      >
+    </p>
+  </KontoSeite>
 </template>

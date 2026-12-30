@@ -27,6 +27,7 @@ const routes: Route[] = [
   ...routesPublicAnmeldung,
   ...routesRegistrierung,
   ...routesConfirm,
+  ...routesAnfragen,
   {
     path: '/',
     redirect: { name: 'Login' },
@@ -36,7 +37,6 @@ const routes: Route[] = [
       ...routesDevelopment,
       ...routesUnterveranstaltung,
       ...routesActivity,
-      ...routesAnfragen,
       {
         name: 'Dashboard',
         path: '/dashboard',

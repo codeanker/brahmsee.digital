@@ -1,0 +1,20 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Du wolltest dein Passwort zurücksetzen. Für dein Konto brauchst du keines mehr: Gib auf der Login-Seite deine E-Mail-Adresse ein, dann schicken wir dir einen Code.
+</mj-text>
+
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ loginUrl }}"
+>
+  Zum Login
+</mj-button>
+
+{{/layout}}

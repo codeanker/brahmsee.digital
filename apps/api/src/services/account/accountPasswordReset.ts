@@ -1,9 +1,13 @@
+import { TRPCError } from '@trpc/server'
 import z from 'zod'
+
+import { hashPassword } from '@codeanker/authentication'
+import { isStrongPassword } from '@codeanker/helpers'
 
 import prisma from '../../prisma.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
 
-import { hashPassword } from '@codeanker/authentication'
+import { validPasswordToken } from './helpers/passwordToken.js'
 
 export const accountPasswordResetProcedure = definePublicMutateProcedure({
   key: 'resetPassword',
@@ -12,28 +16,37 @@ export const accountPasswordResetProcedure = definePublicMutateProcedure({
     password: z.string(),
   }),
   async handler({ input }) {
-    const findRes = await prisma.account.findUnique({
-      where: {
-        passwordResetToken: input.token,
-      },
+    if (!isStrongPassword(input.password)) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Das Passwort ist zu einfach.' })
+    }
+
+    const account = await prisma.account.findUnique({
+      where: validPasswordToken(input.token),
       select: {
         id: true,
-        passwordResetToken: true,
+        status: true,
+        role: true,
+        activatedAt: true,
+        _count: { select: { GliederungToAccount: { where: { confirmedByGliederung: true } } } },
       },
     })
+    if (account === null) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Der Link gilt nicht mehr. Fordere einen neuen an.' })
+    }
 
-    if (findRes == null)
-      return {
-        status: true,
-      }
+    // Der Link kam per E-Mail und bestätigt damit die Adresse. Die Rolle muss trotzdem jemand freigegeben haben.
+    const freigegeben =
+      account.role === 'USER' || (account.role === 'GLIEDERUNG_ADMIN' && account._count.GliederungToAccount > 0)
 
     await prisma.account.update({
-      where: {
-        id: findRes.id,
-      },
+      where: { id: account.id, passwordResetToken: input.token },
       data: {
         password: await hashPassword(input.password),
         passwordResetToken: null,
+        passwordResetExpiresAt: null,
+        status: account.status === 'OFFEN' && freigegeben ? 'AKTIV' : account.status,
+        activatedAt: account.activatedAt ?? new Date(),
+        activationToken: null,
       },
     })
   },

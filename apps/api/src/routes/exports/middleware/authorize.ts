@@ -1,7 +1,7 @@
 import { AccountStatus, Role, type Prisma } from '@prisma/client'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
-import { getEntityIdFromHeader } from '../../../authentication.js'
+import { getAccountFromHeader } from '../../../authentication.js'
 import prisma from '../../../prisma.js'
 import { managedUnterveranstaltungWhere } from '../../../util/accessScope.js'
 import logActivity from '../../../util/activity.js'
@@ -41,9 +41,9 @@ export const authorize = createMiddleware<{
   }
 })
 
-function getAccountId(jwt: string) {
+function readJwt(jwt: string) {
   try {
-    return getEntityIdFromHeader(`Bearer ${jwt}`)
+    return getAccountFromHeader(`Bearer ${jwt}`)
   } catch {
     // abgelaufen oder ungültig
     return undefined
@@ -56,14 +56,14 @@ async function sheetAuthorize(ctx: Context) {
     return { ok: false, status: 400, message: 'Bad Request' } as const
   }
 
-  const accountId = getAccountId(query.jwt)
-  if (accountId === undefined) {
+  const token = readJwt(query.jwt)
+  if (token === undefined) {
     return { ok: false, status: 401, message: 'Unauthorized' } as const
   }
 
   const account = await prisma.account.findUnique({
     where: {
-      id: accountId,
+      ...token,
       status: AccountStatus.AKTIV,
     },
     select: {
@@ -83,6 +83,8 @@ async function sheetAuthorize(ctx: Context) {
   if (account.role !== Role.ADMIN && account.role !== Role.GLIEDERUNG_ADMIN) {
     return { ok: false, status: 403, message: 'Forbidden' } as const
   }
+
+  const accountId = token.id
 
   // Die angefragten Ausschreibungen, begrenzt auf die, die der Account verwaltet
   const unterveranstaltungWhere: Prisma.UnterveranstaltungWhereInput = {

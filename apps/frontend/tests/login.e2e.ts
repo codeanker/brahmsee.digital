@@ -1,30 +1,39 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
-import { createTestAccount, prisma, testAccounts, testPassword } from '@codeanker/api/test'
+import { createTestAccount, prisma, testAccounts, testNamen, testPassword } from '@codeanker/api/test'
 
-import { loginAs } from './helpers/session'
+import { iscPasswort, iscPersonen } from './helpers/isc'
+import { codeAnfordern, codeEingeben, loginAs, loginMitPasswort } from './helpers/session'
 
-test.describe('Login', () => {
+async function loginMitIsc(page: Page, person: keyof typeof iscPersonen) {
+  await page.goto('/login/verwaltung')
+  await page.getByRole('link', { name: 'DLRG ISC' }).click()
+  await page.locator('#username').fill(iscPersonen[person].username)
+  await page.locator('#password').fill(iscPasswort)
+  await page.locator('#kc-login').click()
+}
+
+const falscherCode = 'Der Code stimmt nicht oder gilt nicht mehr.'
+
+test.describe('Login der Verwaltung', () => {
   test('Mit E-Mail und Passwort anmelden und wieder abmelden', async ({ page }) => {
     await loginAs(page, 'admin')
     await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible()
 
     await page.getByRole('button', { name: 'Abmelden' }).click()
-    await expect(page).toHaveURL(/\/login/)
+    await expect(page).toHaveURL(/\/login\/verwaltung$/)
   })
 
   test('Ein falsches Passwort wird abgelehnt', async ({ page }) => {
-    await page.goto('/login')
-    await page.getByPlaceholder('E-Mail').fill(testAccounts.admin.email)
-    await page.getByPlaceholder('Passwort').fill('falsch')
-    await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
-
-    await expect(page.getByText('Email or password is incorrect')).toBeVisible()
-    await expect(page).toHaveURL(/\/login/)
+    await loginMitPasswort(page, testAccounts.admin.email, 'falsch')
+    await expect(page.getByText('E-Mail oder Passwort stimmt nicht.')).toBeVisible()
+    await expect(page).toHaveURL(/\/login\/verwaltung/)
   })
 
-  test('Ohne Anmeldung führt jede Seite zum Login', async ({ page }) => {
+  test('Ohne Anmeldung führt jede Seite zum passenden Login', async ({ page }) => {
     await page.goto('/verwaltung/accounts/list')
+    await expect(page).toHaveURL(/\/login\/verwaltung\?redirect=/)
+    await page.goto('/my/anmeldungen')
     await expect(page).toHaveURL(/\/login\?redirect=/)
   })
 
@@ -38,25 +47,91 @@ test.describe('Login', () => {
       role: 'GLIEDERUNG_ADMIN',
     })
 
-    await page.goto('/login')
+    await page.goto('/login/verwaltung')
     await page.getByRole('link', { name: 'Passwort vergessen?' }).click()
-    // Auch die Login-Seite hat ein Feld „E-Mail“, erst die neue Seite abwarten
     await expect(page.getByRole('heading', { name: 'Passwort vergessen' })).toBeVisible()
-    await page.getByPlaceholder('E-Mail').fill(email)
-    await page.getByRole('button', { name: 'Zurücksetzen' }).click()
-    await expect(page.getByText('Wir haben Dir einen Link zum Zurücksetzen')).toBeVisible()
+    await page.getByLabel('E-Mail-Adresse').fill(email)
+    await page.getByRole('button', { name: 'Link anfordern' }).click()
+    await expect(page.getByText('Gibt es ein Konto zu dieser Adresse')).toBeVisible()
 
     // Die E-Mail wird im Test nicht verschickt, der Link steht in der Datenbank
-    const { passwordResetToken } = await prisma.account.findUniqueOrThrow({ where: { id: account.id } })
-    await page.goto(`/password-reset/${passwordResetToken}`)
-    await page.getByPlaceholder('Passwort').fill(neuesPasswort)
-    await page.getByRole('button', { name: 'Zurücksetzen abschließen' }).click()
-    await expect(page.getByText('Wir haben dein Passwort geändert.')).toBeVisible()
+    const token = async () => (await prisma.account.findUniqueOrThrow({ where: { id: account.id } })).passwordResetToken
+    await expect.poll(token).not.toBeNull()
+    await page.goto(`/password-reset/${await token()}`)
+    await page.getByPlaceholder('Neues Passwort').fill(neuesPasswort)
+    await page.getByRole('button', { name: 'Passwort speichern' }).click()
+    await expect(page.getByText('Dein Passwort ist gespeichert.')).toBeVisible()
 
-    await page.goto('/login')
-    await page.getByPlaceholder('E-Mail').fill(email)
-    await page.getByPlaceholder('Passwort').fill(neuesPasswort)
-    await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+    await loginMitPasswort(page, email, neuesPasswort)
     await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible()
+  })
+
+  test('Wer sich zum ersten Mal über das ISC anmeldet, fragt nur den Zugriff an', async ({ page }) => {
+    await loginMitIsc(page, 'neu')
+    await expect(page.getByRole('heading', { name: 'Zugriff auf eine Gliederung' })).toBeVisible()
+    expect(page.url()).not.toContain('jwt')
+
+    // Auch über die Adresszeile geht es nicht weiter
+    await page.goto('/my/anmeldungen')
+    await expect(page).toHaveURL(/\/anfrage\/gliederung$/)
+
+    await page.getByPlaceholder('Gliederung suchen').fill(testNamen.gliederung)
+    await page.getByText(testNamen.gliederung, { exact: true }).click()
+    await page.getByRole('button', { name: 'Zugriff anfragen' }).click()
+    await expect(page.getByText('noch nicht bestätigt')).toBeVisible()
+
+    const anfrage = await prisma.gliederungToAccount.findFirstOrThrow({
+      where: { account: { email: iscPersonen.neu.email } },
+    })
+    await page.goto(`/confirm/gliederung-access/${anfrage.confirmByGliederungToken}`)
+    await page.getByRole('button', { name: 'Zugriff bestätigen' }).click()
+    await expect(page.getByRole('heading', { name: 'Zugriff bestätigt' })).toBeVisible()
+    await page.goto('/dashboard')
+    await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible()
+  })
+})
+
+test.describe('Login für Teilnehmende', () => {
+  test('Mit einem Code anmelden, er gilt nur einmal', async ({ page, browser }) => {
+    const email = 'einmal@e2e.example.org'
+    await createTestAccount({ email, firstname: 'Enno', lastname: 'Einmal', role: 'USER' })
+
+    const code = await codeAnfordern(page, email)
+    await codeEingeben(page, '000000')
+    await expect(page.getByRole('alert')).toContainText(falscherCode)
+    await codeEingeben(page, code)
+    await page.waitForURL((url) => !url.pathname.startsWith('/login'))
+
+    const zweites = await browser.newPage()
+    const antwort = await zweites.request.post('/api/trpc/authentication.codeEinloesen', {
+      data: { json: { email, code, angemeldetBleiben: true } },
+    })
+    expect(antwort.status()).toBe(401)
+    await zweites.close()
+  })
+})
+
+test.describe('Verbotene Wege', () => {
+  test('Ein Code öffnet kein Konto der Verwaltung, und die Seite verrät es nicht', async ({ page }) => {
+    for (const email of [testAccounts.admin.email, 'gibt.es.nicht@e2e.example.org']) {
+      await page.goto('/login')
+      await page.getByLabel('E-Mail-Adresse').fill(email)
+      await page.getByRole('button', { name: 'Code senden' }).click()
+      await expect(page.getByRole('heading', { name: 'Code eingeben' })).toBeVisible()
+      await codeEingeben(page, '123456')
+      await expect(page.getByRole('alert')).toContainText(falscherCode)
+    }
+    expect(await prisma.loginCode.count({ where: { account: { email: testAccounts.admin.email } } })).toBe(0)
+  })
+
+  test('Mit Passwort kommt niemand in ein Konto von Teilnehmenden', async ({ page }) => {
+    await loginMitPasswort(page, testAccounts.teilnehmer.email)
+    await expect(page.getByText('E-Mail oder Passwort stimmt nicht.')).toBeVisible()
+  })
+
+  test('Das ISC öffnet kein Konto von Teilnehmenden', async ({ page }) => {
+    await loginMitIsc(page, 'teilnehmend')
+    await expect(page.getByRole('alert')).toContainText('Konto für Teilnehmende')
+    await expect(page).toHaveURL(/\/login\/verwaltung/)
   })
 })

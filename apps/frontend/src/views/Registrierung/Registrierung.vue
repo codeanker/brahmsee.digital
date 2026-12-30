@@ -1,196 +1,121 @@
 <script setup lang="ts">
-import { apiClient } from '@/api'
-import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import BasicPassword from '@/components/BasicInputs/BasicPassword.vue'
-import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
-import type { IStammdaten } from '@/components/forms/anmeldung/Stammdaten.vue'
-import Stammdaten from '@/components/forms/anmeldung/Stammdaten.vue'
-import PublicFooter from '@/components/LayoutComponents/PublicFooter.vue'
-import PublicHeader from '@/components/LayoutComponents/PublicHeader.vue'
-import Button from '@/components/UIComponents/Button.vue'
-import { useAssets } from '@/composables/useAssets'
-import { ValidateForm } from '@codeanker/validation'
-import { ChevronLeftIcon } from '@heroicons/vue/24/outline'
+import { CheckCircleIcon } from '@heroicons/vue/24/outline'
 import { useMutation } from '@tanstack/vue-query'
 import { ref } from 'vue'
-import { toast } from 'vue-sonner'
 
-const props = defineProps<{
-  mode: 'teilnehmer' | 'gliederung'
-}>()
+import { apiClient } from '@/api'
+import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
+import BasicInput from '@/components/BasicInputs/BasicInput.vue'
+import GliederungSuche from '@/components/forms/access/GliederungSuche.vue'
+import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
+import Button from '@/components/UIComponents/Button.vue'
+import { ValidateForm } from '@codeanker/validation'
 
-const { logo } = useAssets()
+const person = ref({ firstname: '', lastname: '', email: '' })
+const gliederungId = ref<string>()
+const datenschutz = ref(false)
 
-interface IRegistrationForm {
-  dataprivacy: boolean
-  email: string
-  password: string
-}
-
-const registrationForm = ref<IRegistrationForm>({
-  email: '',
-  password: '',
-  dataprivacy: false,
-})
-
-const stammdatenForm = ref<IStammdaten>({
-  firstname: '',
-  lastname: '',
-  gender: 'MALE',
-  birthday: null,
-})
-
-const gliederungForm = ref<{ id: string | null }>({ id: null })
-
-async function queryObjectGliederungen(searchTerm: string) {
-  return apiClient.gliederung.publicList.query({
-    filter: { name: searchTerm },
-    orderBy: [],
-    pagination: { take: 100, skip: 0 },
-  })
-}
-
-const { mutate, error, isSuccess, isError } = useMutation({
-  mutationKey: ['register', props.mode],
-  mutationFn: async () => {
-    if (props.mode === "teilnehmer") {
-      await apiClient.account.teilnehmerCreate.mutate({
-        firstname: stammdatenForm.value.firstname,
-        lastname: stammdatenForm.value.lastname,
-        gender: stammdatenForm.value.gender,
-        birthday: stammdatenForm.value.birthday ?? new Date(),
-        email: registrationForm.value.email,
-        password: registrationForm.value.password,
-      })
-    } else if (props.mode === "gliederung") {
-      await apiClient.account.gliederungCreate.mutate({
-        firstname: stammdatenForm.value.firstname,
-        lastname: stammdatenForm.value.lastname,
-        gender: stammdatenForm.value.gender,
-        birthday: stammdatenForm.value.birthday ?? new Date(),
-        email: registrationForm.value.email,
-        password: registrationForm.value.password,
-        gliederungId: gliederungForm.value.id as string,
-      })
-    }
-  },
-  onError: (e) => {
-    toast.error(e.message, {
-      duration: 5000,
-    })
-  }
+const { mutate, isPending, isSuccess, isError } = useMutation({
+  mutationFn: () =>
+    // Das Formular verlangt die Gliederung, bevor es abschickt
+    apiClient.account.gliederungCreate.mutate({ ...person.value, gliederungId: gliederungId.value! }),
 })
 </script>
 
 <template>
-  <div class="lg:py-10 lg:px-20 xl:px-28 2xl:px-40 flex flex-col h-full grow">
-    <!-- Header -->
-    <PublicHeader />
-
-    <div class="grow">
-      <div class="flex">
-        <RouterLink
-          :to="{ name: 'Registrierung' }"
-          class="flex justify-center text-sm transition-all text-gray-600 hover:text-primary-600 space-x-1"
-        >
-          <ChevronLeftIcon class="h-5 w-5" />
-          <span>Zurück</span>
-        </RouterLink>
-      </div>
-
-      <!-- Title Header -->
-      <div class="flex flex-col items-center justify-center relative space-y-4 mb-16">
-        <img
-          :src="logo"
-          alt="Brahmsee Logo"
-          class="size-28"
+  <KontoSeite
+    v-if="isSuccess"
+    title="Schau in dein Postfach"
+  >
+    <p
+      role="status"
+      class="mb-0 flex flex-col items-center gap-3 text-balance text-center"
+    >
+      <CheckCircleIcon class="size-10 text-primary-700 dark:text-primary-500" />
+      <span>
+        Wir haben dir eine E-Mail an <b class="font-semibold">{{ person.email }}</b> geschickt. Lege darüber dein Passwort
+        fest. Die Gliederung bestätigt danach deinen Zugriff.
+      </span>
+    </p>
+  </KontoSeite>
+  <KontoSeite
+    v-else
+    title="Ich organisiere für eine Gliederung mit"
+    description="Danach bestätigt die Gliederung deinen Zugriff."
+  >
+    <a
+      href="/api/connect/dlrg/login"
+      class="flex h-[50px] items-center justify-center rounded-lg bg-[#c8040f] font-medium text-white transition hover:bg-[#a8030c]"
+      >Weiter mit DLRG ISC</a
+    >
+    <div class="flex items-center gap-3 text-[14px] text-slate-600 dark:text-gray-400">
+      <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
+      oder mit E-Mail
+      <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
+    </div>
+    <ValidateForm
+      class="flex flex-col gap-4"
+      @submit="mutate()"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <BasicInput
+          id="vorname"
+          v-model="person.firstname"
+          label="Vorname"
+          placeholder=" "
+          required
         />
-        <h2
-          v-if="mode === 'teilnehmer'"
-          class="text-center text-4xl text-primary-700"
-        >
-          Registrierung
-        </h2>
-        <h2
-          v-if="mode === 'gliederung'"
-          class="text-center text-4xl text-primary-700"
-        >
-          Registrierung als Gliederung
-        </h2>
-        <p class="text-center">Registriere dich mit deiner E-Mail Adresse und einem Passwort</p>
+        <BasicInput
+          id="nachname"
+          v-model="person.lastname"
+          label="Nachname"
+          placeholder=" "
+          required
+        />
       </div>
-
-      <ValidateForm
-        v-if="!isSuccess"
-        class="space-y-4"
-        @submit="mutate"
+      <BasicInput
+        id="email"
+        v-model="person.email"
+        type="email"
+        label="E-Mail-Adresse"
+        placeholder="name@example.org"
+        required
+      />
+      <GliederungSuche v-model="gliederungId" />
+      <BasicCheckbox
+        id="datenschutz"
+        v-model="datenschutz"
+        name="Hinweise zum Datenschutz"
+        required
       >
-        <Stammdaten v-model="stammdatenForm" />
-        <hr class="my-5" />
-        <div class="grid grid-flow-row lg:grid-cols-2 gap-5">
-          <BasicInput
-            v-model="registrationForm.email"
-            label="E-Mail Adresse"
-            class="col-span-2"
-            type="email"
-            required
-            placeholder="E-Mail Adresse eingeben"
-          />
-          <BasicPassword
-            v-model="registrationForm.password"
-            label="Passwort"
-            class="col-span-2"
-            required
-            placeholder=""
-          />
-        </div>
-
-        <hr class="my-5" />
-
-        <template v-if="mode === 'gliederung'">
-          <BasicTypeahead
-            v-model="gliederungForm"
-            :query="queryObjectGliederungen"
-            :input-formatter="(result) => result?.name"
-            :result-formatter="(result) => result.name"
-            :strict="true"
-            label="Gliederung"
-            required
-            placeholder="Gliederung eingeben"
-          />
-          <hr class="my-5" />
-        </template>
-
-        <Button
-          type="submit"
-          color="primary"
-          full
-        >
-          Anmelden
-        </Button>
-      </ValidateForm>
-
-      <div
-        v-else
-        class="space-y-4 text-center text-primary-600 font-bold"
+        <label for="datenschutz">
+          Ich habe die
+          <RouterLink
+            :to="{ name: 'Datenschutz' }"
+            target="_blank"
+            class="link"
+            >Hinweise zum Datenschutz</RouterLink
+          >
+          gelesen.
+        </label>
+      </BasicCheckbox>
+      <p
+        v-if="isError"
+        role="alert"
+        class="mb-0 text-center text-danger-600"
       >
-        <p>Die Registrierung war erfolgreich.</p>
-        <p>
-          Bitte prüfe dein E-Mail Postfach und bestätige deinen Account. Ohne Aktivierung kannst du den Account nicht
-          verwenden.
-        </p>
-      </div>
-
-      <div
-        v-if="isError === true"
-        class="bg-danger-100 text-danger-600 rounded p-2 text-center"
+        Die Anfrage konnte nicht gesendet werden. Prüfe deine Angaben und versuche es noch einmal.
+      </p>
+      <Button
+        type="submit"
+        gross
+        full
+        :disabled="isPending"
+        >Zugriff anfragen</Button
       >
-        {{ error }}
-      </div>
-    </div>
-
-    <div class="flex flex-col">
-      <PublicFooter />
-    </div>
-  </div>
+    </ValidateForm>
+    <p class="mb-0 text-center text-slate-600 dark:text-gray-400">
+      Du möchtest ein Kind anmelden? Dafür brauchst du kein Konto.
+    </p>
+  </KontoSeite>
 </template>

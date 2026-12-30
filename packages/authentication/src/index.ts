@@ -1,4 +1,3 @@
-import { TRPCError } from '@trpc/server'
 import brypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import type { StringValue } from 'ms'
@@ -6,15 +5,11 @@ import z from 'zod'
 
 export { type StringValue }
 
-// type AuthenticateJwtOptions = {
-//   ctx: {
-//     user: NonNullable<Context['user']>
-//   }
-// }
-
 // strict object prevents with parse unwanted additional properties
 const ZAuthenticateJwtPayloadSchema = z.strictObject({
   sub: z.string(),
+  /** Zugang, über den der Login lief. Ältere Token haben ihn nicht. */
+  zugang: z.string().optional(),
 })
 
 type TAuthenticateJwtPayloadSchema = z.infer<typeof ZAuthenticateJwtPayloadSchema>
@@ -48,55 +43,17 @@ export async function passwordMatches(hash: string | null, password: string) {
   return await brypt.compare(password, hash)
 }
 
-export function createAuthentication<EnitiyId>({
-  jwtSecret,
-  expiresIn,
-  getEnityByEmail,
-}: {
-  jwtSecret: string
-  expiresIn: StringValue
-  getEnityByEmail: (email: string) => Promise<{
-    id: EnitiyId
-    password: string
-  }>
-}) {
-  async function authenticationLogin(args: { email: string; password: string }) {
-    const { email, password } = args
-    const { password: hashedPassword, ...userWithoutPassword } = await getEnityByEmail(email)
-
-    if (!(await passwordMatches(hashedPassword, password))) {
-      throw new TRPCError({
-        code: 'UNAUTHORIZED',
-        message: 'Email or password is incorrect',
-      })
-    }
-    const accessToken = sign(
-      {
-        sub: (userWithoutPassword.id as string).toString(),
-      },
-      jwtSecret,
-      expiresIn
-    )
-
-    return {
-      accessToken,
-      user: userWithoutPassword,
-    }
-  }
-
-  function getEntityIdFromHeader(authorizationHeader: string | undefined) {
+export function createAuthentication({ jwtSecret, expiresIn }: { jwtSecret: string; expiresIn: StringValue }) {
+  function readToken(authorizationHeader: string | undefined) {
     if (authorizationHeader?.startsWith('Bearer ')) {
-      const token = authorizationHeader.substring(7, authorizationHeader.length)
-      const { sub: id } = verify(token, jwtSecret)
-      return id
+      return verify(authorizationHeader.substring('Bearer '.length), jwtSecret)
     }
   }
 
   return {
-    authenticationLogin,
-    getEntityIdFromHeader,
-    sign(this: void, payload: TAuthenticateJwtPayloadSchema) {
-      return sign(payload, jwtSecret, expiresIn)
+    readToken,
+    sign(this: void, payload: TAuthenticateJwtPayloadSchema, gueltig: StringValue = expiresIn) {
+      return sign(payload, jwtSecret, gueltig)
     },
   }
 }

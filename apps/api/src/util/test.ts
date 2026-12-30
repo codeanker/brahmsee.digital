@@ -4,6 +4,7 @@ import { hashPassword } from '@codeanker/authentication'
 import { dayjs } from '@codeanker/helpers'
 
 import prisma from '../prisma.js'
+import { hashLoginCode } from '../authentication.js'
 
 import { testAccounts, testPassword, type TestAccount } from './testAccounts.js'
 
@@ -21,6 +22,15 @@ export const testNamen = {
   programmpunkt: 'Lagerfeuer am Steg',
 } as const
 
+/** Ersetzt den zuletzt verschickten Code durch einen bekannten. */
+export async function setLoginCode(email: string, code: string) {
+  const { id, accountId } = await prisma.loginCode.findFirstOrThrow({
+    where: { account: { email } },
+    orderBy: { createdAt: 'desc' },
+  })
+  await prisma.loginCode.update({ where: { id }, data: { hash: hashLoginCode(accountId, code) } })
+}
+
 export async function createTestAccount({
   role,
   gliederungId,
@@ -35,7 +45,8 @@ export async function createTestAccount({
   return prisma.account.create({
     data: {
       email: person.email,
-      password: await hashPassword(testPassword),
+      password: role === Role.USER ? null : await hashPassword(testPassword),
+      zugang: role === Role.USER ? 'TEILNEHMEND' : 'VERWALTUNG',
       activatedAt: new Date(),
       status: AccountStatus.AKTIV,
       role,

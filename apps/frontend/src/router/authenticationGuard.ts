@@ -1,23 +1,25 @@
 import { type NavigationGuardWithThis } from 'vue-router'
 
-import { loginPending, reAuthenticate, loggedInAccount } from '@/composables/useAuthentication'
+import { loggedInAccount, reAuthenticate, wartetAufZugriff } from '@/composables/useAuthentication'
+
+/** Auf diesen Seiten arbeitet nur die Verwaltung, sie hat einen eigenen Login */
+const verwaltung = /^\/(verwaltung|dashboard|ausschreibungen?|development)(\/|$)/
 
 export default function makeGuard(): NavigationGuardWithThis<undefined> {
-  return async function (to, _from, next) {
-    if (!loggedInAccount.value && !loginPending.value && localStorage.getItem('jwt') !== null) {
-      await reAuthenticate()
-    }
-    if (loggedInAccount.value) {
-      if (to.name === 'Login') {
-        return next({ name: 'Dashboard' })
-      } else {
-        return next()
+  return async (to) => {
+    if (!loggedInAccount.value) await reAuthenticate()
+
+    if (!loggedInAccount.value) {
+      if (to.meta.public) return true
+      return {
+        name: verwaltung.test(to.path) ? 'LoginVerwaltung' : 'Login',
+        query: { redirect: to.path, ...to.query },
       }
-    } else {
-      if (to.meta.public) {
-        return next()
-      }
-      return next({ name: 'Login', query: { redirect: to.path, ...to.query } })
     }
+    if (to.name === 'Login' || to.name === 'LoginVerwaltung') return { name: 'Dashboard' }
+    if (wartetAufZugriff.value && !to.meta.public && to.name !== 'Gliederungsanfrage') {
+      return { name: 'Gliederungsanfrage' }
+    }
+    return true
   }
 }

@@ -1,0 +1,27 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Du möchtest für die Gliederung {{ gliederung }} mitorganisieren. Lege dafür ein Passwort fest. Damit bestätigst du auch deine E-Mail-Adresse.
+</mj-text>
+
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ passwortUrl }}"
+>
+  Passwort festlegen
+</mj-button>
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Der Link gilt sieben Tage. Sobald die Gliederung deinen Zugriff bestätigt hat, bekommst du eine weitere E-Mail.
+</mj-text>
+
+{{/layout}}

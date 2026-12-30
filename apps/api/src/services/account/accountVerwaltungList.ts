@@ -49,6 +49,7 @@ export const accountVerwaltungListProcedure = defineProtectedQueryProcedure({
         status: true,
         dlrgOauthId: true,
         role: true,
+        zugang: true,
         personId: true,
         person: {
           select: {

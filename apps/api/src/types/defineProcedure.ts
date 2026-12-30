@@ -19,8 +19,10 @@ export function defineProtectedQueryProcedure<
   handler: (options: { ctx: AuthenticatedContext; input: z.infer<TInputSchema> }) => MaybePromise<TProcedureResult>
   /** roles */
   roleIds: Role[]
+  /** Auch für Personen, die noch auf den Zugriff auf eine Gliederung warten */
+  ohneZugriff?: boolean
 }) {
-  const procedure = protectedProcedure(config.roleIds)
+  const procedure = protectedProcedure(config.roleIds, config.ohneZugriff)
     .input(config.inputSchema)
     .query((opts) => config.handler(opts))
   return router({
@@ -41,8 +43,10 @@ export function defineProtectedMutateProcedure<
   handler: (options: { ctx: AuthenticatedContext; input: z.infer<TInputSchema> }) => MaybePromise<TProcedureResult>
   /** roles */
   roleIds: Role[]
+  /** Auch für Personen, die noch auf den Zugriff auf eine Gliederung warten */
+  ohneZugriff?: boolean
 }) {
-  const procedure = protectedProcedure(config.roleIds)
+  const procedure = protectedProcedure(config.roleIds, config.ohneZugriff)
     .input(config.inputSchema)
     .mutation((opts) => config.handler(opts))
   return router({

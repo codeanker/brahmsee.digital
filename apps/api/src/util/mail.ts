@@ -31,6 +31,8 @@ type EMailParams = {
     type: string
   }[]
   skipHtmlEncode?: boolean
+  /** Die E-Mail enthält einen Code oder Link für den Login. Er steht dann nicht in der Aktivität. */
+  vertraulich?: boolean
   template: string
   variables: Variables
 }
@@ -112,6 +114,7 @@ async function compile(templateName: string, variables: Variables): Promise<stri
  * @param mailParams.categories - SendGrid categories for tracking
  * @param mailParams.attachments - Optional file attachments
  * @param mailParams.skipHtmlEncode - Skip encoding German umlauts to HTML entities
+ * @param mailParams.vertraulich - Keep the variables out of the activity log
  * @param mailParams.template - Template name to use
  * @param mailParams.variables - Variables to inject into the template
  * @returns The SendGrid response or the email object in development mode
@@ -167,7 +170,7 @@ export async function sendMail(mailParams: EMailParams) {
       type: 'EMAIL',
       description: mailParams.subject,
       subjectType: '',
-      metadata: mailParams,
+      metadata: mailParams.vertraulich ? { ...mailParams, variables: undefined } : mailParams,
     })
 
     const to = Array.isArray(mailToSend.to) ? mailToSend.to.join(', ') : mailToSend.to

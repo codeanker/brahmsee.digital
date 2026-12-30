@@ -22,6 +22,7 @@ export const accountVerwaltungGetProcedure = defineProtectedQueryProcedure({
         lastLoginAt: true,
         status: true,
         role: true,
+        zugang: true,
         dlrgOauthId: true,
         personId: true,
         person: {

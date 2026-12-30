@@ -1,37 +1,13 @@
 import type { Route } from '../../router'
 
+const meta = { public: true }
+
 const routesAuth: Route[] = [
-  {
-    path: '/',
-    component: () => import('@/layouts/PublicLayout.vue'),
-    redirect: { name: 'Login' },
-    children: [
-      {
-        name: 'Login',
-        path: 'login',
-        component: () => import('./Login.vue'),
-        meta: {
-          public: true,
-        },
-      },
-      {
-        name: 'PasswortReset',
-        path: 'password-reset',
-        component: () => import('./PasswordResetRequest.vue'),
-        meta: {
-          public: true,
-        },
-      },
-      {
-        name: 'PasswortResetToken',
-        path: 'password-reset/:token',
-        component: () => import('./PasswordReset.vue'),
-        meta: {
-          public: true,
-        },
-      },
-    ],
-  },
+  { path: '/', redirect: { name: 'Login' } },
+  { name: 'Login', path: '/login', component: () => import('./Login.vue'), meta },
+  { name: 'LoginVerwaltung', path: '/login/verwaltung', component: () => import('./LoginVerwaltung.vue'), meta },
+  { name: 'PasswortReset', path: '/password-reset', component: () => import('./PasswordResetRequest.vue'), meta },
+  { name: 'PasswortResetToken', path: '/password-reset/:token', component: () => import('./PasswordReset.vue'), meta },
 ]
 
 export default routesAuth

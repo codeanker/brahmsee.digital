@@ -3,6 +3,7 @@ import { dayjs } from '@codeanker/helpers'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import prisma from '../prisma.js'
+import type { TokenAccount } from '../authentication.js'
 import { createAccount, createWorld, tokenFor, type World } from '../test/fixtures.js'
 import { isFileAccessValid, signFileAccess } from '../util/signedUrl.js'
 import { exportRouter, fileRouter, importRouter } from './index.js'
@@ -17,7 +18,7 @@ beforeAll(async () => {
   })
 })
 
-function request(path: string, account: { id: string } | undefined, query: Record<string, string>) {
+function request(path: string, account: TokenAccount | undefined, query: Record<string, string>) {
   const params = new URLSearchParams({ jwt: account ? tokenFor(account) : 'x', ...query })
   return exportRouter.request(`${path}?${params.toString()}`)
 }
@@ -48,7 +49,7 @@ describe('Exporte', () => {
 
   it.each(paths.slice(0, 4))('%s enthält nur die angefragten und erlaubten Ausschreibungen', async (path) => {
     const { eigene, fremde, veranstaltung, admin } = world
-    const anzahl = async (account: { id: string }, query: Record<string, string>) =>
+    const anzahl = async (account: TokenAccount, query: Record<string, string>) =>
       (await rows(await request(path, account, query))).length
 
     expect(await anzahl(admin, { veranstaltungId: veranstaltung.id })).toBe(2)
@@ -72,7 +73,7 @@ describe('Exporte', () => {
   })
 
   it('Rechnungsimport enthält nur erlaubte Anmeldungen', async () => {
-    const zeilen = async (account: { id: string }) => {
+    const zeilen = async (account: TokenAccount) => {
       const response = await request('/csv/rechnungsimport', account, { veranstaltungId: world.veranstaltung.id })
       return (await response.text()).split('\r\n').length - 1
     }

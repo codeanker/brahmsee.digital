@@ -4,7 +4,8 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
 import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
-import { sendMail } from '../../util/mail.js'
+import { giveVerwaltungszugang, removeVerwaltungszugang } from '../account/helpers/zugang.js'
+import { sendAccessDecision } from './helpers.js'
 
 export const requestGliederungAdminDecideProcedure = defineProtectedMutateProcedure({
   key: 'requestGliederungAdminDecide',
@@ -61,16 +62,7 @@ export const requestGliederungAdminDecideProcedure = defineProtectedMutateProced
           },
         })
         // Wer noch eine andere Gliederung verwaltet, behält die Rolle
-        await tx.account.updateMany({
-          where: {
-            id: request.accountId,
-            role: { not: 'ADMIN' },
-            GliederungToAccount: { none: { confirmedByGliederung: true } },
-          },
-          data: {
-            role: 'USER',
-          },
-        })
+        await removeVerwaltungszugang(tx, request.accountId)
       })
 
       await logActivity({
@@ -92,15 +84,7 @@ export const requestGliederungAdminDecideProcedure = defineProtectedMutateProced
             confirmedAt: new Date(),
           },
         })
-        await tx.account.updateMany({
-          where: {
-            id: request.accountId,
-            role: { not: 'ADMIN' },
-          },
-          data: {
-            role: 'GLIEDERUNG_ADMIN',
-          },
-        })
+        await giveVerwaltungszugang(tx, request.accountId)
       })
 
       await logActivity({
@@ -112,19 +96,7 @@ export const requestGliederungAdminDecideProcedure = defineProtectedMutateProced
       })
     }
 
-    await sendMail({
-      to: request.account.email,
-      categories: ['access', 'gliederung'],
-      template: 'gliederung-access-request-decision',
-      subject: `Zugriffsanfrage auf deine Gliederung ${decision ? 'bestätigt' : 'abgelehnt'}`,
-      variables: {
-        hostname: 'brahmsee.digital',
-        gliederung: request.gliederung.name,
-        name: `${request.account.person.firstname} ${request.account.person.lastname}`,
-        veranstaltung: 'Zugriffsanfrage',
-        decision,
-      },
-    })
+    await sendAccessDecision(request.accountId, request.gliederung.name, decision)
 
     return decision
   },

@@ -625,14 +625,6 @@ describe('FAQ', () => {
 })
 
 describe('Accounts', () => {
-  it('Das Passwort eines anderen Accounts ändert nur ADMIN', async () => {
-    const neu = { password_old: '', password: 'Neues-Passwort-2026!', password_confirm: 'Neues-Passwort-2026!' }
-    for (const { id } of [world.admin, world.fremde.leitung, world.eigene.teilnehmer]) {
-      await expect(leitung.account.changePassword({ id, ...neu })).rejects.toMatchObject({ code: 'FORBIDDEN' })
-    }
-    await expect(admin.account.changePassword({ id: world.eigene.leitung.id, ...neu })).resolves.toBeUndefined()
-  })
-
   it('Ein nicht aktiver Account hat trotz gültigem Token keinen Zugriff', async () => {
     for (const status of ['DEAKTIVIERT', 'OFFEN'] as const) {
       const caller = await callerFor(await createAccount('ADMIN', { status }))

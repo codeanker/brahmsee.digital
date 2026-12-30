@@ -3,7 +3,8 @@ import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
-import { sendMail } from '../../util/mail.js'
+import { giveVerwaltungszugang, removeVerwaltungszugang } from '../account/helpers/zugang.js'
+import { sendAccessDecision } from './helpers.js'
 
 export const requestGliederungAdminConfirmProcedure = definePublicMutateProcedure({
   key: 'requestGliederungAdminConfirm',
@@ -44,15 +45,7 @@ export const requestGliederungAdminConfirmProcedure = definePublicMutateProcedur
             id: request.id,
           },
         })
-        await tx.account.updateMany({
-          where: {
-            id: request.accountId,
-            role: { not: 'ADMIN' },
-          },
-          data: {
-            role: 'USER',
-          },
-        })
+        await removeVerwaltungszugang(tx, request.accountId)
       })
 
       await logActivity({
@@ -74,15 +67,7 @@ export const requestGliederungAdminConfirmProcedure = definePublicMutateProcedur
             confirmedAt: new Date(),
           },
         })
-        await tx.account.updateMany({
-          where: {
-            id: request.accountId,
-            role: { not: 'ADMIN' },
-          },
-          data: {
-            role: 'GLIEDERUNG_ADMIN',
-          },
-        })
+        await giveVerwaltungszugang(tx, request.accountId)
       })
 
       await logActivity({
@@ -94,19 +79,7 @@ export const requestGliederungAdminConfirmProcedure = definePublicMutateProcedur
       })
     }
 
-    await sendMail({
-      to: request.account.email,
-      categories: ['access', 'gliederung'],
-      template: 'gliederung-access-request-decision',
-      subject: `Zugriffsanfrage auf deine Gliederung ${decision ? 'bestätigt' : 'abgelehnt'}`,
-      variables: {
-        hostname: 'brahmsee.digital',
-        gliederung: request.gliederung.name,
-        name: `${ctx.account?.person.firstname} ${ctx.account?.person.lastname}`,
-        veranstaltung: 'Zugriffsanfrage',
-        decision,
-      },
-    })
+    await sendAccessDecision(request.accountId, request.gliederung.name, decision)
 
     return decision
   },

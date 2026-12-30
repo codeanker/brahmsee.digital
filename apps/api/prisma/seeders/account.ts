@@ -11,7 +11,8 @@ import type { Seeder } from './index.js'
 
 type SeedAccount = {
   email: string
-  password: string
+  /** Nur für den Login der Verwaltung, Teilnehmende bekommen einen Code */
+  password?: string
   role: Role
   firstname: string
   lastname: string
@@ -42,10 +43,10 @@ const accounts: SeedAccount[] = [
     confirmed: true,
   },
   {
-    // Wartet noch auf die Freigabe für die Gliederung
+    // Wartet noch auf die Freigabe für die Gliederung und sieht nur die eigene Anfrage
     email: 'anfrage@example.org',
     password: 'gliederung',
-    role: Role.GLIEDERUNG_ADMIN,
+    role: Role.USER,
     firstname: 'Swantje',
     lastname: 'Claussen',
     gliederung: edv.nortorf,
@@ -64,8 +65,9 @@ const createAccount: Seeder = async (prisma: PrismaClient) => {
     const { id } = await prisma.account.create({
       data: {
         email,
-        password: await hashPassword(password),
+        password: password ? await hashPassword(password) : null,
         role,
+        zugang: password ? 'VERWALTUNG' : 'TEILNEHMEND',
         status: AccountStatus.AKTIV,
         activatedAt: seit,
         person: {

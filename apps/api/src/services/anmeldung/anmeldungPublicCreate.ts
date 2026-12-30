@@ -6,6 +6,8 @@ import { randomUUID } from 'node:crypto'
 import prisma from '../../prisma.js'
 import { customFieldValuesCreateMany, defineCustomFieldValues } from '../../types/defineCustomFieldValues.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
+import { kontoAusAnmeldung } from '../account/helpers/kontoAusAnmeldung.js'
+import { findAccountByEmail } from '../authentication/loginCode.js'
 import { requireVerpflegungOfVeranstaltung } from './verpflegung.js'
 import { requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
@@ -161,7 +163,6 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
     })
 
     const accessToken = randomUUID()
-    const assignmentCode = ctx.authenticated ? null : randomUUID()
     const anmeldung = await prisma.anmeldung.create({
       data: {
         unterveranstaltungId: unterveranstaltung.id,
@@ -181,9 +182,22 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
           createMany: customFieldValuesCreateMany(input.customFieldValues),
         },
         accessToken,
-        assignmentCode,
       },
     })
+
+    // Ohne Login gehört die Anmeldung zum Konto der E-Mail-Adresse. Fehlt es, entsteht es hier.
+    let mitKonto = false
+    let assignmentCode: string | null = null
+    if (!ctx.authenticated) {
+      const konto = (await findAccountByEmail(input.data.email)) ?? (await kontoAusAnmeldung(input.data.email))
+      mitKonto = konto?.zugang === 'TEILNEHMEND' && konto.status !== 'DEAKTIVIERT'
+      // Mit einem Konto der Verwaltung lässt sie sich nur von dort aus übernehmen
+      assignmentCode = mitKonto ? null : randomUUID()
+      await prisma.anmeldung.update({
+        where: { id: anmeldung.id },
+        data: mitKonto ? { accountId: konto?.id } : { assignmentCode },
+      })
+    }
 
     if (anmeldeLink !== null) {
       await prisma.anmeldungLink.update({
@@ -227,6 +241,8 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
         anmeldungId: anmeldung.id,
         assignmentCode,
         accessToken,
+        mitKonto,
+        adresse: input.data.email,
       },
     })
   },
