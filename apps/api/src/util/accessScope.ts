@@ -162,6 +162,7 @@ export async function requireOwnNewFiles(accountId: string | null, fileIds: stri
       UnterveranstaltungLandingImages: { none: {} },
       Persons: { none: {} },
       tshirtAngebot: { is: null },
+      beleg: { is: null },
     },
   })
   if (count !== ids.length) {

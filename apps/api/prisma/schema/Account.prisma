@@ -18,21 +18,21 @@ enum AccountZugang {
 }
 
 model Account {
-  id                     String                @id @default(uuid(7))
-  email                  String                @unique
-  dlrgOauthId            String?               @unique
+  id                     String                  @id @default(uuid(7))
+  email                  String                  @unique
+  dlrgOauthId            String?                 @unique
   password               String?
   role                   Role
-  zugang                 AccountZugang         @default(VERWALTUNG)
-  personId               String                @unique
-  person                 Person                @relation(fields: [personId], references: [id], onDelete: Cascade)
-  verwaltet              Person[]              @relation("Verwaltet")
+  zugang                 AccountZugang           @default(VERWALTUNG)
+  personId               String                  @unique
+  person                 Person                  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  verwaltet              Person[]                @relation("Verwaltet")
   activatedAt            DateTime?
   GliederungToAccount    GliederungToAccount[]
   lastLoginAt            DateTime?
-  activationToken        String?               @unique
-  status                 AccountStatus         @default(OFFEN)
-  passwordResetToken     String?               @unique
+  activationToken        String?                 @unique
+  status                 AccountStatus           @default(OFFEN)
+  passwordResetToken     String?                 @unique
   passwordResetExpiresAt DateTime?
   loginCodes             LoginCode[]
   activities             Activity[]
@@ -43,9 +43,21 @@ model Account {
   notizen                AnmeldungNotiz[]
   abgehakt               Anwesenheit[]
   rollen                 Rollenvergabe[]
-  vergebeneRollen        Rollenvergabe[]       @relation("RolleVergebenVon")
-  geaenderteRollen       Rolle[]               @relation("RolleGeaendertVon")
+  vergebeneRollen        Rollenvergabe[]         @relation("RolleVergebenVon")
+  geaenderteRollen       Rolle[]                 @relation("RolleGeaendertVon")
   tshirtBuchungen        TshirtBuchung[]
+  belege                 Beleg[]
+  finanzbuchungen        Finanzbuchung[]         @relation("BuchungVon")
+  gepruefteBuchungen     Finanzbuchung[]         @relation("BuchungGeprueft")
+  kassenzaehlungen       Kassenzaehlung[]
+  kioskabschluesse       Kioskabschluss[]
+  angelegteLaeufe        Abrechnungslauf[]       @relation("LaufVon")
+  festgeschriebeneLaeufe Abrechnungslauf[]       @relation("LaufFestgeschrieben")
+  auszahlungen           Auszahlung[]
+  bankverbindung         Bankverbindung?
+  reisekostensaetze      Reisekostensatz[]
+  reisekostenfreigaben   Reisekostenfreigabe[]
+  gepruefteReisekosten   Reisekostenabrechnung[]
 }
 
 /// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.

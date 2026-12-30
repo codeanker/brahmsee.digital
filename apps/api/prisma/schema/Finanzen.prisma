@@ -1,0 +1,326 @@
+/// Finanzen einer Veranstaltung. Alle Beträge in ganzen Cent.
+model Finanzplan {
+  veranstaltungId     String                    @id
+  veranstaltung       Veranstaltung             @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  /// Grundlage der Kalkulation
+  zahlende            Int                       @default(0)
+  helfende            Int                       @default(0)
+  naechte             Int                       @default(0)
+  beitrag             Int                       @default(0)
+  zuschuss            Int                       @default(0)
+  /// Zeitpunkt, zu dem die Kalkulation zuletzt in den Plan übernommen wurde
+  uebernommenAm       DateTime?
+  schlafplaetze       Kalkulationsschlafplatz[]
+  kassenanfang        Int                       @default(0)
+  kassenanfangAm      DateTime?                 @db.Date
+  kasseVerantwortlich String?
+  /// Wechselgeld, das abends in der Kioskkasse bleibt
+  kioskWechselgeld    Int                       @default(0)
+  /// Konto, von dem Auslagen und Reisekosten überwiesen werden
+  kontoInhaber        String?
+  kontoIban           String?
+}
+
+/// Zeile der Kalkulation für eine Art von Unterkunft
+model Kalkulationsschlafplatz {
+  id              String        @id @default(uuid(7))
+  name            String
+  personen        Int
+  preisProNacht   Int
+  /// Helfende schlafen ohne Beitrag
+  zahlend         Boolean       @default(true)
+  position        Int           @default(0)
+  veranstaltungId String
+  finanzplan      Finanzplan    @relation(fields: [veranstaltungId], references: [veranstaltungId], onDelete: Cascade)
+  postenId        String?       @unique
+  posten          Finanzposten? @relation(fields: [postenId], references: [id], onDelete: SetNull)
+
+  @@index([veranstaltungId])
+}
+
+/// Posten, die andere Bereiche der Anwendung selbst bebuchen
+enum PostenZweck {
+  TEILNAHMEBEITRAEGE
+  TSHIRTS
+  TSHIRT_VERKAUF
+  KIOSK
+  REISEKOSTEN
+  KASSENDIFFERENZEN
+}
+
+model Finanzbereich {
+  id              String         @id @default(uuid(7))
+  name            String
+  position        Int            @default(0)
+  veranstaltungId String
+  veranstaltung   Veranstaltung  @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  posten          Finanzposten[]
+
+  @@unique([veranstaltungId, name])
+}
+
+model Finanzposten {
+  id              String                   @id @default(uuid(7))
+  name            String
+  position        Int                      @default(0)
+  zweck           PostenZweck?
+  /// Werte der Kalkulation. In den Plan kommen sie erst, wenn sie jemand übernimmt.
+  kalkAusgaben    Int                      @default(0)
+  kalkEinnahmen   Int                      @default(0)
+  planAusgaben    Int                      @default(0)
+  planEinnahmen   Int                      @default(0)
+  bereichId       String
+  bereich         Finanzbereich            @relation(fields: [bereichId], references: [id], onDelete: Cascade)
+  veranstaltungId String
+  veranstaltung   Veranstaltung            @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  schlafplatz     Kalkulationsschlafplatz?
+  buchungen       Finanzbuchung[]
+
+  @@unique([bereichId, name])
+  @@unique([veranstaltungId, zweck])
+}
+
+enum BuchungRichtung {
+  AUSGABE
+  EINNAHME
+}
+
+enum Zahlweg {
+  BANK
+  KASSE
+  /// Eine Person hat bezahlt und bekommt das Geld zurück
+  AUSGELEGT
+}
+
+enum BuchungStand {
+  ZU_PRUEFEN
+  GEBUCHT
+  ABGELEHNT
+}
+
+/// Gebuchte Zeilen bleiben, wie sie sind. Fehler werden mit einer Gegenbuchung berichtigt.
+model Finanzbuchung {
+  id               String                 @id @default(uuid(7))
+  createdAt        DateTime               @default(now())
+  datum            DateTime               @db.Date
+  betreff          String
+  /// Von wem das Geld kam oder an wen es ging
+  gegenueber       String                 @default("")
+  richtung         BuchungRichtung
+  betrag           Int
+  /// Prozent, leer ohne Angabe
+  umsatzsteuer     Int?
+  zahlweg          Zahlweg
+  stand            BuchungStand           @default(GEBUCHT)
+  ablehnungsgrund  String?
+  /// Fortlaufende Nummer im Kassenbuch, nur bei gebuchten Barzahlungen
+  kassennummer     Int?
+  veranstaltungId  String
+  veranstaltung    Veranstaltung          @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  /// Leer, solange eine eingereichte Auslage noch nicht geprüft ist
+  postenId         String?
+  posten           Finanzposten?          @relation(fields: [postenId], references: [id], onDelete: SetNull)
+  /// Wer ausgelegt hat
+  personId         String?
+  person           Person?                @relation(fields: [personId], references: [id], onDelete: SetNull)
+  iban             String?
+  kontoinhaber     String?
+  createdById      String?
+  createdBy        Account?               @relation("BuchungVon", fields: [createdById], references: [id], onDelete: SetNull)
+  geprueftVonId    String?
+  geprueftVon      Account?               @relation("BuchungGeprueft", fields: [geprueftVonId], references: [id], onDelete: SetNull)
+  geprueftAm       DateTime?
+  auszahlungId     String?
+  auszahlung       Auszahlung?            @relation(fields: [auszahlungId], references: [id], onDelete: SetNull)
+  /// Die Buchung, die diese hier aufhebt
+  gegenbuchungZuId String?                @unique
+  gegenbuchungZu   Finanzbuchung?         @relation("Gegenbuchung", fields: [gegenbuchungZuId], references: [id], onDelete: Cascade)
+  gegenbuchung     Finanzbuchung?         @relation("Gegenbuchung")
+  belege           Beleg[]
+  kassenzaehlung   Kassenzaehlung?
+  kioskabschluss   Kioskabschluss?
+  tshirtBuchung    TshirtBuchung?
+  reisekosten      Reisekostenabrechnung?
+
+  @@unique([veranstaltungId, kassennummer])
+  @@index([veranstaltungId, datum])
+  @@index([postenId])
+  @@index([personId])
+}
+
+/// Foto oder PDF. Ohne Buchung liegt der Beleg im Eingang.
+model Beleg {
+  id              String         @id @default(uuid(7))
+  createdAt       DateTime       @default(now())
+  notiz           String?
+  betrag          Int?
+  dateiId         String         @unique
+  datei           File           @relation(fields: [dateiId], references: [id], onDelete: Restrict)
+  vonId           String?
+  von             Account?       @relation(fields: [vonId], references: [id], onDelete: SetNull)
+  /// Ohne Veranstaltung steht der Beleg im Eingang jeder Veranstaltung
+  veranstaltungId String?
+  veranstaltung   Veranstaltung? @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  buchungId       String?
+  buchung         Finanzbuchung? @relation(fields: [buchungId], references: [id], onDelete: SetNull)
+  fahrt           Reisefahrt?
+
+  @@index([veranstaltungId])
+  @@index([buchungId])
+  @@index([vonId])
+}
+
+model Kassenzaehlung {
+  id              String         @id @default(uuid(7))
+  createdAt       DateTime       @default(now())
+  datum           DateTime       @db.Date
+  /// Stück je Schein und Münze, Schlüssel ist der Wert in Cent
+  stueck          Json
+  gezaehlt        Int
+  soll            Int
+  gezaehltVon     String
+  geprueftVon     String
+  veranstaltungId String
+  veranstaltung   Veranstaltung  @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  createdById     String?
+  createdBy       Account?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  /// Buchung über die Differenz
+  buchungId       String?        @unique
+  buchung         Finanzbuchung? @relation(fields: [buchungId], references: [id], onDelete: SetNull)
+
+  @@index([veranstaltungId])
+}
+
+model Kioskartikel {
+  id              String        @id @default(uuid(7))
+  name            String
+  einkauf         Int
+  preis           Int
+  gekauft         Int           @default(0)
+  /// Leer, solange der Restbestand nicht gezählt ist
+  rest            Int?
+  position        Int           @default(0)
+  veranstaltungId String
+  veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+
+  @@unique([veranstaltungId, name])
+}
+
+model Kioskabschluss {
+  id              String         @id @default(uuid(7))
+  createdAt       DateTime       @default(now())
+  datum           DateTime       @db.Date
+  stueck          Json
+  gezaehlt        Int
+  /// Bar aus der Kioskkasse bezahlt, kommt zu den Einnahmen dazu
+  ausKasse        Int
+  wechselgeld     Int
+  einnahmen       Int
+  gezaehltMit     String
+  veranstaltungId String
+  veranstaltung   Veranstaltung  @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  createdById     String?
+  createdBy       Account?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  buchungId       String?        @unique
+  buchung         Finanzbuchung? @relation(fields: [buchungId], references: [id], onDelete: SetNull)
+
+  @@index([veranstaltungId, datum])
+}
+
+enum LaufStand {
+  ENTWURF
+  FESTGESCHRIEBEN
+}
+
+enum Rechnungsempfaenger {
+  GLIEDERUNG
+  PERSON
+}
+
+/// Ein Entwurf hat keine Positionen, er wird beim Ansehen gerechnet. Mit dem Festschreiben entstehen sie und bleiben.
+model Abrechnungslauf {
+  id                   String              @id @default(uuid(7))
+  createdAt            DateTime            @default(now())
+  nummer               Int
+  stand                LaufStand           @default(ENTWURF)
+  empfaenger           Rechnungsempfaenger @default(GLIEDERUNG)
+  rechnungsdatum       DateTime            @db.Date
+  /// Tage bis zur Fälligkeit
+  zahlungsziel         Int                 @default(14)
+  buchhaltungskonto    String?
+  kostenstelle         String?
+  veranstaltungId      String
+  veranstaltung        Veranstaltung       @relation(fields: [veranstaltungId], references: [id], onDelete: Restrict)
+  createdById          String?
+  createdBy            Account?            @relation("LaufVon", fields: [createdById], references: [id], onDelete: SetNull)
+  festgeschriebenAm    DateTime?
+  festgeschriebenVonId String?
+  festgeschriebenVon   Account?            @relation("LaufFestgeschrieben", fields: [festgeschriebenVonId], references: [id], onDelete: SetNull)
+  exportiertAm         DateTime?
+  positionen           Laufposition[]
+
+  @@unique([veranstaltungId, nummer])
+}
+
+enum LaufAenderung {
+  ANMELDUNG
+  NACHMELDUNG
+  ABMELDUNG
+  KORREKTUR
+}
+
+/// Was sich für eine Person seit dem vorigen Lauf geändert hat. Name und Gliederung stehen so da, wie sie beim
+/// Festschreiben waren.
+model Laufposition {
+  id              String          @id @default(uuid(7))
+  laufId          String
+  lauf            Abrechnungslauf @relation(fields: [laufId], references: [id], onDelete: Cascade)
+  anmeldungId     String?
+  anmeldung       Anmeldung?      @relation(fields: [anmeldungId], references: [id], onDelete: SetNull)
+  person          String
+  email           String
+  mitgliedsnummer String?
+  gliederungId    String?
+  gliederung      Gliederung?     @relation(fields: [gliederungId], references: [id], onDelete: SetNull)
+  gliederungName  String
+  gliederungEdv   String
+  gliederungEmail String?
+  art             LaufAenderung
+  datum           DateTime        @db.Date
+  regel           String
+  beitrag         Int
+  storno          Int
+  tshirt          Int
+  /// Bestellte T-Shirts, -1 wenn eins entfällt
+  tshirtStueck    Int
+  abweichend      Boolean         @default(false)
+  begruendung     String?
+
+  @@index([laufId])
+  @@index([anmeldungId])
+}
+
+/// Sammelüberweisung für Auslagen und Reisekosten. Überwiesen wird mit der SEPA-Datei bei der Bank.
+model Auszahlung {
+  id               String          @id @default(uuid(7))
+  createdAt        DateTime        @default(now())
+  ausfuehrenAm     DateTime        @db.Date
+  verwendungszweck String
+  kontoInhaber     String
+  kontoIban        String
+  veranstaltungId  String
+  veranstaltung    Veranstaltung   @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  createdById      String?
+  createdBy        Account?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  buchungen        Finanzbuchung[]
+
+  @@index([veranstaltungId])
+}
+
+/// Konto, auf das jemand Auslagen und Reisekosten zurückbekommt
+model Bankverbindung {
+  accountId String  @id
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  inhaber   String
+  iban      String
+}

@@ -1,0 +1,31 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  „{{ betreff }}“ über {{ betrag }} {{ text }}
+</mj-text>
+
+{{#if nachricht}}
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  {{ nachricht }}
+</mj-text>
+{{/if}}
+
+{{#if link}}
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ link }}"
+>
+  Formular öffnen
+</mj-button>
+{{/if}}
+
+{{/layout}}

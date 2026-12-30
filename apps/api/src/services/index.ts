@@ -1,4 +1,5 @@
 import { router } from '../trpc.js'
+import { abrechnungRouter } from './abrechnung/abrechnung.router.js'
 import { accessRouter } from './access/access.router.js'
 
 import { accountRouter } from './account/account.router.js'
@@ -12,6 +13,7 @@ import { crewRouter } from './crew/crew.router.js'
 import { customFieldsRouter } from './customFields/customFields.router.js'
 import { faqsRouter } from './faqs/faqs.router.js'
 import { fileRouter } from './file/file.router.js'
+import { finanzenRouter } from './finanzen/finanzen.router.js'
 import { gliederungRouter } from './gliederung/gliederung.router.js'
 import { ortRouter } from './ort/ort.router.js'
 import { personRouter } from './person/person.router.js'
@@ -55,5 +57,7 @@ export const serviceRouter = router({
   verpflegung: verpflegungRouter,
   crew: crewRouter,
   tshirt: tshirtRouter,
+  finanzen: finanzenRouter,
+  abrechnung: abrechnungRouter,
   // Add Routers here - do not delete this line
 })

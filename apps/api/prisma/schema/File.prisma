@@ -20,4 +20,5 @@ model File {
   Persons                         Person[]
   tshirtAngebot                   TshirtAngebot?
   UnterveranstaltungLandingImages UnterveranstaltungLandingImages[]
+  beleg                           Beleg?
 }

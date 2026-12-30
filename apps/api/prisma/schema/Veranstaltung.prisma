@@ -66,6 +66,17 @@ model Veranstaltung {
   stornoErsatzpersonFrei Boolean       @default(true)
   stornoTshirtVoll       Boolean       @default(true)
   stornoBegruendung      Boolean       @default(true)
+
+  finanzplan        Finanzplan?
+  finanzbereiche    Finanzbereich[]
+  finanzposten      Finanzposten[]
+  finanzbuchungen   Finanzbuchung[]
+  belege            Beleg[]
+  kassenzaehlungen  Kassenzaehlung[]
+  kioskartikel      Kioskartikel[]
+  kioskabschluesse  Kioskabschluss[]
+  abrechnungslaeufe Abrechnungslauf[]
+  auszahlungen      Auszahlung[]
 }
 
 /// Wer mindestens so viele Tage vorher absagt, zahlt diesen Wert, sofern keine höhere Stufe passt

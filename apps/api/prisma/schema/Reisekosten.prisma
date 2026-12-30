@@ -1,0 +1,146 @@
+enum ReisekostenStrecke {
+  SCHNELLSTE
+  KUERZESTE
+}
+
+enum ReisekostenFrist {
+  /// Zum 15. des Monats nach dem Ende der Veranstaltung
+  FOLGEMONAT
+  VIER_WOCHEN
+  KEINE
+}
+
+/// Fassung der Sätze. Sie gilt für alle Fahrten ab dem Tag, bis eine neuere beginnt.
+model Reisekostensatz {
+  id                  String             @id @default(uuid(7))
+  gueltigAb           DateTime           @unique @db.Date
+  /// Die Werte sind noch die mitgelieferten Beispiele
+  beispiel            Boolean            @default(false)
+  stufen              ReisekostenStufe[]
+  /// Hin- und Rückfahrt zählen zusammen, sonst jede Fahrt für sich
+  jeHinUndRueck       Boolean            @default(true)
+  /// Die Stufe bringt einen festen Betrag statt eines Betrags je Kilometer
+  festerBetrag        Boolean            @default(false)
+  materialJeKm        Int
+  strecke             ReisekostenStrecke @default(SCHNELLSTE)
+  abweichungErlaubt   Boolean            @default(true)
+  startVorschlagen    Boolean            @default(true)
+  belegPflicht        Boolean            @default(true)
+  frist               ReisekostenFrist   @default(FOLGEMONAT)
+  mitfahrendeAbfragen Boolean            @default(true)
+  geaendertAm         DateTime?
+  geaendertVonId      String?
+  geaendertVon        Account?           @relation(fields: [geaendertVonId], references: [id], onDelete: SetNull)
+}
+
+model ReisekostenStufe {
+  id     String          @id @default(uuid(7))
+  /// Letzter Kilometer der Stufe, leer bei der letzten
+  bis    Int?
+  /// Cent
+  betrag Int
+  satzId String
+  satz   Reisekostensatz @relation(fields: [satzId], references: [id], onDelete: Cascade)
+
+  @@index([satzId])
+}
+
+/// Persönliches Formular für jemanden aus der Crew
+model Reisekostenfreigabe {
+  id             String                  @id @default(uuid(7))
+  createdAt      DateTime                @default(now())
+  anmeldungId    String                  @unique
+  anmeldung      Anmeldung               @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
+  erlaubt        Boolean                 @default(true)
+  /// Transportiert Material und bekommt dafür den festen Satz
+  material       Boolean                 @default(false)
+  transportiert  String?
+  hinfahrtAm     DateTime?               @db.Date
+  rueckfahrtAm   DateTime?               @db.Date
+  /// Weitere Termine, für die Fahrten vorgesehen sind
+  termine        ReisekostenTermin[]
+  weitereFahrten Boolean                 @default(false)
+  nachricht      String?
+  abgabeBis      DateTime?               @db.Date
+  gesendetAm     DateTime?
+  vonId          String?
+  von            Account?                @relation(fields: [vonId], references: [id], onDelete: SetNull)
+  abrechnungen   Reisekostenabrechnung[]
+}
+
+model ReisekostenTermin {
+  id         String              @id @default(uuid(7))
+  name       String
+  datum      DateTime            @db.Date
+  freigabeId String
+  freigabe   Reisekostenfreigabe @relation(fields: [freigabeId], references: [id], onDelete: Cascade)
+
+  @@index([freigabeId])
+}
+
+enum ReisekostenArt {
+  AUTO
+  BAHN
+}
+
+enum ReisekostenStand {
+  ENTWURF
+  EINGEREICHT
+  ZURUECKGEGEBEN
+  FREIGEGEBEN
+  ABGELEHNT
+}
+
+model Reisekostenabrechnung {
+  id            String              @id @default(uuid(7))
+  createdAt     DateTime            @default(now())
+  freigabeId    String
+  freigabe      Reisekostenfreigabe @relation(fields: [freigabeId], references: [id], onDelete: Cascade)
+  art           ReisekostenArt      @default(AUTO)
+  stand         ReisekostenStand    @default(ENTWURF)
+  material      Boolean             @default(false)
+  fahrten       Reisefahrt[]
+  /// Cent, steht mit dem Einreichen fest und ist bei Bahn und Bus in der Prüfung änderbar
+  betrag        Int                 @default(0)
+  eingereichtAm DateTime?
+  /// Rückfrage oder Grund der Ablehnung
+  nachricht     String?
+  geprueftAm    DateTime?
+  geprueftVonId String?
+  geprueftVon   Account?            @relation(fields: [geprueftVonId], references: [id], onDelete: SetNull)
+  buchungId     String?             @unique
+  buchung       Finanzbuchung?      @relation(fields: [buchungId], references: [id], onDelete: SetNull)
+
+  @@index([freigabeId])
+}
+
+/// Hinfahrt mit oder ohne Rückfahrt, bei Bahn und Bus ein Beleg
+model Reisefahrt {
+  id           String                @id @default(uuid(7))
+  position     Int                   @default(0)
+  abrechnungId String
+  abrechnung   Reisekostenabrechnung @relation(fields: [abrechnungId], references: [id], onDelete: Cascade)
+  hinAm        DateTime?             @db.Date
+  hinZweck     String?
+  rueckAm      DateTime?             @db.Date
+  rueckZweck   String?
+  /// Adressen in Fahrtrichtung mit Koordinaten: [{ text, ort, lat, lon }]
+  orte         Json
+  /// Berechnete Kilometer einer Richtung, leer ohne Kartendienst
+  kmBerechnet  Int?
+  minuten      Int?
+  /// Punkte der Strecke für die Karte: [[lat, lon], …]
+  verlauf      Json?
+  /// Kilometer einer Richtung, wie sie abgerechnet werden
+  km           Int?
+  abweichung   String?
+  mitfahrende  String?
+  /// Rechenweg: [{ km, satz, betrag }], Beträge in Cent
+  rechnung     Json                  @default("[]")
+  /// Cent
+  betrag       Int                   @default(0)
+  belegId      String?               @unique
+  beleg        Beleg?                @relation(fields: [belegId], references: [id], onDelete: SetNull)
+
+  @@index([abrechnungId])
+}

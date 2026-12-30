@@ -65,6 +65,9 @@ model TshirtBuchung {
   createdById          String?
   createdBy            Account?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
   posten               TshirtPosten[]
+  /// Einnahme des Verkaufs im Kassenbuch
+  finanzbuchungId      String?             @unique
+  finanzbuchung        Finanzbuchung?      @relation(fields: [finanzbuchungId], references: [id], onDelete: SetNull)
 
   @@index([veranstaltungId])
   @@index([unterveranstaltungId])

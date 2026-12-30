@@ -7,4 +7,5 @@ model Gliederung {
   personen             Person[]
   GliederungToAccount  GliederungToAccount[]
   zelte                Zeltbestand[]
+  laufpositionen       Laufposition[]
 }

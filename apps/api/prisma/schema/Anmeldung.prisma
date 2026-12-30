@@ -51,6 +51,16 @@ model Anmeldung {
   tshirtBestellt  Boolean        @default(false)
   tshirtGroesseId String?
   tshirtGroesse   TshirtGroesse? @relation(fields: [tshirtGroesseId], references: [id], onDelete: SetNull)
+
+  /// Nur gesetzt, wenn die Anmeldung schon bestätigt war. Sonst fällt kein Storno an.
+  abgemeldetAm          DateTime?            @db.Date
+  abmeldegrund          String?
+  /// Cent, wenn jemand vom Beitrag der Ausschreibung oder von der Storno-Regel abweicht
+  beitragAbweichend     Int?
+  stornoAbweichend      Int?
+  abweichungBegruendung String?
+  laufpositionen        Laufposition[]
+  reisekostenfreigabe   Reisekostenfreigabe?
 }
 
 /// Bereich, in dem jemand aus der Crew arbeitet, z.B. ORGA oder SAN
