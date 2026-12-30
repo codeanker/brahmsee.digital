@@ -7,6 +7,7 @@ import { type Context } from './context.js'
 import { logger } from './logger.js'
 import { trpc_call_duration } from './metrics.js'
 import logActivity from './util/activity.js'
+import { hatRecht, type RechtOderIrgendeins } from './util/zugriff.js'
 
 const t = initTRPC.context<Context>().create({
   transformer: superjson,
@@ -85,31 +86,47 @@ const logActivityMiddleware = middleware(async (opts) => {
   return result
 })
 
-const isAuthed = (roles: Role[], ohneZugriff: boolean) =>
+export type Berechtigung =
+  | {
+      /** Rollen des Accounts, die den Endpunkt aufrufen dürfen */
+      roleIds: Role[]
+      /** Auch für Personen, die noch auf den Zugriff auf eine Gliederung warten */
+      ohneZugriff?: boolean
+    }
+  | {
+      /**
+       * Recht, das der Account irgendwo haben muss, bei mehreren genügt eines. `*` heißt: irgendeine Rolle in der
+       * Verwaltung. Für welche Daten es gilt, prüft der Handler mit den Funktionen aus `util/accessScope.ts`.
+       */
+      recht: RechtOderIrgendeins | RechtOderIrgendeins[]
+    }
+
+const verboten = (message: string) => new TRPCError({ code: 'FORBIDDEN', message })
+
+function pruefe(berechtigung: Berechtigung, ctx: AuthenticatedContext) {
+  if ('recht' in berechtigung) {
+    if (![berechtigung.recht].flat().some((recht) => hatRecht(ctx, recht))) {
+      throw verboten('Dafür fehlt dir das Recht.')
+    }
+    return
+  }
+
+  const { role, zugang, rollen } = ctx.account
+  if (!berechtigung.roleIds.includes(role)) {
+    throw verboten(`You are not allowed to access this resource with "${role}"`)
+  }
+  // Rolle USER mit dem Login der Verwaltung und ohne vergebene Rolle: wartet auf den Zugriff und nimmt nicht teil
+  if (role === 'USER' && zugang === 'VERWALTUNG' && rollen.length === 0 && !berechtigung.ohneZugriff) {
+    throw verboten('Dafür brauchst du zuerst den Zugriff auf eine Gliederung.')
+  }
+}
+
+const isAuthed = (berechtigung: Berechtigung) =>
   t.middleware((opts) => {
     if (!opts.ctx.authenticated) {
-      throw new TRPCError({
-        code: 'FORBIDDEN',
-        message: `You are not allowed to access this resource`,
-      })
+      throw verboten('You are not allowed to access this resource')
     }
-
-    if (!roles.includes(opts.ctx.account.role) && roles.length > 0) {
-      // if roles is empty, the resource is public
-      throw new TRPCError({
-        code: 'FORBIDDEN',
-        message: `You are not allowed to access this resource with "${opts.ctx.account.role}"`,
-      })
-    }
-
-    // Rolle USER mit dem Login der Verwaltung: wartet auf den Zugriff und nimmt nicht teil
-    const { role, zugang } = opts.ctx.account
-    if (role === 'USER' && zugang === 'VERWALTUNG' && !ohneZugriff) {
-      throw new TRPCError({
-        code: 'FORBIDDEN',
-        message: 'Dafür brauchst du zuerst den Zugriff auf eine Gliederung.',
-      })
-    }
+    pruefe(berechtigung, opts.ctx)
 
     return opts.next<AuthenticatedContext>({
       ...opts,
@@ -141,9 +158,9 @@ export const publicProcedure = t.procedure.use(loggerMiddleware).use(notFoundMid
  *
  * @see https://trpc.io/docs/procedures
  */
-export const protectedProcedure = (roles: Role[], ohneZugriff = false) =>
+export const protectedProcedure = (berechtigung: Berechtigung) =>
   t.procedure
     .use(loggerMiddleware)
     .use(notFoundMiddleware)
-    .use(isAuthed(roles, ohneZugriff))
+    .use(isAuthed(berechtigung))
     .use(logActivityMiddleware)

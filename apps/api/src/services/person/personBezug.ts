@@ -17,7 +17,7 @@ export const personBezugProcedure = defineProtectedQueryProcedure({
   inputSchema: z.strictObject({ id: z.string().uuid() }),
   async handler({ ctx, input: { id } }) {
     const person = await prisma.person.findFirst({
-      where: { AND: [{ id }, accessiblePersonWhere(ctx)] },
+      where: { AND: [{ id }, accessiblePersonWhere(ctx, 'ansehen')] },
       select: { account: { select: kontoSelect } },
     })
     if (person === null) {
@@ -25,7 +25,7 @@ export const personBezugProcedure = defineProtectedQueryProcedure({
     }
 
     const anmeldungen = await prisma.anmeldung.findMany({
-      where: { AND: [{ personId: id }, accessibleAnmeldungWhere(ctx)] },
+      where: { AND: [{ personId: id }, accessibleAnmeldungWhere(ctx, 'ansehen')] },
       orderBy: { unterveranstaltung: { veranstaltung: { beginn: 'desc' } } },
       select: {
         id: true,
@@ -34,7 +34,7 @@ export const personBezugProcedure = defineProtectedQueryProcedure({
         unterveranstaltung: {
           select: {
             id: true,
-            gliederung: { select: { name: true } },
+            gliederung: { select: { id: true, name: true } },
             veranstaltung: { select: { id: true, name: true, beginn: true } },
           },
         },

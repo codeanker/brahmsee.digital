@@ -3,6 +3,7 @@ import { AccountStatus, GliederungAccountRole, PrismaClient, Role } from '@prism
 import { dayjs } from '@codeanker/helpers'
 import { hashPassword } from '@codeanker/authentication'
 
+import { ROLLE_BETREUUNG } from '../../src/rechte.js'
 import { logger } from '../../src/logger.js'
 import logActivity from '../../src/util/activity.js'
 
@@ -20,7 +21,20 @@ type SeedAccount = {
   gliederung?: string
   /** Verwaltet die Gliederung (true) oder wartet auf die Freigabe (false) */
   confirmed?: boolean
+  /** Rolle in der Gliederung, ohne Angabe Gliederung Admin */
+  rolleId?: string
 }
+
+/** Personen, die in den Beispielen eine Rolle in einer Veranstaltung haben, siehe rollen.ts */
+const team = (firstname: string, lastname: string, rest: Partial<SeedAccount> = {}): SeedAccount => ({
+  email: `${firstname}.${lastname}@example.org`.toLowerCase(),
+  password: 'verwaltung',
+  role: Role.USER,
+  firstname,
+  lastname,
+  ...rest,
+})
+const verwaltet = { role: Role.GLIEDERUNG_ADMIN, confirmed: true }
 
 const accounts: SeedAccount[] = [
   { ...testLogins.admin, role: Role.ADMIN, firstname: 'Gabi', lastname: 'Musterfrau' },
@@ -52,13 +66,21 @@ const accounts: SeedAccount[] = [
     gliederung: edv.nortorf,
     confirmed: false,
   },
+  team('Ole', 'Brodersen', { ...verwaltet, gliederung: edv.nortorf }),
+  team('Frauke', 'Jessen', { ...verwaltet, gliederung: edv.eckernfoerde, rolleId: ROLLE_BETREUUNG }),
+  team('Kaja', 'Thomsen', { gliederung: edv.eckernfoerde, confirmed: false }),
+  team('Swantje', 'Mommsen', { gliederung: edv.preetz, confirmed: false }),
+  team('Thies', 'Ketelsen', { gliederung: edv.husum, confirmed: false }),
+  team('Meike', 'Andresen'),
+  team('Lasse', 'Wulf'),
+  team('Hauke', 'Lorenzen'),
 ]
 
 /** Die Accounts gibt es schon seit dem Vorjahr */
 const seit = dayjs().subtract(1, 'year').toDate()
 
 const createAccount: Seeder = async (prisma: PrismaClient) => {
-  for (const { email, password, role, firstname, lastname, gliederung: nummer, confirmed } of accounts) {
+  for (const { email, password, role, firstname, lastname, gliederung: nummer, confirmed, rolleId } of accounts) {
     if ((await prisma.account.findUnique({ where: { email } })) !== null) continue
 
     const gliederung = nummer ? { connect: { edv: nummer } } : undefined
@@ -84,7 +106,9 @@ const createAccount: Seeder = async (prisma: PrismaClient) => {
           gliederung && confirmed !== undefined
             ? {
                 create: {
-                  createdAt: seit,
+                  // Offene Anfragen sind erst ein paar Tage alt
+                  createdAt: confirmed ? seit : dayjs().subtract(3, 'day').toDate(),
+                  rolle: rolleId ? { connect: { id: rolleId } } : undefined,
                   role: GliederungAccountRole.DELEGATIONSLEITER,
                   gliederung,
                   confirmedByGliederung: confirmed,

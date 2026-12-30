@@ -1,4 +1,4 @@
-import { Prisma, Role } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
@@ -36,7 +36,7 @@ function getSection(filter: FilterSchema): Prisma.AnmeldungLinkWhereInput {
 
 export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'einstellungen.ansehen',
   inputSchema: z.strictObject({
     section: filterSchema,
     table: defineTableInput({
@@ -53,7 +53,7 @@ export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
     const where: Prisma.AnmeldungLinkWhereInput = {
       AND: [
         getSection(input.section),
-        { unterveranstaltung: managedUnterveranstaltungWhere(ctx) },
+        { unterveranstaltung: managedUnterveranstaltungWhere(ctx, 'einstellungen.ansehen') },
         { unterveranstaltungId: input.table.filter?.ausschreibung && { in: input.table.filter.ausschreibung } },
       ],
       createdAt: input.table.filter?.createdAt && dayRange(input.table.filter.createdAt),

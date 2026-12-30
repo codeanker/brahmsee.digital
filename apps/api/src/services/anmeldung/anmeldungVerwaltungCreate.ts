@@ -1,4 +1,4 @@
-import { AnmeldungStatus, Role, type Prisma } from '@prisma/client'
+import { AnmeldungStatus, type Prisma } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 import dayjs from 'dayjs'
 import { randomUUID } from 'node:crypto'
@@ -6,7 +6,8 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { accessiblePersonWhere, managedUnterveranstaltungWhere, type Actor } from '../../util/accessScope.js'
+import { accessiblePersonWhere, managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import type { Actor } from '../../util/zugriff.js'
 import logActivity from '../../util/activity.js'
 import { volleTeilnahme } from './verpflegung.js'
 
@@ -15,7 +16,7 @@ import { volleTeilnahme } from './verpflegung.js'
 function moeglicheAusschreibungen(actor: Actor, personId: string): Prisma.UnterveranstaltungWhereInput {
   return {
     AND: [
-      managedUnterveranstaltungWhere(actor),
+      managedUnterveranstaltungWhere(actor, 'anmeldungen.bearbeiten'),
       {
         veranstaltung: {
           entwurf: false,
@@ -33,7 +34,7 @@ function moeglicheAusschreibungen(actor: Actor, personId: string): Prisma.Unterv
 
 async function requirePerson(actor: Actor, id: string) {
   const person = await prisma.person.findFirst({
-    where: { AND: [{ id }, accessiblePersonWhere(actor)] },
+    where: { AND: [{ id }, accessiblePersonWhere(actor, 'bearbeiten')] },
     select: {
       id: true,
       account: { select: { id: true } },
@@ -53,7 +54,7 @@ async function requirePerson(actor: Actor, id: string) {
 
 export const anmeldungMoeglicheAusschreibungenProcedure = defineProtectedQueryProcedure({
   key: 'moeglicheAusschreibungen',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.bearbeiten',
   inputSchema: z.strictObject({ personId: z.string().uuid() }),
   async handler({ ctx, input: { personId } }) {
     await requirePerson(ctx, personId)
@@ -76,7 +77,7 @@ export const anmeldungMoeglicheAusschreibungenProcedure = defineProtectedQueryPr
  */
 export const anmeldungVerwaltungCreateProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungCreate',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.bearbeiten',
   inputSchema: z.strictObject({
     personId: z.string().uuid(),
     unterveranstaltungId: z.string().uuid(),

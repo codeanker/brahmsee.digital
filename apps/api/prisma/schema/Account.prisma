@@ -42,6 +42,9 @@ model Account {
   tableFilters           TableFilter[]
   notizen                AnmeldungNotiz[]
   abgehakt               Anwesenheit[]
+  rollen                 Rollenvergabe[]
+  vergebeneRollen        Rollenvergabe[]       @relation("RolleVergebenVon")
+  geaenderteRollen       Rolle[]               @relation("RolleGeaendertVon")
 }
 
 /// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.

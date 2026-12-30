@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { signAccount } from '../../authentication.js'
 import prisma from '../../prisma.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
-import { personSelfSelect } from '../person/personAuthenticatedGet.js'
+import { ladeEigenenAccount } from '../person/personAuthenticatedGet.js'
 
 import { redeemLoginCode } from './loginCode.js'
 
@@ -25,14 +25,14 @@ export const authenticationCodeEinloesenProcedure = definePublicMutateProcedure(
       })
     }
 
-    const account = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const { email, activatedAt } = await tx.account.findUniqueOrThrow({ where: { id: eingeloest.id } })
       // Der Code beweist, dass das Postfach dazugehört. Anmeldungen mit dieser Adresse erscheinen damit im Konto.
       await tx.anmeldung.updateMany({
         where: { accountId: null, person: { email: { equals: email, mode: 'insensitive' } } },
         data: { accountId: eingeloest.id, assignmentCode: null },
       })
-      return tx.account.update({
+      await tx.account.update({
         where: { id: eingeloest.id },
         data: {
           status: AccountStatus.AKTIV,
@@ -40,10 +40,10 @@ export const authenticationCodeEinloesenProcedure = definePublicMutateProcedure(
           activationToken: null,
           lastLoginAt: new Date(),
         },
-        select: personSelfSelect,
+        select: { id: true },
       })
     })
 
-    return { accessToken: signAccount(eingeloest, input.angemeldetBleiben), account }
+    return { accessToken: signAccount(eingeloest, input.angemeldetBleiben), account: await ladeEigenenAccount(eingeloest.id) }
   },
 })

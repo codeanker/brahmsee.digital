@@ -4,7 +4,8 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { managedAnmeldungWhere } from '../../util/accessScope.js'
+import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
+import { hatRechtFuer } from '../../util/zugriff.js'
 import { getFileUrl } from '../file/helpers/getFileUrl.js'
 import { getScope, scopeSchema } from './scope.js'
 
@@ -27,6 +28,7 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
         status: true,
         createdAt: true,
         comment: true,
+        accountId: true,
         uebernachtungsTage: true,
         mahlzeiten: { select: { id: true } },
         customFieldValues: { select: { value: true, field: true } },
@@ -86,26 +88,33 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
         orderBy: [{ createdAt: created }, { id: idOrder }],
         select: { id: true },
       })
-    const [vorige, naechste, verwaltet] = await Promise.all([
+    const [vorige, naechste] = await Promise.all([
       neighbour({ OR: [{ createdAt: { gt: createdAt } }, { createdAt, id: { lt: id } }] }, 'asc', 'desc'),
       neighbour({ OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { gt: id } }] }, 'desc', 'asc'),
-      ctx.account.role === Role.USER
-        ? null
-        : prisma.anmeldung.findFirst({ where: { AND: [{ id }, managedAnmeldungWhere(ctx)] }, select: { id: true } }),
     ])
 
+    const { accountId, person, ...rest } = anmeldung
     const { landingSettings, ...unterveranstaltung } = anmeldung.unterveranstaltung
+    const ziel = { veranstaltungId: unterveranstaltung.veranstaltung.id, gliederungId: unterveranstaltung.gliederung.id }
+    const sichtbar = sichtbareAngaben(ctx, { accountId, ...ziel })
     const bild = landingSettings?.heroImages[0]?.file
 
     return {
-      ...anmeldung,
+      ...rest,
+      person: verdeckeAngaben(person, sichtbar),
       unterveranstaltung,
       /** Erstes Bild der Marketingseite */
       bildUrl: bild ? await getFileUrl(bild) : null,
       vorigeId: vorige?.id ?? null,
       naechsteId: naechste?.id ?? null,
-      /** Der Account entscheidet über diese Anmeldung und sieht Verlauf und Notizen */
-      verwaltet: verwaltet !== null,
+      sichtbar,
+      /** Der Account sieht die Anmeldung mit seiner Rolle, dazu Verlauf und Notizen */
+      verwaltet: hatRechtFuer(ctx, 'anmeldungen.ansehen', ziel),
+      darf: {
+        bearbeiten: hatRechtFuer(ctx, 'anmeldungen.bearbeiten', ziel),
+        entscheiden: hatRechtFuer(ctx, 'anmeldungen.entscheiden', ziel),
+        abmelden: hatRechtFuer(ctx, 'anmeldungen.abmelden', ziel),
+      },
     }
   },
 })

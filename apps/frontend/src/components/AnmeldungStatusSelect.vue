@@ -5,18 +5,15 @@ import { computed, ref, watch } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicDropdown from '@/components/BasicInputs/BasicDropdown.vue'
-import { loggedInAccount } from '@/composables/useAuthentication'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import { type AnmeldungStatus, AnmeldungStatusMapping, getEnumOptions } from '@codeanker/api'
 
-const props = withDefaults(
-  defineProps<{
+const props = defineProps<{
     status: AnmeldungStatus
     id: string
-    meldeschluss: Date
-  }>(),
-  {}
-)
+    /** Ohne dieses Recht steht nur der Status da */
+    darfEntscheiden: boolean
+  }>()
 
 const emit = defineEmits<{
   changed: []
@@ -26,42 +23,15 @@ const currentStatus = ref(props.status)
 // Beim Blättern und Filtern bleibt die Komponente stehen und bekommt nur eine andere Anmeldung
 watch([() => props.id, () => props.status], () => (currentStatus.value = props.status))
 const statusOptions = getEnumOptions(AnmeldungStatusMapping)
-const statusOptionsVisibility: Record<AnmeldungStatus, () => boolean> = {
-  OFFEN: () => false,
-  BESTAETIGT: () => loggedInAccount.value?.role === 'ADMIN' || loggedInAccount.value?.role === 'GLIEDERUNG_ADMIN',
-  ABGELEHNT: () => loggedInAccount.value?.role === 'ADMIN' || loggedInAccount.value?.role === 'GLIEDERUNG_ADMIN',
-  STORNIERT: () => loggedInAccount.value?.role === 'USER',
-}
-
-const availableOptions = computed(() => statusOptions.filter((o) => statusOptionsVisibility[o.value]()))
+const availableOptions = statusOptions.filter(({ value }) => value === 'BESTAETIGT' || value === 'ABGELEHNT')
 
 const getStatusHuman = computed(() => (anmeldungStatus) => {
   return statusOptions.find((status) => status.value === anmeldungStatus)?.label
 })
 
-const isStatusChangeAvailable = computed(() => {
-  if (loggedInAccount.value?.role === 'ADMIN') {
-    return true
-  }
-  if (props.status === 'ABGELEHNT') {
-    return false
-  }
-  if (props.meldeschluss > new Date()) {
-    return true
-  }
-
-  return false
-})
-
 const setStatus = async (status: AnmeldungStatus) => {
   if (status == 'BESTAETIGT') {
     await apiClient.anmeldung.verwaltungAnnehmen.mutate({
-      anmeldungId: props.id,
-    })
-    emit('changed')
-  }
-  if (status == 'STORNIERT') {
-    await apiClient.anmeldung.verwaltungStorno.mutate({
       anmeldungId: props.id,
     })
     emit('changed')
@@ -80,14 +50,14 @@ const setStatus = async (status: AnmeldungStatus) => {
     :right="false"
     :append="true"
     class="w-full"
-    :disabled="!isStatusChangeAvailable"
+    :disabled="!darfEntscheiden"
     button-style="w-full min-w-52 text-left"
   >
     <template #buttonContent>
       <button
         type="button"
         class="input-style w-full text-left !flex justify-between items-center"
-        :class="[!isStatusChangeAvailable ? 'cursor-not-allowed' : 'hover:cursor-pointer']"
+        :class="[!darfEntscheiden ? 'cursor-not-allowed' : 'hover:cursor-pointer']"
       >
         <slot>
           <div class="flex space-x-2 items-center">
@@ -98,7 +68,7 @@ const setStatus = async (status: AnmeldungStatus) => {
             <span>{{ getStatusHuman(currentStatus) }}</span>
           </div>
           <ChevronDownIcon
-            v-if="isStatusChangeAvailable"
+            v-if="darfEntscheiden"
             class="h-5 text-gray-500"
           />
         </slot>

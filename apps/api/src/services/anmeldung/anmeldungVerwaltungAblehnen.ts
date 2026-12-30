@@ -1,4 +1,4 @@
-import { AnmeldungStatus, Role } from '@prisma/client'
+import { AnmeldungStatus } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -9,12 +9,12 @@ import { sendMail } from '../../util/mail.js'
 
 export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungAblehnen',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.entscheiden',
   inputSchema: z.strictObject({
     anmeldungId: z.string().uuid(),
   }),
   async handler(options) {
-    const { id } = await requireManagedAnmeldung(options.ctx, options.input.anmeldungId)
+    const { id } = await requireManagedAnmeldung(options.ctx, 'anmeldungen.entscheiden', options.input.anmeldungId)
     const where = { id }
 
     const anmeldung = await prisma.anmeldung.findUnique({

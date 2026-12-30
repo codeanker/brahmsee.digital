@@ -26,7 +26,8 @@ const veranstaltungRoutes: Route[] = [
     path: 'veranstaltung',
     redirect: { name: 'Dashboard' },
     meta: {
-      rollen: ['ADMIN'],
+      recht: '*',
+      inVeranstaltung: true,
       breadcrumbs: [
         {
           text: 'Veranstaltungen',
@@ -41,6 +42,7 @@ const veranstaltungRoutes: Route[] = [
         name: 'Verwaltung Veranstaltung erstellen',
         path: 'erstellen',
         component: () => import('./VeranstaltungCreate.vue'),
+        meta: { recht: 'systemAdmin' },
       },
       {
         name: 'Verwaltung Veranstaltungsdetails',
@@ -59,6 +61,7 @@ const veranstaltungRoutes: Route[] = [
         path: ':veranstaltungId/anmeldungen',
         component: () => import('./VeranstaltungAnmeldungen.vue'),
         meta: {
+          recht: 'anmeldungen.ansehen',
           breadcrumbs: [detailCrumb],
         },
       },
@@ -67,6 +70,7 @@ const veranstaltungRoutes: Route[] = [
         path: ':veranstaltungId/anmeldungen/:anmeldungId',
         component: () => import('@/views/Anmeldungen/AnmeldungDetail.vue'),
         meta: {
+          recht: 'anmeldungen.ansehen',
           breadcrumbs: [
             detailCrumb,
             ({ params }) => ({
@@ -81,6 +85,7 @@ const veranstaltungRoutes: Route[] = [
         path: ':veranstaltungId/ausschreibungen',
         component: () => import('./VeranstaltungAusschreibungen.vue'),
         meta: {
+          recht: 'ausschreibungen.ansehen',
           breadcrumbs: [detailCrumb],
         },
       },
@@ -89,6 +94,7 @@ const veranstaltungRoutes: Route[] = [
         path: ':veranstaltungId/programm',
         component: () => import('./VeranstaltungProgramm.vue'),
         meta: {
+          recht: 'programm.ansehen',
           breadcrumbs: [detailCrumb],
         },
       },
@@ -97,6 +103,7 @@ const veranstaltungRoutes: Route[] = [
         path: ':veranstaltungId/anwesenheit',
         component: () => import('../Anwesenheit/VeranstaltungAnwesenheit.vue'),
         meta: {
+          recht: 'anwesenheit.ansehen',
           breadcrumbs: [detailCrumb],
         },
       },
@@ -105,6 +112,7 @@ const veranstaltungRoutes: Route[] = [
         path: ':veranstaltungId/exporte',
         component: () => import('./VeranstaltungExporte.vue'),
         meta: {
+          recht: 'exporte.ansehen',
           breadcrumbs: [detailCrumb],
         },
       },
@@ -118,6 +126,7 @@ const veranstaltungRoutes: Route[] = [
         component: () => import('./VeranstaltungEinstellungen.vue'),
         redirect: { name: 'VerwaltungVeranstaltungEdit' },
         meta: {
+          recht: 'einstellungen.ansehen',
           breadcrumbs: [detailCrumb],
         },
         children: [
@@ -145,6 +154,11 @@ const veranstaltungRoutes: Route[] = [
             name: 'Verwaltung Veranstaltung Anmeldelinks',
             path: 'anmeldelinks',
             component: () => import('./VeranstaltungAnmeldelinks.vue'),
+          },
+          {
+            name: 'Verwaltung Veranstaltung Team',
+            path: 'team',
+            component: () => import('./VeranstaltungTeam.vue'),
           },
         ],
       },

@@ -1,4 +1,4 @@
-import { ActivityType, Prisma, Role } from '@prisma/client'
+import { ActivityType, Prisma } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -7,10 +7,11 @@ import { dayRange } from '../../util/dayRange.js'
 import { personSearchWhere } from '../../util/personSearch.js'
 import { getSubjectNames } from './subjectNames.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
+import { requirePlattform } from '../../util/zugriff.js'
 
 export const activityListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN],
+  recht: 'aktivitaet.ansehen',
   inputSchema: defineTableInput({
     filter: {
       description: z.string(),
@@ -21,7 +22,8 @@ export const activityListProcedure = defineProtectedQueryProcedure({
     },
     orderBy: ['createdAt', 'type', 'subjectType', 'causer_person_lastname'],
   }),
-  handler: async ({ input: { pagination, filter, orderBy } }) => {
+  handler: async ({ ctx, input: { pagination, filter, orderBy } }) => {
+    requirePlattform(ctx, 'aktivitaet.ansehen')
     const where: Prisma.ActivityWhereInput = {
       description: filter?.description ? { contains: filter.description.trim(), mode: 'insensitive' } : undefined,
       createdAt: filter?.createdAt && dayRange(filter.createdAt),
@@ -70,8 +72,9 @@ export const activityListProcedure = defineProtectedQueryProcedure({
 export const activityCompleteSubjectsProcedure = defineProtectedQueryProcedure({
   key: 'listSubjectTypes',
   inputSchema: z.void(),
-  roleIds: [Role.ADMIN],
-  handler: async () => {
+  recht: 'aktivitaet.ansehen',
+  handler: async ({ ctx }) => {
+    requirePlattform(ctx, 'aktivitaet.ansehen')
     const result = await prisma.activity.findMany({
       distinct: ['subjectType'],
       select: {

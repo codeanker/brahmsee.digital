@@ -1,4 +1,4 @@
-import { AnmeldungStatus, GliederungAccountRole, Role } from '@prisma/client'
+import { AnmeldungStatus, GliederungAccountRole } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -10,12 +10,12 @@ import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
  */
 export const unterveranstaltungSummaryProcedure = defineProtectedQueryProcedure({
   key: 'summary',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
   }),
   async handler({ ctx, input }) {
-    const { id, veranstaltungId, gliederungId } = await requireManagedUnterveranstaltung(ctx, input.id)
+    const { id, veranstaltungId, gliederungId } = await requireManagedUnterveranstaltung(ctx, '*', input.id)
 
     const [statusGroups, dokumente, felder, anmeldelinks, verantwortliche] = await Promise.all([
       prisma.anmeldung.groupBy({ by: ['status'], where: { unterveranstaltungId: id }, _count: true }),

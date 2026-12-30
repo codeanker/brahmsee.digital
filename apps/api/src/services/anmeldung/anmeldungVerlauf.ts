@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -13,10 +12,10 @@ const personSelect = { select: { person: { select: { firstname: true, lastname: 
  */
 export const anmeldungVerlaufProcedure = defineProtectedQueryProcedure({
   key: 'verlauf',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.ansehen',
   inputSchema: z.strictObject({ anmeldungId: z.string().uuid() }),
   async handler({ ctx, input }) {
-    const { id } = await requireManagedAnmeldung(ctx, input.anmeldungId)
+    const { id } = await requireManagedAnmeldung(ctx, 'anmeldungen.ansehen', input.anmeldungId)
     const { personId } = await prisma.anmeldung.findUniqueOrThrow({ where: { id }, select: { personId: true } })
 
     const [activities, notizen] = await Promise.all([
@@ -56,13 +55,13 @@ export const anmeldungVerlaufProcedure = defineProtectedQueryProcedure({
 
 export const anmeldungNotizCreateProcedure = defineProtectedMutateProcedure({
   key: 'notizCreate',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.bearbeiten',
   inputSchema: z.strictObject({
     anmeldungId: z.string().uuid(),
     text: z.string().min(1).max(10_000),
   }),
   async handler({ ctx, input }) {
-    const { id: anmeldungId } = await requireManagedAnmeldung(ctx, input.anmeldungId)
+    const { id: anmeldungId } = await requireManagedAnmeldung(ctx, 'anmeldungen.bearbeiten', input.anmeldungId)
     return prisma.anmeldungNotiz.create({
       data: { anmeldungId, text: input.text, createdById: ctx.accountId },
       select: { id: true },
@@ -73,7 +72,7 @@ export const anmeldungNotizCreateProcedure = defineProtectedMutateProcedure({
 /** Löschen lassen sich nur eigene Notizen, solange man die Anmeldung noch verwaltet */
 export const anmeldungNotizRemoveProcedure = defineProtectedMutateProcedure({
   key: 'notizRemove',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.bearbeiten',
   inputSchema: z.strictObject({ id: z.string().uuid() }),
   async handler({ ctx, input }) {
     const notiz = await prisma.anmeldungNotiz.findFirst({
@@ -83,7 +82,7 @@ export const anmeldungNotizRemoveProcedure = defineProtectedMutateProcedure({
     if (notiz === null) {
       throw new TRPCError({ code: 'NOT_FOUND' })
     }
-    await requireManagedAnmeldung(ctx, notiz.anmeldungId)
+    await requireManagedAnmeldung(ctx, 'anmeldungen.bearbeiten', notiz.anmeldungId)
     await prisma.anmeldungNotiz.delete({ where: { id: notiz.id } })
   },
 })

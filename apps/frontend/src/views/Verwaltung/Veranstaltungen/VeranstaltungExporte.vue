@@ -9,7 +9,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { useTimeoutFn } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { computed, ref, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
@@ -19,17 +19,15 @@ import Badge from '@/components/UIComponents/Badge.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
-import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { wann } from '@/helpers/wann'
-import { AnmeldungStatusMapping, getEnumOptions, type AnmeldungStatus, type RouterInput } from '@codeanker/api'
+import { AnmeldungStatusMapping, getEnumOptions, type AnmeldungStatus, type Recht, type RouterInput } from '@codeanker/api'
 
 const { setTitle } = useRouteTitle()
 setTitle('Listen & Exporte')
 
 const route = useRoute()
-const { veranstaltungId } = useAktiveVeranstaltung()
-const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
+const { veranstaltungId, verwaltend, darfHier } = useAktiveVeranstaltung()
 
 type Alter = NonNullable<RouterInput['veranstaltung']['exporte']['alter']>
 
@@ -76,8 +74,21 @@ const alterOptionen: { value: Alter | 'alle'; label: string }[] = [
   { value: 'AB_18', label: 'Ab 18' },
 ]
 
+type Datei = {
+  name: string
+  text: string
+  format: string
+  icon: Component
+  farbe: string
+  pfad: string
+  mode?: string
+  recht: Recht
+  /** Nur mit einer Rolle für die ganze Veranstaltung */
+  nurGanze?: boolean
+}
+
 // Die letzten beiden Dateien gehen an Programme des Landesverbands
-const alleDateien = [
+const alleDateien: Datei[] = [
   {
     name: 'Teilnehmendenliste',
     text: 'Liste aller Teilnehmenden',
@@ -85,6 +96,7 @@ const alleDateien = [
     icon: UsersIcon,
     farbe: 'bg-blue-600',
     pfad: 'sheet/teilnehmendenliste',
+    recht: 'exporte.adressen',
   },
   {
     name: 'Unterschriftenliste',
@@ -93,6 +105,7 @@ const alleDateien = [
     icon: DocumentDuplicateIcon,
     farbe: 'bg-primary-700',
     pfad: 'sheet/unterschriftenliste',
+    recht: 'exporte.adressen',
   },
   {
     name: 'Verpflegung',
@@ -101,6 +114,7 @@ const alleDateien = [
     icon: CakeIcon,
     farbe: 'bg-primary-700',
     pfad: 'sheet/verpflegung',
+    recht: 'exporte.ansehen',
   },
   {
     name: 'Fotos, gruppiert',
@@ -110,6 +124,7 @@ const alleDateien = [
     farbe: 'bg-orange-700',
     pfad: 'archive/photos',
     mode: 'group',
+    recht: 'exporte.ansehen',
   },
   {
     name: 'Fotos für die Weiterverarbeitung',
@@ -119,7 +134,8 @@ const alleDateien = [
     farbe: 'bg-orange-700',
     pfad: 'archive/photos',
     mode: 'flat',
-    nurAdmin: true,
+    recht: 'exporte.bearbeiten',
+    nurGanze: true,
   },
   {
     name: 'Rechnungsimport',
@@ -128,11 +144,12 @@ const alleDateien = [
     icon: ReceiptPercentIcon,
     farbe: 'bg-indigo-600',
     pfad: 'csv/rechnungsimport',
-    nurAdmin: true,
+    recht: 'exporte.adressen',
+    nurGanze: true,
   },
 ]
 
-const dateien = computed(() => alleDateien.filter(({ nurAdmin }) => isAdmin.value || !nurAdmin))
+const dateien = computed(() => alleDateien.filter(({ recht, nurGanze }) => (!nurGanze || verwaltend.value) && darfHier(recht)))
 
 function href(pfad: string, mode?: string) {
   const params = new URLSearchParams({ jwt: getJwt() ?? '' })
@@ -159,10 +176,10 @@ const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate
       >
         <div
           class="grid grid-cols-1 gap-3.5"
-          :class="isAdmin ? 'sm:grid-cols-[1.4fr_1fr_1fr]' : 'sm:grid-cols-2'"
+          :class="verwaltend ? 'sm:grid-cols-[1.4fr_1fr_1fr]' : 'sm:grid-cols-2'"
         >
           <BasicSelect
-            v-if="isAdmin"
+            v-if="verwaltend"
             v-model="ausschreibung"
             label="Ausschreibung"
             :options="ausschreibungOptionen"

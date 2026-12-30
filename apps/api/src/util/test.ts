@@ -34,6 +34,7 @@ export async function setLoginCode(email: string, code: string) {
 export async function createTestAccount({
   role,
   gliederungId,
+  verwaltung = role !== Role.USER,
   ...person
 }: {
   email: string
@@ -41,12 +42,14 @@ export async function createTestAccount({
   lastname: string
   role: Role
   gliederungId?: string
+  /** Meldet sich mit Passwort an, bei USER für Personen mit einer Rolle in einer Veranstaltung */
+  verwaltung?: boolean
 }) {
   return prisma.account.create({
     data: {
       email: person.email,
-      password: role === Role.USER ? null : await hashPassword(testPassword),
-      zugang: role === Role.USER ? 'TEILNEHMEND' : 'VERWALTUNG',
+      password: verwaltung ? await hashPassword(testPassword) : null,
+      zugang: verwaltung ? 'VERWALTUNG' : 'TEILNEHMEND',
       activatedAt: new Date(),
       status: AccountStatus.AKTIV,
       role,
@@ -79,13 +82,14 @@ export async function seedTestData() {
     prisma.gliederung.create({ data: { name: testNamen.fremdeGliederung, edv: '9900002' } }),
   ])
 
-  const account = (name: TestAccount, role: Role, gliederungId?: string) =>
-    createTestAccount({ ...testAccounts[name], role, gliederungId })
-  const [admin, gliederungAdmin, fremderAdmin, teilnehmer] = await Promise.all([
+  const account = (name: TestAccount, role: Role, gliederungId?: string, verwaltung?: boolean) =>
+    createTestAccount({ ...testAccounts[name], role, gliederungId, verwaltung })
+  const [admin, gliederungAdmin, fremderAdmin, teilnehmer, anmeldebuero] = await Promise.all([
     account('admin', Role.ADMIN),
     account('gliederung', Role.GLIEDERUNG_ADMIN, gliederung.id),
     account('fremdeGliederung', Role.GLIEDERUNG_ADMIN, fremdeGliederung.id),
     account('teilnehmer', Role.USER, gliederung.id),
+    account('anmeldebuero', Role.USER, undefined, true),
   ])
 
   const ort = await prisma.ort.create({
@@ -122,6 +126,13 @@ export async function seedTestData() {
           endingAt: beginn.hour(21).toDate(),
         },
       },
+    },
+  })
+  await prisma.rollenvergabe.create({
+    data: {
+      account: { connect: { id: anmeldebuero.id } },
+      rolle: { connect: { name: 'Anmeldebüro' } },
+      veranstaltung: { connect: { id: veranstaltung.id } },
     },
   })
   const vergangenerBeginn = dayjs().subtract(10, 'month').startOf('day')
@@ -202,7 +213,7 @@ export async function seedTestData() {
   })
 
   return {
-    accounts: { admin, gliederung: gliederungAdmin, fremdeGliederung: fremderAdmin, teilnehmer },
+    accounts: { admin, gliederung: gliederungAdmin, fremdeGliederung: fremderAdmin, teilnehmer, anmeldebuero },
     gliederung,
     fremdeGliederung,
     ort,

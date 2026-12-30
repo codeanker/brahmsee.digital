@@ -13,7 +13,7 @@ import { AnmeldungStatusMapping } from '@codeanker/api'
 import { formatCurrency, formatDateWith } from '@codeanker/helpers'
 import GliederungUebersicht from './gliederung/GliederungUebersicht.vue'
 
-const { ausschreibung, summary, isAdmin } = useAusschreibung()
+const { ausschreibung, summary, verwaltend, darfHier } = useAusschreibung()
 
 const dateFormat = 'D. MMMM YYYY'
 
@@ -49,7 +49,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
 </script>
 
 <template>
-  <GliederungUebersicht v-if="!isAdmin" />
+  <GliederungUebersicht v-if="!verwaltend" />
   <div
     v-else-if="ausschreibung"
     class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-5 items-start"
@@ -59,6 +59,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
         <div class="flex justify-between gap-3 mb-4">
           <h2 class="text-lg font-semibold mb-0">Angaben</h2>
           <RouterLink
+            v-if="darfHier('ausschreibungen.bearbeiten')"
             :to="{ name: 'UnterveranstaltungEdit' }"
             aria-label="Angaben bearbeiten"
             class="text-gray-500 hover:text-primary-700 dark:text-gray-400"

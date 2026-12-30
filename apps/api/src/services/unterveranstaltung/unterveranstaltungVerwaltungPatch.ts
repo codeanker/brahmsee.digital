@@ -1,20 +1,21 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
-import { requireOwnNewFiles } from '../../util/accessScope.js'
+import { requireManagedUnterveranstaltung, requireOwnNewFiles } from '../../util/accessScope.js'
 import { crudFiles } from './schema/crudFiles.js'
 import { unterveranstaltungUpdateSchema } from './schema/unterveranstaltung.schema.js'
 
 export const unterveranstaltungVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungPatch',
-  roleIds: [Role.ADMIN],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     data: unterveranstaltungUpdateSchema.partial().optional(),
   }),
   async handler(options) {
+    await requireManagedUnterveranstaltung(options.ctx, 'ausschreibungen.bearbeiten', options.input.id)
+
     await requireOwnNewFiles(
       options.ctx.accountId,
       (options.input.data?.addDocuments ?? []).map(({ fileId }) => fileId)

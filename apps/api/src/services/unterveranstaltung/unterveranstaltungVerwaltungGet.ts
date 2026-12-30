@@ -1,12 +1,12 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 
 export const unterveranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure({
   key: 'verwaltungGet',
-  roleIds: [Role.ADMIN],
+  recht: '*',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
   }),
@@ -14,6 +14,7 @@ export const unterveranstaltungVerwaltungGetProcedure = defineProtectedQueryProc
     return await prisma.unterveranstaltung.findUniqueOrThrow({
       where: {
         id: options.input.id,
+        AND: managedUnterveranstaltungWhere(options.ctx, '*'),
       },
       select: {
         id: true,

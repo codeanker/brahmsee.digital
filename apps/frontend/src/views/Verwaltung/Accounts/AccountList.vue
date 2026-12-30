@@ -13,13 +13,12 @@ import Badge from '@/components/UIComponents/Badge.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import type { StatusColors } from '@/helpers/getAccountStatusColors'
-import { type AccountStatus, AccountStatusMapping, type Role, roleMapping, type RouterOutput } from '@codeanker/api'
+import { type AccountStatus, AccountStatusMapping, type RouterOutput } from '@codeanker/api'
 import { formatDate } from '@codeanker/helpers'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { h } from 'vue'
 import { useRouter } from 'vue-router'
-import { roleColors } from '@/helpers/constants'
 
 const { setTitle } = useRouteTitle()
 setTitle('Accounts')
@@ -30,6 +29,15 @@ const statusColors: Record<AccountStatus, StatusColors> = {
   AKTIV: 'secondary',
   DEAKTIVIERT: 'danger',
   OFFEN: 'warning',
+}
+
+async function rollenOptionen() {
+  const { rollen } = await apiClient.rolle.list.query()
+  return [
+    { value: 'ADMIN', label: 'System Admin' },
+    ...rollen.map(({ id, name }) => ({ value: id, label: name })),
+    { value: 'USER', label: 'Benutzer' },
+  ]
 }
 
 const column = createColumnHelper<Account>()
@@ -55,15 +63,20 @@ const columns = [
     meta: { mobil: 'titel', sortKey: 'person_lastname', filter: { type: 'text', label: 'Name oder E-Mail' } },
   }),
   column.accessor('email', { header: 'E-Mail', enableSorting: true, meta: { mobil: 'text' } }),
-  column.accessor('role', {
+  column.accessor(({ role, rollen }) => (role === 'ADMIN' ? ['System Admin'] : rollen.length > 0 ? rollen : ['Benutzer']), {
+    id: 'rolle',
     header: 'Rolle',
     enableColumnFilter: true,
     enableSorting: true,
-    cell({ getValue }) {
-      const role = getValue<Role>()
-      return h(Badge, { text: roleMapping[role].human, color: roleColors[role] })
+    cell({ getValue, row: { original } }) {
+      const color = original.role === 'ADMIN' ? 'danger' : original.rollen.length > 0 ? 'warning' : 'muted'
+      return h(
+        'span',
+        { class: 'inline-flex flex-wrap gap-1' },
+        getValue().map((text) => h(Badge, { key: text, text, color }))
+      )
     },
-    meta: { mobil: 'text', filter: { type: 'multi-select', options: mappingOptions(roleMapping) } },
+    meta: { mobil: 'text', sortKey: 'role', filter: { type: 'multi-select', options: rollenOptionen } },
   }),
   column.accessor('status', {
     header: 'Status',

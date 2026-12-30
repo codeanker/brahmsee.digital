@@ -8,13 +8,13 @@ import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 /** Legt die Reihenfolge aller Fragen einer Ausschreibung fest */
 export const faqOrderProcedure = defineProtectedMutateProcedure({
   key: 'order',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     unterveranstaltungId: z.string().uuid(),
     ids: z.array(z.string().uuid()).max(200),
   }),
   handler: async ({ ctx, input: { unterveranstaltungId, ids } }) => {
-    await requireManagedUnterveranstaltung(ctx, unterveranstaltungId)
+    await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.bearbeiten', unterveranstaltungId)
 
     const anzahl = await prisma.faq.count({ where: { id: { in: ids }, category: { unterveranstaltungId } } })
     if (anzahl !== ids.length) {

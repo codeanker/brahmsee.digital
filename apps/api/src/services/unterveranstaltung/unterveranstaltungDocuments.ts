@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -7,12 +6,12 @@ import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 
 export const unterveranstaltungDocumentsProcedure = defineProtectedQueryProcedure({
   key: 'documents',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'ausschreibungen.ansehen',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
   }),
   async handler({ ctx, input }) {
-    const { id } = await requireManagedUnterveranstaltung(ctx, input.id)
+    const { id } = await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.ansehen', input.id)
 
     const documents = await prisma.unterveranstaltungDocument.findMany({
       where: { unterveranstaltungId: id },

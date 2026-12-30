@@ -15,6 +15,7 @@ import createOrte from './orte.js'
 import createVeranstaltung from './veranstaltung.js'
 import createWeitereVeranstaltungen from './weitereVeranstaltungen.js'
 import createProgramm from './programm.js'
+import createRollen from './rollen.js'
 import createTicketangaben from './ticketangaben.js'
 import importKreditinstitute from './kreditinstitute.js'
 import { importHostnames } from './hostname.js'
@@ -40,6 +41,7 @@ const seeders: Seeder[] = (() => {
     createAnwesenheit,
     createProgramm,
     createWeitereVeranstaltungen,
+    createRollen,
     createTicketangaben,
     createDoppeltePerson,
     createOrte,

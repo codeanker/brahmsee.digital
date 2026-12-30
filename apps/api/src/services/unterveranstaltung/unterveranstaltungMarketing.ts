@@ -9,10 +9,10 @@ import { ladeMarketingseite } from './unterveranstaltungPublicGet.js'
 /** Die Marketingseite zum Bearbeiten, auch wenn sie noch nicht veröffentlicht ist */
 export const unterveranstaltungMarketingGetProcedure = defineProtectedQueryProcedure({
   key: 'marketingGet',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.ansehen',
   inputSchema: z.strictObject({ id: z.string().uuid() }),
   async handler({ ctx, input: { id } }) {
-    await requireManagedUnterveranstaltung(ctx, id)
+    await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.ansehen', id)
     const seite = await ladeMarketingseite({ id })
     const { eventDetailsContent } = seite.landingSettings ?? landingDefaults
     return {
@@ -30,7 +30,7 @@ const webadresse = text(300).refine((url) => url === '' || /^https?:\/\//i.test(
 
 export const unterveranstaltungMarketingPatchProcedure = defineProtectedMutateProcedure({
   key: 'marketingPatch',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     data: z
@@ -54,7 +54,7 @@ export const unterveranstaltungMarketingPatchProcedure = defineProtectedMutatePr
       .partial(),
   }),
   async handler({ ctx, input: { id, data } }) {
-    await requireManagedUnterveranstaltung(ctx, id)
+    await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.bearbeiten', id)
     const { veroeffentlicht, kontaktName, kontaktTelefon, bilder, gruende, ...texte } = data
 
     const vorhandene = await prisma.unterveranstaltungLandingImages.findMany({

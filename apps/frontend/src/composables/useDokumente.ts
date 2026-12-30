@@ -7,7 +7,7 @@ import type { RouterInput, RouterOutput } from '@codeanker/api'
 import { useAusschreibung } from './useAusschreibung'
 
 export type Dokument = RouterOutput['unterveranstaltung']['documents'][number]
-type Aenderung = NonNullable<RouterInput['unterveranstaltung']['gliederungPatch']['data']>
+type Aenderung = NonNullable<RouterInput['unterveranstaltung']['verwaltungPatch']['data']>
 
 /** Dokumente der geöffneten Ausschreibung, Teilnehmende finden sie bei ihrem Ticket */
 export function useDokumente() {
@@ -19,7 +19,7 @@ export function useDokumente() {
   })
 
   const speichern = async (data: Aenderung) => {
-    await apiClient.unterveranstaltung.gliederungPatch.mutate({ id: id.value, data })
+    await apiClient.unterveranstaltung.verwaltungPatch.mutate({ id: id.value, data })
     await refresh()
   }
 

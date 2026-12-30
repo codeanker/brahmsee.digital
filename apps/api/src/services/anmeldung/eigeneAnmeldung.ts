@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server'
 import { dayjs } from '@codeanker/helpers'
 
 import prisma from '../../prisma.js'
-import type { Actor } from '../../util/accessScope.js'
+import type { Actor } from '../../util/zugriff.js'
 
 /**
  * Bricht ab, wenn die Anmeldung nicht über das eigene Konto läuft oder nichts mehr daran zu ändern ist: nach einer

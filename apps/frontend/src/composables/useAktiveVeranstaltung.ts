@@ -1,5 +1,5 @@
 import { apiClient } from '@/api'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { darf, darfIrgendwo, verwaltetVeranstaltung, type RechtOderIrgendeins } from '@/composables/useRechte'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -18,18 +18,16 @@ export const aktiveVeranstaltungId = ref<string>()
 export function useAktiveVeranstaltung() {
   const route = useRoute()
 
-  const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
-  const verwaltet = computed(() => isAdmin.value || loggedInAccount.value?.role === 'GLIEDERUNG_ADMIN')
+  const verwaltet = computed(() => darfIrgendwo('*'))
   const unterveranstaltungId = computed(() => route.params.unterveranstaltungId as string | undefined)
 
   const { data: unterveranstaltung } = useQuery({
     queryKey: ['unterveranstaltung', 'veranstaltungId', unterveranstaltungId],
     queryFn: async () => {
-      const input = { id: unterveranstaltungId.value! }
-      const { veranstaltung } = isAdmin.value
-        ? await apiClient.unterveranstaltung.verwaltungGet.query(input)
-        : await apiClient.unterveranstaltung.gliederungGet.query(input)
-      return { veranstaltungId: veranstaltung.id }
+      const { veranstaltung, gliederung } = await apiClient.unterveranstaltung.verwaltungGet.query({
+        id: unterveranstaltungId.value!,
+      })
+      return { veranstaltungId: veranstaltung.id, gliederungId: gliederung.id }
     },
     enabled: computed(() => verwaltet.value && !!unterveranstaltungId.value),
     staleTime: Infinity,
@@ -60,8 +58,18 @@ export function useAktiveVeranstaltung() {
     { immediate: true }
   )
 
+  /** Sieht die ganze Veranstaltung und nicht nur die Ausschreibung der eigenen Gliederung */
+  const verwaltend = computed(() => verwaltetVeranstaltung(veranstaltungId.value))
+  const darfHier = (recht: RechtOderIrgendeins) =>
+    darf(recht, {
+      veranstaltungId: veranstaltungId.value,
+      gliederungId: unterveranstaltungId.value ? unterveranstaltung.value?.gliederungId : undefined,
+    })
+
   return {
     veranstaltungId,
     veranstaltung,
+    verwaltend,
+    darfHier,
   }
 }

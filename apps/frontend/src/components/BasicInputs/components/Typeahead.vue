@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
-import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/vue'
+import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { debounce } from '@/helpers/debounce'
@@ -68,9 +68,6 @@ function updateSearchTerm(event) {
   filterItems(searchTerm.value)
 }
 
-/** Pending State der Query */
-const pending = ref(false)
-
 /** Das Query-Ergebnis */
 const items = ref<(string | number | boolean | object | null | undefined)[]>([])
 
@@ -85,7 +82,6 @@ let lastSearchId: symbol | undefined
 
 /** Stößt die Query an, die ausgeführt wird sobald der debounce abgelaufen ist */
 function filterItems(searchTerm = '') {
-  pending.value = true
   debounceFilterItems(searchTerm)
 }
 
@@ -115,7 +111,6 @@ const debounceFilterItems = debounce(
     } else {
       items.value = request.data // paginated Ergebnisse
     }
-    pending.value = false
   },
   props.sync ? 0 : props.debounceTime
 )
@@ -127,11 +122,6 @@ watch(
     searchTerm.value = props.inputFormatter(model.value)
   }
 )
-
-/** resetted das model, durch das watch wird auch der searchTerm geupdated */
-function clear() {
-  model.value = null
-}
 
 /** Escaped die tags in dem text und verhindert so xss attacks */
 function sanitize(text) {
@@ -175,31 +165,6 @@ const highlight = computed(() => {
           :display-value="inputFormatter"
           @change="updateSearchTerm"
         />
-        <div class="absolute inset-y-0 right-2 flex items-center">
-          <button
-            v-if="model"
-            type="button"
-            class="bg-transparent px-1"
-            @click="clear"
-          >
-            <!-- <FontAwesomeIcon
-              :icon="faTimes"
-              fixed-width
-              class="text-gray-500"
-            /> -->
-          </button>
-          <ComboboxButton
-            class="bg-transparent px-1"
-            @click="filterItems(searchTerm)"
-          >
-            <!-- <FontAwesomeIcon
-              :icon="pending ? faSpinner : faChevronDown"
-              fixed-width
-              class="text-gray-500"
-              :spin="pending"
-            /> -->
-          </ComboboxButton>
-        </div>
         <transition
           leave-active-class="transition ease-in duration-100"
           leave-from-class="opacity-100"

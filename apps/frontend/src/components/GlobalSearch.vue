@@ -22,7 +22,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
 import { apiClient } from '@/api'
 import { anmeldungRoute } from '@/composables/useAnmeldung'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { darfPlattform, istSystemAdmin, istTeilnehmend, verwaltetVeranstaltung } from '@/composables/useRechte'
 import { formatAge } from '@/helpers/formatAge'
 import { hervorheben } from '@/helpers/hervorheben'
 import { AnmeldungStatusMapping } from '@codeanker/api'
@@ -33,11 +33,8 @@ type Eintrag = { id: string; icon: Component; titel: string; text: string; to: R
 const showSearch = ref(false)
 defineExpose({ showSearch })
 
-const istAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
-const darfSuchen = computed(() => istAdmin.value || loggedInAccount.value?.role === 'GLIEDERUNG_ADMIN')
-
 useEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || !darfSuchen.value) return
+  if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || istTeilnehmend()) return
   event.preventDefault()
   showSearch.value = !showSearch.value
 })
@@ -65,13 +62,22 @@ const { data: treffer, isFetching } = useQuery({
 
 const schnellaktionen = computed<Eintrag[]>(() => {
   const aktion = (titel: string, text: string, name: string) => ({ id: name, icon: PlusIcon, titel, text, to: { name } })
-  if (!istAdmin.value) return []
+  const admin = istSystemAdmin()
+  const stammdaten = darfPlattform('stammdaten.bearbeiten')
   return [
-    aktion('Person anlegen', 'Personen', 'Verwaltung Person erstellen'),
-    aktion('Veranstaltung anlegen', 'Veranstaltungen', 'Verwaltung Veranstaltung erstellen'),
-    aktion('Account anlegen', 'Accounts', 'Verwaltung Account erstellen'),
-    aktion('Gliederung anlegen', 'Gliederungen', 'Verwaltung Gliederung Erstellen'),
-    aktion('Ort anlegen', 'Orte', 'Verwaltung Ort erstellen'),
+    ...(darfPlattform('personen.bearbeiten') ? [aktion('Person anlegen', 'Personen', 'Verwaltung Person erstellen')] : []),
+    ...(admin
+      ? [
+          aktion('Veranstaltung anlegen', 'Veranstaltungen', 'Verwaltung Veranstaltung erstellen'),
+          aktion('Account anlegen', 'Accounts', 'Verwaltung Account erstellen'),
+        ]
+      : []),
+    ...(stammdaten
+      ? [
+          aktion('Gliederung anlegen', 'Gliederungen', 'Verwaltung Gliederung Erstellen'),
+          aktion('Ort anlegen', 'Orte', 'Verwaltung Ort erstellen'),
+        ]
+      : []),
   ]
 })
 
@@ -95,7 +101,7 @@ const gruppen = computed(() => {
           ? `Offen seit ${dayjs(createdAt).format('D. MMMM')}`
           : `${AnmeldungStatusMapping[status].human}, angemeldet am ${dayjs(createdAt).format('D. MMMM YYYY')}`,
       to: anmeldungRoute(
-        istAdmin.value
+        verwaltetVeranstaltung(unterveranstaltung.veranstaltung.id)
           ? { type: 'veranstaltung', veranstaltungId: unterveranstaltung.veranstaltung.id }
           : { type: 'unterveranstaltung', unterveranstaltungId: unterveranstaltung.id },
         id

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { eigeneGliederung } from '@/composables/useAuthentication'
+import { darfPlattform, verwaltetVeranstaltung } from '@/composables/useRechte'
 import AlleVeranstaltungen from './AlleVeranstaltungen.vue'
 import GliederungVeranstaltungen from './GliederungVeranstaltungen.vue'
 </script>
 
 <template>
-  <GliederungVeranstaltungen v-if="loggedInAccount?.role === 'GLIEDERUNG_ADMIN'" />
+  <GliederungVeranstaltungen v-if="!verwaltetVeranstaltung(undefined) || (eigeneGliederung && !darfPlattform('*'))" />
   <AlleVeranstaltungen v-else />
 </template>

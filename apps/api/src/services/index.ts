@@ -15,6 +15,7 @@ import { gliederungRouter } from './gliederung/gliederung.router.js'
 import { ortRouter } from './ort/ort.router.js'
 import { personRouter } from './person/person.router.js'
 import { programRouter } from './program/program.router.js'
+import { rolleRouter } from './rolle/rolle.router.js'
 import { searchRouter } from './search/search.router.js'
 import { systemRouter } from './system/system.router.js'
 import { tableFilterRouter } from './tableFilter/tableFilter.router.js'
@@ -43,5 +44,6 @@ export const serviceRouter = router({
   access: accessRouter,
   tableFilter: tableFilterRouter,
   anwesenheit: anwesenheitRouter,
+  rolle: rolleRouter,
   // Add Routers here - do not delete this line
 })

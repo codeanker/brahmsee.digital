@@ -1,7 +1,7 @@
 import type { RouterOutput } from '@codeanker/api'
 
 type Quelle = Pick<
-  RouterOutput['unterveranstaltung']['gliederungGet'],
+  RouterOutput['unterveranstaltung']['verwaltungGet'],
   | 'maxTeilnehmende'
   | 'teilnahmegebuehr'
   | 'meldebeginn'

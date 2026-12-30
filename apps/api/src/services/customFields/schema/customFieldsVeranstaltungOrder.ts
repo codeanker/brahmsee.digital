@@ -2,15 +2,18 @@ import { TRPCError } from '@trpc/server'
 import z from 'zod'
 import prisma from '../../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../../types/defineProcedure.js'
+import { requireVeranstaltung } from '../../../util/zugriff.js'
 
 export const customFieldVeranstaltungOrder = defineProtectedMutateProcedure({
   key: 'veranstaltungOrder',
-  roleIds: ['ADMIN'],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: z.strictObject({
     veranstaltungId: z.string().uuid(),
     fields: z.array(z.string().uuid()),
   }),
-  handler: async ({ input }) => {
+  handler: async ({ ctx, input }) => {
+    requireVeranstaltung(ctx, 'einstellungen.bearbeiten', input.veranstaltungId)
+
     const fields = await prisma.customField.findMany({
       where: {
         veranstaltungId: input.veranstaltungId,

@@ -43,7 +43,8 @@ model Veranstaltung {
   programmPunkte             ProgrammPunkt[]
   publicReadToken            String?              @unique @default(cuid())
   art                        VeranstaltungArt     @default(SONSTIGE)
-  /// Entwürfe sehen nur Admins
+  rollenvergaben             Rollenvergabe[]
+  /// Entwürfe sehen nur Admins und Personen mit einer Rolle in der Veranstaltung
   entwurf                    Boolean              @default(false)
 
   stornoBezug            StornoBezug   @default(BEGINN)

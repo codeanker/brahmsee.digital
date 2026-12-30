@@ -7,14 +7,14 @@ import { faqSchema } from './faqs.schema.js'
 
 export const faqUpdateProcedure = defineProtectedMutateProcedure({
   key: 'update',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     unterveranstaltungId: z.string().uuid(),
     faq: faqSchema,
   }),
   handler: async ({ ctx, input: { id, unterveranstaltungId, faq } }) => {
-    await requireManagedUnterveranstaltung(ctx, unterveranstaltungId)
+    await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.bearbeiten', unterveranstaltungId)
 
     await prisma.faq.update({
       where: {

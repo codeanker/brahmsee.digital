@@ -6,13 +6,13 @@ import prisma from '../../../prisma.js'
 
 export const customFieldUnterveranstaltungOrder = defineProtectedMutateProcedure({
   key: 'unterveranstaltungOrder',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: z.strictObject({
     unterveranstaltungId: z.string().uuid(),
     fields: z.array(z.string().uuid()),
   }),
   handler: async ({ ctx, input }) => {
-    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
+    await requireManagedUnterveranstaltung(ctx, 'einstellungen.bearbeiten', input.unterveranstaltungId)
 
     const fields = await prisma.customField.findMany({
       where: {

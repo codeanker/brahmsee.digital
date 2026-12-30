@@ -42,7 +42,7 @@ import { dayjs } from '@codeanker/helpers'
 const { setTitle } = useRouteTitle()
 setTitle('Übersicht')
 
-const { summary } = useAusschreibung()
+const { summary, darfHier } = useAusschreibung()
 const { id, ausschreibung, link } = useMarketing()
 const veranstaltungId = computed(() => ausschreibung.value?.veranstaltung.id)
 const scope = computed<AnmeldungScope>(() => ({ type: 'unterveranstaltung', unterveranstaltungId: id.value }))
@@ -76,7 +76,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
   const { meldeschluss, veranstaltung, veroeffentlicht } = ausschreibung.value
   const params = { unterveranstaltungId: id.value }
   const liste: Aufgabe[] = []
-  if (!veroeffentlicht && tageBis(meldeschluss) >= 0) {
+  if (darfHier('ausschreibungen.bearbeiten') && !veroeffentlicht && tageBis(meldeschluss) >= 0) {
     liste.push({
       icon: MegaphoneIcon,
       title: 'Marketingseite veröffentlichen',
@@ -85,7 +85,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       to: { name: 'Marketingseite bearbeiten', params: { ...params, abschnitt: 'kopfbereich' } },
     })
   }
-  if (plaetze.offen > 0) {
+  if (plaetze.offen > 0 && darfHier('anmeldungen.entscheiden')) {
     const tage = plaetze.aeltesteOffene ? -tageBis(plaetze.aeltesteOffene) : 0
     liste.push({
       icon: UsersIcon,
@@ -95,7 +95,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       to: { name: 'Ausschreibung Anmeldungen', params, query: { status: ['OFFEN'] } },
     })
   }
-  if (plaetze.fotosFehlen > 0 && tageBis(veranstaltung.ende) >= 0) {
+  if (darfHier('anmeldungen.bearbeiten') && plaetze.fotosFehlen > 0 && tageBis(veranstaltung.ende) >= 0) {
     const tage = tageBis(meldeschluss)
     liste.push({
       icon: CameraIcon,
@@ -110,7 +110,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       onClick: () => erinnern(scope.value),
     })
   }
-  if (plaetze.bestaetigt > 0 && tageBis(veranstaltung.ende) >= 0) {
+  if (darfHier('exporte.ansehen') && plaetze.bestaetigt > 0 && tageBis(veranstaltung.ende) >= 0) {
     liste.push({
       icon: DocumentTextIcon,
       title: 'Unterschriftenliste vorbereiten',
@@ -142,6 +142,7 @@ const spalten = [
       :description="beschreibung"
     >
       <Button
+        v-if="darfHier('exporte.ansehen')"
         color="secondary"
         class="flex items-center"
         :to="{ name: 'Ausschreibung Exporte' }"
@@ -150,7 +151,7 @@ const spalten = [
         <span>Exportieren</span>
       </Button>
       <Button
-        v-if="ausschreibung.veroeffentlicht"
+        v-if="ausschreibung.veroeffentlicht && darfHier('anmeldungen.bearbeiten')"
         class="flex items-center"
         :to="{ name: 'Public Anmeldung', params: { unterveranstaltungId: id } }"
       >
@@ -266,6 +267,7 @@ const spalten = [
             :url="link"
           />
           <Button
+            v-if="darfHier('ausschreibungen.bearbeiten')"
             color="outline"
             class="flex w-fit items-center"
             aria-label="Marketingseite bearbeiten"

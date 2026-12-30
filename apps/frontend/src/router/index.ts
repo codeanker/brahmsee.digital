@@ -2,8 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import authenticationGuard from './authenticationGuard'
 
-import type { Role } from '@codeanker/api'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { istTeilnehmend, type RechtOderIrgendeins } from '@/composables/useRechte'
 
 import routesPublicAnmeldung from '@/views/Anmeldung/routes'
 import routesTeilnehmende from '@/views/Teilnehmende/routes'
@@ -20,8 +19,10 @@ import routesConfirm from '@/views/Confirm/routes'
 export type Route = RouteRecordRaw & {
   meta?: {
     public?: boolean
-    /** Ohne Angabe darf jede angemeldete Rolle die Seite öffnen, die Daten schützt der Server */
-    rollen?: Role[]
+    /** Ohne Angabe darf jeder angemeldete Account die Seite öffnen, die Daten schützt der Server */
+    recht?: RechtOderIrgendeins | 'systemAdmin'
+    /** Das Recht muss in der Veranstaltung aus der Adresse gelten */
+    inVeranstaltung?: boolean
   }
 }
 
@@ -47,7 +48,7 @@ const routes: Route[] = [
         path: '/dashboard',
         component: () => import('../views/Dashboard/Dashboard.vue'),
         // Teilnehmende verwalten keine Veranstaltungen, für sie beginnt die App bei den eigenen Tickets
-        beforeEnter: () => (loggedInAccount.value?.role === 'USER' ? { name: 'Start' } : true),
+        beforeEnter: () => (istTeilnehmend() ? { name: 'Start' } : true),
       },
     ],
   },

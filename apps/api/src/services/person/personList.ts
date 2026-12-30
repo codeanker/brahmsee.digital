@@ -4,6 +4,8 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
+import { verdeckeAngaben } from '../../util/angaben.js'
+import { sichtbareAngabenJePerson } from './sichtbareAngabenJePerson.js'
 import { accessibleAnmeldungWhere, accessiblePersonWhere } from '../../util/accessScope.js'
 import { ageRangeSchema, ageRangeToBirthday, personSearchWhere } from '../../util/personSearch.js'
 
@@ -26,7 +28,7 @@ export const personListProcedure = defineProtectedQueryProcedure({
       birthday: filter?.alter && ageRangeToBirthday(filter.alter),
       photoId: filter?.foto && (filter.foto === 'fehlt' ? null : { not: null }),
       account: filter?.account && (filter.account === 'vorhanden' ? { isNot: null } : { is: null }),
-      AND: [accessiblePersonWhere(ctx), filter?.name ? personSearchWhere(filter.name, { email: true }) : {}],
+      AND: [accessiblePersonWhere(ctx, 'ansehen'), filter?.name ? personSearchWhere(filter.name, { email: true }) : {}],
     }
 
     const total = await prisma.person.count({ where })
@@ -57,10 +59,11 @@ export const personListProcedure = defineProtectedQueryProcedure({
         },
         _count: {
           select: {
-            anmeldungen: { where: accessibleAnmeldungWhere(ctx) },
+            anmeldungen: { where: accessibleAnmeldungWhere(ctx, 'ansehen') },
           },
         },
         anmeldungen: {
+          where: accessibleAnmeldungWhere(ctx, 'ansehen'),
           select: {
             unterveranstaltung: {
               select: {
@@ -76,7 +79,13 @@ export const personListProcedure = defineProtectedQueryProcedure({
       },
     })
 
-    return defineQueryResponse({ data: persons, total, pagination: { pageIndex, pageSize, pages } })
+    const sichtbar = await sichtbareAngabenJePerson(
+      ctx,
+      persons.map(({ id }) => id)
+    )
+    const data = persons.map((person) => verdeckeAngaben(person, sichtbar(person.id)))
+
+    return defineQueryResponse({ data, total, pagination: { pageIndex, pageSize, pages } })
   },
 })
 
@@ -88,7 +97,7 @@ export const personFilterOptionsProcedure = defineProtectedQueryProcedure({
   roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
   inputSchema: z.void(),
   async handler({ ctx }) {
-    const personen = accessiblePersonWhere(ctx)
+    const personen = accessiblePersonWhere(ctx, 'ansehen')
     const gliederungen = await prisma.gliederung.findMany({
       where: { personen: { some: personen } },
       orderBy: { name: 'asc' },

@@ -18,6 +18,7 @@ const routesDevelopment: Route[] = [
         path: 'components',
         component: () => import('./Components.vue'),
         meta: {
+          recht: 'systemAdmin',
           breadcrumbs: [
             {
               text: 'Komponenten',

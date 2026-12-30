@@ -1,4 +1,4 @@
-import { Prisma, Role } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
@@ -59,7 +59,7 @@ export const unterveranstaltungSelect: Prisma.UnterveranstaltungSelect = {
 
 export const veranstaltungListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: z.void(),
   async handler({ ctx }) {
     const data = await prisma.veranstaltung.findMany({
@@ -67,7 +67,7 @@ export const veranstaltungListProcedure = defineProtectedQueryProcedure({
       select: {
         ...veranstaltungSelect,
         unterveranstaltungen: {
-          where: managedUnterveranstaltungWhere(ctx),
+          where: managedUnterveranstaltungWhere(ctx, '*'),
           select: unterveranstaltungSelect,
         },
       },
@@ -75,7 +75,7 @@ export const veranstaltungListProcedure = defineProtectedQueryProcedure({
 
     const offen = await prisma.anmeldung.groupBy({
       by: ['unterveranstaltungId'],
-      where: { AND: [managedAnmeldungWhere(ctx), { status: 'OFFEN' }] },
+      where: { AND: [managedAnmeldungWhere(ctx, '*'), { status: 'OFFEN' }] },
       _count: true,
     })
     const offenJeAusschreibung = new Map(offen.map((o) => [o.unterveranstaltungId, o._count]))

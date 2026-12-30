@@ -14,7 +14,7 @@ export async function getSubjectNames(subjects: Subject[]): Promise<Map<string, 
   })
   const person = { select: { firstname: true, lastname: true } } as const
 
-  const [accounts, anmeldungen, gliederungen, orte, personen, unterveranstaltungen, veranstaltungen] =
+  const [accounts, anmeldungen, gliederungen, orte, personen, unterveranstaltungen, veranstaltungen, rollen] =
     await Promise.all([
       prisma.account.findMany({ where: where('account'), select: { id: true, person } }),
       prisma.anmeldung.findMany({
@@ -29,6 +29,7 @@ export async function getSubjectNames(subjects: Subject[]): Promise<Map<string, 
         select: { id: true, gliederung: { select: { name: true } } },
       }),
       prisma.veranstaltung.findMany({ where: where('veranstaltung'), select: { id: true, name: true } }),
+      prisma.rolle.findMany({ where: where('rolle'), select: { id: true, name: true } }),
     ])
 
   return new Map<string, Named>([
@@ -36,7 +37,7 @@ export async function getSubjectNames(subjects: Subject[]): Promise<Map<string, 
     ...anmeldungen.map(
       (a) => [a.id, { name: fullName(a.person), veranstaltungId: a.unterveranstaltung.veranstaltungId }] as const
     ),
-    ...[...gliederungen, ...orte, ...veranstaltungen].map(({ id, name }) => [id, { name }] as const),
+    ...[...gliederungen, ...orte, ...veranstaltungen, ...rollen].map(({ id, name }) => [id, { name }] as const),
     ...personen.map((p) => [p.id, { name: fullName(p) }] as const),
     ...unterveranstaltungen.map((u) => [u.id, { name: u.gliederung.name }] as const),
   ])

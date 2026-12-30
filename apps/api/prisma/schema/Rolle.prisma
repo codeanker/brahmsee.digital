@@ -1,0 +1,45 @@
+/// Wofür eine Rolle vergeben wird
+enum RolleGeltung {
+  VERANSTALTUNG
+  GLIEDERUNG
+  PLATTFORM
+}
+
+/// Frei anlegbare Rolle. Was die Rechte bedeuten, steht in src/rechte.ts.
+/// System Admin und Benutzer sind fest und stehen nicht in der Tabelle.
+model Rolle {
+  id             String                @id @default(uuid(7))
+  createdAt      DateTime              @default(now())
+  name           String                @unique
+  beschreibung   String                @default("")
+  geltung        RolleGeltung
+  rechte         String[]
+  position       Int                   @default(100)
+  geaendertAm    DateTime?
+  geaendertVonId String?
+  geaendertVon   Account?              @relation("RolleGeaendertVon", fields: [geaendertVonId], references: [id], onDelete: SetNull)
+  vergaben       Rollenvergabe[]
+  gliederungen   GliederungToAccount[]
+}
+
+/// Rolle einer Person in einer Veranstaltung oder auf der gesamten Plattform.
+/// Rollen in einer Gliederung stehen in GliederungToAccount.
+model Rollenvergabe {
+  id              String         @id @default(uuid(7))
+  createdAt       DateTime       @default(now())
+  accountId       String
+  account         Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  rolleId         String
+  rolle           Rolle          @relation(fields: [rolleId], references: [id], onDelete: Restrict)
+  /// Leer: alle Veranstaltungen
+  veranstaltungId String?
+  veranstaltung   Veranstaltung? @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  /// Erster und letzter Tag, an dem die Rolle gilt
+  von             DateTime?      @db.Date
+  bis             DateTime?      @db.Date
+  vergebenVonId   String?
+  vergebenVon     Account?       @relation("RolleVergebenVon", fields: [vergebenVonId], references: [id], onDelete: SetNull)
+
+  @@unique([accountId, rolleId, veranstaltungId])
+  @@index([veranstaltungId])
+}

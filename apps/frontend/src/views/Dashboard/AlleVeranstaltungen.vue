@@ -8,6 +8,7 @@ import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import VeranstaltungCard from '@/components/UIComponents/VeranstaltungCard.vue'
+import { istSystemAdmin } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { mappingOptions } from '@/components/Table/filterOptions'
 import { VeranstaltungArtMapping } from '@codeanker/api'
@@ -75,6 +76,7 @@ const filtered = computed(() =>
     description="Wähle eine Veranstaltung, um sie zu verwalten"
   >
     <Button
+      v-if="istSystemAdmin()"
       class="flex items-center"
       :to="{ name: 'Verwaltung Veranstaltung erstellen' }"
     >

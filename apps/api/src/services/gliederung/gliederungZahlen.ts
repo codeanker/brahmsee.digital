@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -7,7 +6,7 @@ import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 /** Wie viele Gliederungen es gibt und wie viele davon bei der nächsten Veranstaltung dabei sind */
 export const gliederungZahlenProcedure = defineProtectedQueryProcedure({
   key: 'zahlen',
-  roleIds: [Role.ADMIN],
+  recht: 'stammdaten.ansehen',
   inputSchema: z.void(),
   async handler() {
     const [gesamt, naechste] = await Promise.all([

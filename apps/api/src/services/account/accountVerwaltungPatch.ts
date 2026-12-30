@@ -1,10 +1,13 @@
 import { AccountStatus, Role } from '@prisma/client'
+import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
-import { zugangOhneRolle } from './helpers/zugang.js'
+import { SYSTEM_ADMIN } from '../rolle/rolle.schema.js'
+import { notiere } from '../rolle/vergib.js'
+import { rolleOhneSystemAdmin } from './helpers/zugang.js'
 import { sendMail } from '../../util/mail.js'
 import { AccountStatusMapping } from '../../types/enums/mappings/AccountStatus.js'
 
@@ -15,11 +18,12 @@ export const accountVerwaltungPatchProcedure = defineProtectedMutateProcedure({
     id: z.string().uuid(),
     data: z.strictObject({
       email: z.string().email(),
-      role: z.nativeEnum(Role),
+      systemAdmin: z.boolean(),
       status: z.nativeEnum(AccountStatus).optional(),
     }),
   }),
   async handler(options) {
+    const { systemAdmin, ...data } = options.input.data
     const oldAccount = await prisma.account.findUniqueOrThrow({
       where: {
         id: options.input.id,
@@ -30,19 +34,23 @@ export const accountVerwaltungPatchProcedure = defineProtectedMutateProcedure({
       },
     })
 
+    const geaendert = systemAdmin !== (oldAccount.role === 'ADMIN')
+    if (geaendert && options.input.id === options.ctx.accountId) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Deine eigenen Rollen ändert jemand anderes.' })
+    }
+
     const account = await prisma.$transaction(async (tx) => {
       const account = await tx.account.update({
         where: {
           id: options.input.id,
         },
         data: {
-          ...options.input.data,
-          zugang:
-            options.input.data.role !== 'USER'
-              ? 'VERWALTUNG'
-              : options.input.data.role === oldAccount.role
-                ? undefined
-                : await zugangOhneRolle(tx, options.input.id),
+          ...data,
+          ...(geaendert
+            ? systemAdmin
+              ? { role: 'ADMIN', zugang: 'VERWALTUNG' }
+              : await rolleOhneSystemAdmin(tx, options.input.id)
+            : {}),
         },
         select: {
           id: true,
@@ -63,16 +71,17 @@ export const accountVerwaltungPatchProcedure = defineProtectedMutateProcedure({
         },
       })
 
-      if (account.role !== 'GLIEDERUNG_ADMIN') {
-        await tx.gliederungToAccount.deleteMany({
-          where: {
-            accountId: account.id,
-          },
-        })
-      }
-
       return account
     })
+
+    if (geaendert) {
+      await notiere(
+        systemAdmin ? 'CREATE' : 'DELETE',
+        `Rolle „${SYSTEM_ADMIN}“ ${systemAdmin ? 'vergeben' : 'entzogen'}`,
+        account.id,
+        options.ctx.accountId
+      )
+    }
 
     if (oldAccount.status !== account.status) {
       await logActivity({

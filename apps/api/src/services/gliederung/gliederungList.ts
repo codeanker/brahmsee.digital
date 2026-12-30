@@ -1,4 +1,4 @@
-import { GliederungAccountRole, Prisma, Role } from '@prisma/client'
+import { GliederungAccountRole, Prisma } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -14,7 +14,7 @@ const verantwortlich = {
 
 export const gliederungListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN],
+  recht: 'stammdaten.ansehen',
   inputSchema: defineTableInput({
     filter: {
       search: z.string(),

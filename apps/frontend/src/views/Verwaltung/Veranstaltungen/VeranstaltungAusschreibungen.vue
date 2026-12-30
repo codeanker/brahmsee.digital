@@ -14,7 +14,7 @@ const { setTitle } = useRouteTitle()
 setTitle('Ausschreibungen')
 
 const route = useRoute()
-const { veranstaltung } = useAktiveVeranstaltung()
+const { veranstaltung, darfHier } = useAktiveVeranstaltung()
 const { data: counts } = useAnmeldungenCount(() => ({
   type: 'veranstaltung',
   veranstaltungId: route.params.veranstaltungId as string,
@@ -33,6 +33,7 @@ const beschreibung = computed(() => {
     :description="beschreibung"
   >
     <Button
+      v-if="darfHier('ausschreibungen.bearbeiten')"
       class="flex items-center"
       :to="{ name: 'UnterveranstaltungCreate', params: { veranstaltungId: route.params.veranstaltungId } }"
     >

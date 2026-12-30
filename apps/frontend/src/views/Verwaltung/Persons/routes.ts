@@ -10,13 +10,14 @@ const routesPerson: Route[] = [
         name: 'Verwaltung Alle Personen',
         path: 'list',
         component: () => import('./PersonList.vue'),
+        meta: { recht: 'personen.ansehen' },
       },
       {
         name: 'Verwaltung Person erstellen',
         path: 'create',
         component: () => import('./PersonCreate.vue'),
         meta: {
-          rollen: ['ADMIN'],
+          recht: 'personen.bearbeiten',
           breadcrumbs: [{ text: 'Personen', to: { name: 'Verwaltung Alle Personen' } }] },
       },
       {

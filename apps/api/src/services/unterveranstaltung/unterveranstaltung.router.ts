@@ -3,8 +3,6 @@ import { mergeRouters } from '../../trpc.js'
 
 import { unterveranstaltungDocumentsProcedure } from './unterveranstaltungDocuments.js'
 import { unterveranstaltungGliederungCreateProcedure } from './unterveranstaltungGliederungCreate.js'
-import { unterveranstaltungGliederungGetProcedure } from './unterveranstaltungGliederungGet.js'
-import { unterveranstaltungGliederungPatchProcedure } from './unterveranstaltungGliederungPatch.js'
 import { unterveranstaltungListProcedure } from './unterveranstaltungList.js'
 import {
   unterveranstaltungMarketingGetProcedure,
@@ -21,8 +19,6 @@ import { unterveranstaltungVorlageProcedure } from './unterveranstaltungVorlage.
 
 export const unterveranstaltungRouter = mergeRouters(
   unterveranstaltungGliederungCreateProcedure,
-  unterveranstaltungGliederungPatchProcedure,
-  unterveranstaltungGliederungGetProcedure,
   unterveranstaltungPublicGetProcedure,
   unterveranstaltungVerwaltungCreateProcedure,
   unterveranstaltungVerwaltungPatchProcedure,

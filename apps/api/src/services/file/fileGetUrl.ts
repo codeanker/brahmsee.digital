@@ -23,7 +23,7 @@ function getAccessWhere(ctx: Context, accessToken: string | undefined): Prisma.F
 
   if (ctx.authenticated) {
     where.push(
-      { Persons: { some: accessiblePersonWhere(ctx) } },
+      { Persons: { some: accessiblePersonWhere(ctx, 'ansehen') } },
       // selbst hochgeladen und noch keiner Person zugeordnet
       { uploadedById: ctx.accountId, Persons: { none: {} } }
     )

@@ -1,20 +1,23 @@
-import { AccountStatus, Role, type Prisma } from '@prisma/client'
+import { AccountStatus, type Prisma } from '@prisma/client'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { getAccountFromHeader } from '../../../authentication.js'
 import prisma from '../../../prisma.js'
+import type { Recht } from '../../../rechte.js'
 import { managedUnterveranstaltungWhere } from '../../../util/accessScope.js'
 import logActivity from '../../../util/activity.js'
+import { hatRecht, leseZugriffe, zugriffSelect, type Actor } from '../../../util/zugriff.js'
 import { zodSafe } from '../../../util/zod.js'
 import { alterWhere, exportName } from '../auswahl.js'
 import { sheetQuerySchema } from '../sheets.schema.js'
 
 export type AuthorizeResults = Omit<Extract<Awaited<ReturnType<typeof sheetAuthorize>>, { ok: true }>, 'ok'>
 
-export const authorize = createMiddleware<{
+/** Prüft das Recht, das die Datei verlangt, und begrenzt sie auf die Ausschreibungen, für die es gilt */
+export const authorize = (recht: Recht) => createMiddleware<{
   Variables: AuthorizeResults
 }>(async (ctx, next) => {
-  const result = await sheetAuthorize(ctx)
+  const result = await sheetAuthorize(ctx, recht)
   if (!result.ok) {
     return ctx.text(result.message, result.status)
   }
@@ -22,6 +25,7 @@ export const authorize = createMiddleware<{
   ctx.set('query', result.query)
   ctx.set('account', result.account)
   ctx.set('accountId', result.accountId)
+  ctx.set('actor', result.actor)
   ctx.set('unterveranstaltungWhere', result.unterveranstaltungWhere)
   ctx.set('anmeldungWhere', result.anmeldungWhere)
 
@@ -50,7 +54,7 @@ function readJwt(jwt: string) {
   }
 }
 
-async function sheetAuthorize(ctx: Context) {
+async function sheetAuthorize(ctx: Context, recht: Recht) {
   const [success, query] = await zodSafe(sheetQuerySchema, ctx.req.query())
   if (!success) {
     return { ok: false, status: 400, message: 'Bad Request' } as const
@@ -67,7 +71,7 @@ async function sheetAuthorize(ctx: Context) {
       status: AccountStatus.AKTIV,
     },
     select: {
-      role: true,
+      ...zugriffSelect,
       person: {
         select: {
           firstname: true,
@@ -80,17 +84,17 @@ async function sheetAuthorize(ctx: Context) {
   if (account === null) {
     return { ok: false, status: 401, message: 'Unauthorized' } as const
   }
-  if (account.role !== Role.ADMIN && account.role !== Role.GLIEDERUNG_ADMIN) {
+  const accountId = token.id
+  const actor: Actor = { accountId, account, zugriffe: leseZugriffe(account) }
+  if (!hatRecht(actor, recht)) {
     return { ok: false, status: 403, message: 'Forbidden' } as const
   }
-
-  const accountId = token.id
 
   // Die angefragten Ausschreibungen, begrenzt auf die, die der Account verwaltet
   const unterveranstaltungWhere: Prisma.UnterveranstaltungWhereInput = {
     AND: [
       { id: query.unterveranstaltungId, veranstaltungId: query.veranstaltungId },
-      managedUnterveranstaltungWhere({ accountId, account }),
+      managedUnterveranstaltungWhere(actor, recht),
     ],
   }
 
@@ -108,5 +112,5 @@ async function sheetAuthorize(ctx: Context) {
     AND: [{ unterveranstaltung: unterveranstaltungWhere }, alterWhere(query.alter, veranstaltung.beginn)],
   }
 
-  return { ok: true, query, accountId, account, unterveranstaltungWhere, anmeldungWhere } as const
+  return { ok: true, query, accountId, account, actor, unterveranstaltungWhere, anmeldungWhere } as const
 }

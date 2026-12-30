@@ -17,15 +17,16 @@ import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
-import RouteTabs from '@/components/UIComponents/RouteTabs.vue'
+import RouteTabs, { type Reiter } from '@/components/UIComponents/RouteTabs.vue'
 import { useAusschreibung } from '@/composables/useAusschreibung'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import type { Recht } from '@codeanker/api'
 
 const { setTitle } = useRouteTitle()
-const { id, isAdmin, ausschreibung, summary, error } = useAusschreibung()
+const { id, verwaltend, darfHier, ausschreibung, summary, error } = useAusschreibung()
 
 // Gliederungen finden die Bereiche im Menü, jede Seite hat dort ihren eigenen Kopf
-watch(ausschreibung, () => isAdmin.value && setTitle('Ausschreibung'), { immediate: true })
+watch(ausschreibung, () => verwaltend.value && setTitle('Ausschreibung'), { immediate: true })
 
 const beschreibung = computed(() => {
   if (!ausschreibung.value || !summary.value) return ''
@@ -34,29 +35,33 @@ const beschreibung = computed(() => {
   return `${BESTAETIGT} von ${ausschreibung.value.maxTeilnehmende} Plätzen bestätigt, ${offen} offen`
 })
 
-const tabs = computed(() => [
+const alleTabs = computed<(Reiter & { recht?: Recht })[]>(() => [
   { name: 'Übersicht', icon: InformationCircleIcon, to: { name: 'UnterveranstaltungDetail' } },
   {
     name: 'Anmeldungen',
     icon: UsersIcon,
     to: { name: 'Ausschreibung Anmeldungen' },
+    recht: 'anmeldungen.ansehen',
     count: summary.value?.anmeldungen.total,
   },
-  { name: 'Marketingseite', icon: MegaphoneIcon, to: { name: 'Ausschreibung Marketingseite' } },
+  { name: 'Marketingseite', icon: MegaphoneIcon, to: { name: 'Ausschreibung Marketingseite' }, recht: 'ausschreibungen.ansehen' },
   {
     name: 'Dokumente',
     icon: DocumentTextIcon,
     to: { name: 'Ausschreibung Dokumente' },
+    recht: 'ausschreibungen.ansehen',
     count: summary.value?.dokumente,
   },
-  { name: 'Felder', icon: SquaresPlusIcon, to: { name: 'Ausschreibung Felder' }, count: summary.value?.felder },
+  { name: 'Felder', icon: SquaresPlusIcon, to: { name: 'Ausschreibung Felder' }, count: summary.value?.felder, recht: 'einstellungen.ansehen' },
   {
     name: 'Anmeldelinks',
     icon: LinkIcon,
     to: { name: 'Ausschreibung Anmeldelinks' },
     count: summary.value?.anmeldelinks,
+    recht: 'einstellungen.ansehen',
   },
 ])
+const tabs = computed(() => alleTabs.value.filter(({ recht }) => !recht || darfHier(recht)))
 
 function exportUrl(path: string, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({
@@ -68,8 +73,12 @@ function exportUrl(path: string, extra: Record<string, string> = {}) {
 }
 
 const exporte = computed(() => [
-  { name: 'Teilnehmendenliste', href: exportUrl('sheet/teilnehmendenliste') },
-  { name: 'Unterschriftenliste', href: exportUrl('sheet/unterschriftenliste') },
+  ...(darfHier('exporte.adressen')
+    ? [
+        { name: 'Teilnehmendenliste', href: exportUrl('sheet/teilnehmendenliste') },
+        { name: 'Unterschriftenliste', href: exportUrl('sheet/unterschriftenliste') },
+      ]
+    : []),
   { name: 'Verpflegung', href: exportUrl('sheet/verpflegung') },
   { name: 'Fotos', href: exportUrl('archive/photos', { mode: 'group' }) },
 ])
@@ -86,7 +95,7 @@ const exporte = computed(() => [
     v-else-if="!ausschreibung"
     color="primary"
   />
-  <RouterView v-else-if="!isAdmin" />
+  <RouterView v-else-if="!verwaltend" />
   <template v-else>
     <PageHeader
       :title="ausschreibung.gliederung.name"
@@ -98,7 +107,10 @@ const exporte = computed(() => [
           :text="ausschreibung.type === 'CREW' ? 'Crew' : 'Gliederung'"
         />
       </template>
-      <ActionMenu :items="exporte">
+      <ActionMenu
+        v-if="darfHier('exporte.ansehen')"
+        :items="exporte"
+      >
         <Button
           color="secondary"
           class="flex items-center"
@@ -108,6 +120,7 @@ const exporte = computed(() => [
         </Button>
       </ActionMenu>
       <Button
+        v-if="darfHier('ausschreibungen.bearbeiten')"
         class="flex items-center"
         :to="{ name: 'UnterveranstaltungEdit' }"
       >

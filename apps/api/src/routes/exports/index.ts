@@ -8,12 +8,11 @@ import { veranstaltungUnterschriftenliste } from './unterschriftenliste.sheet.js
 import { veranstaltungVerpflegung } from './verpflegung.sheet.js'
 
 const exportRouter = makeApp()
-  .use(authorize)
-  .get('/sheet/teilnehmendenliste', veranstaltungTeilnehmendenliste)
-  .get('/sheet/unterschriftenliste', veranstaltungUnterschriftenliste)
-  .get('/sheet/verpflegung', veranstaltungVerpflegung)
-  .get('/sheet/fehlende', veranstaltungFehlende)
-  .get('/archive/photos', veranstaltungPhotoArchive)
-  .get('/csv/rechnungsimport', veranstaltungRechnungsimport)
+  .get('/sheet/teilnehmendenliste', authorize('exporte.adressen'), veranstaltungTeilnehmendenliste)
+  .get('/sheet/unterschriftenliste', authorize('exporte.adressen'), veranstaltungUnterschriftenliste)
+  .get('/sheet/verpflegung', authorize('exporte.ansehen'), veranstaltungVerpflegung)
+  .get('/sheet/fehlende', authorize('exporte.adressen'), veranstaltungFehlende)
+  .get('/archive/photos', authorize('exporte.ansehen'), veranstaltungPhotoArchive)
+  .get('/csv/rechnungsimport', authorize('exporte.adressen'), veranstaltungRechnungsimport)
 
 export { exportRouter }

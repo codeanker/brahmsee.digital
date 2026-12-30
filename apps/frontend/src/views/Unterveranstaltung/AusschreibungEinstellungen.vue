@@ -25,7 +25,7 @@ import VomLandesverband from './VomLandesverband.vue'
 const { setTitle } = useRouteTitle()
 setTitle('Einstellungen')
 
-const { id, isAdmin, ausschreibung, summary, refresh } = useAusschreibung()
+const { id, verwaltend, ausschreibung, summary, refresh } = useAusschreibung()
 const { form, dirty, reset } = useFormDraft(ausschreibung, (quelle) => ({
   angaben: toAngaben(quelle),
   veroeffentlicht: quelle.veroeffentlicht,
@@ -33,7 +33,7 @@ const { form, dirty, reset } = useFormDraft(ausschreibung, (quelle) => ({
 
 const { mutate: speichern, isPending } = useMutation({
   mutationFn: () =>
-    apiClient.unterveranstaltung.gliederungPatch.mutate({
+    apiClient.unterveranstaltung.verwaltungPatch.mutate({
       id: id.value,
       data: { ...toAngabenData(form.value!.angaben), veroeffentlicht: form.value!.veroeffentlicht },
     }),
@@ -56,7 +56,7 @@ const { mutate: speichern, isPending } = useMutation({
     <PageHeader
       title="Einstellungen"
       :description="
-        isAdmin
+        verwaltend
           ? `${ausschreibung.gliederung.name} beim ${ausschreibung.veranstaltung.name}`
           : `Eure Veranstaltung beim ${ausschreibung.veranstaltung.name}`
       "
@@ -66,14 +66,14 @@ const { mutate: speichern, isPending } = useMutation({
         <div class="flex min-w-0 flex-col gap-5">
           <VomLandesverband :veranstaltung="ausschreibung.veranstaltung" />
 
-          <Card :title="isAdmin ? 'Angaben' : 'Eure Angaben'">
+          <Card :title="verwaltend ? 'Angaben' : 'Eure Angaben'">
             <AngabenFields
               v-model="form.angaben"
               :meldezeitraum="ausschreibung.veranstaltung"
               :hinweis="summary ? `${summary.anmeldungen.BESTAETIGT} sind bereits bestätigt` : undefined"
             />
             <BasicInput
-              v-if="isAdmin"
+              v-if="verwaltend"
               v-model="form.angaben.beschreibung"
               class="mt-4"
               label="Eigener Titel"
@@ -144,7 +144,7 @@ const { mutate: speichern, isPending } = useMutation({
             </p>
           </Card>
           <!-- Für Admins sind das eigene Reiter der Ausschreibung -->
-          <template v-if="!isAdmin">
+          <template v-if="!verwaltend">
             <FragenKarte />
             <DokumenteKarte />
           </template>

@@ -16,7 +16,7 @@ import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { darf } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { UnterveranstaltungTypeMapping, getEnumOptions, type RouterInput } from '@codeanker/api'
@@ -26,13 +26,14 @@ import VomLandesverband from './VomLandesverband.vue'
 const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
-const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
-const titel = computed(() => (isAdmin.value ? 'Ausschreibung anlegen' : 'Eigene Veranstaltung erstellen'))
+const veranstaltungId = computed(() => route.params.veranstaltungId as string)
+/** Mit einer Rolle in der Veranstaltung legt man für jede Gliederung an, sonst nur für die eigene */
+const fuerAlle = computed(() => darf('ausschreibungen.bearbeiten', { veranstaltungId: veranstaltungId.value }))
+const titel = computed(() => (fuerAlle.value ? 'Ausschreibung anlegen' : 'Eigene Veranstaltung erstellen'))
 
 const { setTitle } = useRouteTitle()
 watch(titel, setTitle, { immediate: true })
 
-const veranstaltungId = computed(() => route.params.veranstaltungId as string)
 const { data: vorlage } = useQuery({
   queryKey: ['unterveranstaltung', 'vorlage', veranstaltungId],
   meta: { seite: true },
@@ -118,7 +119,7 @@ async function gliederungen(name: string) {
 
 const { mutate: anlegen, isPending } = useMutation({
   mutationFn: ({ data, ...rest }: RouterInput['unterveranstaltung']['gliederungCreate']) =>
-    isAdmin.value
+    fuerAlle.value
       ? apiClient.unterveranstaltung.verwaltungCreate.mutate({
           ...rest,
           data: { ...data, gliederungId: fuer.value.gliederung!.id, type: fuer.value.type },
@@ -172,7 +173,7 @@ async function speichern(veroeffentlicht: boolean) {
         />
 
         <Card
-          v-if="isAdmin"
+          v-if="fuerAlle"
           title="Für wen"
         >
           <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -195,7 +196,7 @@ async function speichern(veroeffentlicht: boolean) {
           </div>
         </Card>
 
-        <Card :title="isAdmin ? 'Angaben' : 'Eure Angaben'">
+        <Card :title="fuerAlle ? 'Angaben' : 'Eure Angaben'">
           <AngabenFields
             v-model="form"
             :meldezeitraum="vorlage.veranstaltung"
@@ -223,7 +224,7 @@ async function speichern(veroeffentlicht: boolean) {
             </h2>
             <p class="mb-4 text-slate-600 dark:text-gray-400">
               Beschreibung, Bilder und Fragen sind vorausgefüllt.
-              {{ isAdmin ? 'Sie lassen sich danach ändern.' : 'Ihr könnt sie danach ändern.' }}
+              {{ fuerAlle ? 'Sie lassen sich danach ändern.' : 'Ihr könnt sie danach ändern.' }}
             </p>
             <div class="flex flex-col gap-4">
               <BasicInput
@@ -268,7 +269,7 @@ async function speichern(veroeffentlicht: boolean) {
           id="vorschau"
           class="mb-3.5 text-lg font-semibold"
         >
-          {{ isAdmin ? 'So sieht die Seite aus' : 'So sieht eure Seite aus' }}
+          {{ fuerAlle ? 'So sieht die Seite aus' : 'So sieht eure Seite aus' }}
         </h2>
         <div class="max-h-80 overflow-hidden rounded-xl">
           <MarketingVorschau :seite="vorschau" />

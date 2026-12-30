@@ -1,7 +1,6 @@
-import type { Role } from '@prisma/client'
 import type { z } from 'zod'
 
-import { protectedProcedure, publicProcedure, router, type AuthenticatedContext } from '../trpc.js'
+import { protectedProcedure, publicProcedure, router, type AuthenticatedContext, type Berechtigung } from '../trpc.js'
 import type { Context } from '../context.js'
 
 export type MaybePromise<TType> = Promise<TType> | TType
@@ -17,12 +16,8 @@ export function defineProtectedQueryProcedure<
   inputSchema: TInputSchema
   /** Der Handler der die Daten verarbeitet */
   handler: (options: { ctx: AuthenticatedContext; input: z.infer<TInputSchema> }) => MaybePromise<TProcedureResult>
-  /** roles */
-  roleIds: Role[]
-  /** Auch für Personen, die noch auf den Zugriff auf eine Gliederung warten */
-  ohneZugriff?: boolean
-}) {
-  const procedure = protectedProcedure(config.roleIds, config.ohneZugriff)
+} & Berechtigung) {
+  const procedure = protectedProcedure(config)
     .input(config.inputSchema)
     .query((opts) => config.handler(opts))
   return router({
@@ -41,12 +36,8 @@ export function defineProtectedMutateProcedure<
   inputSchema: TInputSchema
   /** Der Handler der die Daten verarbeitet */
   handler: (options: { ctx: AuthenticatedContext; input: z.infer<TInputSchema> }) => MaybePromise<TProcedureResult>
-  /** roles */
-  roleIds: Role[]
-  /** Auch für Personen, die noch auf den Zugriff auf eine Gliederung warten */
-  ohneZugriff?: boolean
-}) {
-  const procedure = protectedProcedure(config.roleIds, config.ohneZugriff)
+} & Berechtigung) {
+  const procedure = protectedProcedure(config)
     .input(config.inputSchema)
     .mutation((opts) => config.handler(opts))
   return router({

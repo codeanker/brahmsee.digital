@@ -1,12 +1,12 @@
-import { Role, type Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
 import { visibleVeranstaltungWhere } from '../veranstaltung/veranstaltung.schema.js'
 import { landingDefaults } from './landingDefaults.js'
+import { hatRechtFuer, requireGliederungId } from '../../util/zugriff.js'
 
 /** Die letzte Ausschreibung der Gliederung, deren Texte in die neue übernommen werden */
 function letzteAusschreibung(gliederungId: string) {
@@ -104,7 +104,7 @@ export async function faqsUebernehmen(
 /** Was beim Anlegen einer Ausschreibung schon feststeht und was als Vorschlag im Formular steht */
 export const unterveranstaltungVorlageProcedure = defineProtectedQueryProcedure({
   key: 'vorlage',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({ veranstaltungId: z.string().uuid() }),
   async handler({ ctx, input: { veranstaltungId } }) {
     const [veranstaltung, belegt, gliederung] = await Promise.all([
@@ -125,8 +125,10 @@ export const unterveranstaltungVorlageProcedure = defineProtectedQueryProcedure(
         },
       }),
       prisma.anmeldung.count({ where: { status: 'BESTAETIGT', unterveranstaltung: { veranstaltungId } } }),
-      // Admins wählen die Gliederung erst im Formular
-      ctx.account.role === Role.ADMIN ? null : getGliederungRequireAdmin(ctx.accountId),
+      // Mit einer Rolle in der Veranstaltung wählt man die Gliederung erst im Formular
+      hatRechtFuer(ctx, 'ausschreibungen.bearbeiten', { veranstaltungId })
+        ? null
+        : prisma.gliederung.findUniqueOrThrow({ where: { id: requireGliederungId(ctx, 'ausschreibungen.bearbeiten') } }),
     ])
     if (veranstaltung === null) throw new TRPCError({ code: 'NOT_FOUND' })
     const letzte = gliederung && (await letzteAusschreibung(gliederung.id))

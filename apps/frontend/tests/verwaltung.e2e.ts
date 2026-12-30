@@ -96,7 +96,7 @@ test.describe('Verwaltung als Admin', () => {
     await page.getByRole('button', { name: 'Verwerfen' }).click()
     await expect(email).toHaveValue(testAccounts.fremdeGliederung.email)
     await expect(page.getByText('Änderungen noch nicht gespeichert')).toBeHidden()
-    await expect(page.getByRole('region', { name: 'Zugriff auf Gliederungen' }).getByText(testNamen.fremdeGliederung)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Rollen' }).getByText(testNamen.fremdeGliederung)).toBeVisible()
   })
 
   test('Alte Adressen der Veranstaltungsliste führen zur Startseite', async ({ page }) => {
@@ -119,14 +119,18 @@ for (const rolle of ['gliederung', 'teilnehmer'] as const) {
   test.describe(`Verwaltung als ${rolle}`, () => {
     test.use({ storageState: sessionFor(rolle) })
 
-    test('Accounts werden vom Server verweigert', async ({ page }) => {
-      const antwort = page.waitForResponse((r) => r.url().includes('account.verwaltungList'))
+    test('Accounts zeigt die Seite nicht an, und auch der Server verweigert sie', async ({ page }) => {
       await page.goto('/verwaltung/accounts/list')
-      // Mehrere Abfragen teilen sich eine Antwort, deshalb zählt der Eintrag dieser Prozedur
-      const response = await antwort
-      const index = new URL(response.url()).pathname.split('/').at(-1)!.split(',').indexOf('account.verwaltungList')
-      expect((await response.json())[index].error.json.data.httpStatus).toBe(403)
-      await expect(page.getByText(testAccounts.admin.email)).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Diese Seite gibt es hier nicht' })).toBeVisible()
+
+      // Ohne die Seite dazwischen, so wie es jemand mit dem eigenen Zugang versuchen könnte
+      const jwt = await page.evaluate(() => sessionStorage.getItem('jwt') ?? localStorage.getItem('jwt'))
+      expect(jwt).not.toBeNull()
+      const input = encodeURIComponent(JSON.stringify({ json: { pagination: { pageIndex: 0, pageSize: 10 } } }))
+      const response = await page.request.get(`/api/trpc/account.verwaltungList?input=${input}`, {
+        headers: { authorization: `Bearer ${jwt}` },
+      })
+      expect(response.status()).toBe(403)
     })
   })
 }

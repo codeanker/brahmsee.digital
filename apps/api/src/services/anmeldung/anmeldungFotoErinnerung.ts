@@ -1,4 +1,4 @@
-import { AnmeldungStatus, Role } from '@prisma/client'
+import { AnmeldungStatus } from '@prisma/client'
 import z from 'zod'
 import { randomUUID } from 'node:crypto'
 
@@ -18,7 +18,7 @@ export const fotoErinnerungText = 'Erinnerung an fehlendes Foto verschickt'
  */
 export const anmeldungFotoErinnerungProcedure = defineProtectedMutateProcedure({
   key: 'fotoErinnerung',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.bearbeiten',
   inputSchema: z
     .strictObject({
       scope: scopeSchema.optional(),
@@ -31,7 +31,7 @@ export const anmeldungFotoErinnerungProcedure = defineProtectedMutateProcedure({
     const anmeldungen = await prisma.anmeldung.findMany({
       where: {
         AND: [
-          managedAnmeldungWhere(ctx),
+          managedAnmeldungWhere(ctx, 'anmeldungen.bearbeiten'),
           input.scope ? getScope(ctx, input.scope) : { id: input.anmeldungId },
           { status: { in: [AnmeldungStatus.OFFEN, AnmeldungStatus.BESTAETIGT] }, person: { photoId: null } },
         ],

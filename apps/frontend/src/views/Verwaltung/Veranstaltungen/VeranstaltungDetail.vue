@@ -15,6 +15,7 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useFotoErinnerung } from '@/composables/useFotoErinnerung'
+import { istSystemAdmin } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { activityText } from '@/helpers/activityText'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
@@ -28,7 +29,7 @@ const { setTitle } = useRouteTitle()
 setTitle('Übersicht')
 
 const route = useRoute()
-const { veranstaltung } = useAktiveVeranstaltung()
+const { veranstaltung, darfHier } = useAktiveVeranstaltung()
 const veranstaltungId = computed(() => route.params.veranstaltungId as string)
 
 const { data: uebersicht } = useQuery({
@@ -69,7 +70,7 @@ const kacheln = computed(() => {
     },
   ].map(({ status, foto, ...kachel }) => ({
     ...kachel,
-    to: status || foto ? anmeldungen({ status, foto }) : undefined,
+    to: (status || foto) && darfHier('anmeldungen.ansehen') ? anmeldungen({ status, foto }) : undefined,
   }))
 })
 
@@ -84,7 +85,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
   if (!uebersicht.value) return []
   const { plaetze, zugriffsanfragen, ausschreibungen } = uebersicht.value
   const liste: Aufgabe[] = []
-  if (plaetze.offen > 0) {
+  if (plaetze.offen > 0 && darfHier('anmeldungen.entscheiden')) {
     const tage = plaetze.aeltesteOffene ? -tageBis(plaetze.aeltesteOffene) : 0
     liste.push({
       icon: UsersIcon,
@@ -94,7 +95,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       to: anmeldungen({ status: ['OFFEN'] }),
     })
   }
-  if (plaetze.fotosFehlen > 0) {
+  if (plaetze.fotosFehlen > 0 && darfHier('anmeldungen.bearbeiten')) {
     const letzte = plaetze.letzteFotoErinnerung
     liste.push({
       icon: CameraIcon,
@@ -104,18 +105,18 @@ const aufgaben = computed<Aufgabe[]>(() => {
       onClick: () => erinnern({ type: 'veranstaltung', veranstaltungId: veranstaltungId.value }),
     })
   }
-  if (zugriffsanfragen.anzahl > 0) {
+  if (zugriffsanfragen.anzahl > 0 && istSystemAdmin()) {
     const [erste, zweite, ...weitere] = zugriffsanfragen.gliederungen
     liste.push({
       icon: KeyIcon,
       title: mehrzahl(zugriffsanfragen.anzahl, 'Zugriffsanfrage', 'Zugriffsanfragen'),
       text: [erste, zweite].filter(Boolean).join(' und ') + (weitere.length > 0 ? ` und ${weitere.length} weitere` : ''),
       action: 'Ansehen',
-      to: { name: 'Verwaltung Alle Zugriffsanfragen' },
+      to: { name: 'Berechtigungen Anfragen' },
     })
   }
   const ohneText = ausschreibungen.filter((a) => a.ohneText)
-  if (ohneText.length > 0) {
+  if (ohneText.length > 0 && darfHier('ausschreibungen.bearbeiten')) {
     liste.push({
       icon: MegaphoneIcon,
       title:
@@ -151,6 +152,7 @@ const anteil = (anzahl: number) => {
       :description="beschreibung"
     >
       <Button
+        v-if="darfHier('einstellungen.bearbeiten')"
         color="secondary"
         class="flex items-center"
         :to="{ name: 'VerwaltungVeranstaltungEdit' }"
@@ -159,6 +161,7 @@ const anteil = (anzahl: number) => {
         <span>Bearbeiten</span>
       </Button>
       <Button
+        v-if="darfHier('ausschreibungen.bearbeiten')"
         class="flex items-center"
         :to="{ name: 'UnterveranstaltungCreate', params: { veranstaltungId: veranstaltung.id } }"
       >
@@ -192,7 +195,7 @@ const anteil = (anzahl: number) => {
         <Card title="Ausschreibungen">
           <template #aside>
             <RouterLink
-              v-if="uebersicht.ausschreibungen.length > 0"
+              v-if="uebersicht.ausschreibungen.length > 0 && darfHier('ausschreibungen.ansehen')"
               :to="{ name: 'Verwaltung Veranstaltung Ausschreibungen' }"
               class="font-medium text-primary-700 underline dark:text-primary-400"
               >{{ uebersicht.ausschreibungen.length > 6 ? `Alle ${uebersicht.ausschreibungen.length} anzeigen` : 'Zur Liste' }}</RouterLink
@@ -218,10 +221,11 @@ const anteil = (anzahl: number) => {
                   class="even:bg-slate-50 dark:even:bg-slate-800"
                 >
                   <td class="px-2.5 py-3">
-                    <RouterLink
+                    <component
+                      :is="darfHier('ausschreibungen.ansehen') ? 'RouterLink' : 'span'"
                       :to="{ name: 'UnterveranstaltungDetail', params: { unterveranstaltungId: ausschreibung.id } }"
-                      class="hover:underline"
-                      >{{ ausschreibung.type === 'CREW' ? 'CREW' : ausschreibung.name }}</RouterLink
+                      :class="{ 'hover:underline': darfHier('ausschreibungen.ansehen') }"
+                      >{{ ausschreibung.type === 'CREW' ? 'CREW' : ausschreibung.name }}</component
                     >
                   </td>
                   <td class="w-1/3 px-2.5 py-3">

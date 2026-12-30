@@ -1,29 +1,27 @@
-import { Role } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
 import { visibleVeranstaltungWhere } from '../veranstaltung/veranstaltung.schema.js'
 import { unterveranstaltungCreateSchema } from './schema/unterveranstaltung.schema.js'
 import { faqsUebernehmen, kopfSchema, neueMarketingseite } from './unterveranstaltungVorlage.js'
+import { requireGliederungId } from '../../util/zugriff.js'
 
 export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutateProcedure({
   key: 'gliederungCreate',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     data: unterveranstaltungCreateSchema,
     kopf: kopfSchema.optional(),
   }),
   async handler({ ctx, input }) {
-    // check logged in user is admin of gliederung
-    const gliederung = await getGliederungRequireAdmin(ctx.accountId)
+    const gliederungId = requireGliederungId(ctx, 'ausschreibungen.bearbeiten')
 
     const existing = await prisma.unterveranstaltung.findFirst({
       where: {
         veranstaltungId: input.data.veranstaltungId,
-        gliederungId: gliederung.id,
+        gliederungId,
       },
     })
     if (existing !== null) {
@@ -58,7 +56,7 @@ export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutate
       })
     }
 
-    const { landingSettings, faqs } = await neueMarketingseite(gliederung.id, input.data.veranstaltungId, input.kopf)
+    const { landingSettings, faqs } = await neueMarketingseite(gliederungId, input.data.veranstaltungId, input.kopf)
     return prisma.$transaction(async (tx) => {
       const unterveranstaltung = await tx.unterveranstaltung.create({
         data: {
@@ -82,7 +80,7 @@ export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutate
           type: 'GLIEDERUNG',
           gliederung: {
             connect: {
-              id: gliederung.id,
+              id: gliederungId,
             },
           },
           landingSettings: { create: landingSettings },

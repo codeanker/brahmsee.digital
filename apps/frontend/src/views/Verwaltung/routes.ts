@@ -1,5 +1,5 @@
-import routesAccess from './AccessControl/routes'
 import routesAccount from './Accounts/routes'
+import routesBerechtigungen from './Berechtigungen/routes'
 import gliederungRoutes from './Gliederungen/routes'
 import orteRoutes from './Orte/routes'
 import routesPerson from './Persons/routes'
@@ -18,7 +18,7 @@ const routesVerwaltung: Route[] = [
       ...routesPerson,
       ...veranstaltungRoutes,
       ...routesAccount,
-      ...routesAccess,
+      ...routesBerechtigungen,
     ],
   },
 ]

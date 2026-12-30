@@ -3,13 +3,14 @@ import { AnmeldungStatus } from '@prisma/client'
 import dayjs from 'dayjs'
 import type { Context } from 'hono'
 import prisma from '../../prisma.js'
+import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
 import { getSecurityWorksheet } from './helpers/getSecurityWorksheet.js'
 import { getWorkbookDefaultProps } from './helpers/getWorkbookDefaultProps.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
 
 /** Bestätigte Personen, die vor Ort noch nicht abgehakt sind */
 export async function veranstaltungFehlende(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, anmeldungWhere } = ctx.var
+  const { account, actor, anmeldungWhere } = ctx.var
 
   const anmeldungen = await prisma.anmeldung.findMany({
     where: {
@@ -19,7 +20,7 @@ export async function veranstaltungFehlende(ctx: Context<{ Variables: AuthorizeR
     orderBy: [{ unterveranstaltung: { gliederung: { name: 'asc' } } }, { person: { lastname: 'asc' } }],
     select: {
       anwesenheit: { select: { kommtGegen: true } },
-      unterveranstaltung: { select: { type: true, gliederung: { select: { name: true } } } },
+      unterveranstaltung: { select: { type: true, veranstaltungId: true, gliederung: { select: { id: true, name: true } } } },
       person: {
         select: {
           firstname: true,
@@ -35,7 +36,13 @@ export async function veranstaltungFehlende(ctx: Context<{ Variables: AuthorizeR
     },
   })
 
-  const rows = anmeldungen.map(({ anwesenheit, person, unterveranstaltung }) => ({
+  const rows = anmeldungen.map(({ anwesenheit, unterveranstaltung, ...anmeldung }) => {
+    const { veranstaltungId, gliederung } = unterveranstaltung
+    const person = verdeckeAngaben(
+      anmeldung.person,
+      sichtbareAngaben(actor, { veranstaltungId, gliederungId: gliederung.id })
+    )
+    return {
     Gliederung: unterveranstaltung.type === 'CREW' ? 'CREW' : unterveranstaltung.gliederung.name,
     Vorname: person.firstname,
     Name: person.lastname,
@@ -43,7 +50,8 @@ export async function veranstaltungFehlende(ctx: Context<{ Variables: AuthorizeR
     'Kommt gegen': anwesenheit?.kommtGegen ?? '',
     Telefon: person.telefon,
     Notfallkontakte: person.notfallkontakte.map((k) => `${k.firstname} ${k.lastname}: ${k.telefon}`).join(', '),
-  }))
+    }
+  })
 
   const workbook = XLSX.utils.book_new()
   workbook.Props = { Title: 'Fehlende', Subject: 'Noch nicht abgehakte Personen', ...getWorkbookDefaultProps(account) }

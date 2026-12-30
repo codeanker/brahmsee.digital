@@ -8,6 +8,7 @@ import { hashPassword } from '@codeanker/authentication'
 import { signAccount } from '../../authentication.js'
 import { createContext } from '../../context.js'
 import prisma from '../../prisma.js'
+import { ROLLE_GLIEDERUNG_ADMIN } from '../../rechte.js'
 import { findOrCreateAccount } from '../../routes/oidc/index.js'
 import { callerFor, createAccount, createAnmeldung, createGliederung, createWorld } from '../../test/fixtures.js'
 import { sendMail } from '../../util/mail.js'
@@ -148,7 +149,13 @@ describe('Getrennte Wege', () => {
     const { accessToken } = await einloesen(email, await neuerCode(email), true)
     const code = await neuerCode(email)
 
-    await (await callerFor(admin)).access.createForGliederung({ accountId: id, gliederungId: eigene.gliederungId })
+    const { rolle } = await callerFor(admin)
+    await rolle.vergeben({
+      person: { accountId: id },
+      rolleId: ROLLE_GLIEDERUNG_ADMIN,
+      ziele: { gliederungIds: [eigene.gliederungId] },
+      zeitraum: { von: null, bis: null },
+    })
     await expect(einloesen(email, code)).rejects.toMatchObject(falsch)
     expect(await sitzung(accessToken)).toMatchObject({ authenticated: false })
   })

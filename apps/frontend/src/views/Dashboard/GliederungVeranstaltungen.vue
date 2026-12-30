@@ -9,6 +9,7 @@ import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import VeranstaltungCard from '@/components/UIComponents/VeranstaltungCard.vue'
 import { eigeneGliederung } from '@/composables/useAuthentication'
+import { darfInGliederung, verwaltetVeranstaltung } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { VeranstaltungArtMapping } from '@codeanker/api'
 import { dayjs, formatDateWith } from '@codeanker/helpers'
@@ -24,15 +25,15 @@ const { data: veranstaltungen } = useQuery({
 const vorbei = ({ ende }: { ende: Date }) => dayjs().isAfter(ende, 'day')
 const zeit = ({ beginn }: { beginn: Date }) => dayjs(beginn).valueOf()
 
-/** Erst was noch kommt, danach das Vergangene, das neueste zuerst */
+/** Dazu gehören auch Veranstaltungen, in denen die Person eine Rolle hat. Erst was noch kommt, danach das Vergangene, das neueste zuerst */
 const eigene = computed(() =>
   (veranstaltungen.value ?? [])
-    .filter(({ unterveranstaltungen }) => unterveranstaltungen.length > 0)
+    .filter(({ id, unterveranstaltungen }) => unterveranstaltungen.length > 0 || verwaltetVeranstaltung(id))
     .sort((a, b) => Number(vorbei(a)) - Number(vorbei(b)) || (vorbei(a) ? zeit(b) - zeit(a) : zeit(a) - zeit(b)))
 )
 const vomLandesverband = computed(() =>
   (veranstaltungen.value ?? [])
-    .filter((v) => v.unterveranstaltungen.length === 0 && !vorbei(v) && !dayjs().isAfter(v.meldeschluss))
+    .filter((v) => v.unterveranstaltungen.length === 0 && !verwaltetVeranstaltung(v.id) && !vorbei(v) && !dayjs().isAfter(v.meldeschluss))
     .sort((a, b) => zeit(a) - zeit(b))
 )
 
@@ -67,6 +68,7 @@ const datum = 'dd, DD.MM.YYYY'
     </p>
 
     <section
+      v-if="darfInGliederung('ausschreibungen.bearbeiten')"
       class="mt-12"
       aria-labelledby="landesverband"
     >

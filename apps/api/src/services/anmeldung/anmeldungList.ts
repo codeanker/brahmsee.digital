@@ -4,6 +4,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { ageRangeSchema, ageRangeToBirthday, personSearchWhere } from '../../util/personSearch.js'
+import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
 import { dayRange } from '../../util/dayRange.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 import { getScope, scopeSchema } from './scope.js'
@@ -52,6 +53,7 @@ export const anmeldungListProcedure = defineProtectedQueryProcedure({
       select: {
         id: true,
         createdAt: true,
+        accountId: true,
         person: {
           select: {
             id: true,
@@ -75,9 +77,10 @@ export const anmeldungListProcedure = defineProtectedQueryProcedure({
           select: {
             id: true,
             beschreibung: true,
-            gliederung: { select: { name: true } },
+            gliederung: { select: { id: true, name: true } },
             veranstaltung: {
               select: {
+                id: true,
                 meldeschluss: true,
               },
             },
@@ -86,7 +89,17 @@ export const anmeldungListProcedure = defineProtectedQueryProcedure({
       },
     })
 
-    return defineQueryResponse({ data: anmeldungen, total, pagination: { pageIndex, pageSize, pages } })
+    const data = anmeldungen.map(({ accountId, person, ...anmeldung }) => {
+      const { veranstaltung, gliederung } = anmeldung.unterveranstaltung
+      const sichtbar = sichtbareAngaben(ctx, {
+        accountId,
+        veranstaltungId: veranstaltung.id,
+        gliederungId: gliederung.id,
+      })
+      return { ...anmeldung, person: verdeckeAngaben(person, sichtbar) }
+    })
+
+    return defineQueryResponse({ data, total, pagination: { pageIndex, pageSize, pages } })
   },
 })
 

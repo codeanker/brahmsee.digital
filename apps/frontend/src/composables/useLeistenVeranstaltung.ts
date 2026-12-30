@@ -3,7 +3,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { computed, watch } from 'vue'
 
 import { apiClient } from '@/api'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { verwaltetVeranstaltung } from '@/composables/useRechte'
 import { dayjs } from '@codeanker/helpers'
 import { useAktiveVeranstaltung } from './useAktiveVeranstaltung'
 
@@ -24,7 +24,7 @@ export function useLeistenVeranstaltung() {
   return computed(() => {
     // Ohne eigene Ausschreibung hat eine Gliederung dort nichts zu öffnen
     const alle = (veranstaltungen.value ?? []).filter(
-      ({ unterveranstaltungen }) => loggedInAccount.value?.role === 'ADMIN' || unterveranstaltungen.length > 0
+      ({ id, unterveranstaltungen }) => verwaltetVeranstaltung(id) || unterveranstaltungen.length > 0
     )
     const naechste = [...alle]
       .filter(({ entwurf, ende }) => !entwurf && !dayjs().isAfter(ende, 'day'))

@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -6,10 +5,11 @@ import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
 import { syncMahlzeiten } from './mahlzeiten.js'
 import { mahlzeitTypenSchema, requireZeitraum, veranstaltungDataSchema } from './veranstaltung.schema.js'
+import { requireVeranstaltung } from '../../util/zugriff.js'
 
 export const veranstaltungVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungPatch',
-  roleIds: [Role.ADMIN],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     data: veranstaltungDataSchema.partial(),
@@ -17,6 +17,8 @@ export const veranstaltungVerwaltungPatchProcedure = defineProtectedMutateProced
     mahlzeiten: mahlzeitTypenSchema.optional(),
   }),
   async handler({ ctx, input: { id, data, mahlzeiten } }) {
+    requireVeranstaltung(ctx, 'einstellungen.bearbeiten', id)
+
     const veranstaltung = await prisma.$transaction(async (tx) => {
       const vorher = await tx.veranstaltung.findUniqueOrThrow({
         where: { id },

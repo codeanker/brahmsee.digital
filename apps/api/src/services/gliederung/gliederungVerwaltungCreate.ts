@@ -1,9 +1,9 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { zEmptyStringAsUndefined } from '../../util/zod.js'
+import { requirePlattform } from '../../util/zugriff.js'
 
 const inputSchema = z.strictObject({
   data: z.strictObject({
@@ -15,9 +15,10 @@ const inputSchema = z.strictObject({
 
 export const gliederungVerwaltungCreateProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungCreate',
-  roleIds: [Role.ADMIN],
+  recht: 'stammdaten.bearbeiten',
   inputSchema,
   async handler(options) {
+    requirePlattform(options.ctx, 'stammdaten.bearbeiten')
     return prisma.gliederung.create({
       data: options.input.data,
       select: {

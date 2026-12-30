@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
 import { anmeldungenCountKey } from '@/composables/useAnmeldungenCount'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { darf, verwaltetVeranstaltung, type RechtOderIrgendeins } from '@/composables/useRechte'
 
 const ausschreibungKey = 'ausschreibung'
 
@@ -19,18 +19,22 @@ export function useAusschreibung() {
   const queryClient = useQueryClient()
 
   const id = computed(() => route.params.unterveranstaltungId as string)
-  const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
   const enabled = computed(() => !!id.value)
 
   const { data: ausschreibung, error } = useQuery({
     queryKey: [ausschreibungKey, id, 'details'],
     meta: { seite: true },
-    queryFn: () =>
-      isAdmin.value
-        ? apiClient.unterveranstaltung.verwaltungGet.query({ id: id.value })
-        : apiClient.unterveranstaltung.gliederungGet.query({ id: id.value }),
+    queryFn: () => apiClient.unterveranstaltung.verwaltungGet.query({ id: id.value }),
     enabled,
   })
+
+  /** Mit einer Rolle in der Veranstaltung liegt die Ausschreibung in ihr, für die Gliederung ist sie die Veranstaltung */
+  const verwaltend = computed(() => verwaltetVeranstaltung(ausschreibung.value?.veranstaltung.id))
+  const darfHier = (recht: RechtOderIrgendeins) =>
+    darf(recht, {
+      veranstaltungId: ausschreibung.value?.veranstaltung.id,
+      gliederungId: ausschreibung.value?.gliederung.id,
+    })
 
   watch(ausschreibung, (value) => (aktiveAusschreibungName.value = value?.gliederung.name), { immediate: true })
 
@@ -47,5 +51,5 @@ export function useAusschreibung() {
       queryClient.invalidateQueries({ queryKey: [anmeldungenCountKey] }),
     ])
 
-  return { id, isAdmin, ausschreibung, summary, error, refresh }
+  return { id, verwaltend, darfHier, ausschreibung, summary, error, refresh }
 }

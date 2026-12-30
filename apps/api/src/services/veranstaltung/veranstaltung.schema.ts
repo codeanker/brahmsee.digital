@@ -1,8 +1,8 @@
-import { MahlzeitType, Role, StornoBezug, StornoEinheit, VeranstaltungArt, type Prisma } from '@prisma/client'
+import { MahlzeitType, StornoBezug, StornoEinheit, VeranstaltungArt, type Prisma } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
-import type { Actor } from '../../util/accessScope.js'
+import { geltungsbereich, type Actor } from '../../util/zugriff.js'
 
 /** Tag ohne Uhrzeit, so wie ihn die Datenbank speichert */
 const tagSchema = z.date().transform((date) => new Date(date.toISOString().slice(0, 10)))
@@ -58,7 +58,12 @@ export function requireZeitraum(data: { beginn: Date; ende: Date; meldebeginn: D
   }
 }
 
-/** Entwürfe sehen nur Admins */
-export function visibleVeranstaltungWhere({ account }: Actor): Prisma.VeranstaltungWhereInput {
-  return account.role === Role.ADMIN ? {} : { entwurf: false }
+/**
+ * Wer eine Gliederung verwaltet, sieht alle Veranstaltungen außer Entwürfen. Eine Rolle in einer Veranstaltung zeigt nur
+ * diese, auch als Entwurf.
+ */
+export function visibleVeranstaltungWhere(actor: Actor): Prisma.VeranstaltungWhereInput {
+  const { plattform, veranstaltungIds, gliederungIds } = geltungsbereich(actor, '*')
+  if (plattform) return {}
+  return { OR: [{ id: { in: veranstaltungIds } }, ...(gliederungIds.length > 0 ? [{ entwurf: false }] : [])] }
 }

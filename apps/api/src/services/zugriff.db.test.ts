@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { meilisearchClient } from '../meilisearch/index.js'
 import prisma from '../prisma.js'
+import { ROLLE_GLIEDERUNG_ADMIN } from '../rechte.js'
 import { sendMail } from '../util/mail.js'
 import {
   callerFor,
@@ -100,7 +101,7 @@ describe('Anmeldungen bearbeiten', () => {
         code: 'NOT_FOUND',
       })
       await expect(unbestaetigt.anmeldung[procedure]({ anmeldungId: eigene.anmeldung.id })).rejects.toMatchObject({
-        code: 'NOT_FOUND',
+        code: 'FORBIDDEN',
       })
       await expect(teilnehmer.anmeldung[procedure]({ anmeldungId: eigene.anmeldung.id })).rejects.toMatchObject({
         code: 'FORBIDDEN',
@@ -140,14 +141,14 @@ describe('Anmeldungen bearbeiten', () => {
     })
   })
 
-  it.each(['verwaltungPatch', 'gliederungPatch'] as const)('%s nur für die eigene Gliederung', async (procedure) => {
+  it('verwaltungPatch nur für die eigene Gliederung', async () => {
     const { eigene, fremde } = world
     const data = { comment: 'geändert' }
-    await expect(leitung.anmeldung[procedure]({ id: fremde.anmeldung.id, data })).rejects.toMatchObject({
+    await expect(leitung.anmeldung.verwaltungPatch({ id: fremde.anmeldung.id, data })).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
-    await expect(leitung.anmeldung[procedure]({ id: eigene.anmeldung.id, data })).resolves.toBeDefined()
-    await expect(admin.anmeldung[procedure]({ id: fremde.anmeldung.id, data })).resolves.toBeDefined()
+    await expect(leitung.anmeldung.verwaltungPatch({ id: eigene.anmeldung.id, data })).resolves.toBeDefined()
+    await expect(admin.anmeldung.verwaltungPatch({ id: fremde.anmeldung.id, data })).resolves.toBeDefined()
   })
 
   it('Werte in Zusatzfeldern nur für erlaubte Anmeldungen und passende Felder', async () => {
@@ -330,10 +331,9 @@ describe('Anmeldelinks', () => {
     }
     expect(ids((await admin.anmeldungLink.list({ section: alle, table: suche })).data)).toEqual([eigene.link.id])
     expect(await fremdeLeitung.anmeldungLink.list({ section: alle, table: suche })).toMatchObject({ total: 0 })
-    expect(await unbestaetigt.anmeldungLink.list({ section: alle, table: {} })).toMatchObject({ data: [], total: 0 })
-    await expect(teilnehmer.anmeldungLink.list({ section: alle, table: {} })).rejects.toMatchObject({
-      code: 'FORBIDDEN',
-    })
+    for (const caller of [unbestaetigt, teilnehmer]) {
+      await expect(caller.anmeldungLink.list({ section: alle, table: {} })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    }
   })
 })
 
@@ -395,17 +395,17 @@ describe('Personen', () => {
 describe('Ausschreibungen und Veranstaltungen', () => {
   it('ansehen und ändern nur für die eigene Gliederung', async () => {
     const { eigene, fremde } = world
-    await expect(leitung.unterveranstaltung.gliederungGet({ id: fremde.ausschreibung.id })).rejects.toThrow()
-    await expect(leitung.unterveranstaltung.gliederungGet({ id: eigene.ausschreibung.id })).resolves.toBeDefined()
+    await expect(leitung.unterveranstaltung.verwaltungGet({ id: fremde.ausschreibung.id })).rejects.toThrow()
+    await expect(leitung.unterveranstaltung.verwaltungGet({ id: eigene.ausschreibung.id })).resolves.toBeDefined()
 
     const data = { beschreibung: 'geändert' }
     await expect(
-      leitung.unterveranstaltung.gliederungPatch({ id: fremde.ausschreibung.id, data })
+      leitung.unterveranstaltung.verwaltungPatch({ id: fremde.ausschreibung.id, data })
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     await expect(
-      unbestaetigt.unterveranstaltung.gliederungPatch({ id: eigene.ausschreibung.id, data })
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
-    await leitung.unterveranstaltung.gliederungPatch({ id: eigene.ausschreibung.id, data })
+      unbestaetigt.unterveranstaltung.verwaltungPatch({ id: eigene.ausschreibung.id, data })
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await leitung.unterveranstaltung.verwaltungPatch({ id: eigene.ausschreibung.id, data })
   })
 
   it('Listen zeigen nur die eigenen Ausschreibungen und deren Zahlen', async () => {
@@ -423,7 +423,6 @@ describe('Ausschreibungen und Veranstaltungen', () => {
     for (const [caller, anzahl] of [
       [leitung, 1],
       [admin, 2],
-      [unbestaetigt, 0],
     ] as const) {
       const einzeln = await caller.veranstaltung.verwaltungGet({ id: veranstaltung.id })
       expect(einzeln.anzahlAnmeldungen).toBe(anzahl)
@@ -445,7 +444,7 @@ describe('Zusammenfassung einer Ausschreibung', () => {
     await expect(leitung.unterveranstaltung.summary({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
-    await expect(unbestaetigt.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(unbestaetigt.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(teilnehmer.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
     for (const caller of [leitung, admin]) {
@@ -463,10 +462,10 @@ describe('Zusammenfassung einer Ausschreibung', () => {
 describe('Ausschreibung öffnen', () => {
   it('meldet fremde und unbekannte Ausschreibungen als nicht gefunden', async () => {
     const { eigene, fremde } = world
-    await expect(leitung.unterveranstaltung.gliederungGet({ id: eigene.ausschreibung.id })).resolves.toMatchObject({
+    await expect(leitung.unterveranstaltung.verwaltungGet({ id: eigene.ausschreibung.id })).resolves.toMatchObject({
       id: eigene.ausschreibung.id,
     })
-    await expect(leitung.unterveranstaltung.gliederungGet({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
+    await expect(leitung.unterveranstaltung.verwaltungGet({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
     await expect(admin.unterveranstaltung.verwaltungGet({ id: eigene.gliederungId })).rejects.toMatchObject({
@@ -494,14 +493,14 @@ describe('Dateien verknüpfen', () => {
     await prisma.person.update({ where: { id: person.id }, data: { photoId: foto.id } })
 
     for (const fileId of [fremdeDatei.id, foto.id]) {
-      await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
+      await expect(leitung.unterveranstaltung.verwaltungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
       await expect(leitung.unterveranstaltung.marketingPatch(mitBild(fileId))).rejects.toMatchObject(ablehnung)
       await expect(admin.unterveranstaltung.verwaltungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
     }
 
     const eigeneDatei = await upload(eigene.leitung.id)
-    await leitung.unterveranstaltung.gliederungPatch(mitDatei(eigeneDatei.id))
-    await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(eigeneDatei.id))).rejects.toMatchObject(ablehnung)
+    await leitung.unterveranstaltung.verwaltungPatch(mitDatei(eigeneDatei.id))
+    await expect(leitung.unterveranstaltung.verwaltungPatch(mitDatei(eigeneDatei.id))).rejects.toMatchObject(ablehnung)
 
     expect(await leitung.unterveranstaltung.documents({ id })).toEqual([
       {
@@ -558,11 +557,13 @@ describe('Zusatzfelder', () => {
       () => leitung.customFields.update({ fieldId: veranstaltungsfeld.id, data }),
       () => leitung.customFields.unterveranstaltungDelete({ ...fremd, fieldId: fremde.feld.id }),
       () => leitung.customFields.unterveranstaltungOrder({ ...fremd, fields: [fremde.feld.id] }),
-      () => unbestaetigt.customFields.update({ fieldId: eigene.feld.id, data }),
     ]
     for (const aufruf of verboten) {
       await expect(aufruf()).rejects.toMatchObject({ code: 'NOT_FOUND' })
     }
+    await expect(unbestaetigt.customFields.update({ fieldId: eigene.feld.id, data })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
     // Ein fremdes Feld lässt sich auch nicht über die eigene Ausschreibung löschen
     const eigen = { unterveranstaltungId: eigene.ausschreibung.id }
     await expect(leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: fremde.feld.id })).rejects.toThrow()
@@ -595,7 +596,7 @@ describe('Listen und Exporte', () => {
     const eigene = await leitung.veranstaltung.exporte(auswahl)
     expect(eigene.zuletzt.map(({ name }) => name)).toEqual(['Fotos'])
     expect(eigene.anzahl).toBe(1)
-    expect((await unbestaetigt.veranstaltung.exporte(auswahl).catch(() => ({ anzahl: 0 }))).anzahl).toBe(0)
+    await expect(unbestaetigt.veranstaltung.exporte(auswahl)).rejects.toMatchObject({ code: 'FORBIDDEN' })
     const fremd = { ...auswahl, unterveranstaltungId: world.fremde.ausschreibung.id }
     expect((await leitung.veranstaltung.exporte(fremd)).anzahl).toBe(0)
 
@@ -623,7 +624,7 @@ describe('Anwesenheit', () => {
 
     expect(ids(await stand(admin))).toEqual(ids([eigene.anmeldung, fremde.anmeldung]))
     expect(await stand(leitung)).toEqual([{ id: eigene.anmeldung.id, da: false }])
-    expect(await stand(unbestaetigt)).toEqual([])
+    await expect(stand(unbestaetigt)).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(stand(teilnehmer)).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(ohneLogin.anwesenheit.list({ veranstaltungId: veranstaltung.id })).rejects.toMatchObject({
       code: 'FORBIDDEN',
@@ -764,10 +765,13 @@ describe('Anmeldung im Detail', () => {
 
     expect(await leitung.anmeldung.verlauf({ anmeldungId })).toMatchObject([{ id, art: 'notiz', eigene: true }])
     expect(await admin.anmeldung.verlauf({ anmeldungId })).toMatchObject([{ id, art: 'notiz', eigene: false }])
-    for (const caller of [fremdeLeitung, unbestaetigt]) {
-      await expect(caller.anmeldung.verlauf({ anmeldungId })).rejects.toMatchObject({ code: 'NOT_FOUND' })
-      await expect(caller.anmeldung.notizCreate({ anmeldungId, text: 'x' })).rejects.toMatchObject({ code: 'NOT_FOUND' })
-      await expect(caller.anmeldung.notizRemove({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    for (const [caller, code] of [
+      [fremdeLeitung, 'NOT_FOUND'],
+      [unbestaetigt, 'FORBIDDEN'],
+    ] as const) {
+      await expect(caller.anmeldung.verlauf({ anmeldungId })).rejects.toMatchObject({ code })
+      await expect(caller.anmeldung.notizCreate({ anmeldungId, text: 'x' })).rejects.toMatchObject({ code })
+      await expect(caller.anmeldung.notizRemove({ id })).rejects.toMatchObject({ code })
     }
     await expect(teilnehmer.anmeldung.verlauf({ anmeldungId })).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(admin.anmeldung.notizRemove({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
@@ -1214,9 +1218,12 @@ describe('Stammdaten', () => {
 
   it('Einen Zugriff vergeben und entziehen ändert die Rolle nur, wenn es nötig ist', async () => {
     const { eigene, fremde } = world
-    await admin.access.createForGliederung({ accountId: eigene.leitung.id, gliederungId: fremde.gliederungId })
-    await admin.access.createForGliederung({ accountId: world.admin.id, gliederungId: fremde.gliederungId })
-    expect(await rolle(world.admin.id)).toBe('ADMIN')
+    await admin.rolle.vergeben({
+      person: { accountId: eigene.leitung.id },
+      rolleId: ROLLE_GLIEDERUNG_ADMIN,
+      ziele: { gliederungIds: [fremde.gliederungId] },
+      zeitraum: { von: null, bis: null },
+    })
 
     const { zugriffe } = await admin.account.verwaltungGet({ id: eigene.leitung.id })
     expect(zugriffe).toHaveLength(2)
@@ -1271,7 +1278,7 @@ describe('Stammdaten', () => {
     expect(ids((await leitung.search.search({ term })).anmeldungen)).toEqual([eigene.anmeldung.id])
     expect(ids((await admin.search.search({ term })).personen)).toEqual(ids([person, fremdePerson]))
     expect(ids((await leitung.search.search({ term })).personen)).toEqual([person.id])
-    expect(await unbestaetigt.search.search({ term })).toEqual({ personen: [], anmeldungen: [], veranstaltungen: [] })
+    await expect(unbestaetigt.search.search({ term })).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
     // Auch ein Treffer aus dem Index wird nur gezeigt, wenn die Person zur eigenen Gliederung gehört
     index.mockReturnValue({

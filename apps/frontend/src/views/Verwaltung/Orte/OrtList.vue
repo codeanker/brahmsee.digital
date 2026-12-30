@@ -10,6 +10,7 @@ import DataTable from '@/components/Table/DataTable.vue'
 import initialData from '@/components/Table/initialData'
 import { toTableInput } from '@/components/Table/tableInput'
 import { vorhandenOptions } from '@/components/Table/filterOptions'
+import { darfPlattform } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { type RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
@@ -77,6 +78,7 @@ function onClick(ort: Ort) {
       description="Orte kannst du beim Anlegen einer Veranstaltung auswählen."
     >
       <Button
+        v-if="darfPlattform('stammdaten.bearbeiten')"
         class="flex items-center"
         :to="{ name: 'Verwaltung Ort erstellen' }"
       >

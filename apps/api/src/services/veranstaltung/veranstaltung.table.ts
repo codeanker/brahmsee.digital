@@ -1,5 +1,5 @@
 import { dayjs } from '@codeanker/helpers'
-import { Prisma, Role } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
@@ -9,7 +9,7 @@ import { calculatePagination, defineQueryResponse, defineTableInput } from '../.
 
 export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
   key: 'table',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: defineTableInput({
     filter: {
       name: z.string(),
@@ -20,7 +20,7 @@ export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
   }),
   async handler({ ctx, input: { pagination, filter, orderBy } }) {
     const where: Prisma.VeranstaltungWhereInput = {
-      ...visibleVeranstaltungWhere(ctx),
+      AND: visibleVeranstaltungWhere(ctx),
       name: {
         contains: filter?.name,
         mode: 'insensitive',
@@ -73,7 +73,7 @@ export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
         maxTeilnehmende: true,
         teilnahmegebuehr: true,
         unterveranstaltungen: {
-          where: managedUnterveranstaltungWhere(ctx),
+          where: managedUnterveranstaltungWhere(ctx, '*'),
           select: {
             _count: {
               select: {

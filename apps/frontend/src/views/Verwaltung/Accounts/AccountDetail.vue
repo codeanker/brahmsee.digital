@@ -8,7 +8,9 @@ import { toast } from 'vue-sonner'
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
-import FormGliederungAccess from '@/components/forms/access/FormGliederungAccess.vue'
+import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
+import RolleAendern from '@/components/rollen/RolleAendern.vue'
+import RolleVergeben from '@/components/rollen/RolleVergeben.vue'
 import Alert from '@/components/UIComponents/Alert.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
@@ -23,10 +25,10 @@ import { loggedInAccount, logout } from '@/composables/useAuthentication'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
-import { useZugriffEntziehen } from '@/composables/useZugriffEntziehen'
 import { formatAge } from '@/helpers/formatAge'
+import { rollenzeitraum } from '@/helpers/rollenzeitraum'
 import { getAccountStatusColor } from '@/helpers/getAccountStatusColors'
-import { AccountStatusMapping, getEnumOptions, roleMapping, type AccountStatus } from '@codeanker/api'
+import { AccountStatusMapping, getEnumOptions, type AccountStatus, type RouterOutput } from '@codeanker/api'
 import { dayjs, formatDate } from '@codeanker/helpers'
 import { ValidateForm } from '@codeanker/validation'
 
@@ -45,7 +47,11 @@ const { data: account, error } = useQuery({
 const eigener = computed(() => accountId.value === loggedInAccount.value?.id)
 const name = computed(() => `${account.value?.person.firstname} ${account.value?.person.lastname}`)
 
-const { form, dirty, reset } = useFormDraft(account, ({ email, status, role }) => ({ email, status, role }))
+const { form, dirty, reset } = useFormDraft(account, ({ email, status, role }) => ({
+  email,
+  status,
+  systemAdmin: role === 'ADMIN',
+}))
 
 const punkte: Record<AccountStatus, string> = {
   OFFEN: 'bg-yellow-500',
@@ -88,8 +94,18 @@ const { mutate: loeschen, isPending: loescht } = useMutation({
   onError: (e) => toast.error(errorMessage(e, 'Der Account konnte nicht gelöscht werden.')),
 })
 
+const { data: vergaben } = useQuery({
+  queryKey: ['rolle', 'vergaben', 'account', accountId],
+  queryFn: () =>
+    apiClient.rolle.vergaben.query({
+      ausschnitt: { accountId: accountId.value },
+      table: { pagination: { pageIndex: 0, pageSize: 50 }, filter: {}, orderBy: [] },
+    }),
+})
+type Vergabe = RouterOutput['rolle']['vergaben']['data'][number]
 const vergeben = ref(false)
-const { mutate: entziehen, isPending: entzieht } = useZugriffEntziehen()
+const aendern = ref<Vergabe>()
+const offeneAnfragen = computed(() => account.value?.zugriffe.filter((zugriff) => !zugriff.confirmedByGliederung) ?? [])
 
 function zeitpunkt(datum: Date | null) {
   if (!datum) return undefined
@@ -147,86 +163,93 @@ const personText = computed(() =>
                 label="Status"
                 :options="statusOptionen"
               />
-              <BasicSelect
-                v-model="form.role"
-                label="Rolle"
-                :options="getEnumOptions(roleMapping)"
-              />
             </div>
-            <p
-              v-if="account.zugriffe.length > 0 && form.role !== 'GLIEDERUNG_ADMIN' && form.role !== account.role"
-              class="mb-0 mt-3 text-yellow-800 dark:text-yellow-300"
-            >
-              Mit dieser Rolle verliert der Account den Zugriff auf seine Gliederungen.
-            </p>
+            <div class="mt-5">
+              <BasicSwitch
+                v-model="form.systemAdmin"
+                label="System Admin"
+                :disabled="eigener"
+              />
+              <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+                {{
+                  eigener
+                    ? 'Deine eigenen Rollen ändert jemand anderes.'
+                    : 'Darf alles, auch Accounts, Rollen und Berechtigungen ändern.'
+                }}
+              </p>
+            </div>
           </Card>
 
           <Card
-            title="Zugriff auf Gliederungen"
-            description="Diese Gliederungen darf der Account verwalten."
+            title="Rollen"
+            description="Die Rechte aller Rollen gelten zusammen."
           >
             <template #aside>
               <Button
-                v-if="account.role !== 'ADMIN'"
+                v-if="!eigener"
                 color="outline"
                 class="flex items-center !py-1.5"
                 @click="vergeben = true"
               >
                 <PlusIcon class="size-5" />
-                <span>Zugriff vergeben</span>
+                <span>Rolle vergeben</span>
               </Button>
             </template>
             <KartenTabelle
-              v-if="account.zugriffe.length > 0"
+              v-if="vergaben && vergaben.data.length + offeneAnfragen.length > 0"
               :spalten="[
-                { name: 'Gliederung', breite: '44%' },
-                { name: 'Seit', breite: '18%' },
-                { name: 'Bestätigt', breite: '22%' },
+                { name: 'Rolle', breite: '28%' },
+                { name: 'Gilt für', breite: '36%' },
+                { name: 'Zeitraum', breite: '22%' },
                 { name: 'Aktion', versteckt: true },
               ]"
             >
               <tr
-                v-for="{ id, gliederung, createdAt, confirmedByGliederung } in account.zugriffe"
-                :key="id"
+                v-for="vergabe in vergaben.data"
+                :key="vergabe.art + vergabe.id"
+              >
+                <td>{{ vergabe.rolle.name }}</td>
+                <td>{{ vergabe.giltFuer.name }}</td>
+                <td>{{ rollenzeitraum(vergabe) }}</td>
+                <td>
+                  <button
+                    v-if="vergabe.aenderbar && vergabe.art !== 'admin'"
+                    type="button"
+                    class="font-semibold text-primary-700 underline dark:text-primary-400"
+                    :aria-label="`${vergabe.rolle.name} für ${vergabe.giltFuer.name} ändern`"
+                    @click="aendern = vergabe"
+                  >
+                    Ändern
+                  </button>
+                </td>
+              </tr>
+              <tr
+                v-for="{ id, gliederung } in offeneAnfragen"
+                :key="`anfrage-${id}`"
               >
                 <td>
-                  <RouterLink
-                    :to="{ name: 'Verwaltung Gliederungsdetails', params: { gliederungId: gliederung.id } }"
-                    class="hover:underline"
-                    >{{ gliederung.name }}</RouterLink
-                  >
-                </td>
-                <td>{{ formatDate(createdAt) }}</td>
-                <td>
                   <Badge
-                    :color="confirmedByGliederung ? 'secondary' : 'warning'"
-                    :text="confirmedByGliederung ? 'Bestätigt' : 'Angefragt'"
+                    color="warning"
+                    text="Angefragt"
                   />
                 </td>
+                <td>{{ gliederung.name }}</td>
+                <td />
                 <td>
-                  <ConfirmDialog
-                    title="Zugriff entziehen?"
-                    :description="`${name} kann ${gliederung.name} danach nicht mehr verwalten und bekommt eine E-Mail.`"
-                    action="Entziehen"
-                    @confirm="entziehen(id)"
+                  <RouterLink
+                    :to="{ name: 'Berechtigungen Anfragen' }"
+                    class="font-semibold text-primary-700 underline dark:text-primary-400"
+                    :aria-label="`Anfrage für ${gliederung.name} ansehen`"
+                    >Ansehen</RouterLink
                   >
-                    <button
-                      type="button"
-                      class="font-medium text-primary-700 underline dark:text-primary-400"
-                      :disabled="entzieht"
-                      :aria-label="`Zugriff auf ${gliederung.name} entziehen`"
-                    >
-                      Entziehen
-                    </button>
-                  </ConfirmDialog>
                 </td>
               </tr>
             </KartenTabelle>
             <p
-              v-else
+              v-else-if="vergaben"
               class="mb-0 text-slate-600 dark:text-gray-400"
             >
-              {{ account.role === 'ADMIN' ? 'Als Admin sieht der Account alle Gliederungen.' : 'Kein Zugriff auf Gliederungen.' }}
+              Keine weitere Rolle. Die Person sieht ihre eigenen Anmeldungen und Tickets.
             </p>
           </Card>
 
@@ -320,11 +343,16 @@ const personText = computed(() =>
       />
     </ValidateForm>
 
-    <FormGliederungAccess
+    <RolleVergeben
       v-if="vergeben"
-      :account-id="account.id"
-      :description="name"
+      :account="account"
       @close="vergeben = false"
+    />
+    <RolleAendern
+      v-if="aendern"
+      :key="aendern.id"
+      :vergabe="aendern"
+      @close="aendern = undefined"
     />
   </template>
 </template>

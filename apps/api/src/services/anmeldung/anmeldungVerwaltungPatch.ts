@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -7,7 +6,7 @@ import { requireManagedAnmeldung } from '../../util/accessScope.js'
 
 export const anmeldungVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungPatch',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anmeldungen.bearbeiten',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     data: z.strictObject({
@@ -15,7 +14,7 @@ export const anmeldungVerwaltungPatchProcedure = defineProtectedMutateProcedure(
     }),
   }),
   async handler(options) {
-    await requireManagedAnmeldung(options.ctx, options.input.id)
+    await requireManagedAnmeldung(options.ctx, 'anmeldungen.bearbeiten', options.input.id)
 
     return prisma.anmeldung.update({
       where: {

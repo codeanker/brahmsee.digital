@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -11,7 +10,7 @@ import { requireBestaetigt } from './requireBestaetigt.js'
  */
 export const anwesenheitAbhakenProcedure = defineProtectedMutateProcedure({
   key: 'abhaken',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anwesenheit.bearbeiten',
   inputSchema: z.strictObject({
     anmeldungIds: z.array(z.string().uuid()).min(1).max(1000),
     da: z.boolean(),

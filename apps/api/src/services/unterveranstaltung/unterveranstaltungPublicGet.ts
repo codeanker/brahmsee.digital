@@ -23,8 +23,8 @@ function sichtbarWhere(ctx: Context, token: string | undefined): Prisma.Unterver
       ],
     })
   }
-  if (ctx.authenticated && ctx.account.role !== 'USER') {
-    where.push({ AND: [{ veranstaltung: { entwurf: false } }, managedUnterveranstaltungWhere(ctx)] })
+  if (ctx.authenticated) {
+    where.push({ AND: [{ veranstaltung: { entwurf: false } }, managedUnterveranstaltungWhere(ctx, '*')] })
   }
   return { OR: where }
 }

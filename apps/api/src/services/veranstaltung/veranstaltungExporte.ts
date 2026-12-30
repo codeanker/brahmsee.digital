@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -6,11 +5,12 @@ import { alterWhere, auswahlSchema } from '../../routes/exports/auswahl.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { managedAnmeldungWhere, managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { visibleVeranstaltungWhere } from './veranstaltung.schema.js'
+import { hatRechtFuer } from '../../util/zugriff.js'
 
 /** Wie viele Personen die Auswahl enthält und wer zuletzt was heruntergeladen hat */
 export const veranstaltungExporteProcedure = defineProtectedQueryProcedure({
   key: 'exporte',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'exporte.ansehen',
   inputSchema: z.strictObject({
     veranstaltungId: z.string().uuid(),
     unterveranstaltungId: z.string().uuid().optional(),
@@ -21,14 +21,14 @@ export const veranstaltungExporteProcedure = defineProtectedQueryProcedure({
       where: { AND: [{ id: veranstaltungId }, visibleVeranstaltungWhere(ctx)] },
       select: {
         beginn: true,
-        unterveranstaltungen: { where: managedUnterveranstaltungWhere(ctx), select: { id: true } },
+        unterveranstaltungen: { where: managedUnterveranstaltungWhere(ctx, 'exporte.ansehen'), select: { id: true } },
       },
     })
 
     const [anzahl, zuletzt] = await Promise.all([
       prisma.anmeldung.count({
         where: {
-          AND: [{ unterveranstaltung: { id: unterveranstaltungId, veranstaltungId } }, managedAnmeldungWhere(ctx), alterWhere(alter, beginn)],
+          AND: [{ unterveranstaltung: { id: unterveranstaltungId, veranstaltungId } }, managedAnmeldungWhere(ctx, 'exporte.ansehen'), alterWhere(alter, beginn)],
           status,
         },
       }),
@@ -36,7 +36,7 @@ export const veranstaltungExporteProcedure = defineProtectedQueryProcedure({
         where: {
           type: 'OTHER',
           // Gliederungen sehen nur, was aus ihrer eigenen Ausschreibung geladen wurde
-          subjectId: { in: [...(ctx.account.role === Role.ADMIN ? [veranstaltungId] : []), ...unterveranstaltungen.map(({ id }) => id)] },
+          subjectId: { in: [...(hatRechtFuer(ctx, 'exporte.ansehen', { veranstaltungId }) ? [veranstaltungId] : []), ...unterveranstaltungen.map(({ id }) => id)] },
           description: { endsWith: ' heruntergeladen' },
         },
         orderBy: { createdAt: 'desc' },

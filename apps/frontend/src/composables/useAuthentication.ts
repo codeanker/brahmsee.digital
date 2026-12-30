@@ -14,12 +14,10 @@ type LoggedInAccount = RouterOutput['person']['authenticatedGet']
 export const loggedInAccount = ref<LoggedInAccount>()
 
 /** Login der Verwaltung ohne Rolle: wartet auf den Zugriff auf eine Gliederung und sieht nur die eigene Anfrage */
-export const wartetAufZugriff = computed(
-  () => loggedInAccount.value?.role === 'USER' && loggedInAccount.value.zugang === 'VERWALTUNG'
-)
+export const wartetAufZugriff = computed(() => loggedInAccount.value?.wartetAufZugriff ?? false)
 
 /** Die Gliederung, die der Account verwaltet */
-export const eigeneGliederung = computed(() => loggedInAccount.value?.GliederungToAccount[0]?.gliederung)
+export const eigeneGliederung = computed(() => loggedInAccount.value?.gliederungen[0])
 
 export async function login(input: RouterInput['authentication']['login']) {
   const { accessToken, account } = await apiClient.authentication.login.mutate(input)

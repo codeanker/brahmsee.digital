@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 import CircularProgress from '@/components/UIComponents/CircularProgress.vue'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { verwaltetVeranstaltung } from '@/composables/useRechte'
 import { useBildschirm } from '@/composables/useBildschirm'
 import type { StatusColors } from '@/helpers/getAccountStatusColors'
 import { belegungInProzent } from '@/helpers/belegung'
@@ -23,13 +23,13 @@ type Veranstaltung = RouterOutput['veranstaltung']['list'][number]
 const eintaegig = computed(() => dayjs(veranstaltung.beginn).isSame(veranstaltung.ende, 'day'))
 const dateFormat = 'dd, DD.MM.YYYY'
 
-const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
+const verwaltend = computed(() => verwaltetVeranstaltung(veranstaltung.id))
 
 /** Gliederungen sehen hier nur ihre eigene Ausschreibung */
-const ausschreibung = computed(() => (isAdmin.value ? undefined : veranstaltung.unterveranstaltungen[0]))
+const ausschreibung = computed(() => (verwaltend.value ? undefined : veranstaltung.unterveranstaltungen[0]))
 
 const plaetze = computed(() =>
-  isAdmin.value ? veranstaltung.maxTeilnehmende : (ausschreibung.value?.maxTeilnehmende ?? 0)
+  verwaltend.value ? veranstaltung.maxTeilnehmende : (ausschreibung.value?.maxTeilnehmende ?? 0)
 )
 
 const vorbei = computed(() => dayjs().isAfter(veranstaltung.ende, 'day'))
@@ -46,7 +46,7 @@ const status = computed<{ text: string; color: StatusColors }>(() => {
 })
 
 const target = computed<RouteLocationRaw>(() => {
-  if (isAdmin.value) {
+  if (verwaltend.value) {
     return { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId: veranstaltung.id } }
   }
   return { name: 'UnterveranstaltungDetail', params: { unterveranstaltungId: ausschreibung.value?.id } }
@@ -113,10 +113,10 @@ const target = computed<RouteLocationRaw>(() => {
       <span v-if="plaetze === 0">Noch keine Ausschreibung</span>
       <span v-else>
         <b>{{ veranstaltung.anzahlAnmeldungen }} / {{ plaetze }}</b>
-        {{ !isAdmin && veranstaltung.anzahlOffen > 0 ? `Plätze, ${veranstaltung.anzahlOffen} offen` : 'Plätze belegt' }}
+        {{ !verwaltend && veranstaltung.anzahlOffen > 0 ? `Plätze, ${veranstaltung.anzahlOffen} offen` : 'Plätze belegt' }}
       </span>
       <span
-        v-if="!isAdmin && !vorbei"
+        v-if="!verwaltend && !vorbei"
         class="-my-1.5 flex items-center gap-2.5 rounded-lg bg-primary-200 px-[15px] py-2 font-semibold text-primary-800"
       >
         Öffnen

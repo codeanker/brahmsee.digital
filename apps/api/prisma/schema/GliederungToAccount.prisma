@@ -17,5 +17,12 @@ model GliederungToAccount {
   confirmByGliederungToken String?
   confirmedByGliederung    Boolean   @default(false)
 
+  /// Was die Person in der Gliederung darf. Die Vorgabe ist die Rolle „Gliederung Admin“.
+  rolleId String    @default("01980000-0000-7000-8000-000000000009")
+  rolle   Rolle     @relation(fields: [rolleId], references: [id], onDelete: Restrict)
+  /// Erster und letzter Tag, an dem der Zugriff gilt
+  von     DateTime? @db.Date
+  bis     DateTime? @db.Date
+
   @@unique([gliederungId, accountId])
 }

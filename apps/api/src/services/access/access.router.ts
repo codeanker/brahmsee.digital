@@ -1,5 +1,4 @@
 import { mergeRouters } from '../../trpc.js'
-import { createAccessForGliederungProcedure } from './access.createForGliederung.js'
 import { requestGliederungAdminConfirmProcedure } from './access.requestGliederungConfirm.js'
 import { requestGliederungAccessCreateProcedure } from './access.requestGliederungCreate.js'
 import { requestGliederungAdminDecideProcedure } from './access.requestGliederungPatch.js'
@@ -13,6 +12,5 @@ export const accessRouter = mergeRouters(
   requestGliederungAccessCreateProcedure,
   requestGliederungAdminDecideProcedure,
   requestGliederungAccessValidateProcedure,
-  createAccessForGliederungProcedure,
   requestGliederungAdminConfirmProcedure
 )

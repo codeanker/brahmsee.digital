@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import { z } from 'zod'
 
 import prisma from '../../prisma.js'
@@ -8,7 +7,7 @@ import { customFieldSchema } from './schema/customField.schema.js'
 
 export const customFieldsUpdate = defineProtectedMutateProcedure({
   key: 'update',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: z.strictObject({
     fieldId: z.string().uuid(),
     data: customFieldSchema,

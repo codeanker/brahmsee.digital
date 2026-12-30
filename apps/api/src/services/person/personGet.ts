@@ -4,6 +4,8 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { accessiblePersonWhere } from '../../util/accessScope.js'
+import { verdeckeAngaben } from '../../util/angaben.js'
+import { sichtbareAngabenJePerson } from './sichtbareAngabenJePerson.js'
 
 export const personGetProcedure = defineProtectedQueryProcedure({
   key: 'get',
@@ -13,11 +15,11 @@ export const personGetProcedure = defineProtectedQueryProcedure({
   }),
   handler: async ({ ctx, input }) => {
     const where: Prisma.PersonWhereUniqueInput = {
-      AND: accessiblePersonWhere(ctx),
+      AND: accessiblePersonWhere(ctx, 'ansehen'),
       id: input.id,
     }
 
-    return await prisma.person.findUniqueOrThrow({
+    const person = await prisma.person.findUniqueOrThrow({
       where,
       select: {
         id: true,
@@ -54,5 +56,11 @@ export const personGetProcedure = defineProtectedQueryProcedure({
         photoId: true,
       },
     })
+    const [angaben, bearbeitbar] = await Promise.all([
+      sichtbareAngabenJePerson(ctx, [person.id]),
+      prisma.person.count({ where: { AND: [{ id: person.id }, accessiblePersonWhere(ctx, 'bearbeiten')] } }),
+    ])
+    const sichtbar = angaben(person.id)
+    return { ...verdeckeAngaben(person, sichtbar), sichtbar, darfBearbeiten: bearbeitbar > 0 }
   },
 })

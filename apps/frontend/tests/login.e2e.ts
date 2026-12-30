@@ -40,11 +40,13 @@ test.describe('Login der Verwaltung', () => {
   test('Passwort kann zurückgesetzt werden', async ({ page }) => {
     const email = 'vergesslich@e2e.example.org'
     const neuesPasswort = `${testPassword}-neu`
+    const { id: gliederungId } = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.fremdeGliederung } })
     const account = await createTestAccount({
       email,
       firstname: 'Vera',
       lastname: 'Vergesslich',
       role: 'GLIEDERUNG_ADMIN',
+      gliederungId,
     })
 
     await page.goto('/login/verwaltung')

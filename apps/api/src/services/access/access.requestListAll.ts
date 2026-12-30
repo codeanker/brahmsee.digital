@@ -3,11 +3,11 @@ import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { anfragenWhere } from './anfragenWhere.js'
 
 export const listAllGliederungAdminRequestsProcedure = defineProtectedQueryProcedure({
   key: 'listAllGliederungAdminRequests',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: defineTableInput({
     filter: {
       accountId: z.string().uuid(),
@@ -19,15 +19,10 @@ export const listAllGliederungAdminRequestsProcedure = defineProtectedQueryProce
     orderBy: ['gliederung_name'],
   }),
   handler: async ({ ctx, input: { pagination, filter, orderBy } }) => {
-    let gliederungId: string | undefined = filter?.gliederungId
-    if (ctx.account.role === 'GLIEDERUNG_ADMIN') {
-      const gliederung = await getGliederungRequireAdmin(ctx.accountId)
-      gliederungId = gliederung.id
-    }
-
     const where: Prisma.GliederungToAccountWhereInput = {
       accountId: filter?.accountId,
-      gliederungId,
+      gliederungId: filter?.gliederungId,
+      AND: anfragenWhere(ctx),
       gliederung: {
         name: {
           contains: filter?.gliederung,
@@ -87,6 +82,7 @@ export const listAllGliederungAdminRequestsProcedure = defineProtectedQueryProce
               select: {
                 firstname: true,
                 lastname: true,
+                photoId: true,
               },
             },
           },

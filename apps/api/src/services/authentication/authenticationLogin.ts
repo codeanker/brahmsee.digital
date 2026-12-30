@@ -7,7 +7,7 @@ import { hashPassword, passwordMatches } from '@codeanker/authentication'
 import { signAccount } from '../../authentication.js'
 import prisma from '../../prisma.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
-import { personSelfSelect } from '../person/personAuthenticatedGet.js'
+import { ladeEigenenAccount } from '../person/personAuthenticatedGet.js'
 
 /** Vergleichswert, wenn es kein Passwort gibt. So dauert die Antwort in jedem Fall gleich lang. */
 const ersatzHash = hashPassword(crypto.randomUUID())
@@ -45,13 +45,7 @@ export const authenticationLoginProcedure = definePublicMutateProcedure({
       })
     }
 
-    return {
-      accessToken: signAccount(account),
-      account: await prisma.account.update({
-        where: { id: account.id },
-        data: { lastLoginAt: new Date() },
-        select: personSelfSelect,
-      }),
-    }
+    await prisma.account.update({ where: { id: account.id }, data: { lastLoginAt: new Date() }, select: { id: true } })
+    return { accessToken: signAccount(account), account: await ladeEigenenAccount(account.id) }
   },
 })

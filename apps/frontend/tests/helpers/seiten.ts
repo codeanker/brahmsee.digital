@@ -42,7 +42,7 @@ export async function alleRouten(page: Page) {
 async function parameter(rolle: Rolle): Promise<Record<string, string>> {
   const gliederung = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.gliederung } })
   const veranstaltung = await prisma.veranstaltung.findFirstOrThrow({ where: { name: testNamen.veranstaltung } })
-  const [ausschreibung, anmeldung, ort, account] = await Promise.all([
+  const [ausschreibung, anmeldung, ort, account, standardrolle] = await Promise.all([
     prisma.unterveranstaltung.findFirstOrThrow({
       where: { gliederungId: gliederung.id, veranstaltungId: veranstaltung.id },
     }),
@@ -51,6 +51,7 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     prisma.account.findFirstOrThrow({
       where: { email: testAccounts[rolle === 'ohne Login' ? 'teilnehmer' : rolle].email },
     }),
+    prisma.rolle.findFirstOrThrow({ where: { name: 'Finanzen' } }),
   ])
   return {
     veranstaltungId: veranstaltung.id,
@@ -59,6 +60,7 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     gliederungId: gliederung.id,
     ortId: ort.id,
     accountId: account.id,
+    rolleId: standardrolle.id,
     personId: rolle === 'teilnehmer' ? account.personId : anmeldung.personId,
     publicReadToken: veranstaltung.publicReadToken ?? '',
     abschnitt: 'kopfbereich',

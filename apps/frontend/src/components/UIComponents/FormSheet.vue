@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ValidateForm } from '@codeanker/validation'
-import { CheckIcon } from '@heroicons/vue/24/outline'
+import { ArrowRightIcon, CheckIcon } from '@heroicons/vue/24/outline'
 
 import Button from './Button.vue'
 import Sheet from './Sheet.vue'
@@ -13,6 +13,8 @@ withDefaults(
     saving?: boolean
     disabled?: boolean
     action?: string
+    /** Der Knopf führt zu einer weiteren Seite, der Pfeil steht dann hinter dem Text */
+    weiter?: boolean
   }>(),
   { action: 'Speichern' }
 )
@@ -46,8 +48,15 @@ const emit = defineEmits<{ submit: []; close: [] }>()
           class="flex items-center"
           :disabled="saving || disabled"
         >
-          <CheckIcon class="size-5" />
+          <CheckIcon
+            v-if="!weiter"
+            class="size-5"
+          />
           <span>{{ action }}</span>
+          <ArrowRightIcon
+            v-if="weiter"
+            class="size-5"
+          />
         </Button>
       </div>
     </ValidateForm>

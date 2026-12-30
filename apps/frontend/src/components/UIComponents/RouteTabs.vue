@@ -5,14 +5,14 @@ import { useRoute, type RouteLocationRaw } from 'vue-router'
 
 import Badge from './Badge.vue'
 
-const { tabs } = defineProps<{
-  tabs: {
-    name: string
-    icon?: FunctionalComponent
-    to: RouteLocationRaw
-    count?: number
-  }[]
-}>()
+export type Reiter = {
+  name: string
+  icon?: FunctionalComponent
+  to: RouteLocationRaw
+  count?: number
+}
+
+const { tabs } = defineProps<{ tabs: Reiter[] }>()
 
 const route = useRoute()
 const leiste = useTemplateRef<HTMLElement>('leiste')

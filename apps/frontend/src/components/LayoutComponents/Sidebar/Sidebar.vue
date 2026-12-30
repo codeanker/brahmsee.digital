@@ -21,6 +21,7 @@ import {
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import type { StatusColors } from '@/helpers/getAccountStatusColors'
 import { teilnehmendeNavigation } from '../teilnehmendeNavigation'
 import SidebarSymbole from './SidebarSymbole.vue'
 import SidebarItems, { type DividerItem, type SidebarChild, type SidebarItem } from './SidebarItems.vue'
@@ -33,8 +34,14 @@ import { eigeneGliederung, loggedInAccount, logout } from '@/composables/useAuth
 import { useTickets } from '@/composables/useTickets'
 import { useAssets } from '@/composables/useAssets'
 import Badge from '@/components/UIComponents/Badge.vue'
-import { roleMapping } from '@codeanker/api'
-import { roleColors } from '@/helpers/constants'
+import {
+  darfInGliederung,
+  darfIrgendwo,
+  darfPlattform,
+  istSystemAdmin,
+  istTeilnehmend,
+  type RechtOderIrgendeins,
+} from '@/composables/useRechte'
 
 defineProps<{
   /** Nur Symbole, für die Breite eines Tablets */
@@ -45,29 +52,37 @@ const emit = defineEmits<{ umschalten: [] }>()
 
 const { logoSmall } = useAssets()
 
-const role = computed(() => loggedInAccount.value?.role ?? 'USER')
+const teilnehmend = computed(istTeilnehmend)
 
-const hasPermissionToView = (permissions: string[]) => {
-  return permissions.includes(role.value)
-}
+/** Unter dem Namen steht die Rolle, bei mehreren die zuerst vergebene */
+const rolle = computed<{ name: string; farbe: StatusColors }>(() => {
+  if (istSystemAdmin()) return { name: 'System Admin', farbe: 'danger' }
+  if (teilnehmend.value) return { name: 'Benutzer', farbe: 'muted' }
+  return { name: loggedInAccount.value?.rollenname ?? 'Gliederung Admin', farbe: 'warning' }
+})
 
 const { tickets } = useTickets()
 
-const { veranstaltungId, veranstaltung } = useAktiveVeranstaltung()
+const { veranstaltungId, veranstaltung, verwaltend, darfHier } = useAktiveVeranstaltung()
 const { data: anmeldungen } = useAnmeldungenCount(() =>
-  role.value !== 'USER' && veranstaltungId.value
+  darfHier('anmeldungen.ansehen') && veranstaltungId.value
     ? { type: 'veranstaltung', veranstaltungId: veranstaltungId.value }
     : undefined
 )
 const route = useRoute()
 
+type Bereich = SidebarChild & { recht: RechtOderIrgendeins }
+
+const nurErlaubte = (bereiche: Bereich[]): SidebarChild[] => bereiche.filter(({ recht }) => darfHier(recht))
+
 /** Bereiche der eigenen Ausschreibung einer Gliederung */
-function gliederungNavigation(unterveranstaltungId: string): SidebarChild[] {
+function gliederungNavigation(unterveranstaltungId: string): Bereich[] {
   const params = { unterveranstaltungId }
   return [
-    { name: 'Übersicht', icon: HomeIcon, route: { name: 'UnterveranstaltungDetail', params } },
+    { name: 'Übersicht', recht: '*', icon: HomeIcon, route: { name: 'UnterveranstaltungDetail', params } },
     {
       name: 'Anmeldungen',
+      recht: 'anmeldungen.ansehen',
       icon: UsersIcon,
       inLeiste: true,
       route: { name: 'Ausschreibung Anmeldungen', params },
@@ -76,20 +91,23 @@ function gliederungNavigation(unterveranstaltungId: string): SidebarChild[] {
     },
     {
       name: 'Marketingseite',
+      recht: 'ausschreibungen.bearbeiten',
       icon: MegaphoneIcon,
       route: { name: 'Marketingseite bearbeiten', params: { ...params, abschnitt: 'kopfbereich' } },
       activeFor: ['Ausschreibung Marketingseite'],
     },
-    { name: 'Programm', icon: CalendarDaysIcon, route: { name: 'Ausschreibung Programm', params } },
+    { name: 'Programm', recht: 'programm.ansehen', icon: CalendarDaysIcon, route: { name: 'Ausschreibung Programm', params } },
     {
       name: 'Anwesenheit',
+      recht: 'anwesenheit.ansehen',
       icon: ClipboardDocumentCheckIcon,
       inLeiste: true,
       route: { name: 'Ausschreibung Anwesenheit', params },
     },
-    { name: 'Listen & Exporte', icon: ArrowDownTrayIcon, route: { name: 'Ausschreibung Exporte', params } },
+    { name: 'Listen & Exporte', recht: 'exporte.ansehen', icon: ArrowDownTrayIcon, route: { name: 'Ausschreibung Exporte', params } },
     {
       name: 'Einstellungen',
+      recht: 'ausschreibungen.bearbeiten',
       icon: Cog6ToothIcon,
       route: { name: 'UnterveranstaltungEdit', params },
       activeFor: ['Ausschreibung Dokumente', 'Ausschreibung Felder'],
@@ -105,17 +123,18 @@ const offeneAnmeldungen = computed(() => {
 /** Bereiche der geöffneten Veranstaltung */
 const veranstaltungNavigation = computed<SidebarChild[]>(() => {
   const { unterveranstaltungId } = route.params
-  if (role.value === 'GLIEDERUNG_ADMIN' && unterveranstaltungId) {
-    return gliederungNavigation(unterveranstaltungId as string)
+  if (!verwaltend.value) {
+    return unterveranstaltungId ? nurErlaubte(gliederungNavigation(unterveranstaltungId as string)) : []
   }
-  if (role.value !== 'ADMIN' || !veranstaltungId.value) return []
+  if (!veranstaltungId.value) return []
 
   const params = { veranstaltungId: veranstaltungId.value }
 
-  return [
-    { name: 'Übersicht', icon: HomeIcon, route: { name: 'Verwaltung Veranstaltungsdetails', params } },
+  return nurErlaubte([
+    { name: 'Übersicht', recht: '*', icon: HomeIcon, route: { name: 'Verwaltung Veranstaltungsdetails', params } },
     {
       name: 'Anmeldungen',
+      recht: 'anmeldungen.ansehen',
       icon: UsersIcon,
       inLeiste: true,
       route: { name: 'Verwaltung Veranstaltung Anmeldungen', params },
@@ -124,20 +143,72 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
     },
     {
       name: 'Ausschreibungen',
+      recht: 'ausschreibungen.ansehen',
       icon: MegaphoneIcon,
       route: { name: 'Verwaltung Veranstaltung Ausschreibungen', params },
       activeFor: ['Auschreibungen'],
     },
-    { name: 'Programm', icon: CalendarDaysIcon, route: { name: 'Verwaltung Veranstaltung Programm', params } },
+    { name: 'Programm', recht: 'programm.ansehen', icon: CalendarDaysIcon, route: { name: 'Verwaltung Veranstaltung Programm', params } },
     {
       name: 'Anwesenheit',
+      recht: 'anwesenheit.ansehen',
       icon: ClipboardDocumentCheckIcon,
       inLeiste: true,
       route: { name: 'Verwaltung Veranstaltung Anwesenheit', params },
     },
-    { name: 'Listen & Exporte', icon: ArrowDownTrayIcon, route: { name: 'Verwaltung Veranstaltung Exporte', params } },
-    { name: 'Einstellungen', icon: Cog6ToothIcon, route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
+    { name: 'Listen & Exporte', recht: 'exporte.ansehen', icon: ArrowDownTrayIcon, route: { name: 'Verwaltung Veranstaltung Exporte', params } },
+    { name: 'Einstellungen', recht: 'einstellungen.ansehen', icon: Cog6ToothIcon, route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
+  ])
+})
+
+/** Bereiche außerhalb der Veranstaltungen. Eine Gliederung verwaltet dort nur ihre Personen und Zugriffe. */
+const stammdatenNavigation = computed<Array<SidebarItem | DividerItem>>(() => {
+  const punkte: Array<SidebarItem & { visible: boolean }> = [
+    {
+      type: 'SidebarItem',
+      name: 'Personen',
+      route: { name: 'Verwaltung Personen' },
+      icon: UsersIcon,
+      visible: darfIrgendwo('personen.ansehen'),
+    },
+    {
+      type: 'SidebarItem',
+      name: 'Gliederungen',
+      route: { name: 'Verwaltung Gliederungen' },
+      icon: MapPinIcon,
+      visible: darfIrgendwo('stammdaten.ansehen'),
+    },
+    {
+      type: 'SidebarItem',
+      name: 'Orte',
+      route: { name: 'Verwaltung Orte' },
+      icon: GlobeEuropeAfricaIcon,
+      visible: darfIrgendwo('stammdaten.ansehen'),
+    },
+    {
+      type: 'SidebarItem',
+      name: 'Accounts',
+      route: { name: 'Verwaltung Accounts' },
+      icon: KeyIcon,
+      visible: istSystemAdmin(),
+    },
+    {
+      type: 'SidebarItem',
+      name: 'Berechtigungen',
+      route: { name: istSystemAdmin() ? 'Verwaltung Berechtigungen' : 'Gliederung Berechtigungen' },
+      icon: LockOpenIcon,
+      visible: istSystemAdmin() || darfInGliederung('einstellungen.bearbeiten'),
+    },
+    {
+      type: 'SidebarItem',
+      name: 'Aktivität',
+      route: { name: 'Verwaltung Aktivitäten' },
+      icon: QueueListIcon,
+      visible: darfPlattform('aktivitaet.ansehen'),
+    },
   ]
+  const name = darfPlattform('*') ? 'Verwaltung' : (eigeneGliederung.value?.name ?? 'Verwaltung')
+  return [{ type: 'DividerItem', name, visible: punkte.some(({ visible }) => visible) }, ...punkte]
 })
 
 const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
@@ -146,7 +217,7 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
     name: 'Veranstaltungen',
     route: { name: 'Dashboard' },
     icon: CalendarDaysIcon,
-    visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
+    visible: !teilnehmend.value,
     childrenTitle: veranstaltung.value?.name,
     children: veranstaltungNavigation.value,
   },
@@ -157,98 +228,36 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
       name,
       icon,
       route: { name },
-      visible: hasPermissionToView(['USER']),
+      visible: teilnehmend.value,
     })
   ),
 
-  {
-    type: 'DividerItem',
-    name: eigeneGliederung.value?.name ?? 'Gliederung',
-    visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Personen',
-    route: { name: 'Verwaltung Personen' },
-    icon: UsersIcon,
-    visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Berechtigungen',
-    route: { name: 'Verwaltung Alle Zugriffsanfragen' },
-    icon: LockOpenIcon,
-    visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
-  },
-
-  { type: 'DividerItem', name: 'Verwaltung', visible: hasPermissionToView(['ADMIN']) },
-  {
-    type: 'SidebarItem',
-    name: 'Personen',
-    route: { name: 'Verwaltung Personen' },
-    icon: UsersIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Gliederungen',
-    route: { name: 'Verwaltung Gliederungen' },
-    icon: MapPinIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Orte',
-    route: { name: 'Verwaltung Orte' },
-    icon: GlobeEuropeAfricaIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Accounts',
-    route: { name: 'Verwaltung Accounts' },
-    icon: KeyIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Berechtigungen',
-    route: { name: 'Verwaltung Alle Zugriffsanfragen' },
-    icon: LockOpenIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
-  {
-    type: 'SidebarItem',
-    name: 'Aktivität',
-    route: { name: 'Verwaltung Aktivitäten' },
-    icon: QueueListIcon,
-    visible: hasPermissionToView(['ADMIN']),
-  },
+  ...stammdatenNavigation.value,
 
   // Wer die Verwaltung nutzt, kann trotzdem eigene Kinder angemeldet haben
-  { type: 'DividerItem', name: 'Meine Familie', visible: role.value !== 'USER' && tickets.value.length > 0 },
+  { type: 'DividerItem', name: 'Meine Familie', visible: !teilnehmend.value && tickets.value.length > 0 },
   {
     type: 'SidebarItem',
     name: 'Tickets',
     route: { name: 'Tickets' },
     icon: TicketIcon,
-    visible: role.value !== 'USER' && tickets.value.length > 0,
+    visible: !teilnehmend.value && tickets.value.length > 0,
   },
 
-  { type: 'DividerItem', name: 'Entwicklung', visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']) },
+  { type: 'DividerItem', name: 'Entwicklung', visible: !teilnehmend.value },
   {
     type: 'SidebarItem',
     name: 'Komponenten',
     route: { name: 'Komponenten' },
     icon: CubeIcon,
-    visible: hasPermissionToView(['ADMIN']),
+    visible: istSystemAdmin(),
   },
   {
     type: 'SidebarItem',
     name: 'Mitwirkende',
     route: { name: 'Mitwirkende' },
     icon: HandThumbUpIcon,
-    visible: hasPermissionToView(['ADMIN', 'GLIEDERUNG_ADMIN']),
+    visible: !teilnehmend.value,
   },
 ])
 </script>
@@ -332,8 +341,8 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
 
     <div class="mt-4 flex items-center justify-between md:justify-center">
       <Badge
-        :text="roleMapping[role].human"
-        :color="roleColors[role]"
+        :text="rolle.name"
+        :color="rolle.farbe"
         class="text-xs"
       />
       <DarkModeSwitch class="md:hidden" />

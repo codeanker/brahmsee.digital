@@ -22,7 +22,7 @@ export const customFieldValuesUpdate = defineProtectedMutateProcedure({
   async handler({ ctx, input }) {
     const { accountId } = ctx
     const anmeldung = await prisma.anmeldung.findFirst({
-      where: { AND: [{ id: input.anmeldungId }, accessibleAnmeldungWhere(ctx)] },
+      where: { AND: [{ id: input.anmeldungId }, accessibleAnmeldungWhere(ctx, 'bearbeiten')] },
       select: { unterveranstaltungId: true },
     })
     if (!anmeldung) {

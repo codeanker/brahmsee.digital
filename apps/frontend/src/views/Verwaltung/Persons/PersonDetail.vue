@@ -22,9 +22,10 @@ import Card from '@/components/UIComponents/Card.vue'
 import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
+import VerdeckteAngaben from '@/components/UIComponents/VerdeckteAngaben.vue'
 import PersonFoto from '@/components/UIComponents/PersonFoto.vue'
 import { anmeldungRoute, type AnmeldungScope } from '@/composables/useAnmeldung'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { darf, darfIrgendwo, istSystemAdmin, verwaltetVeranstaltung } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { formatAge } from '@/helpers/formatAge'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
@@ -47,8 +48,6 @@ const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const personId = computed(() => route.params.personId as string)
-const istAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
-const verwaltet = computed(() => loggedInAccount.value?.role !== 'USER')
 
 const { data: person, error } = useQuery({
   meta: { seite: true },
@@ -73,11 +72,15 @@ const verpflegung = computed(() => {
   const { essgewohnheit, nahrungsmittelIntoleranzen, weitereIntoleranzen } = person.value
   return [
     { name: 'Essgewohnheit', wert: essgewohnheit ? EssgewohnheitMapping[essgewohnheit].human : 'Nicht angegeben' },
-    {
-      name: 'Unverträglichkeiten',
-      wert: nahrungsmittelIntoleranzen.map((i) => NahrungsmittelIntoleranzMapping[i].human).join(', ') || 'Keine',
-    },
-    { name: 'Weitere', wert: weitereIntoleranzen.join(', ') || 'Keine' },
+    ...(person.value.sichtbar.gesundheit
+      ? [
+          {
+            name: 'Unverträglichkeiten',
+            wert: nahrungsmittelIntoleranzen.map((i) => NahrungsmittelIntoleranzMapping[i].human).join(', ') || 'Keine',
+          },
+          { name: 'Weitere', wert: weitereIntoleranzen.join(', ') || 'Keine' },
+        ]
+      : [{ name: 'Unverträglichkeiten', wert: 'Mit deiner Rolle nicht sichtbar' }]),
   ]
 })
 const stammdaten = computed(() => [
@@ -91,11 +94,14 @@ const stammdaten = computed(() => [
 
 type Anmeldung = RouterOutput['person']['bezug']['anmeldungen'][number]
 function zurAnmeldung({ id, unterveranstaltung }: Anmeldung) {
-  const scopes: Record<string, AnmeldungScope> = {
-    ADMIN: { type: 'veranstaltung', veranstaltungId: unterveranstaltung.veranstaltung.id },
-    GLIEDERUNG_ADMIN: { type: 'unterveranstaltung', unterveranstaltungId: unterveranstaltung.id },
+  const ort = { veranstaltungId: unterveranstaltung.veranstaltung.id, gliederungId: unterveranstaltung.gliederung.id }
+  let scope: AnmeldungScope = { type: 'own' }
+  if (darf('anmeldungen.ansehen', ort)) {
+    scope = verwaltetVeranstaltung(ort.veranstaltungId)
+      ? { type: 'veranstaltung', veranstaltungId: ort.veranstaltungId }
+      : { type: 'unterveranstaltung', unterveranstaltungId: unterveranstaltung.id }
   }
-  return anmeldungRoute(scopes[loggedInAccount.value?.role ?? ''] ?? { type: 'own' }, id)
+  return anmeldungRoute(scope, id)
 }
 
 const bereich = ref<Bereich>()
@@ -138,7 +144,7 @@ async function zusammengefuehrt(bleibtId: string) {
       :description="untertitel"
     >
       <Button
-        v-if="istAdmin"
+        v-if="istSystemAdmin()"
         color="secondary"
         class="flex items-center"
         @click="zusammenfuehrenOffen = true"
@@ -147,6 +153,7 @@ async function zusammengefuehrt(bleibtId: string) {
         <span>Zusammenführen</span>
       </Button>
       <Button
+        v-if="person.darfBearbeiten"
         class="flex items-center"
         @click="bereich = 'alles'"
       >
@@ -160,7 +167,7 @@ async function zusammengefuehrt(bleibtId: string) {
         <Card title="Anmeldungen">
           <template #aside>
             <Button
-              v-if="verwaltet"
+              v-if="darfIrgendwo('anmeldungen.bearbeiten')"
               color="outline"
               class="flex items-center !py-1.5"
               @click="anmeldenOffen = true"
@@ -211,7 +218,7 @@ async function zusammengefuehrt(bleibtId: string) {
 
         <Card
           title="Verpflegung"
-          edit-label="Verpflegung bearbeiten"
+          :edit-label="person.darfBearbeiten ? 'Verpflegung bearbeiten' : undefined"
           @edit="bereich = 'verpflegung'"
         >
           <DatenListe :daten="verpflegung" />
@@ -219,11 +226,12 @@ async function zusammengefuehrt(bleibtId: string) {
 
         <Card
           title="Notfallkontakte"
-          edit-label="Notfallkontakte bearbeiten"
+          :edit-label="person.darfBearbeiten && person.sichtbar.gesundheit ? 'Notfallkontakte bearbeiten' : undefined"
           @edit="bereich = 'notfall'"
         >
+          <VerdeckteAngaben v-if="!person.sichtbar.gesundheit" />
           <KartenTabelle
-            v-if="person.notfallkontakte.length > 0"
+            v-else-if="person.notfallkontakte.length > 0"
             :spalten="[{ name: 'Name', breite: '38%' }, { name: 'Telefon', breite: '32%' }, { name: 'Sorgeberechtigt' }]"
           >
             <tr
@@ -274,6 +282,7 @@ async function zusammengefuehrt(bleibtId: string) {
                 Noch kein Foto hochgeladen.
               </p>
               <button
+                v-if="person.darfBearbeiten"
                 type="button"
                 class="font-medium text-primary-700 underline dark:text-primary-400"
                 @click="fotoModal?.open()"
@@ -283,7 +292,7 @@ async function zusammengefuehrt(bleibtId: string) {
             </div>
           </div>
           <Button
-            v-if="verwaltet && !person.photoId && offeneAnmeldung"
+            v-if="darfIrgendwo('anmeldungen.bearbeiten') && !person.photoId && offeneAnmeldung"
             color="outline"
             class="mt-4 flex items-center"
             full
@@ -297,7 +306,7 @@ async function zusammengefuehrt(bleibtId: string) {
 
         <Card
           title="Stammdaten"
-          edit-label="Stammdaten bearbeiten"
+          :edit-label="person.darfBearbeiten ? 'Stammdaten bearbeiten' : undefined"
           @edit="bereich = 'stammdaten'"
         >
           <DatenListe :daten="stammdaten" />
@@ -312,7 +321,11 @@ async function zusammengefuehrt(bleibtId: string) {
                 {{ person.address.zip }} {{ person.address.city }}
               </span>
             </li>
-            <li class="flex gap-3">
+            <li v-if="!person.sichtbar.kontakt"><VerdeckteAngaben /></li>
+            <li
+              v-else
+              class="flex gap-3"
+            >
               <EnvelopeIcon class="size-5 shrink-0" />
               <a
                 :href="`mailto:${person.email}`"
@@ -331,7 +344,7 @@ async function zusammengefuehrt(bleibtId: string) {
         </Card>
 
         <Card
-          v-if="istAdmin && bezug"
+          v-if="istSystemAdmin() && bezug"
           title="Konto"
         >
           <p

@@ -1,22 +1,23 @@
-import { AnmeldungStatus, Role } from '@prisma/client'
+import { AnmeldungStatus } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { managedAnmeldungWhere } from '../../util/accessScope.js'
+import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
 
 /**
  * Alle bestätigten Personen einer Veranstaltung mit ihrem Stand vor Ort, begrenzt auf die verwalteten Ausschreibungen.
  */
 export const anwesenheitListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anwesenheit.ansehen',
   inputSchema: z.strictObject({ veranstaltungId: z.string().uuid() }),
   async handler({ ctx, input: { veranstaltungId } }) {
     const anmeldungen = await prisma.anmeldung.findMany({
       where: {
         AND: [
-          managedAnmeldungWhere(ctx),
+          managedAnmeldungWhere(ctx, 'anwesenheit.ansehen'),
           { status: AnmeldungStatus.BESTAETIGT, unterveranstaltung: { veranstaltungId } },
         ],
       },
@@ -49,7 +50,8 @@ export const anwesenheitListProcedure = defineProtectedQueryProcedure({
 
     return anmeldungen.map(({ id, person, anwesenheit, unterveranstaltung: { type, gliederung } }) => ({
       id,
-      person,
+      // Ohne das Recht auf Notfallkontakte bleibt die Liste leer
+      person: verdeckeAngaben(person, sichtbareAngaben(ctx, { veranstaltungId, gliederungId: gliederung.id })),
       // Die Crew steht zusammen, egal über welche Gliederung sie angemeldet ist
       gruppe: type === 'CREW' ? { id: 'CREW', name: 'CREW' } : gliederung,
       daSeit: anwesenheit?.daSeit ?? null,

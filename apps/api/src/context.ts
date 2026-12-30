@@ -2,6 +2,7 @@ import { AccountStatus } from '@prisma/client'
 import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch'
 import { getAccountFromHeader, type TokenAccount } from './authentication.js'
 import prisma from './prisma.js'
+import { leseZugriffe, zugriffSelect, type Zugriff } from './util/zugriff.js'
 
 function getAuthorizationHeader(headers: FetchCreateContextFnOptions['req']['headers']) {
   if ('authorization' in headers && typeof headers['authorization'] === 'string') {
@@ -21,15 +22,8 @@ function getAccount({ id, zugang }: TokenAccount) {
       id: true,
       activatedAt: true,
       email: true,
-      role: true,
-      zugang: true,
       status: true,
-      GliederungToAccount: {
-        select: {
-          confirmedByGliederung: true,
-          role: true,
-        },
-      },
+      ...zugriffSelect,
       person: {
         select: {
           firstname: true,
@@ -55,9 +49,9 @@ export async function createContext({ req }: FetchCreateContextFnOptions): Promi
 
   // Ein deaktivierter Account verliert den Zugriff sofort, auch wenn sein Token noch gilt
   if (!account || account.status !== AccountStatus.AKTIV) {
-    return { authenticated: false, accountId: undefined, account: undefined }
+    return { authenticated: false, accountId: undefined, account: undefined, zugriffe: [] }
   }
-  return { authenticated: true, accountId: account.id, account }
+  return { authenticated: true, accountId: account.id, account, zugriffe: leseZugriffe(account) }
 }
 
 type AuthContext =
@@ -65,11 +59,14 @@ type AuthContext =
       authenticated: false
       accountId: undefined
       account: undefined
+      zugriffe: []
     }
   | {
       authenticated: true
       accountId: string
       account: NonNullable<Awaited<ReturnType<typeof getAccount>>>
+      /** Was der Account wo darf */
+      zugriffe: Zugriff[]
     }
 
 export type Context = AuthContext

@@ -14,7 +14,7 @@ import { useAusschreibung } from '@/composables/useAusschreibung'
 import { useMarketing } from '@/composables/useMarketing'
 import { abschnitte, abschnittStand } from './marketing/abschnitte'
 
-const { isAdmin } = useAusschreibung()
+const { verwaltend } = useAusschreibung()
 const { id, seite, link, speichern, isPending } = useMarketing()
 
 const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefined))
@@ -22,7 +22,7 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
 
 <template>
   <PageHeader
-    v-if="!isAdmin"
+    v-if="!verwaltend"
     title="Marketingseite"
     description="Über diese Seite melden sich eure Teilnehmenden an."
   />

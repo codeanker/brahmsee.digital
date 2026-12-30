@@ -27,7 +27,7 @@ export const accountPasswordResetProcedure = definePublicMutateProcedure({
         status: true,
         role: true,
         activatedAt: true,
-        _count: { select: { GliederungToAccount: { where: { confirmedByGliederung: true } } } },
+        _count: { select: { GliederungToAccount: { where: { confirmedByGliederung: true } }, rollen: true } },
       },
     })
     if (account === null) {
@@ -36,7 +36,9 @@ export const accountPasswordResetProcedure = definePublicMutateProcedure({
 
     // Der Link kam per E-Mail und bestätigt damit die Adresse. Die Rolle muss trotzdem jemand freigegeben haben.
     const freigegeben =
-      account.role === 'USER' || (account.role === 'GLIEDERUNG_ADMIN' && account._count.GliederungToAccount > 0)
+      account.role === 'USER' ||
+      account._count.rollen > 0 ||
+      (account.role === 'GLIEDERUNG_ADMIN' && account._count.GliederungToAccount > 0)
 
     await prisma.account.update({
       where: { id: account.id, passwordResetToken: input.token },

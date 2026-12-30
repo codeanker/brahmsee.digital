@@ -7,6 +7,7 @@ import { type BasicInputDefaultProps } from './defaultProps'
 const props = withDefaults(
   defineProps<
     BasicInputDefaultProps<string> & {
+      maxlength?: number
       cols?: number
       rows?: number
     }
@@ -37,6 +38,7 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
       :cols="cols"
       :rows="rows"
       :placeholder="placeholder || label || name"
+      :maxlength="maxlength"
       :rules="rules"
     />
   </BasicFormGroup>

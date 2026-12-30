@@ -51,7 +51,10 @@ describe('Vorlage für eine neue Ausschreibung', () => {
   it('nennt die eigene Gliederung und die Plätze, die noch frei sind', async () => {
     const vorher = await leitung.unterveranstaltung.vorlage({ veranstaltungId: world.veranstaltung.id })
     expect(vorher.gliederung?.id).toBe(world.eigene.gliederungId)
-    await prisma.anmeldung.updateMany({ data: { status: 'OFFEN' } })
+    await prisma.anmeldung.updateMany({
+      where: { unterveranstaltung: { veranstaltungId: world.veranstaltung.id } },
+      data: { status: 'OFFEN' },
+    })
     const nachher = await leitung.unterveranstaltung.vorlage({ veranstaltungId: world.veranstaltung.id })
     expect(nachher.freiePlaetze).toBeGreaterThanOrEqual(vorher.freiePlaetze)
     expect(nachher.freiePlaetze).toBe(nachher.veranstaltung.maxTeilnehmende)
@@ -74,7 +77,9 @@ describe('Neue Ausschreibung', () => {
   })
 
   it('übernimmt Gründe und Fragen der letzten eigenen Ausschreibung, nicht die einer anderen Gliederung', async () => {
-    await prisma.faq.deleteMany()
+    await prisma.faq.deleteMany({
+      where: { category: { unterveranstaltung: { veranstaltungId: world.veranstaltung.id } } },
+    })
     const schreiben = async (id: string, wer: string) => {
       await admin.unterveranstaltung.marketingPatch({
         id,

@@ -11,6 +11,7 @@ import initialData from '@/components/Table/initialData'
 import { toTableInput } from '@/components/Table/tableInput'
 import { vorhandenOptions } from '@/components/Table/filterOptions'
 import Badge from '@/components/UIComponents/Badge.vue'
+import { darfPlattform } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import GliederungBearbeiten from './GliederungBearbeiten.vue'
 import { computed, h } from 'vue'
@@ -98,6 +99,7 @@ function onClick(gliederung: Gliederung) {
       :description="beschreibung"
     >
       <Button
+        v-if="darfPlattform('stammdaten.bearbeiten')"
         class="flex items-center"
         :to="{ name: 'Verwaltung Gliederung Erstellen' }"
       >

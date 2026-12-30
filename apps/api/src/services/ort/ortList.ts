@@ -1,4 +1,4 @@
-import { Role, type Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -22,7 +22,7 @@ const select = {
 
 export const ortListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN],
+  recht: 'stammdaten.ansehen',
   inputSchema: z.void(),
   handler() {
     return prisma.ort.findMany({
@@ -33,7 +33,7 @@ export const ortListProcedure = defineProtectedQueryProcedure({
 
 export const ortTableProcedure = defineProtectedQueryProcedure({
   key: 'table',
-  roleIds: [Role.ADMIN],
+  recht: 'stammdaten.ansehen',
   inputSchema: defineTableInput({
     filter: {
       search: z.string(),

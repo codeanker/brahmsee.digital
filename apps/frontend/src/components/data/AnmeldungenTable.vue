@@ -11,7 +11,7 @@ import AnmeldungStatusSelect from '@/components/AnmeldungStatusSelect.vue'
 import initialData from '@/components/Table/initialData'
 import { anmeldungRoute, type AnmeldungScope } from '@/composables/useAnmeldung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { formatAge } from '@/helpers/formatAge'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import { AnmeldungStatusMapping, EssgewohnheitMapping, type AnmeldungStatus, type RouterOutput } from '@codeanker/api'
@@ -38,7 +38,8 @@ const queryClient = useQueryClient()
 const { data: counts, refetch: refetchCounts } = useAnmeldungenCount(() => props.filter)
 const dataTable = useTemplateRef('data-table')
 
-const kannEntscheiden = computed(() => props.filter.type !== 'own' && loggedInAccount.value?.role !== 'USER')
+const { darfHier } = useAktiveVeranstaltung()
+const kannEntscheiden = computed(() => darfHier('anmeldungen.entscheiden'))
 
 // Zählung und Liste liegen beide unter Schlüsseln, die mit „anmeldung“ beginnen
 function refresh() {
@@ -154,6 +155,7 @@ const columns = [
         h(AnmeldungStatusSelect, {
           id: original.id,
           status: original.status,
+          darfEntscheiden: kannEntscheiden.value,
           meldeschluss: original.unterveranstaltung.veranstaltung.meldeschluss,
           onChanged: refresh,
         }),

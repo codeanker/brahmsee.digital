@@ -1,0 +1,41 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Du hast bei brahmsee.digital die Rolle {{ rolle }} bekommen. Sie gilt für {{ giltFuer }}{{#if zeitraum}}, {{ zeitraum }}{{/if}}.
+</mj-text>
+
+{{#if passwortUrl}}
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Du meldest dich in der Verwaltung mit deiner E-Mail-Adresse und einem Passwort an. Lege dafür ein Passwort fest. Der Link gilt sieben Tage.
+</mj-text>
+
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ passwortUrl }}"
+>
+  Passwort festlegen
+</mj-button>
+
+{{else}}
+<mj-button
+  align="left"
+  background-color="#15803d"
+  border-radius="8px"
+  font-size="16px"
+  href="{{ loginUrl }}"
+>
+  Zum Login der Verwaltung
+</mj-button>
+
+{{/if}}
+
+{{/layout}}

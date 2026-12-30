@@ -26,7 +26,8 @@ const { setTitle } = useRouteTitle()
 setTitle('Anwesenheit')
 
 const queryClient = useQueryClient()
-const { veranstaltung, veranstaltungId } = useAktiveVeranstaltung()
+const { veranstaltung, veranstaltungId, darfHier } = useAktiveVeranstaltung()
+const abhakbar = computed(() => darfHier('anwesenheit.bearbeiten'))
 
 // Die Tabelle braucht Platz, auf dem Tablet und Smartphone gibt es stattdessen große Zeilen zum Antippen
 const alsTabelle = useMediaQuery('(min-width: 1280px)')
@@ -174,6 +175,7 @@ const drucken = () => window.print()
       <span>Liste drucken</span>
     </Button>
     <a
+      v-if="darfHier('exporte.adressen')"
       :href="exportLink"
       download
       class="hidden items-center space-x-2 rounded-lg bg-primary-200 px-4 py-[9px] text-base font-medium leading-5 text-primary-800 transition hover:bg-primary-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 md:flex"
@@ -326,7 +328,7 @@ const drucken = () => window.print()
             <Button
               color="secondary"
               class="flex h-[46px] items-center xl:h-[42px]"
-              :disabled="fehlendeSichtbar.length === 0"
+              :disabled="!abhakbar || fehlendeSichtbar.length === 0"
             >
               <CheckIcon class="size-5" />
               <span>Alle abhaken</span>
@@ -388,6 +390,7 @@ const drucken = () => window.print()
                   <span class="flex items-center gap-3.5">
                     <AbhakKnopf
                       :da="person.daSeit !== null"
+                      :disabled="!abhakbar"
                       :name="vollerName(person)"
                       @toggle="umschalten(person)"
                     />
@@ -417,6 +420,7 @@ const drucken = () => window.print()
                   <button
                     v-else
                     type="button"
+                    :disabled="!abhakbar"
                     class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
                     :aria-label="`Ankunft von ${vollerName(person)} ändern`"
                     title="Ankunft ändern"
@@ -457,6 +461,7 @@ const drucken = () => window.print()
             >
               <AbhakKnopf
                 :da="person.daSeit !== null"
+                :disabled="!abhakbar"
                 :name="vollerName(person)"
                 gross
                 @toggle="umschalten(person)"

@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -9,7 +8,7 @@ import { unterveranstaltungSelect, veranstaltungSelect } from './veranstaltung.l
 
 export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure({
   key: 'verwaltungGet',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
   }),
@@ -28,7 +27,7 @@ export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure
         stornoBegruendung: true,
         mahlzeiten: { distinct: ['type'], select: { type: true } },
         unterveranstaltungen: {
-          where: managedUnterveranstaltungWhere(ctx),
+          where: managedUnterveranstaltungWhere(ctx, '*'),
           select: {
             ...unterveranstaltungSelect,
           },

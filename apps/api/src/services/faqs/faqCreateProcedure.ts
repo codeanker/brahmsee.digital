@@ -7,13 +7,13 @@ import { faqSchema } from './faqs.schema.js'
 
 export const faqCreateProcedure = defineProtectedMutateProcedure({
   key: 'create',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     unterveranstaltungId: z.string().uuid(),
     faq: faqSchema,
   }),
   handler: async ({ ctx, input: { faq, unterveranstaltungId } }) => {
-    await requireManagedUnterveranstaltung(ctx, unterveranstaltungId)
+    await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.bearbeiten', unterveranstaltungId)
 
     const { _max } = await prisma.faq.aggregate({
       where: { category: { unterveranstaltungId } },

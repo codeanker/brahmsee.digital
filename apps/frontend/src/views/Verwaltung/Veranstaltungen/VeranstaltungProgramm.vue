@@ -14,7 +14,6 @@ import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
 import CopyField from '@/components/UIComponents/CopyField.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
-import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
@@ -25,9 +24,9 @@ const { setTitle } = useRouteTitle()
 setTitle('Programm')
 
 const queryClient = useQueryClient()
-const { veranstaltung, veranstaltungId } = useAktiveVeranstaltung()
-/** Das Programm schreibt der Landesverband, Gliederungen lesen es */
-const kannBearbeiten = computed(() => loggedInAccount.value?.role === 'ADMIN')
+const { veranstaltung, veranstaltungId, verwaltend, darfHier } = useAktiveVeranstaltung()
+/** Das Programm gilt für alle, deshalb reicht eine Rolle in einer Gliederung nicht */
+const kannBearbeiten = computed(() => verwaltend.value && darfHier('programm.bearbeiten'))
 
 const programm = useQuery({
   queryKey: ['program', veranstaltungId],

@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
-import FormGliederungAccess from '@/components/forms/access/FormGliederungAccess.vue'
+import RolleVergeben from '@/components/rollen/RolleVergeben.vue'
 import Alert from '@/components/UIComponents/Alert.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import BelegungsBalken from '@/components/UIComponents/BelegungsBalken.vue'
@@ -17,6 +17,7 @@ import GliederungLogo from '@/components/UIComponents/GliederungLogo.vue'
 import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
+import { darf, darfPlattform, istSystemAdmin } from '@/composables/useRechte'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { useZugriffEntziehen } from '@/composables/useZugriffEntziehen'
 import { formatDate } from '@codeanker/helpers'
@@ -50,6 +51,7 @@ const stammdaten = computed(() => [
 
 const bearbeiten = ref(false)
 const hinzufuegen = ref(false)
+const zugriffeAendern = computed(() => darf('einstellungen.bearbeiten', { gliederungId: gliederungId.value }))
 const { mutate: entziehen, isPending } = useZugriffEntziehen()
 </script>
 
@@ -68,6 +70,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
       :description="untertitel"
     >
       <Button
+        v-if="darfPlattform('stammdaten.bearbeiten')"
         class="flex items-center"
         @click="bearbeiten = true"
       >
@@ -124,6 +127,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
         <Card title="Verantwortliche">
           <template #aside>
             <Button
+              v-if="zugriffeAendern"
               color="outline"
               class="flex items-center !py-1.5"
               @click="hinzufuegen = true"
@@ -146,7 +150,8 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
               :key="id"
             >
               <td>
-                <RouterLink
+                <component
+                  :is="istSystemAdmin() ? 'RouterLink' : 'span'"
                   :to="{ name: 'Verwaltung Accountdetails', params: { accountId: account.id } }"
                   class="flex items-center gap-3"
                 >
@@ -159,7 +164,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
                     <span class="block font-medium">{{ account.person.firstname }} {{ account.person.lastname }}</span>
                     <span class="block break-all text-sm text-slate-600 dark:text-gray-400">{{ account.email }}</span>
                   </span>
-                </RouterLink>
+                </component>
               </td>
               <td>{{ formatDate(createdAt) }}</td>
               <td>
@@ -170,6 +175,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
               </td>
               <td>
                 <ConfirmDialog
+                  v-if="zugriffeAendern"
                   title="Zugriff entziehen?"
                   :description="`${account.person.firstname} ${account.person.lastname} kann ${gliederung.name} danach nicht mehr verwalten und bekommt eine E-Mail.`"
                   action="Entziehen"
@@ -219,10 +225,10 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
       @close="bearbeiten = false"
       @saved="bearbeiten = false"
     />
-    <FormGliederungAccess
+    <RolleVergeben
       v-if="hinzufuegen"
-      :gliederung-id="gliederung.id"
-      :description="gliederung.name"
+      title="Person hinzufügen"
+      :gliederung="gliederung"
       @close="hinzufuegen = false"
     />
   </template>

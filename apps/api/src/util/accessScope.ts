@@ -1,62 +1,37 @@
-import { GliederungAccountRole, Role, type Prisma } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 
 import prisma from '../prisma.js'
+import type { Recht, Stufe } from '../rechte.js'
+import { geltungsbereich, type Actor, type RechtOderIrgendeins } from './zugriff.js'
+
+/** Trifft auf jeden Datensatz zu. Ein leeres Objekt lässt Prisma in einer Liste mit `OR` weg, dann fehlt alles. */
+const alle = { id: { not: '' } }
 
 /**
- * Der Teil des Kontexts, von dem die Rechte abhängen.
+ * Ausschreibungen, für die der Account das Recht hat: über die gesamte Plattform, die Veranstaltung oder die Gliederung.
  */
-export type Actor = { accountId: string; account: { role: Role } }
-
-/**
- * Gliederungen, die der Account verwaltet. Eine Anfrage zählt erst, wenn sie bestätigt ist.
- */
-export function managedGliederungWhere(accountId: string): Prisma.GliederungWhereInput {
-  return {
-    GliederungToAccount: {
-      some: {
-        accountId,
-        role: GliederungAccountRole.DELEGATIONSLEITER,
-        confirmedByGliederung: true,
-        confirmByGliederungToken: null,
-      },
-    },
-  }
+export function managedUnterveranstaltungWhere(
+  actor: Actor,
+  recht: RechtOderIrgendeins
+): Prisma.UnterveranstaltungWhereInput {
+  const { plattform, veranstaltungIds, gliederungIds } = geltungsbereich(actor, recht)
+  if (plattform) return alle
+  return { OR: [{ veranstaltungId: { in: veranstaltungIds } }, { gliederungId: { in: gliederungIds } }] }
 }
 
 /**
- * Ausschreibungen, die der Account verwaltet: ADMIN alle, GLIEDERUNG_ADMIN die der eigenen Gliederung.
+ * Anmeldungen, für die der Account das Recht hat. Die eigenen gehören nicht automatisch dazu.
  */
-export function managedUnterveranstaltungWhere({ accountId, account }: Actor): Prisma.UnterveranstaltungWhereInput {
-  switch (account.role) {
-    case Role.ADMIN:
-      return {}
-    case Role.GLIEDERUNG_ADMIN:
-      return { gliederung: managedGliederungWhere(accountId) }
-    default:
-      throw new TRPCError({ code: 'FORBIDDEN' })
-  }
+export function managedAnmeldungWhere(actor: Actor, recht: RechtOderIrgendeins): Prisma.AnmeldungWhereInput {
+  return { unterveranstaltung: managedUnterveranstaltungWhere(actor, recht) }
 }
 
 /**
- * Anmeldungen, über die der Account entscheidet. Die eigenen gehören nicht automatisch dazu.
+ * Anmeldungen, die der Account sehen oder deren Angaben er pflegen darf: die verwalteten und die selbst angelegten.
  */
-export function managedAnmeldungWhere(actor: Actor): Prisma.AnmeldungWhereInput {
-  return actor.account.role === Role.ADMIN ? {} : { unterveranstaltung: managedUnterveranstaltungWhere(actor) }
-}
-
-/**
- * Anmeldungen, die der Account sehen und deren Angaben er pflegen darf: die verwalteten und die selbst angelegten.
- */
-export function accessibleAnmeldungWhere(actor: Actor): Prisma.AnmeldungWhereInput {
-  switch (actor.account.role) {
-    case Role.ADMIN:
-      return {}
-    case Role.GLIEDERUNG_ADMIN:
-      return { OR: [{ accountId: actor.accountId }, managedAnmeldungWhere(actor)] }
-    default:
-      return { accountId: actor.accountId }
-  }
+export function accessibleAnmeldungWhere(actor: Actor, stufe: Stufe): Prisma.AnmeldungWhereInput {
+  return { OR: [{ accountId: actor.accountId }, managedAnmeldungWhere(actor, `anmeldungen.${stufe}`)] }
 }
 
 /** Die eigene Person, die im Profil angelegten und alle, die über das Konto angemeldet wurden */
@@ -64,31 +39,41 @@ export function eigenePersonWhere(accountId: string): Prisma.PersonWhereInput {
   return { OR: [{ account: { id: accountId } }, { verwaltetVonId: accountId }, { anmeldungen: { some: { accountId } } }] }
 }
 
-/**
- * Personen, die der Account sehen und pflegen darf: sich selbst, die im Profil angelegten, die Personen aus
- * zugänglichen Anmeldungen und als GLIEDERUNG_ADMIN die Mitglieder der eigenen Gliederung.
- */
-export function accessiblePersonWhere(actor: Actor): Prisma.PersonWhereInput {
-  if (actor.account.role === Role.ADMIN) {
-    return {}
-  }
-
-  const where = [eigenePersonWhere(actor.accountId)]
-  if (actor.account.role === Role.GLIEDERUNG_ADMIN) {
-    where.push(
-      { anmeldungen: { some: managedAnmeldungWhere(actor) } },
-      { gliederung: managedGliederungWhere(actor.accountId) }
-    )
-  }
-  return { OR: where }
+function personMitRechtWhere(actor: Actor, recht: Recht): Prisma.PersonWhereInput[] {
+  const { plattform, gliederungIds } = geltungsbereich(actor, recht)
+  if (plattform) return [alle]
+  return [{ anmeldungen: { some: managedAnmeldungWhere(actor, recht) } }, { gliederungId: { in: gliederungIds } }]
 }
 
 /**
- * Bricht ab, wenn der Account die Ausschreibung nicht verwaltet. Ob es sie gibt, verrät die Antwort nicht.
+ * Personen, die der Account sehen oder pflegen darf: sich selbst, die im Profil angelegten, die Personen aus
+ * verwalteten Anmeldungen und die Mitglieder einer Gliederung, für die er das Recht hat.
  */
-export async function requireManagedUnterveranstaltung(actor: Actor, unterveranstaltungId: string) {
+export function accessiblePersonWhere(actor: Actor, stufe: Stufe): Prisma.PersonWhereInput {
+  return {
+    OR: [
+      eigenePersonWhere(actor.accountId),
+      { anmeldungen: { some: managedAnmeldungWhere(actor, `anmeldungen.${stufe}`) } },
+      ...personMitRechtWhere(actor, `personen.${stufe}`),
+    ],
+  }
+}
+
+/** Personen, deren Angaben aus einem bestimmten Bereich der Account sehen darf */
+export function personMitAngabenWhere(actor: Actor, recht: Recht): Prisma.PersonWhereInput {
+  return { OR: [eigenePersonWhere(actor.accountId), ...personMitRechtWhere(actor, recht)] }
+}
+
+/**
+ * Bricht ab, wenn dem Account das Recht für die Ausschreibung fehlt. Ob es sie gibt, verrät die Antwort nicht.
+ */
+export async function requireManagedUnterveranstaltung(
+  actor: Actor,
+  recht: RechtOderIrgendeins,
+  unterveranstaltungId: string
+) {
   const unterveranstaltung = await prisma.unterveranstaltung.findFirst({
-    where: { AND: [{ id: unterveranstaltungId }, managedUnterveranstaltungWhere(actor)] },
+    where: { AND: [{ id: unterveranstaltungId }, managedUnterveranstaltungWhere(actor, recht)] },
     select: { id: true, veranstaltungId: true, gliederungId: true },
   })
   if (unterveranstaltung === null) {
@@ -98,11 +83,11 @@ export async function requireManagedUnterveranstaltung(actor: Actor, unterverans
 }
 
 /**
- * Bricht ab, wenn der Account über die Anmeldung nicht entscheiden darf.
+ * Bricht ab, wenn dem Account das Recht für die Anmeldung fehlt.
  */
-export async function requireManagedAnmeldung(actor: Actor, anmeldungId: string) {
+export async function requireManagedAnmeldung(actor: Actor, recht: Recht, anmeldungId: string) {
   const anmeldung = await prisma.anmeldung.findFirst({
-    where: { AND: [{ id: anmeldungId }, managedAnmeldungWhere(actor)] },
+    where: { AND: [{ id: anmeldungId }, managedAnmeldungWhere(actor, recht)] },
     select: { id: true, status: true, unterveranstaltungId: true },
   })
   if (anmeldung === null) {
@@ -112,15 +97,21 @@ export async function requireManagedAnmeldung(actor: Actor, anmeldungId: string)
 }
 
 /**
- * Bricht ab, wenn das Feld nicht zu einer verwalteten Ausschreibung gehört. Felder der Veranstaltung ändert nur ADMIN.
+ * Bricht ab, wenn der Account das Feld nicht ändern darf. Felder der Veranstaltung ändert nur, wer eine Rolle in der
+ * Veranstaltung hat, Felder einer Ausschreibung auch deren Gliederung.
  */
 export async function requireManagedCustomField(actor: Actor, fieldId: string) {
+  const recht = 'einstellungen.bearbeiten'
+  const { plattform, veranstaltungIds } = geltungsbereich(actor, recht)
   const field = await prisma.customField.findFirst({
     where: {
       id: fieldId,
-      ...(actor.account.role === Role.ADMIN ? {} : { unterveranstaltung: managedUnterveranstaltungWhere(actor) }),
+      OR: [
+        { unterveranstaltung: managedUnterveranstaltungWhere(actor, recht) },
+        { veranstaltung: plattform ? alle : { id: { in: veranstaltungIds } } },
+      ],
     },
-    select: { id: true, unterveranstaltungId: true },
+    select: { id: true, unterveranstaltungId: true, veranstaltungId: true },
   })
   if (field === null) {
     throw new TRPCError({ code: 'NOT_FOUND' })

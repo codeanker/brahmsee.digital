@@ -1,18 +1,20 @@
-import { Role } from '@prisma/client'
 import { z } from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
+import { requireVeranstaltung } from '../../util/zugriff.js'
 
 export const customFieldsVeranstaltungDelete = defineProtectedMutateProcedure({
   key: 'veranstaltungDelete',
-  roleIds: [Role.ADMIN],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: z.strictObject({
     veranstaltungId: z.string().uuid(),
     fieldId: z.string().uuid(),
   }),
-  async handler({ input }) {
+  async handler({ ctx, input }) {
+    requireVeranstaltung(ctx, 'einstellungen.bearbeiten', input.veranstaltungId)
+
     await prisma.customField.delete({
       where: {
         id: input.fieldId,
@@ -24,13 +26,13 @@ export const customFieldsVeranstaltungDelete = defineProtectedMutateProcedure({
 
 export const customFieldsUnterveranstaltungDelete = defineProtectedMutateProcedure({
   key: 'unterveranstaltungDelete',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'einstellungen.bearbeiten',
   inputSchema: z.strictObject({
     unterveranstaltungId: z.string().uuid(),
     fieldId: z.string().uuid(),
   }),
   async handler({ ctx, input }) {
-    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
+    await requireManagedUnterveranstaltung(ctx, 'einstellungen.bearbeiten', input.unterveranstaltungId)
 
     await prisma.customField.delete({
       where: {

@@ -59,7 +59,7 @@ export async function handleFileUpload(input: z.infer<typeof fileCreateSchema>, 
 
 export const fileCreateProcedure = defineProtectedMutateProcedure({
   key: 'fileCreate',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: '*',
   inputSchema: fileCreateSchema,
   handler: ({ ctx, input }) => handleFileUpload(input, ctx.accountId),
 })

@@ -1,4 +1,4 @@
-import { Role, UnterveranstaltungType, type AnmeldungStatus, type Prisma } from '@prisma/client'
+import { UnterveranstaltungType, type AnmeldungStatus, type Prisma } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -22,7 +22,7 @@ function statusWhere(status: 'geplant' | 'laeuft' | 'beendet'): Prisma.Untervera
 
 export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: z.strictObject({
     mode: z
       .discriminatedUnion('mode', [
@@ -55,7 +55,7 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
     },
   }) {
     const where: Prisma.UnterveranstaltungWhereInput = {
-      AND: [managedUnterveranstaltungWhere(ctx), filter?.status ? statusWhere(filter.status) : {}],
+      AND: [managedUnterveranstaltungWhere(ctx, '*'), filter?.status ? statusWhere(filter.status) : {}],
       veranstaltungId: mode?.mode === 'veranstaltung' ? mode.veranstaltungId : undefined,
       gliederungId: mode?.mode === 'gliederung' ? mode.gliederungId : undefined,
       gliederung: {

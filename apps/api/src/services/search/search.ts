@@ -1,13 +1,14 @@
-import { Role, type Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 import z from 'zod'
 
 import { logger } from '../../logger.js'
 import { meilisearchClient, personIndex } from '../../meilisearch/index.js'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { accessiblePersonWhere, managedAnmeldungWhere, type Actor } from '../../util/accessScope.js'
-import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { accessiblePersonWhere, managedAnmeldungWhere } from '../../util/accessScope.js'
+import type { Actor } from '../../util/zugriff.js'
 import { personSearchWhere } from '../../util/personSearch.js'
+import { geltungsbereich } from '../../util/zugriff.js'
 
 const personSelect = {
   id: true,
@@ -21,15 +22,15 @@ type Person = Prisma.PersonGetPayload<{ select: typeof personSelect }>
 
 /** Der Index findet auch bei Tippfehlern. Was jemand sehen darf und wie es heißt, entscheidet die Datenbank. */
 async function ausDemIndex(actor: Actor, term: string): Promise<Person[]> {
-  const filter =
-    actor.account.role === Role.ADMIN
-      ? undefined
-      : [`gliederung.id=${(await getGliederungRequireAdmin(actor.accountId)).id}`]
+  // Der Index kennt nur die Gliederung. Personen einer einzelnen Veranstaltung findet die Datenbank.
+  const { plattform, gliederungIds } = geltungsbereich(actor, 'personen.ansehen')
+  if (!plattform && gliederungIds.length === 0) return []
+  const filter = plattform ? undefined : [gliederungIds.map((id) => `gliederung.id=${id}`)]
   const { hits } = await meilisearchClient
     .index<{ id: string }>(personIndex)
     .search(term, { filter, limit: 5, matchingStrategy: 'all', attributesToRetrieve: ['id'] })
   const personen = await prisma.person.findMany({
-    where: { AND: [{ id: { in: hits.map(({ id }) => id) } }, accessiblePersonWhere(actor)] },
+    where: { AND: [{ id: { in: hits.map(({ id }) => id) } }, accessiblePersonWhere(actor, 'ansehen')] },
     select: personSelect,
   })
   // Die Reihenfolge aus dem Index beibehalten
@@ -45,7 +46,7 @@ async function findePersonen(actor: Actor, term: string): Promise<Person[]> {
 
   // Der Index kann hinterherhängen
   return prisma.person.findMany({
-    where: { AND: [accessiblePersonWhere(actor), personSearchWhere(term, { email: true })] },
+    where: { AND: [accessiblePersonWhere(actor, 'ansehen'), personSearchWhere(term, { email: true })] },
     orderBy: [{ lastname: 'asc' }, { firstname: 'asc' }],
     take: 5,
     select: personSelect,
@@ -54,7 +55,7 @@ async function findePersonen(actor: Actor, term: string): Promise<Person[]> {
 
 export const searchProcedure = defineProtectedQueryProcedure({
   key: 'search',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: z.strictObject({
     term: z.string(),
   }),
@@ -64,12 +65,13 @@ export const searchProcedure = defineProtectedQueryProcedure({
     if (woerter.length === 0) return { personen: [], anmeldungen: [], veranstaltungen: [] }
     const enthaelt = (wort: string) => ({ contains: wort, mode: 'insensitive' }) as const
 
+    const rollen = geltungsbereich(ctx, '*')
     const [personen, anmeldungen, veranstaltungen] = await Promise.all([
       findePersonen(ctx, input.term),
       prisma.anmeldung.findMany({
         where: {
           AND: [
-            managedAnmeldungWhere(ctx),
+            managedAnmeldungWhere(ctx, 'anmeldungen.ansehen'),
             ...woerter.map((wort) => ({
               person: { OR: [{ firstname: enthaelt(wort) }, { lastname: enthaelt(wort) }] },
             })),
@@ -85,9 +87,12 @@ export const searchProcedure = defineProtectedQueryProcedure({
           unterveranstaltung: { select: { id: true, veranstaltung: { select: { id: true, name: true } } } },
         },
       }),
-      ctx.account.role === Role.ADMIN
+      rollen.plattform || rollen.veranstaltungIds.length > 0
         ? prisma.veranstaltung.findMany({
-            where: { AND: woerter.map((wort) => ({ name: enthaelt(wort) })) },
+            where: {
+              id: rollen.plattform ? undefined : { in: rollen.veranstaltungIds },
+              AND: woerter.map((wort) => ({ name: enthaelt(wort) })),
+            },
             orderBy: { beginn: 'desc' },
             take: 5,
             select: { id: true, name: true, beginn: true },

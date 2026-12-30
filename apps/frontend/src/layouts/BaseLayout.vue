@@ -12,7 +12,7 @@ import VerwaltungLeiste from '@/components/LayoutComponents/VerwaltungLeiste.vue
 import OfflineHinweis from '@/components/ticket/OfflineHinweis.vue'
 import NichtGefunden from '@/components/UIComponents/NichtGefunden.vue'
 import Breadcrumbs from '@/components/UIComponents/Breadcrumbs.vue'
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { istTeilnehmend } from '@/composables/useRechte'
 import { useBildschirm } from '@/composables/useBildschirm'
 import { useBreadcrumbs } from '@/composables/useBreadcrumbs'
 import { useRouteTitle } from '@/composables/useRouteTitle'
@@ -23,12 +23,11 @@ const { title, seitenkopf } = useRouteTitle()
 const { istSmartphone, istTablet } = useBildschirm()
 
 /** Teilnehmende haben unterhalb des Schreibtischs immer die Leiste am unteren Rand, nie das Menü */
-const teilnehmend = computed(() => loggedInAccount.value?.role === 'USER')
+const teilnehmend = computed(istTeilnehmend)
 const leistenPunkte = teilnehmendeNavigation.map(({ name, icon }) => ({ name, icon, to: { name } }))
 
 const menueOffen = ref(false)
 const globalSearch = ref()
-const darfSuchen = computed(() => ['ADMIN', 'GLIEDERUNG_ADMIN'].includes(loggedInAccount.value?.role ?? ''))
 
 // Auf kleinen Bildschirmen schließt sich das Menü, sobald eine Seite gewählt wurde
 const route = useRoute()
@@ -93,7 +92,7 @@ function getSearchCommand() {
             </div>
             <div class="flex items-center space-x-6 pr-6 lg:pr-7 pb-2">
               <button
-                v-if="darfSuchen"
+                v-if="!teilnehmend"
                 type="button"
                 class="flex space-x-2 items-center group text-gray-500 dark:text-gray-400"
                 @click="globalSearch.showSearch = true"
@@ -141,7 +140,7 @@ function getSearchCommand() {
                 </h1>
               </div>
               <button
-                v-if="darfSuchen"
+                v-if="!teilnehmend"
                 type="button"
                 class="flex size-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700"
                 aria-label="Suche"

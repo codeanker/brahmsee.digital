@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -8,7 +7,7 @@ import { requireBestaetigt } from './requireBestaetigt.js'
 /** Merkt sich, wann eine Person ankommt, die sich verspätet */
 export const anwesenheitErwartetProcedure = defineProtectedMutateProcedure({
   key: 'erwartet',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: 'anwesenheit.bearbeiten',
   inputSchema: z.strictObject({
     anmeldungId: z.string().uuid(),
     kommtGegen: z

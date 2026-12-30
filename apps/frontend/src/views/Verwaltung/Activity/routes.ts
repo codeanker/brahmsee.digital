@@ -10,6 +10,7 @@ const routesActivity: Route[] = [
         name: 'Verwaltung Alle Aktivitäten',
         path: 'list',
         component: () => import('./ActivityList.vue'),
+        meta: { recht: 'aktivitaet.ansehen' },
       },
     ],
   },

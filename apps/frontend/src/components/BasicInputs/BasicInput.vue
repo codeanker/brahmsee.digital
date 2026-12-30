@@ -12,6 +12,7 @@ const props = withDefaults(
   defineProps<
     BasicInputDefaultProps<string> & {
       type?: InputTypeHTMLAttribute
+      maxlength?: number
       autocapitalize?: 'off' | 'on' | 'words' | 'characters'
       inputClass?: string
       disableValidation?: boolean
@@ -55,6 +56,7 @@ const { model, errorMessage, feldId } = props.disableValidation
         :type="type"
         :autocapitalize="autocapitalize"
         :placeholder="placeholder || label || name"
+        :maxlength="maxlength"
         :class="[{ 'rounded-r-none': $slots.append }, inputClass]"
         :disabled="disabled"
         @focus="emit('focus')"

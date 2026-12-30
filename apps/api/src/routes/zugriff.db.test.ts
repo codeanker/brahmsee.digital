@@ -158,3 +158,35 @@ describe('Dateien', () => {
     expect(isFileAccessValid('datei', params, Date.now() + 61_000)).toBe(false)
   })
 })
+
+describe('Dateien je Rolle', () => {
+  it('Adressen und Notfallkontakte stehen nur in Dateien, wenn die Rolle sie erlaubt', async () => {
+    const veranstaltungId = world.veranstaltung.id
+    const mitRolle = async (name: string) => {
+      const account = await createAccount('USER')
+      const { id: rolleId } = await prisma.rolle.findUniqueOrThrow({ where: { name } })
+      await prisma.account.update({
+        where: { id: account.id },
+        data: { zugang: 'VERWALTUNG', rollen: { create: { rolleId, veranstaltungId } } },
+      })
+      return { id: account.id, zugang: 'VERWALTUNG' as const }
+    }
+    const [kueche, kiosk, finanzen, sanitaet] = await Promise.all(
+      ['Küche', 'Kiosk', 'Finanzen', 'Sanitätsdienst'].map(mitRolle)
+    )
+    const status = async (account: TokenAccount | undefined, path: string) =>
+      (await request(path, account, { veranstaltungId })).status
+
+    expect(await status(kueche, '/sheet/verpflegung')).toBeLessThan(300)
+    expect(await status(kueche, '/sheet/teilnehmendenliste')).toBe(403)
+    expect(await status(kueche, '/csv/rechnungsimport')).toBe(403)
+    expect(await status(kiosk, '/sheet/verpflegung')).toBe(403)
+
+    const liste = async (account: TokenAccount | undefined) =>
+      rows(await request('/sheet/teilnehmendenliste', account, { veranstaltungId }))
+    const [ohne] = await liste(finanzen)
+    expect(ohne).toMatchObject({ Email: 'kim@example.org' })
+    expect(ohne).not.toHaveProperty('NF 1 Telefon')
+    expect((await liste(sanitaet))[0]).toMatchObject({ Telefon: '000', 'NF 1 Telefon': '000' })
+  })
+})

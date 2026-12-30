@@ -35,19 +35,19 @@ export async function listFaqs(unterveranstaltungId: string) {
 
 export const faqListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.ansehen',
   inputSchema: z.strictObject({
     unterveranstaltungId: z.string().uuid(),
   }),
   handler: async ({ ctx, input }) => {
-    await requireManagedUnterveranstaltung(ctx, input.unterveranstaltungId)
+    await requireManagedUnterveranstaltung(ctx, 'ausschreibungen.ansehen', input.unterveranstaltungId)
     return listFaqs(input.unterveranstaltungId)
   },
 })
 
 export const faqCategorySearchProcedure = defineProtectedQueryProcedure({
   key: 'searchCategory',
-  roleIds: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     term: z.string().optional(),
   }),
@@ -61,7 +61,7 @@ export const faqCategorySearchProcedure = defineProtectedQueryProcedure({
         name: {
           contains: term,
         },
-        unterveranstaltung: managedUnterveranstaltungWhere(ctx),
+        unterveranstaltung: managedUnterveranstaltungWhere(ctx, 'ausschreibungen.bearbeiten'),
       },
       select: {
         name: true,

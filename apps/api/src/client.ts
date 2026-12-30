@@ -11,6 +11,7 @@ export type { TPersonSchema } from './services/person/schema/person.schema.js'
 export type RouterInput = inferRouterInputs<AppRouter>
 export type RouterOutput = inferRouterOutputs<AppRouter>
 
+export * from './rechte.js'
 export * from './types/enums/index.js'
 export * from './types/enums/mappings/index.js'
 

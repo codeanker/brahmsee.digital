@@ -3,7 +3,7 @@ import { Bars3Icon, CalendarDaysIcon, ClipboardDocumentCheckIcon, UsersIcon } fr
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { loggedInAccount } from '@/composables/useAuthentication'
+import { darf, verwaltetVeranstaltung, type RechteOrt } from '@/composables/useRechte'
 import { useLeistenVeranstaltung } from '@/composables/useLeistenVeranstaltung'
 import UntereLeiste, { type LeistenPunkt } from './UntereLeiste.vue'
 
@@ -15,6 +15,11 @@ const veranstaltung = useLeistenVeranstaltung()
 const passt = (namen: string[]) => route.matched.some(({ name }) => namen.includes(String(name)))
 
 const punkte = computed<LeistenPunkt[]>(() => {
+  const erlaubt = (ort: RechteOrt, anmeldungen: LeistenPunkt, anwesenheit: LeistenPunkt) => [
+    start,
+    ...(darf('anmeldungen.ansehen', ort) ? [anmeldungen] : []),
+    ...(darf('anwesenheit.ansehen', ort) ? [anwesenheit] : []),
+  ]
   const start = { name: 'Start', icon: CalendarDaysIcon, to: { name: 'Dashboard' }, aktiv: passt(['Dashboard']) }
   const anmeldungen = {
     name: 'Anmeldungen',
@@ -33,23 +38,23 @@ const punkte = computed<LeistenPunkt[]>(() => {
   }
   if (!veranstaltung.value) return [start]
 
-  if (loggedInAccount.value?.role !== 'ADMIN') {
-    const unterveranstaltungId = veranstaltung.value.unterveranstaltungen[0]?.id
-    if (!unterveranstaltungId) return [start]
-    const params = { unterveranstaltungId }
-    return [
-      start,
+  const ausschreibung = veranstaltung.value.unterveranstaltungen[0]
+  if (!verwaltetVeranstaltung(veranstaltung.value.id)) {
+    if (!ausschreibung) return [start]
+    const params = { unterveranstaltungId: ausschreibung.id }
+    return erlaubt(
+      { gliederungId: ausschreibung.gliederungId },
       { ...anmeldungen, to: { name: 'Ausschreibung Anmeldungen', params } },
-      { ...anwesenheit, to: { name: 'Ausschreibung Anwesenheit', params } },
-    ]
+      { ...anwesenheit, to: { name: 'Ausschreibung Anwesenheit', params } }
+    )
   }
 
   const params = { veranstaltungId: veranstaltung.value.id }
-  return [
-    start,
+  return erlaubt(
+    params,
     { ...anmeldungen, to: { name: 'Verwaltung Veranstaltung Anmeldungen', params } },
-    { ...anwesenheit, to: { name: 'Verwaltung Veranstaltung Anwesenheit', params } },
-  ]
+    { ...anwesenheit, to: { name: 'Verwaltung Veranstaltung Anwesenheit', params } }
+  )
 })
 </script>
 

@@ -10,6 +10,7 @@ import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import type { AnmeldungScope } from '@/composables/useAnmeldung'
+import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { anmeldungenFilter } from '@/helpers/anmeldungenFilter'
@@ -17,6 +18,7 @@ import { anmeldungenFilter } from '@/helpers/anmeldungenFilter'
 const { setTitle } = useRouteTitle()
 setTitle('Anmeldungen')
 
+const { darfHier } = useAktiveVeranstaltung()
 const route = useRoute()
 const router = useRouter()
 const veranstaltungId = computed(() => route.params.veranstaltungId as string)
@@ -50,6 +52,7 @@ const auswahl = computed(() =>
     :description="description"
   >
     <Button
+      v-if="darfHier('exporte.ansehen')"
       color="secondary"
       class="flex items-center"
       :to="{ name: 'Verwaltung Veranstaltung Exporte', params: { veranstaltungId } }"
@@ -58,7 +61,7 @@ const auswahl = computed(() =>
       <span>Exportieren</span>
     </Button>
     <ActionMenu
-      v-if="auswahl.length > 0"
+      v-if="auswahl.length > 0 && darfHier('anmeldungen.bearbeiten')"
       :items="auswahl"
     >
       <Button class="flex items-center">

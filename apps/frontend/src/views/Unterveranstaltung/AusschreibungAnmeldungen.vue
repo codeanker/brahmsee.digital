@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowDownTrayIcon, PlusIcon } from '@heroicons/vue/24/outline'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import AnmeldungenTable from '@/components/data/AnmeldungenTable.vue'
@@ -12,9 +12,9 @@ import { anmeldungenFilter } from '@/helpers/anmeldungenFilter'
 import { mehrzahl } from '@/helpers/mehrzahl'
 
 const route = useRoute()
-const { id, isAdmin, ausschreibung, summary } = useAusschreibung()
+const { id, verwaltend, darfHier, ausschreibung, summary } = useAusschreibung()
 const { setTitle } = useRouteTitle()
-if (!isAdmin.value) setTitle('Anmeldungen')
+watch(verwaltend, (value) => !value && setTitle('Anmeldungen'), { immediate: true })
 
 const beschreibung = computed(() => {
   if (!ausschreibung.value || !summary.value) return ' '
@@ -25,11 +25,12 @@ const beschreibung = computed(() => {
 
 <template>
   <PageHeader
-    v-if="!isAdmin"
+    v-if="!verwaltend"
     title="Anmeldungen"
     :description="beschreibung"
   >
     <Button
+      v-if="darfHier('exporte.ansehen')"
       color="secondary"
       class="flex items-center"
       :to="{ name: 'Ausschreibung Exporte' }"
@@ -38,7 +39,7 @@ const beschreibung = computed(() => {
       <span>Exportieren</span>
     </Button>
     <Button
-      v-if="ausschreibung?.veroeffentlicht"
+      v-if="ausschreibung?.veroeffentlicht && darfHier('anmeldungen.bearbeiten')"
       class="flex items-center"
       :to="{ name: 'Public Anmeldung', params: { unterveranstaltungId: id } }"
     >
@@ -50,6 +51,6 @@ const beschreibung = computed(() => {
     :key="id"
     :filter="{ type: 'unterveranstaltung', unterveranstaltungId: id }"
     :initial-filters="anmeldungenFilter(route.query)"
-    :show-stats="!isAdmin"
+    :show-stats="!verwaltend"
   />
 </template>

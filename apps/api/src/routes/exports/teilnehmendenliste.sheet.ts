@@ -3,11 +3,12 @@ import dayjs from 'dayjs'
 import type { Context } from 'hono'
 import { AnmeldungStatusMapping, GenderMapping } from '../../client.js'
 import prisma from '../../prisma.js'
+import { sichtbareAngaben, verdeckeAngaben } from '../../util/angaben.js'
 import { getSecurityWorksheet } from './helpers/getSecurityWorksheet.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
 
 export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, query, anmeldungWhere } = ctx.var
+  const { account, actor, query, anmeldungWhere } = ctx.var
 
   const anmeldungenList = await prisma.anmeldung.findMany({
     where: {
@@ -56,8 +57,10 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
         select: {
           beschreibung: true,
           type: true,
+          veranstaltungId: true,
           gliederung: {
             select: {
+              id: true,
               name: true,
             },
           },
@@ -87,7 +90,11 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
     },
   })
 
-  const rows = anmeldungenList.map((anmeldung) => {
+  const rows = anmeldungenList.map((zeile) => {
+    const { veranstaltungId, gliederung } = zeile.unterveranstaltung
+    const sichtbar = sichtbareAngaben(actor, { veranstaltungId, gliederungId: gliederung.id })
+    const anmeldung = { ...zeile, person: verdeckeAngaben(zeile.person, sichtbar) }
+
     const customFields = anmeldung.customFieldValues
       .map((customField) => {
         return {

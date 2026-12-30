@@ -8,6 +8,7 @@ import { accessiblePersonWhere, requireOwnNewFiles } from '../../util/accessScop
 import { getPersonCreateData, personSchemaOptional } from './schema/person.schema.js'
 import logActivity from '../../util/activity.js'
 import { TRPCError } from '@trpc/server'
+import { sichtbareAngabenJePerson } from './sichtbareAngabenJePerson.js'
 import { updateMeiliPerson } from '../../meilisearch/person.js'
 
 export const personVerwaltungPatchProcedure = defineProtectedMutateProcedure({
@@ -19,7 +20,7 @@ export const personVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   }),
   async handler({ ctx, input }) {
     const accessible = await prisma.person.findFirst({
-      where: { AND: [{ id: input.id }, accessiblePersonWhere(ctx)] },
+      where: { AND: [{ id: input.id }, accessiblePersonWhere(ctx, 'bearbeiten')] },
       select: { id: true, photoId: true },
     })
     if (accessible === null) {
@@ -28,6 +29,15 @@ export const personVerwaltungPatchProcedure = defineProtectedMutateProcedure({
 
     if (input.data.photoId && input.data.photoId !== accessible.photoId) {
       await requireOwnNewFiles(ctx.accountId, [input.data.photoId])
+    }
+
+    const { gesundheit } = (await sichtbareAngabenJePerson(ctx, [input.id]))(input.id)
+    if (!gesundheit) {
+      // Verdeckte Angaben kommen leer aus dem Formular und dürfen nichts überschreiben
+      delete input.data.telefon
+      delete input.data.nahrungsmittelIntoleranzen
+      delete input.data.weitereIntoleranzen
+      delete input.data.notfallkontaktPersonen
     }
 
     // Wer nur z.B. das Foto ändert, schickt keine Kontakte mit. Dann bleiben die vorhandenen stehen.

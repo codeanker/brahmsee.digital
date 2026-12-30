@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import z from 'zod'
 
-import { accessibleAnmeldungWhere, type Actor } from '../../util/accessScope.js'
+import { accessibleAnmeldungWhere } from '../../util/accessScope.js'
+import type { Actor } from '../../util/zugriff.js'
 
 export const scopeSchema = z.discriminatedUnion('type', [
   z.strictObject({
@@ -21,7 +22,7 @@ export const scopeSchema = z.discriminatedUnion('type', [
  * Der gewünschte Ausschnitt, begrenzt auf das, was der Account sehen darf.
  */
 export function getScope(actor: Actor, filter: z.infer<typeof scopeSchema>): Prisma.AnmeldungWhereInput {
-  const access = accessibleAnmeldungWhere(actor)
+  const access = accessibleAnmeldungWhere(actor, 'ansehen')
 
   if (filter.type === 'veranstaltung') {
     return { AND: [access, { unterveranstaltung: { veranstaltungId: filter.veranstaltungId } }] }

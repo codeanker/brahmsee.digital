@@ -27,6 +27,7 @@ import Card from '@/components/UIComponents/Card.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import PersonFoto from '@/components/UIComponents/PersonFoto.vue'
+import VerdeckteAngaben from '@/components/UIComponents/VerdeckteAngaben.vue'
 import { anmeldungRoute, useAnmeldung } from '@/composables/useAnmeldung'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { formatAge } from '@/helpers/formatAge'
@@ -64,6 +65,7 @@ const verpflegung = computed(() => {
   const { essgewohnheit, nahrungsmittelIntoleranzen, weitereIntoleranzen } = anmeldung.value.person
   const ohne = [...nahrungsmittelIntoleranzen.map((i) => NahrungsmittelIntoleranzMapping[i].human), ...weitereIntoleranzen]
   const gewohnheit = essgewohnheit ? EssgewohnheitMapping[essgewohnheit].human : 'Essgewohnheit unbekannt'
+  if (!anmeldung.value.sichtbar.gesundheit) return `${gewohnheit}, Unverträglichkeiten mit deiner Rolle nicht sichtbar`
   return ohne.length > 0 ? `${gewohnheit}, verträgt nicht: ${ohne.join(', ')}` : gewohnheit
 })
 
@@ -108,12 +110,14 @@ const { mutate: erinnern, isPending: erinnertGerade } = useMutation({
 const ablehnenOffen = ref(false)
 const stornoOffen = ref(false)
 
+const darf = computed(() => anmeldung.value?.darf ?? { bearbeiten: false, entscheiden: false, abmelden: false })
 const aktionen = computed(() => {
   const status = anmeldung.value?.status
+  const { entscheiden, abmelden } = darf.value
   return [
-    ...(status !== 'BESTAETIGT' ? [{ name: 'Bestätigen', onSelect: () => setStatus('BESTAETIGT') }] : []),
-    ...(status !== 'ABGELEHNT' ? [{ name: 'Ablehnen', danger: true, onSelect: () => (ablehnenOffen.value = true) }] : []),
-    ...(status !== 'STORNIERT' ? [{ name: 'Stornieren', danger: true, onSelect: () => (stornoOffen.value = true) }] : []),
+    ...(entscheiden && status !== 'BESTAETIGT' ? [{ name: 'Bestätigen', onSelect: () => setStatus('BESTAETIGT') }] : []),
+    ...(entscheiden && status !== 'ABGELEHNT' ? [{ name: 'Ablehnen', danger: true, onSelect: () => (ablehnenOffen.value = true) }] : []),
+    ...(abmelden && status !== 'STORNIERT' ? [{ name: 'Stornieren', danger: true, onSelect: () => (stornoOffen.value = true) }] : []),
   ]
 })
 
@@ -146,6 +150,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         />
       </template>
       <Button
+        v-if="darf.bearbeiten"
         color="secondary"
         class="flex items-center"
         @click="bereich = 'alles'"
@@ -154,7 +159,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         <span>Bearbeiten</span>
       </Button>
       <ActionMenu
-        v-if="anmeldung.verwaltet"
+        v-if="anmeldung.verwaltet && aktionen.length > 0"
         :items="aktionen"
       >
         <Button
@@ -213,7 +218,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             </p>
           </div>
           <div
-            v-if="anmeldung.verwaltet && anmeldung.status === 'OFFEN'"
+            v-if="anmeldung.verwaltet && darf.entscheiden && anmeldung.status === 'OFFEN'"
             class="-mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-gray-200 bg-slate-50 px-5 py-4 dark:border-gray-700 dark:bg-slate-900 sm:flex-nowrap"
           >
             <span class="min-w-0 text-gray-600 dark:text-gray-400">
@@ -242,7 +247,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           title="Anwesenheit und Verpflegung"
           class="max-xl:order-[6] md:max-xl:col-span-2"
           :description="verpflegung"
-          edit-label="Anwesenheit und Verpflegung bearbeiten"
+          :edit-label="darf.bearbeiten ? 'Anwesenheit und Verpflegung bearbeiten' : undefined"
           @edit="bereich = 'verpflegung'"
         >
           <MahlzeitenTabelle
@@ -256,7 +261,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           title="Zusätzliche Angaben"
           class="max-xl:order-[7] md:max-xl:col-span-2"
           description="Eigene Felder aus der Ausschreibung"
-          edit-label="Zusätzliche Angaben bearbeiten"
+          :edit-label="darf.bearbeiten ? 'Zusätzliche Angaben bearbeiten' : undefined"
           @edit="bereich = 'felder'"
         >
           <dl
@@ -291,7 +296,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         <Card
           title="Bemerkung"
           class="max-xl:order-[2]"
-          :edit-label="anmeldung.verwaltet ? 'Bemerkung bearbeiten' : undefined"
+          :edit-label="anmeldung.verwaltet && darf.bearbeiten ? 'Bemerkung bearbeiten' : undefined"
           @edit="bereich = 'bemerkung'"
         >
           <p
@@ -310,7 +315,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             </div>
           </dl>
           <Button
-            v-if="anmeldung.verwaltet && anmeldung.status !== 'STORNIERT'"
+            v-if="anmeldung.verwaltet && darf.abmelden && anmeldung.status !== 'STORNIERT'"
             color="outline"
             class="mt-4"
             full
@@ -341,6 +346,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
                 Noch kein Foto hochgeladen.
               </p>
               <button
+                v-if="darf.bearbeiten"
                 type="button"
                 class="font-medium text-primary-700 underline dark:text-primary-400"
                 @click="fotoModal?.open()"
@@ -350,7 +356,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             </div>
           </div>
           <Button
-            v-if="anmeldung.verwaltet && !anmeldung.person.photoId"
+            v-if="anmeldung.verwaltet && darf.bearbeiten && !anmeldung.person.photoId"
             color="outline"
             class="mt-4 flex items-center"
             full
@@ -365,7 +371,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         <Card
           title="Person"
           class="max-xl:order-[3]"
-          edit-label="Person bearbeiten"
+          :edit-label="darf.bearbeiten ? 'Person bearbeiten' : undefined"
           @edit="bereich = 'person'"
         >
           <ul class="flex flex-col gap-2.5">
@@ -396,10 +402,14 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         <Card
           title="Kontakt"
           class="max-xl:order-[5]"
-          edit-label="Kontakt bearbeiten"
+          :edit-label="darf.bearbeiten ? 'Kontakt bearbeiten' : undefined"
           @edit="bereich = 'kontakt'"
         >
-          <ul class="flex flex-col gap-2.5">
+          <VerdeckteAngaben v-if="!anmeldung.sichtbar.kontakt" />
+          <ul
+            v-else
+            class="flex flex-col gap-2.5"
+          >
             <li class="flex gap-3">
               <EnvelopeIcon class="size-5 shrink-0" />
               <a
@@ -421,10 +431,14 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         <Card
           title="Notfallkontakte"
           class="max-xl:order-[9]"
-          edit-label="Notfallkontakte bearbeiten"
+          :edit-label="darf.bearbeiten ? 'Notfallkontakte bearbeiten' : undefined"
           @edit="bereich = 'notfall'"
         >
-          <ul class="flex flex-col gap-3">
+          <VerdeckteAngaben v-if="!anmeldung.sichtbar.gesundheit" />
+          <ul
+            v-else
+            class="flex flex-col gap-3"
+          >
             <li
               v-for="kontakt in anmeldung.person.notfallkontakte"
               :key="kontakt.id"
@@ -445,7 +459,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             </li>
           </ul>
           <p
-            v-if="anmeldung.person.notfallkontakte.length === 0"
+            v-if="anmeldung.sichtbar.gesundheit && anmeldung.person.notfallkontakte.length === 0"
             class="mb-0 text-gray-500 dark:text-gray-400"
           >
             Niemand hinterlegt.

@@ -11,7 +11,7 @@ import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 
 const route = useRoute()
 const veranstaltungId = computed(() => route.params.veranstaltungId as string)
-const { veranstaltung } = useAktiveVeranstaltung()
+const { veranstaltung, darfHier } = useAktiveVeranstaltung()
 
 const erstellenOffen = ref(false)
 </script>
@@ -22,6 +22,7 @@ const erstellenOffen = ref(false)
     description="Mit einem Anmeldelink kann sich eine Person auch nach dem Meldeschluss oder bei voller Ausschreibung anmelden. Bestätigen musst du die Anmeldung trotzdem."
   >
     <Button
+      v-if="darfHier('einstellungen.bearbeiten')"
       class="flex items-center"
       @click="erstellenOffen = true"
     >

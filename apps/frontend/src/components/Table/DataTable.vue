@@ -67,6 +67,8 @@ const props = defineProps<{
   isActive?: (row: TData) => boolean
   /** Alle Zeilen stehen auf einer Seite */
   hidePagination?: boolean
+  /** Kurze Tabelle ohne Filter und Spaltenauswahl */
+  ohneLeiste?: boolean
   /** Zeilen lassen sich nicht öffnen */
   nurLesen?: boolean
 }>()
@@ -316,7 +318,10 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 mb-4 print:hidden">
+  <div
+    v-if="!ohneLeiste"
+    class="flex flex-wrap items-center gap-2 mb-4 print:hidden"
+  >
     <Filter
       v-for="column in searchColumns"
       :key="column.id"

@@ -1,4 +1,4 @@
-import { Role, UnterveranstaltungType } from '@prisma/client'
+import { UnterveranstaltungType } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -6,6 +6,7 @@ import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { unterveranstaltungCreateSchema } from './schema/unterveranstaltung.schema.js'
 import { faqsUebernehmen, kopfSchema, neueMarketingseite } from './unterveranstaltungVorlage.js'
 import { TRPCError } from '@trpc/server'
+import { requireVeranstaltung } from '../../util/zugriff.js'
 
 const unterveranstaltungVerwaltungCreateSchema = unterveranstaltungCreateSchema.extend({
   gliederungId: z.string().uuid(),
@@ -14,12 +15,14 @@ const unterveranstaltungVerwaltungCreateSchema = unterveranstaltungCreateSchema.
 
 export const unterveranstaltungVerwaltungCreateProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungCreate',
-  roleIds: [Role.ADMIN],
+  recht: 'ausschreibungen.bearbeiten',
   inputSchema: z.strictObject({
     data: unterveranstaltungVerwaltungCreateSchema,
     kopf: kopfSchema.optional(),
   }),
-  async handler({ input }) {
+  async handler({ ctx, input }) {
+    requireVeranstaltung(ctx, 'ausschreibungen.bearbeiten', input.data.veranstaltungId)
+
     if (input.data.type !== 'CREW') {
       const existing = await prisma.unterveranstaltung.findFirst({
         where: {

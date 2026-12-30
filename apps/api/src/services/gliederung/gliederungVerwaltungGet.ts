@@ -1,4 +1,3 @@
-import { Role } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -6,7 +5,7 @@ import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 
 export const gliederungVerwaltungGetProcedure = defineProtectedQueryProcedure({
   key: 'verwaltungGet',
-  roleIds: [Role.ADMIN],
+  recht: 'stammdaten.ansehen',
   inputSchema: z.strictObject({
     id: z.string().uuid(),
   }),

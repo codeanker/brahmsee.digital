@@ -3,18 +3,19 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { managedAnmeldungWhere, managedGliederungWhere, managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { managedAnmeldungWhere, managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { getSubjectNames } from '../activity/subjectNames.js'
 import { fotoErinnerungText } from '../anmeldung/anmeldungFotoErinnerung.js'
 import { landingDefaults } from '../unterveranstaltung/landingDefaults.js'
 import { visibleVeranstaltungWhere } from './veranstaltung.schema.js'
+import { geltungsbereich, hatRechtFuer } from '../../util/zugriff.js'
 
 /**
  * Zahlen und Aufgaben für die Startseite einer Veranstaltung, begrenzt auf das, was der Account verwaltet.
  */
 export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
   key: 'uebersicht',
-  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  recht: '*',
   inputSchema: z.strictObject({
     veranstaltungId: z.string().uuid(),
   }),
@@ -23,11 +24,12 @@ export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
       where: { AND: [{ id: veranstaltungId }, visibleVeranstaltungWhere(ctx)] },
       select: { id: true },
     })
-    const isAdmin = ctx.account.role === Role.ADMIN
+    const ganzeVeranstaltung = hatRechtFuer(ctx, 'anmeldungen.ansehen', { veranstaltungId })
+    const gliederungIds = geltungsbereich(ctx, 'einstellungen.bearbeiten').gliederungIds
 
     const [ausschreibungen, anmeldungen, anfragen] = await Promise.all([
       prisma.unterveranstaltung.findMany({
-        where: { AND: [{ veranstaltungId }, managedUnterveranstaltungWhere(ctx)] },
+        where: { AND: [{ veranstaltungId }, managedUnterveranstaltungWhere(ctx, '*')] },
         select: {
           id: true,
           type: true,
@@ -38,21 +40,21 @@ export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
         },
       }),
       prisma.anmeldung.findMany({
-        where: { AND: [{ unterveranstaltung: { veranstaltungId } }, managedAnmeldungWhere(ctx)] },
+        where: { AND: [{ unterveranstaltung: { veranstaltungId } }, managedAnmeldungWhere(ctx, '*')] },
         select: {
           id: true,
           status: true,
           createdAt: true,
           unterveranstaltungId: true,
           person: {
-            select: { id: true, photoId: true, essgewohnheit: true, nahrungsmittelIntoleranzen: true },
+            select: { photoId: true, essgewohnheit: true, nahrungsmittelIntoleranzen: true },
           },
         },
       }),
       prisma.gliederungToAccount.findMany({
         where: {
           confirmedByGliederung: false,
-          gliederung: isAdmin ? undefined : managedGliederungWhere(ctx.accountId),
+          gliederung: ctx.account.role === Role.ADMIN ? undefined : { id: { in: gliederungIds } },
         },
         select: { gliederung: { select: { name: true } } },
       }),
@@ -61,14 +63,19 @@ export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
     const aktiv = anmeldungen.filter(({ status }) => status === 'OFFEN' || status === 'BESTAETIGT')
     const offen = aktiv.filter(({ status }) => status === 'OFFEN')
     const bestaetigt = aktiv.filter(({ status }) => status === 'BESTAETIGT')
-    const anmeldungIds = anmeldungen.map(({ id }) => id)
+    // Zahlen sieht jede Rolle, Namen nur, wer die Anmeldungen ansehen darf
+    const mitNamen = await prisma.anmeldung.findMany({
+      where: { AND: [{ unterveranstaltung: { veranstaltungId } }, managedAnmeldungWhere(ctx, 'anmeldungen.ansehen')] },
+      select: { id: true, personId: true },
+    })
+    const anmeldungIds = mitNamen.map(({ id }) => id)
 
     const subjects: Prisma.ActivityWhereInput[] = [
       { subjectType: 'anmeldung', subjectId: { in: anmeldungIds } },
-      { subjectType: 'person', subjectId: { in: anmeldungen.map(({ person }) => person.id) } },
+      { subjectType: 'person', subjectId: { in: mitNamen.map(({ personId }) => personId) } },
       { subjectType: 'unterveranstaltung', subjectId: { in: ausschreibungen.map(({ id }) => id) } },
     ]
-    if (isAdmin) subjects.push({ subjectType: 'veranstaltung', subjectId: veranstaltungId })
+    if (ganzeVeranstaltung) subjects.push({ subjectType: 'veranstaltung', subjectId: veranstaltungId })
 
     const [letzteErinnerung, zuletzt] = await Promise.all([
       prisma.activity.findFirst({

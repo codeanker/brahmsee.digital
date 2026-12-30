@@ -7,6 +7,7 @@ import { stream } from 'hono/streaming'
 import mime from 'mime'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
+import { hatRechtFuer } from '../../util/zugriff.js'
 import { openFileStream } from '../../services/file/helpers/getFileUrl.js'
 import { getSecurityWorksheet } from './helpers/getSecurityWorksheet.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
@@ -91,10 +92,10 @@ function buildSheet(
 const baseDirectory = 'Fotos'
 
 export async function veranstaltungPhotoArchive(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, query, anmeldungWhere } = ctx.var
+  const { account, actor, query, anmeldungWhere } = ctx.var
   const { mode } = querySchema.parse(ctx.req.query())
 
-  if (mode === 'flat' && account.role !== 'ADMIN') {
+  if (mode === 'flat' && !hatRechtFuer(actor, 'exporte.bearbeiten', { veranstaltungId: query.veranstaltungId })) {
     return ctx.text('Forbidden', 403)
   }
 
