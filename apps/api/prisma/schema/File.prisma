@@ -12,6 +12,10 @@ model File {
   key                             String                            @unique()
   filename                        String?
   mimetype                        String?
+  /// Größe in Byte, bei älteren Dateien unbekannt
+  size                            Int?
+  uploadedById                    String?
+  uploadedBy                      Account?                          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   UnterveranstaltungDocument      UnterveranstaltungDocument?
   Persons                         Person[]
   UnterveranstaltungLandingImages UnterveranstaltungLandingImages[]

@@ -4,6 +4,7 @@ import prisma from '../../prisma.js'
 
 import type { Prisma } from '@prisma/client'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
+import { requireOwnNewFiles } from '../../util/accessScope.js'
 
 export const anmeldungFotoUploadProcedure = definePublicMutateProcedure({
   key: 'anmeldungFotoUpload',
@@ -29,6 +30,7 @@ export const anmeldungFotoUploadProcedure = definePublicMutateProcedure({
         },
       },
     })
+    await requireOwnNewFiles(null, [fileId])
     if (anmeldung.person.photoId !== null) {
       // TODO: Delete old file
     }

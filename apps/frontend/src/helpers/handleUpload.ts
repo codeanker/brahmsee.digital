@@ -32,13 +32,13 @@ export async function handleUpload(file: File | File[]): Promise<uploadedFiles |
   if (Array.isArray(file)) {
     const files: uploadedFiles = []
     for await (const element of file) {
-      const dbFile = await apiClient.file.fileCreate.mutate({ mimetype: element.type })
+      const dbFile = await apiClient.file.fileCreate.mutate({ mimetype: element.type, size: element.size })
       const res = await uploadFile(element, dbFile)
       if (res) files.push(res)
     }
     return files
   } else {
-    const dbFile = await apiClient.file.fileCreate.mutate({ mimetype: file.type })
+    const dbFile = await apiClient.file.fileCreate.mutate({ mimetype: file.type, size: file.size })
     return await uploadFile(file, dbFile)
   }
 }
@@ -47,16 +47,16 @@ export async function handleUpload(file: File | File[]): Promise<uploadedFiles |
  * Uploads a public photo for an Anmeldung (registration).
  * This is used for profile photos or other public images associated with registrations.
  * @param file - The file to upload
- * @param payload - Additional metadata for the public photo upload (excluding mimetype)
+ * @param payload - Additional metadata for the public photo upload (excluding mimetype and size)
  * @returns A Promise resolving to the uploaded file metadata
  * @example
  * await handlePublicPhotoUpload(photoFile, { anmeldungId: 123 })
  */
 export async function handlePublicPhotoUpload(
   file: File,
-  payload: Omit<RouterInput['file']['anmeldungPublicFotoUpload'], 'mimetype'>
+  payload: Omit<RouterInput['file']['anmeldungPublicFotoUpload'], 'mimetype' | 'size'>
 ) {
-  const dbFile = await apiClient.file.anmeldungPublicFotoUpload.mutate({ mimetype: file.type, ...payload })
+  const dbFile = await apiClient.file.anmeldungPublicFotoUpload.mutate({ mimetype: file.type, size: file.size, ...payload })
   return await uploadFile(file, dbFile)
 }
 

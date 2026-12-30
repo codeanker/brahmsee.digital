@@ -40,6 +40,8 @@ test.describe('Login', () => {
 
     await page.goto('/login')
     await page.getByRole('link', { name: 'Passwort vergessen?' }).click()
+    // Auch die Login-Seite hat ein Feld „E-Mail“, erst die neue Seite abwarten
+    await expect(page.getByRole('heading', { name: 'Passwort vergessen' })).toBeVisible()
     await page.getByPlaceholder('E-Mail').fill(email)
     await page.getByRole('button', { name: 'Zurücksetzen' }).click()
     await expect(page.getByText('Wir haben Dir einen Link zum Zurücksetzen')).toBeVisible()

@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const unterveranstaltungCreateSchema = z.strictObject({
   veranstaltungId: z.string().uuid(),
   maxTeilnehmende: z.number().int(),
-  teilnahmegebuehr: z.number({ description: 'In Cent' }).int(),
+  teilnahmegebuehr: z.number({ description: 'In ganzen Euro' }).int(),
   meldebeginn: z.date(),
   meldeschluss: z.date(),
   beschreibung: z.string().optional(),

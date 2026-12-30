@@ -71,7 +71,7 @@ const pxStroke = computed(() => `${props.strokeWidth}px`)
 }
 
 .circular-progress circle.bg {
-  stroke: #ddd;
+  @apply stroke-gray-200 dark:stroke-gray-700;
 }
 
 .circular-progress circle.fg {

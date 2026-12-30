@@ -1,4 +1,4 @@
-import type { ActivityType, Role } from '@prisma/client'
+import { Prisma, type ActivityType, type Role } from '@prisma/client'
 import { TRPCError, initTRPC } from '@trpc/server'
 import superjson from 'superjson'
 
@@ -33,6 +33,18 @@ const loggerMiddleware = middleware(async (opts) => {
     const stack = config.loggingLevel === 'debug' ? result.error.stack : result.error.message
     // maybe dont log all errors
     logger.error(`[${causer}] ${meta.path}.${meta.type} [${durationMs}ms] ${stack}`)
+  }
+  return result
+})
+
+/** Findet Prisma einen Datensatz nicht (z.B. bei `findFirstOrThrow`), ist das kein Serverfehler. */
+const notFoundMiddleware = middleware(async (opts) => {
+  const result = await opts.next()
+  if (!result.ok) {
+    const { cause } = result.error
+    if (cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === 'P2025') {
+      throw new TRPCError({ code: 'NOT_FOUND', message: 'Der Datensatz wurde nicht gefunden', cause })
+    }
   }
   return result
 })
@@ -109,7 +121,7 @@ export const mergeRouters = t.mergeRouters
  * tRPC API. It does not guarantee that a user querying is authorized, but you
  * can still access user session data if they are logged in
  */
-export const publicProcedure = t.procedure.use(loggerMiddleware)
+export const publicProcedure = t.procedure.use(loggerMiddleware).use(notFoundMiddleware)
 
 /**
  * Protected (authed) procedure
@@ -121,4 +133,4 @@ export const publicProcedure = t.procedure.use(loggerMiddleware)
  * @see https://trpc.io/docs/procedures
  */
 export const protectedProcedure = (roles: Role[]) =>
-  t.procedure.use(loggerMiddleware).use(isAuthed(roles)).use(logActivityMiddleware)
+  t.procedure.use(loggerMiddleware).use(notFoundMiddleware).use(isAuthed(roles)).use(logActivityMiddleware)

@@ -141,3 +141,23 @@ export async function requireFieldsOfUnterveranstaltung(unterveranstaltungId: st
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Ein Feld gehört nicht zu dieser Ausschreibung.' })
   }
 }
+
+/**
+ * Bricht ab, wenn eine Datei nicht vom Account hochgeladen wurde oder schon verwendet wird. Ohne Login ist
+ * `accountId` null.
+ */
+export async function requireOwnNewFiles(accountId: string | null, fileIds: string[]) {
+  const ids = Array.from(new Set(fileIds))
+  const count = await prisma.file.count({
+    where: {
+      id: { in: ids },
+      uploadedById: accountId,
+      UnterveranstaltungDocument: { is: null },
+      UnterveranstaltungLandingImages: { none: {} },
+      Persons: { none: {} },
+    },
+  })
+  if (count !== ids.length) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Diese Datei kann hier nicht verwendet werden.' })
+  }
+}

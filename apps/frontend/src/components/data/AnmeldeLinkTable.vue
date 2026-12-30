@@ -2,18 +2,19 @@
 import type { RouterInput, RouterOutput } from '@codeanker/api'
 
 import { apiClient } from '@/api'
-import { formatTimestamp } from '@codeanker/helpers'
+import { DocumentDuplicateIcon } from '@heroicons/vue/24/outline'
+import { formatDate } from '@codeanker/helpers'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { h } from 'vue'
-import DataGridDoubleLineCell from '../DataGridDoubleLineCell.vue'
 import DataTable, { type Query } from '../Table/DataTable.vue'
 import initialData from '../Table/initialData'
 import Badge from '../UIComponents/Badge.vue'
-import Button from '../UIComponents/Button.vue'
 import { toast } from 'vue-sonner'
 
 type AnmeldeLink = RouterOutput['anmeldungLink']['list']['data'][number]
+
+type TableInput = RouterInput['anmeldungLink']['list']['table']
 
 type Props = {
   filter: RouterInput['anmeldungLink']['list']['section']
@@ -25,17 +26,35 @@ const column = createColumnHelper<AnmeldeLink>()
 const columns = [
   column.accessor('comment', {
     header: 'Bemerkung',
+    enableColumnFilter: true,
+    enableSorting: true,
+  }),
+  column.accessor('unterveranstaltung.gliederung.name', {
+    id: 'unterveranstaltung_gliederung_name',
+    header: 'Gliederung',
+    enableSorting: true,
+    meta: { hidden: props.filter.type === 'unterveranstaltung' },
+  }),
+  column.accessor(({ createdBy: { person } }) => `${person.firstname} ${person.lastname}`, {
+    id: 'createdBy_person_lastname',
+    header: 'Erstellt von',
+    enableSorting: true,
+  }),
+  column.accessor('createdAt', {
+    header: 'Erstellt am',
+    enableSorting: true,
+    cell: ({ getValue }) => formatDate(getValue()),
   }),
   column.accessor('usedAt', {
     id: 'status',
     header: 'Status',
     enableColumnFilter: true,
-    cell({ getValue }) {
-      const status = getValue<Date | undefined>()
-      return h(Badge, {
-        color: status ? 'primary' : 'warning',
-        text: status ? 'Verwendet' : 'Offen',
-      })
+    cell({ row: { original } }) {
+      const { usedAt, anmeldung } = original
+      return h('span', { class: 'inline-flex flex-wrap items-center gap-2' }, [
+        h(Badge, { color: usedAt ? 'secondary' : 'warning', text: usedAt ? 'Verwendet' : 'Offen' }),
+        anmeldung ? `${anmeldung.person.firstname} ${anmeldung.person.lastname}` : undefined,
+      ])
     },
     meta: {
       filter: {
@@ -48,56 +67,36 @@ const columns = [
     },
   }),
   column.display({
-    header: 'Anmeldung',
-    cell({ row }) {
-      return h(DataGridDoubleLineCell, {
-        title: row.original?.anmeldung
-          ? `${row.original.anmeldung.person.firstname} ${row.original.anmeldung.person.lastname}`
-          : 'keine',
-        message: row.original?.anmeldung?.createdAt ? formatTimestamp(row.original.anmeldung.createdAt) : '',
-      })
-    },
-  }),
-  column.accessor('unterveranstaltung.gliederung.name', {
-    header: 'Gliederung',
-  }),
-  column.display({
-    header: 'Erstellt von',
-    cell({ row }) {
-      return h(DataGridDoubleLineCell, {
-        title: `${row.original.createdBy.person.firstname} ${row.original.createdBy.person.lastname}`,
-        message: formatTimestamp(row.original.createdAt),
-      })
-    },
-  }),
-  column.display({
-    header: ' ',
-    cell({ row }) {
-      if (row.original.usedAt !== null) {
-        return h('span', { class: 'italic' }, 'Link bereits benutzt')
-      }
+    id: 'aktionen',
+    header: () => h('span', { class: 'sr-only' }, 'Aktionen'),
+    size: 60,
+    cell({ row: { original } }) {
+      const hostname = original.unterveranstaltung.veranstaltung.hostname?.hostname
+      if (original.usedAt !== null || !hostname) return null
 
-      const hostname = row.original.unterveranstaltung.veranstaltung.hostname?.hostname ?? ''
-      const ausschreibung = row.original.unterveranstaltung.id
-      const url = `https://${hostname}/ausschreibung/${ausschreibung}/anmeldung?token=${row.original.accessToken}`
-
+      const url = `https://${hostname}/ausschreibung/${original.unterveranstaltung.id}/anmeldung?token=${original.accessToken}`
       return h(
-        Button,
+        'button',
         {
-          onClick: () => {
-            navigator.clipboard.writeText(url)
+          type: 'button',
+          title: 'Link kopieren',
+          'aria-label': `Link kopieren: ${original.comment || 'ohne Bemerkung'}`,
+          class:
+            'inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-2 hover:bg-gray-50 dark:hover:bg-gray-800',
+          onClick: async () => {
+            await navigator.clipboard.writeText(url)
             toast.success('Link in Zwischenablage kopiert')
           },
         },
-        'Link kopieren'
+        h(DocumentDuplicateIcon, { class: 'size-5' })
       )
     },
   }),
 ]
 
-const query: Query<AnmeldeLink> = (pagination, filter) =>
+const query: Query<AnmeldeLink> = (pagination, filter, orderBy) =>
   useQuery({
-    queryKey: ['anmeldeLink', props.filter, pagination, filter],
+    queryKey: ['anmeldeLink', props.filter, pagination, filter, orderBy],
     queryFn: () =>
       apiClient.anmeldungLink.list.query({
         section: props.filter,
@@ -112,6 +111,7 @@ const query: Query<AnmeldeLink> = (pagination, filter) =>
               [curr.id]: curr.value,
             }
           }, {}),
+          orderBy: orderBy.value as TableInput['orderBy'],
         },
       }),
     initialData,

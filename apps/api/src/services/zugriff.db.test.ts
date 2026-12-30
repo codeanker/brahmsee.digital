@@ -232,6 +232,14 @@ describe('Anmeldelinks', () => {
     )
     expect(ids((await leitung.anmeldungLink.list({ section: alle, table: {} })).data)).toEqual([eigene.link.id])
     expect(await leitung.anmeldungLink.list({ section: fremd, table: {} })).toMatchObject({ data: [], total: 0 })
+
+    await prisma.anmeldungLink.update({ where: { id: eigene.link.id }, data: { comment: 'Geschwisterkind' } })
+    const suche = {
+      filter: { comment: 'geschwister' },
+      orderBy: [{ id: 'createdBy_person_lastname' as const, desc: true }],
+    }
+    expect(ids((await admin.anmeldungLink.list({ section: alle, table: suche })).data)).toEqual([eigene.link.id])
+    expect(await fremdeLeitung.anmeldungLink.list({ section: alle, table: suche })).toMatchObject({ total: 0 })
     expect(await unbestaetigt.anmeldungLink.list({ section: alle, table: {} })).toMatchObject({ data: [], total: 0 })
     await expect(teilnehmer.anmeldungLink.list({ section: alle, table: {} })).rejects.toMatchObject({
       code: 'FORBIDDEN',
@@ -338,6 +346,110 @@ describe('Ausschreibungen und Veranstaltungen', () => {
   })
 })
 
+describe('Zusammenfassung einer Ausschreibung', () => {
+  it('nur für die eigene Gliederung, mit Zahlen und bestätigten Verantwortlichen', async () => {
+    const { eigene, fremde } = world
+    const { id } = eigene.ausschreibung
+    await createAnmeldung(id, eigene.gliederungId)
+    await prisma.anmeldung.update({ where: { id: eigene.anmeldung.id }, data: { status: 'BESTAETIGT' } })
+
+    await expect(leitung.unterveranstaltung.summary({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(unbestaetigt.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(teilnehmer.unterveranstaltung.summary({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+
+    for (const caller of [leitung, admin]) {
+      expect(await caller.unterveranstaltung.summary({ id })).toEqual({
+        anmeldungen: { total: 2, OFFEN: 1, BESTAETIGT: 1, STORNIERT: 0, ABGELEHNT: 0 },
+        dokumente: 0,
+        felder: 2,
+        anmeldelinks: 1,
+        verantwortliche: [{ id: eigene.leitung.id, email: eigene.leitung.email, name: 'Test GLIEDERUNG_ADMIN' }],
+      })
+    }
+  })
+})
+
+describe('Ausschreibung öffnen', () => {
+  it('meldet fremde und unbekannte Ausschreibungen als nicht gefunden', async () => {
+    const { eigene, fremde } = world
+    await expect(leitung.unterveranstaltung.gliederungGet({ id: eigene.ausschreibung.id })).resolves.toMatchObject({
+      id: eigene.ausschreibung.id,
+    })
+    await expect(leitung.unterveranstaltung.gliederungGet({ id: fremde.ausschreibung.id })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(admin.unterveranstaltung.verwaltungGet({ id: eigene.gliederungId })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+  })
+})
+
+describe('Dateien verknüpfen', () => {
+  const upload = (uploadedById: string | null) =>
+    prisma.file.create({
+      data: { provider: 'LOCAL', key: crypto.randomUUID(), mimetype: 'application/pdf', size: 2048, uploadedById },
+    })
+  const ablehnung = { code: 'BAD_REQUEST' }
+
+  it('Dokumente und Bilder nur aus eigenen, noch nicht verwendeten Dateien', async () => {
+    const { eigene, fremde } = world
+    const { id } = eigene.ausschreibung
+    const mitDatei = (fileId: string) => ({ id, data: { addDocuments: [{ name: 'Packliste', fileId }] } })
+    const mitBild = (fileId: string) => ({ id, landingSettings: { addHeroImages: [{ name: 'Bild', fileId }] } })
+
+    const fremdeDatei = await upload(fremde.leitung.id)
+    const person = await prisma.person.findUniqueOrThrow({ where: { id: fremde.anmeldung.personId } })
+    const foto = await upload(eigene.leitung.id)
+    await prisma.person.update({ where: { id: person.id }, data: { photoId: foto.id } })
+
+    for (const fileId of [fremdeDatei.id, foto.id]) {
+      await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
+      await expect(leitung.unterveranstaltung.gliederungPatch(mitBild(fileId))).rejects.toMatchObject(ablehnung)
+      await expect(admin.unterveranstaltung.verwaltungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
+    }
+
+    const eigeneDatei = await upload(eigene.leitung.id)
+    await leitung.unterveranstaltung.gliederungPatch(mitDatei(eigeneDatei.id))
+    await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(eigeneDatei.id))).rejects.toMatchObject(ablehnung)
+
+    expect(await leitung.unterveranstaltung.documents({ id })).toEqual([
+      {
+        id: expect.any(String) as string,
+        name: 'Packliste',
+        fileId: eigeneDatei.id,
+        mimetype: 'application/pdf',
+        size: 2048,
+        uploadedBy: 'Test GLIEDERUNG_ADMIN',
+      },
+    ])
+    await expect(fremdeLeitung.unterveranstaltung.documents({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(teilnehmer.unterveranstaltung.documents({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+
+  it('Personenfotos nur aus eigenen, noch nicht verwendeten Dateien', async () => {
+    const { eigene, fremde } = world
+    const id = eigene.anmeldung.personId
+    const fremdesFoto = await upload(fremde.leitung.id)
+    const eigenesFoto = await upload(eigene.leitung.id)
+
+    await expect(leitung.person.patch({ id, data: { photoId: fremdesFoto.id } })).rejects.toMatchObject(ablehnung)
+    await expect(
+      ohneLogin.anmeldung.anmeldungFotoUpload({
+        unterveranstaltungId: eigene.ausschreibung.id,
+        anmeldungId: eigene.anmeldung.id,
+        accessToken: eigene.anmeldung.accessToken!,
+        fileId: fremdesFoto.id,
+      })
+    ).rejects.toMatchObject(ablehnung)
+
+    await leitung.person.patch({ id, data: { photoId: eigenesFoto.id } })
+    await leitung.person.patch({ id, data: { photoId: eigenesFoto.id } })
+    expect((await prisma.person.findUniqueOrThrow({ where: { id } })).photoId).toBe(eigenesFoto.id)
+  })
+})
+
 describe('Zusatzfelder', () => {
   const data = {
     name: 'Neu',
@@ -366,9 +478,7 @@ describe('Zusatzfelder', () => {
     }
     // Ein fremdes Feld lässt sich auch nicht über die eigene Ausschreibung löschen
     const eigen = { unterveranstaltungId: eigene.ausschreibung.id }
-    await expect(
-      leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: fremde.feld.id })
-    ).rejects.toThrow()
+    await expect(leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: fremde.feld.id })).rejects.toThrow()
 
     await leitung.customFields.unterveranstaltungCreate({ ...eigen, data })
     await leitung.customFields.update({ fieldId: eigene.feld.id, data })

@@ -21,6 +21,8 @@ test.describe('Verwaltung als Admin', () => {
   test('Gliederung anlegen', async ({ page }) => {
     await page.goto('/verwaltung/gliederungen/liste')
     await page.getByRole('link', { name: 'Gliederung anlegen' }).click()
+    // Auch die Suche der Liste passt auf „Name“, erst die neue Seite abwarten
+    await expect(page).toHaveURL(/gliederungen\/erstellen/)
     await page.getByLabel('Name').fill('Ortsgruppe Neustadt am Testsee')
     await page.getByLabel('EDV').fill('9900003')
     await page.getByRole('button', { name: 'Speichern' }).click()

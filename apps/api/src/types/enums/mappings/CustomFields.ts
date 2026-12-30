@@ -4,15 +4,15 @@ import { defineEnumMapping } from '../defineEnumMapping.js'
 
 export { type CustomField }
 export const CustomFieldTypeMapping = defineEnumMapping<CustomFieldType>({
-  BASIC_INPUT: { human: 'Einzeiliges Textfeld', description: 'z.B. für Vornamen oder Hobby' },
-  BASIC_TEXT_AREA: { human: 'Mehrzeiliges Textfeld', description: 'z.B. für Bemerkungen' },
-  BASIC_EDITOR: { human: 'Editor', description: 'z.B. für längere Texte mit Formatierungen' },
-  BASIC_INPUT_NUMBER: { human: 'Einzeilges Zahlenfeld', description: 'z.B. für Schuhgröße oder Telefonnummer' },
-  BASIC_SWITCH: { human: 'Switch', description: 'z.B. für einfache Ja-Nein-Fragen' },
-  BASIC_CHECKBOX: { human: 'Checkbox', description: 'z.B. für einfache Ja-Nein-Fragen' },
-  BASIC_RADIO: { human: 'Radio', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
-  BASIC_SELECT: { human: 'Select', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
-  BASIC_DROPDOWN: { human: 'Dropdown', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
+  BASIC_INPUT: { human: 'Einzeiliger Text', description: 'z.B. für Vornamen oder Hobby' },
+  BASIC_TEXT_AREA: { human: 'Mehrzeiliger Text', description: 'z.B. für Bemerkungen' },
+  BASIC_EDITOR: { human: 'Text mit Formatierung', description: 'z.B. für längere Texte' },
+  BASIC_INPUT_NUMBER: { human: 'Zahl', description: 'z.B. für Schuhgröße oder Telefonnummer' },
+  BASIC_SWITCH: { human: 'Ja oder Nein (Schalter)', description: 'z.B. für einfache Ja-Nein-Fragen' },
+  BASIC_CHECKBOX: { human: 'Ja oder Nein (Kästchen)', description: 'z.B. für einfache Ja-Nein-Fragen' },
+  BASIC_RADIO: { human: 'Auswahl aus sichtbaren Optionen', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
+  BASIC_SELECT: { human: 'Auswahl aus einer Liste', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
+  BASIC_DROPDOWN: { human: 'Auswahl aus einem Menü', description: 'z.B. für eine Auswahl aus mehreren Optionen' },
 })
 
 export { type CustomFieldType }

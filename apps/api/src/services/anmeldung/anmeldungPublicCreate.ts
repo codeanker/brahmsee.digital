@@ -14,7 +14,7 @@ import { updateMeiliPerson } from '../../meilisearch/person.js'
 
 export const inputSchema = z.strictObject({
   token: z.string().optional(),
-  data: personSchema.extend({
+  data: personSchema.omit({ photoId: true }).extend({
     unterveranstaltungId: z.string().uuid(),
     mahlzeitenIds: z.array(z.string().uuid()).optional(),
     uebernachtungsTage: z.array(z.date()).optional(),

@@ -60,12 +60,45 @@ export const routesUnterveranstaltung: Route[] = [
         },
       },
       {
-        name: 'UnterveranstaltungDetail',
+        name: 'Ausschreibung',
         path: ':unterveranstaltungId',
-        component: () => import('./UnterveranstaltungDetail.vue'),
+        component: () => import('./Ausschreibung.vue'),
+        redirect: { name: 'UnterveranstaltungDetail' },
         meta: {
           breadcrumbs: [detailCrumb],
         },
+        children: [
+          {
+            name: 'UnterveranstaltungDetail',
+            path: 'uebersicht',
+            component: () => import('./AusschreibungUebersicht.vue'),
+          },
+          {
+            name: 'Ausschreibung Anmeldungen',
+            path: 'anmeldungen',
+            component: () => import('./AusschreibungAnmeldungen.vue'),
+          },
+          {
+            name: 'Ausschreibung Marketingseite',
+            path: 'marketing',
+            component: () => import('./AusschreibungMarketing.vue'),
+          },
+          {
+            name: 'Ausschreibung Dokumente',
+            path: 'dokumente',
+            component: () => import('./AusschreibungDokumente.vue'),
+          },
+          {
+            name: 'Ausschreibung Felder',
+            path: 'felder',
+            component: () => import('./AusschreibungFelder.vue'),
+          },
+          {
+            name: 'Ausschreibung Anmeldelinks',
+            path: 'anmeldelinks',
+            component: () => import('./AusschreibungAnmeldelinks.vue'),
+          },
+        ],
       },
       {
         name: 'Unterveranstaltung Custom Field erstellen',

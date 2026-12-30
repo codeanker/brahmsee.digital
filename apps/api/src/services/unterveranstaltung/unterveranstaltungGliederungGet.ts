@@ -19,6 +19,7 @@ export const unterveranstaltungGliederungGetProcedure = defineProtectedQueryProc
       },
       select: {
         id: true,
+        type: true,
         beschreibung: true,
         bedingungen: true,
         maxTeilnehmende: true,

@@ -384,7 +384,8 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
     <div class="space-x-8 ml-2">
       <span> Seite {{ table.getState().pagination.pageIndex + 1 }} von {{ Math.max(table.getPageCount(), 1) }} </span>
       <span class="text-sm"
-        >Insgesamt <u>{{ query.data.value.total }}</u> Ergebnisse</span
+        >Insgesamt <u>{{ query.data.value.total }}</u>
+        {{ query.data.value.total === 1 ? 'Ergebnis' : 'Ergebnisse' }}</span
       >
     </div>
   </div>
