@@ -5,5 +5,3 @@ export const faqSchema = z.strictObject({
   answer: z.string(),
   category: z.string(),
 })
-
-export const faqUpdateSchema = faqSchema.partial()

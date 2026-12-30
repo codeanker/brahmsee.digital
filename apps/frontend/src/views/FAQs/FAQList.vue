@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { apiClient } from '@/api'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useAsyncState } from '@vueuse/core'
@@ -55,9 +56,7 @@ defineExpose({
     >
       <span class="font-bold">{{ faq.question }}</span>
       <br />
-      <!-- eslint-disable vue/no-v-html -->
-      <div v-html="faq.answer" />
-      <!-- eslint-enable vue/no-v-html -->
+      <SanitizedHtml :html="faq.answer" />
     </div>
   </div>
 </template>

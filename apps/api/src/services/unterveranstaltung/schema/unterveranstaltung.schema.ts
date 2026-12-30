@@ -10,8 +10,6 @@ export const unterveranstaltungCreateSchema = z.strictObject({
   bedingungen: z.string().optional(),
 })
 
-export type TUnterveranstaltungCreateSchema = z.infer<typeof unterveranstaltungCreateSchema>
-
 export const unterveranstaltungLandingSchema = z.strictObject({
   heroTitle: z.string(),
   heroSubtitle: z.string(),
@@ -68,5 +66,3 @@ export const unterveranstaltungUpdateSchema = unterveranstaltungCreateSchema.omi
   updateDocuments: z.array(z.strictObject({ id: z.string().uuid(), name: z.string() })).optional(),
   deleteDocumentIds: z.array(z.string().uuid()).optional(),
 })
-
-export type TUnterveranstaltungLandingSchema = z.infer<typeof unterveranstaltungLandingSchema>

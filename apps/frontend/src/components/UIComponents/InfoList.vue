@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
+
 defineProps<{
   infos: {
     title: string
@@ -17,11 +19,10 @@ defineProps<{
     <div class="font-medium flex items-center">
       {{ info.title }}
     </div>
-    <!-- eslint-disable vue/no-v-html -->
-    <div
+    <SanitizedHtml
       class="flex items-center"
       :class="{ 'text-xs': info.small }"
-      v-html="info.value"
+      :html="info.value"
     />
   </div>
 </template>

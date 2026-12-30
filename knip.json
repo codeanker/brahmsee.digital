@@ -1,0 +1,31 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Exporte, die nur in der eigenen Datei verwendet werden, sind kein toter Code.
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      // prettier läuft über die Editor-Erweiterung aus dem DevContainer.
+      "ignoreDependencies": ["prettier"],
+      // docker-compose stellt der DevContainer bereit.
+      "ignoreBinaries": ["docker-compose"]
+    },
+    "apps/api": {
+      // Server, CLI, Seeder und @codeanker/api/test findet knip über die package.json.
+      // Die Skripte werden nur von Hand oder von den E2E-Tests gestartet.
+      "entry": ["src/scripts/*.ts"],
+      // Das Prisma-Schema liest nur Prisma selbst, deshalb zählen hier nur TypeScript-Dateien.
+      "project": ["src/**/*.ts", "prisma/seeders/**/*.ts"]
+    },
+    "apps/frontend": {
+      // Routen laden ihre Seiten mit import(), dem folgt knip ab main.ts.
+      "entry": ["src/main.ts", "tests/**/*.ts"],
+      "project": ["*.{js,ts}", "src/**/*.{ts,vue,scss,css}", "tests/**/*.ts"]
+    },
+    "apps/docs": {
+      "entry": ["src/**/*.md"]
+    },
+    "packages/eslint-config": {
+      "entry": ["eslint.*.config.js"]
+    }
+  }
+}

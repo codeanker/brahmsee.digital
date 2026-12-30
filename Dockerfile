@@ -19,7 +19,6 @@ COPY apps/api/package.json ./apps/api/
 COPY packages/authentication/package.json ./packages/authentication/
 COPY packages/helpers/package.json ./packages/helpers/
 COPY packages/validation/package.json ./packages/validation/
-COPY vendor/ ./vendor/
 
 # package.json legt über "packageManager" die pnpm-Version fest
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./

@@ -25,7 +25,7 @@ export const configSchema = z.strictObject({
 
   server: z.strictObject({
     host: z.string(),
-    port: z.number(),
+    port: z.coerce.number(),
   }),
 
   db: z.strictObject({
@@ -56,6 +56,7 @@ export const configSchema = z.strictObject({
   meilisearch: z.strictObject({
     host: z.string(),
     apiKey: z.string(),
+    indexPrefix: z.string(),
   }),
   fileDefaultProvider: z.nativeEnum(FileProvider),
   fileProviders: z.strictObject({

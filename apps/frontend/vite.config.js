@@ -7,7 +7,13 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vueDevTools(), vue(), basicSsl(), pluginHttp2Proxy()],
+  plugins: [
+    // Die Entwicklerleiste läge in den E2E-Tests über der Seite
+    !process.env.E2E && vueDevTools(),
+    vue(),
+    basicSsl(),
+    pluginHttp2Proxy(),
+  ],
   resolve: {
     alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
   },
@@ -17,7 +23,7 @@ export default defineConfig({
     https: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:3030',
+        target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3030',
         ws: true,
       },
     },

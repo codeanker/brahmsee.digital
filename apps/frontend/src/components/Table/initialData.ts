@@ -1,5 +1,3 @@
-import type { QueryResponse } from '@codeanker/api'
-
 const initialData = {
   data: [],
   total: 0,
@@ -12,7 +10,3 @@ const initialData = {
 }
 
 export default initialData
-
-export function defineInitialData<TData>(): QueryResponse<TData> {
-  return initialData
-}

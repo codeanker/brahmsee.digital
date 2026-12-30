@@ -99,7 +99,6 @@ const handle = async (event: Event) => {
           v-model="gliederungCopy.domain"
           label="Domain"
           name="domain"
-          required
         />
       </div>
     </div>

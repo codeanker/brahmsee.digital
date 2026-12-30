@@ -1,0 +1,8 @@
+{
+  "extends": "@codeanker/typescript-config/tsconfig-node",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts", "../playwright.config.ts"]
+}

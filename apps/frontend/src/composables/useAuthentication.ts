@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 import { apiClient } from '../api'
 
@@ -8,7 +8,6 @@ import type { RouterOutput } from '@codeanker/api'
 type LoggedInAccount = RouterOutput['authentication']['login']['account']
 
 export const loggedInAccount = ref<LoggedInAccount>()
-export const isAuthenticated = computed(() => loggedInAccount.value !== undefined)
 
 export const loginPending = ref(false)
 export const loginError = ref<Error | null>(null)

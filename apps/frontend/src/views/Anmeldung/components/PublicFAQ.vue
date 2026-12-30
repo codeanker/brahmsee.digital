@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { injectUnterveranstaltung } from '@/layouts/AnmeldungLayout.vue'
 import { PlusIcon, MinusIcon } from '@heroicons/vue/24/solid'
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/vue'
-import { sanitizeHtml } from '@/helpers/sanitizeHtml';
 
 const unterveranstaltung = injectUnterveranstaltung()
 </script>
@@ -58,7 +58,7 @@ const unterveranstaltung = injectUnterveranstaltung()
                 as="dd"
                 class="mt-2 pr-12"
               >
-                <p class="prose text-gray-600" v-html="sanitizeHtml(faq.answer)"></p>
+                <SanitizedHtml as="p" class="prose text-gray-600" :html="faq.answer" />
               </DisclosurePanel>
             </Disclosure>
           </dl>

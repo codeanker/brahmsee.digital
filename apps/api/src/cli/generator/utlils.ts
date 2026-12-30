@@ -31,12 +31,6 @@ export function applyInserts(contentLines: string[], inserts: { placeholder: str
   return newContentLines
 }
 
-export function deleteLine(contentLines: string[], line: string) {
-  const index = contentLines.findIndex((curLine) => curLine.includes(line))
-  contentLines.splice(index, 1)
-  return contentLines
-}
-
 export function getProtectionContent(protection: ProcedureOptions['protection']) {
   switch (protection.type) {
     case 'public':

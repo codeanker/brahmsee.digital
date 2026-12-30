@@ -194,7 +194,7 @@
     {
       "type": "shell",
       "label": "install:playwright",
-      "command": "npx playwright install && npx playwright install-deps",
+      "command": "pnpm -C apps/frontend exec playwright install --with-deps chromium",
       "options": {
         "statusbar": {
           "hide": true
