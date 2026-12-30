@@ -1,37 +1,60 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import dayjs from 'dayjs'
-import { type Browser, chromium, type BrowserContext } from 'playwright'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { expect, test } from '@playwright/test'
 
-import * as testUtils from '@codeanker/api/test'
+import { createTestAccount, prisma, testAccounts, testPassword } from '@codeanker/api/test'
 
-describe(`Feature: Login`, () => {
-  let browser: Browser
-  let context: BrowserContext
-  let name = ''
-  let data: Awaited<ReturnType<typeof testUtils.createMock>>
-  const runId = (Math.random() + 1).toString(36).substring(7)
+import { loginAs } from './helpers/session'
 
-  beforeAll(async () => {
-    name = `test-${chromium.name()}-${dayjs().format('YYYY-MM-DD-HH-mm-ss')}`
-    browser = await chromium.launch({ headless: true })
-    context = await browser.newContext({ ignoreHTTPSErrors: true })
-    data = await testUtils.createMock(runId)
+test.describe('Login', () => {
+  test('Mit E-Mail und Passwort anmelden und wieder abmelden', async ({ page }) => {
+    await loginAs(page, 'admin')
+    await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Abmelden' }).click()
+    await expect(page).toHaveURL(/\/login/)
   })
-  afterAll(async () => {
-    browser?.close()
-    await testUtils.cleanup(runId)
+
+  test('Ein falsches Passwort wird abgelehnt', async ({ page }) => {
+    await page.goto('/login')
+    await page.getByPlaceholder('E-Mail').fill(testAccounts.admin.email)
+    await page.getByPlaceholder('Passwort').fill('falsch')
+    await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+
+    await expect(page.getByText('Email or password is incorrect')).toBeVisible()
+    await expect(page).toHaveURL(/\/login/)
   })
-  it('Der Standard Nutzer kann sich anmelden.', async () => {
-    const page = await context.newPage()
-    await page.goto(`https://localhost:8080/login`)
-    await page.getByPlaceholder('E-Mail').click()
-    await page.getByPlaceholder('E-Mail').fill(data.account.email)
-    await page.getByPlaceholder('Passwort').click()
-    await page.getByPlaceholder('Passwort').fill(data.accountPassword)
-    await page.getByPlaceholder('Passwort').press('Enter')
-    // await page.screenshot({ path: `${__dirname}/screenshots/${name}_login.png` })
-    await vi.waitUntil(() => !page.url().includes('login'))
+
+  test('Ohne Anmeldung führt jede Seite zum Login', async ({ page }) => {
+    await page.goto('/verwaltung/accounts/list')
+    await expect(page).toHaveURL(/\/login\?redirect=/)
   })
-  it.skip('Passwort kann zurück gesetzt werden.', async () => {})
+
+  test('Passwort kann zurückgesetzt werden', async ({ page }) => {
+    const email = 'vergesslich@e2e.example.org'
+    const neuesPasswort = `${testPassword}-neu`
+    const account = await createTestAccount({
+      email,
+      firstname: 'Vera',
+      lastname: 'Vergesslich',
+      role: 'GLIEDERUNG_ADMIN',
+    })
+
+    await page.goto('/login')
+    await page.getByRole('link', { name: 'Passwort vergessen?' }).click()
+    await page.getByPlaceholder('E-Mail').fill(email)
+    await page.getByRole('button', { name: 'Zurücksetzen' }).click()
+    await expect(page.getByText('Wir haben Dir einen Link zum Zurücksetzen')).toBeVisible()
+
+    // Die E-Mail wird im Test nicht verschickt, der Link steht in der Datenbank
+    const { passwordResetToken } = await prisma.account.findUniqueOrThrow({ where: { id: account.id } })
+    await page.goto(`/password-reset/${passwordResetToken}`)
+    await page.getByPlaceholder('Passwort').fill(neuesPasswort)
+    await page.getByRole('button', { name: 'Zurücksetzen abschließen' }).click()
+    await expect(page.getByText('Wir haben dein Passwort geändert.')).toBeVisible()
+
+    await page.goto('/login')
+    await page.getByPlaceholder('E-Mail').fill(email)
+    await page.getByPlaceholder('Passwort').fill(neuesPasswort)
+    await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible()
+  })
 })

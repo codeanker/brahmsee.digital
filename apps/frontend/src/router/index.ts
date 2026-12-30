@@ -10,7 +10,6 @@ import routesAuth from '@/views/Login/routes'
 import { routesPublic } from '@/views/Public/routes'
 import routesRegistrierung from '@/views/Registrierung/routes'
 import { routesUnterveranstaltung } from '@/views/Unterveranstaltung/routes'
-import routesVeranstaltungen from '@/views/Veranstaltungen/routes'
 import routesActivity from '@/views/Verwaltung/Activity/routes'
 import routesVerwaltung from '@/views/Verwaltung/routes'
 import routesAnfragen from '@/views/Anfragen/routes'
@@ -33,7 +32,6 @@ const routes: Route[] = [
     redirect: { name: 'Login' },
     component: () => import('../layouts/BaseLayout.vue'),
     children: [
-      ...routesVeranstaltungen,
       ...routesVerwaltung,
       ...routesDevelopment,
       ...routesUnterveranstaltung,

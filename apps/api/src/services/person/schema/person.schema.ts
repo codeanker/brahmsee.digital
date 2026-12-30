@@ -2,7 +2,7 @@ import { Essgewohnheit, Gender, NahrungsmittelIntoleranz, Prisma } from '@prisma
 import { z } from 'zod'
 
 import { addressSchema, createOrUpdateAddress } from '../../address/schema/address.schema.js'
-import { kontaktSchema, type TKontaktSchema } from '../../kontakt/schema/kontakt.schema.js'
+import { kontaktSchema } from '../../kontakt/schema/kontakt.schema.js'
 
 export type TPersonSchema = z.infer<typeof personSchema>
 export const personSchema = z.strictObject({
@@ -49,20 +49,4 @@ export async function getPersonCreateData(
     },
     photoId: input.photoId,
   }
-}
-
-export function getNotfallkontakte(
-  notfallkontaktPersonen: TKontaktSchema[],
-  erziehungsberechtigtePersonen: TKontaktSchema[] | undefined
-) {
-  const notfallkontakte = [...notfallkontaktPersonen]
-  if (erziehungsberechtigtePersonen) {
-    notfallkontakte.push(
-      ...erziehungsberechtigtePersonen.map((kontakt) => ({
-        ...kontakt,
-        istErziehungsberechtigt: true,
-      }))
-    )
-  }
-  return notfallkontakte
 }
