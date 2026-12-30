@@ -232,6 +232,14 @@ describe('Anmeldelinks', () => {
     )
     expect(ids((await leitung.anmeldungLink.list({ section: alle, table: {} })).data)).toEqual([eigene.link.id])
     expect(await leitung.anmeldungLink.list({ section: fremd, table: {} })).toMatchObject({ data: [], total: 0 })
+
+    await prisma.anmeldungLink.update({ where: { id: eigene.link.id }, data: { comment: 'Geschwisterkind' } })
+    const suche = {
+      filter: { comment: 'geschwister' },
+      orderBy: [{ id: 'createdBy_person_lastname' as const, desc: true }],
+    }
+    expect(ids((await admin.anmeldungLink.list({ section: alle, table: suche })).data)).toEqual([eigene.link.id])
+    expect(await fremdeLeitung.anmeldungLink.list({ section: alle, table: suche })).toMatchObject({ total: 0 })
     expect(await unbestaetigt.anmeldungLink.list({ section: alle, table: {} })).toMatchObject({ data: [], total: 0 })
     await expect(teilnehmer.anmeldungLink.list({ section: alle, table: {} })).rejects.toMatchObject({
       code: 'FORBIDDEN',
@@ -470,9 +478,7 @@ describe('Zusatzfelder', () => {
     }
     // Ein fremdes Feld lässt sich auch nicht über die eigene Ausschreibung löschen
     const eigen = { unterveranstaltungId: eigene.ausschreibung.id }
-    await expect(
-      leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: fremde.feld.id })
-    ).rejects.toThrow()
+    await expect(leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: fremde.feld.id })).rejects.toThrow()
 
     await leitung.customFields.unterveranstaltungCreate({ ...eigen, data })
     await leitung.customFields.update({ fieldId: eigene.feld.id, data })

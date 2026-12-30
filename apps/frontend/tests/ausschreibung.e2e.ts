@@ -22,21 +22,43 @@ test.describe('Ausschreibung als Admin', () => {
     await expect(page.getByRole('heading', { name: testNamen.gliederung, level: 1 })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Belegung' })).toBeVisible()
 
-    await bereiche(page).getByRole('link', { name: /^Anmeldungen/ }).click()
+    await bereiche(page)
+      .getByRole('link', { name: /^Anmeldungen/ })
+      .click()
     await expect(page).toHaveURL(/\/anmeldungen$/)
     await expect(page.getByRole('row', { name: /Testkind/ }).first()).toBeVisible()
 
     await bereiche(page).getByRole('link', { name: 'Marketingseite' }).click()
     await expect(page.getByRole('heading', { name: 'Fragen & Antworten' })).toBeVisible()
 
-    await bereiche(page).getByRole('link', { name: /^Dokumente/ }).click()
+    await bereiche(page)
+      .getByRole('link', { name: /^Dokumente/ })
+      .click()
     await expect(page.getByRole('heading', { name: 'Dokument hochladen' })).toBeVisible()
 
-    await bereiche(page).getByRole('link', { name: /^Felder/ }).click()
+    await bereiche(page)
+      .getByRole('link', { name: /^Felder/ })
+      .click()
     await expect(page.getByRole('link', { name: 'Eigenes Feld hinzufügen' })).toBeVisible()
 
-    await bereiche(page).getByRole('link', { name: /^Anmeldelinks/ }).click()
+    await bereiche(page)
+      .getByRole('link', { name: /^Anmeldelinks/ })
+      .click()
     await expect(page.getByRole('button', { name: 'Anmeldelink erstellen' })).toBeVisible()
+  })
+
+  test('Anmeldelink erstellen und in der Liste finden', async ({ page }) => {
+    await page.goto(`${await ausschreibungVon(testNamen.gliederung)}/anmeldelinks`)
+    await page.getByRole('button', { name: 'Anmeldelink erstellen' }).click()
+    await page.getByRole('dialog').getByRole('textbox').fill('Geschwisterkind, nachträglich')
+    await page.getByRole('button', { name: 'Speichern' }).click()
+    await expect(page.getByText('Der Anmeldelink wurde erfolgreich erstellt.')).toBeVisible()
+
+    await page.reload()
+    const zeile = page.getByRole('row', { name: /Geschwisterkind/ })
+    await expect(zeile).toContainText('Offen')
+    await expect(zeile.getByRole('button', { name: /Link kopieren/ })).toBeVisible()
+    await expect(bereiche(page).getByRole('link', { name: /^Anmeldelinks/ })).toContainText('1')
   })
 
   test('Exportieren bietet die Listen dieser Ausschreibung an', async ({ page }) => {
@@ -55,6 +77,35 @@ test.describe('Ausschreibung als Gliederung', () => {
     await page.goto(await ausschreibungVon(testNamen.gliederung))
     await expect(page.getByRole('heading', { name: testNamen.gliederung, level: 1 })).toBeVisible()
     await expect(bereiche(page).getByRole('link', { name: /^Anmeldelinks/ })).toHaveCount(0)
+  })
+
+  test('Felder vom Landesverband sind gesperrt, eigene lassen sich bearbeiten', async ({ page }) => {
+    const pfad = await ausschreibungVon(testNamen.gliederung)
+    const { id, veranstaltungId } = await prisma.unterveranstaltung.findUniqueOrThrow({
+      where: { id: pfad.split('/').at(-1) },
+    })
+    const angelegt = await Promise.all([
+      prisma.customField.create({
+        data: { name: 'Schwimmabzeichen', type: 'BASIC_SELECT', required: true, veranstaltungId },
+      }),
+      prisma.customField.create({ data: { name: 'Zustieg', type: 'BASIC_INPUT', unterveranstaltungId: id } }),
+    ])
+
+    await page.goto(`${pfad}/felder`)
+    const gesperrt = page.getByRole('row', { name: /Schwimmabzeichen/ })
+    await expect(gesperrt).toContainText('Auswahl aus einer Liste')
+    await expect(gesperrt).toContainText('Landesverband')
+    await expect(gesperrt.getByRole('link')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Feld', exact: true }).click()
+    await page.getByRole('button', { name: 'Feld', exact: true }).click()
+    await expect(page.getByRole('row').nth(1)).toContainText('Zustieg')
+
+    await page.getByRole('link', { name: 'Zustieg bearbeiten' }).click()
+    await expect(page).toHaveURL(new RegExp(`/fields/${angelegt[1].id}`))
+
+    // Die Pflichtfrage würde sonst in den Anmeldungen anderer Tests auftauchen
+    await prisma.customField.deleteMany({ where: { id: { in: angelegt.map((feld) => feld.id) } } })
   })
 
   test('Dokument hochladen, umbenennen, herunterladen und löschen', async ({ page }) => {

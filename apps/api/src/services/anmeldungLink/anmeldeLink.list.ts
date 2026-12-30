@@ -41,7 +41,9 @@ export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
     table: defineTableInput({
       filter: {
         status: z.enum(['used', 'unused']),
+        comment: z.string(),
       },
+      orderBy: ['comment', 'createdAt', 'usedAt', 'createdBy_person_lastname', 'unterveranstaltung_gliederung_name'],
     }),
   }),
   async handler({ ctx, input }) {
@@ -54,6 +56,10 @@ export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
       where.usedAt = null
     }
 
+    if (input.table.filter?.comment) {
+      where.comment = { contains: input.table.filter.comment, mode: 'insensitive' }
+    }
+
     const total = await prisma.anmeldungLink.count({ where })
     const { pageIndex, pageSize, pages } = calculatePagination(total, input.table.pagination)
 
@@ -61,6 +67,8 @@ export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
       take: pageSize,
       skip: pageSize * pageIndex,
       where,
+      // Zuletzt erstellte Links zuerst, auch bei gleichen Werten in der gewählten Spalte
+      orderBy: [...(input.table.orderBy ?? []), { createdAt: 'desc' }],
       select: {
         id: true,
         createdAt: true,
