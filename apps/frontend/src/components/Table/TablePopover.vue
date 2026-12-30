@@ -7,6 +7,7 @@ defineProps<{
   active?: boolean
   /** Auslöser als Text ohne Fläche */
   plain?: boolean
+  disabled?: boolean
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -26,7 +27,8 @@ function onInteractOutside(event: Event) {
       type="button"
       :aria-label="label"
       :title="label"
-      class="inline-flex items-center gap-x-2 rounded-lg px-3 py-2 leading-5 font-medium whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700"
+      :disabled="disabled"
+      class="inline-flex items-center gap-x-2 rounded-lg px-3 py-2 leading-5 font-medium whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline dark:disabled:text-gray-500"
       :class="
         plain
           ? 'text-primary-700 dark:text-primary-400 hover:underline'

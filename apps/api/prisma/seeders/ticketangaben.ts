@@ -46,6 +46,7 @@ const createTicketangaben: Seeder = async (prisma: PrismaClient) => {
         gliederung: { connect: gliederung },
         maxTeilnehmende: 30,
         teilnahmegebuehr: herbstfahrt.teilnahmegebuehr,
+        veroeffentlicht: true,
         meldebeginn: herbstfahrt.meldebeginn,
         meldeschluss: herbstfahrt.meldeschluss,
         beschreibung: 'Fahrt der Gliederung Eckernförde',

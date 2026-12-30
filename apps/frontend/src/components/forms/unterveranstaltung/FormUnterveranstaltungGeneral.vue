@@ -8,6 +8,7 @@ import BasicEditor from '@/components/BasicInputs/BasicEditor.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
+import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
@@ -39,6 +40,7 @@ const unterveranstaltungCopy = ref({
   veranstaltungId: props.unterveranstaltung?.veranstaltung?.id,
   gliederungId: props.unterveranstaltung?.gliederung?.id,
   type: props.unterveranstaltung?.type,
+  veroeffentlicht: props.unterveranstaltung?.veroeffentlicht ?? false,
 })
 
 // Wird benötig damit man direkt von einer Veranstaltung eine Unterveranstaltung anlegen kann ohne diese extra auswählen zu müssen
@@ -261,6 +263,15 @@ onMounted(() => {
         />
       </div>
 
+      <div class="lg:col-span-full">
+        <BasicSwitch
+          v-model="unterveranstaltungCopy.veroeffentlicht"
+          label="Seite veröffentlicht"
+        />
+        <p class="mb-0 ml-[60px] text-slate-600 dark:text-gray-400">
+          Ohne Veröffentlichung geht die Anmeldung nur mit einem Anmeldelink.
+        </p>
+      </div>
       <div class="lg:col-span-full">
         <BasicInput
           v-model="unterveranstaltungCopy.beschreibung"

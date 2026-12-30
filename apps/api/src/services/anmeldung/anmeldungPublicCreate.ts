@@ -88,6 +88,7 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       },
       select: {
         id: true,
+        veroeffentlicht: true,
         meldebeginn: true,
         meldeschluss: true,
         maxTeilnehmende: true,
@@ -157,6 +158,9 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
 
     // skip validations if a valid bypass link is being used
     if (anmeldeLink === null) {
+      if (!unterveranstaltung.veroeffentlicht) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Diese Ausschreibung ist noch nicht veröffentlicht' })
+      }
       if (dayjs().isBefore(unterveranstaltung.meldebeginn)) {
         throw new TRPCError({
           code: 'FORBIDDEN',

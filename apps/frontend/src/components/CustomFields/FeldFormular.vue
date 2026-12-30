@@ -161,8 +161,8 @@ function submit() {
     >
       <Button
         v-if="feld?.id"
-        color="outline"
-        class="flex items-center !text-red-700 dark:!text-red-400"
+        color="danger-outline"
+        class="flex items-center"
         @click="emit('remove')"
       >
         <TrashIcon class="size-5" />

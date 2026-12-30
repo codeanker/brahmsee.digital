@@ -1,24 +1,30 @@
 <script setup lang="ts">
-import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import { ChevronLeftIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import GlobalSearch from '@/components/GlobalSearch.vue'
-import UntereLeiste from '@/components/LayoutComponents/UntereLeiste.vue'
 import Sidebar from '@/components/LayoutComponents/Sidebar/Sidebar.vue'
+import { teilnehmendeNavigation } from '@/components/LayoutComponents/teilnehmendeNavigation'
+import UntereLeiste from '@/components/LayoutComponents/UntereLeiste.vue'
+import VerwaltungLeiste from '@/components/LayoutComponents/VerwaltungLeiste.vue'
+import NichtGefunden from '@/components/UIComponents/NichtGefunden.vue'
 import Breadcrumbs from '@/components/UIComponents/Breadcrumbs.vue'
-import MobileMenuButton from '@/components/UIComponents/MobileMenuButton.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
+import { useBildschirm } from '@/composables/useBildschirm'
+import { useBreadcrumbs } from '@/composables/useBreadcrumbs'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import { useSeitenfehler } from '@/composables/useSeitenfehler'
 
-const { title } = useRouteTitle()
+const { title, seitenkopf } = useRouteTitle()
+const { istSmartphone, istTablet } = useBildschirm()
 
-/** Teilnehmende haben auf dem Smartphone statt des Menüs eine Leiste am unteren Rand */
+/** Teilnehmende haben unterhalb des Schreibtischs immer die Leiste am unteren Rand, nie das Menü */
 const teilnehmend = computed(() => loggedInAccount.value?.role === 'USER')
+const leistenPunkte = teilnehmendeNavigation.map(({ name, icon }) => ({ name, icon, to: { name } }))
 
-const mobileMenuButton = ref()
-const showMobileMenu = ref(false)
+const menueOffen = ref(false)
 const globalSearch = ref()
 const darfSuchen = computed(() => ['ADMIN', 'GLIEDERUNG_ADMIN'].includes(loggedInAccount.value?.role ?? ''))
 
@@ -26,22 +32,16 @@ const darfSuchen = computed(() => ['ADMIN', 'GLIEDERUNG_ADMIN'].includes(loggedI
 const route = useRoute()
 watch(
   () => route.path,
-  () => {
-    if (showMobileMenu.value) {
-      showMobileMenu.value = false
-      mobileMenuButton.value.animate()
-    }
-  }
+  () => (menueOffen.value = false)
 )
 
-function toggleSidebarMenu(show: boolean) {
-  if (show !== undefined) {
-    showMobileMenu.value = show
-  } else {
-    showMobileMenu.value = !showMobileMenu.value
-  }
-  mobileMenuButton.value.animate()
-}
+const seitenfehler = useSeitenfehler()
+
+const breadcrumbs = useBreadcrumbs()
+// Der letzte Eintrag kann die geöffnete Seite selbst sein
+const zurueck = computed(() =>
+  breadcrumbs.value.filter(({ to }) => !(typeof to === 'object' && 'name' in to && to.name === route.name)).at(-1)
+)
 
 function getSearchCommand() {
   return navigator.userAgent.includes('Mac') ? '⌘ K' : 'STR K'
@@ -49,65 +49,118 @@ function getSearchCommand() {
 </script>
 
 <template>
-  <div>
+  <div @keydown.esc="menueOffen = false">
     <GlobalSearch ref="globalSearch" />
     <div
-      class="flex h-screen overflow-hidden print:block print:h-auto print:overflow-visible relative apply bg-gray-50 dark:bg-dark-secondary text-primary-950 dark:text-gray-200"
+      class="flex h-dvh flex-col overflow-hidden bg-gray-50 text-primary-950 dark:bg-dark-secondary dark:text-gray-200 print:block print:h-auto print:overflow-visible"
     >
-      <Sidebar
-        class="shrink-0 h-full p-5 w-64 absolute lg:relative z-50 print:hidden"
-        :class="{ 'hidden lg:flex': !showMobileMenu, 'flex bg-white dark:bg-dark-secondary': showMobileMenu }"
-      />
-      <div class="grow min-w-0 flex flex-col relative z-40">
+      <div class="relative flex min-h-0 grow print:block">
         <div
-          v-if="showMobileMenu"
-          class="inset-0 absolute bg-black/40 z-50"
-          @click="toggleSidebarMenu(false)"
-        />
-        <div
-          class="print:hidden relative items-center justify-between pt-3 pb-3 lg:pt-5 lg:pb-4 shrink-0 space-y-1 z-10"
-          :class="teilnehmend ? 'hidden lg:flex' : 'flex'"
+          class="hidden shrink-0 lg:block lg:w-64 print:hidden"
+          :class="{ 'md:block md:w-[72px]': !teilnehmend }"
         >
-          <div class="flex lg:pl-7">
-            <MobileMenuButton
-              ref="mobileMenuButton"
-              @click="toggleSidebarMenu"
-            />
-            <div class="flex flex-col justify-center">
+          <Sidebar
+            class="absolute inset-y-0 left-0 w-full bg-gray-50 dark:bg-dark-secondary lg:w-64"
+            :class="menueOffen ? 'z-50 md:w-64 md:shadow-hover' : 'md:w-[72px]'"
+            :schmal="istTablet && !menueOffen"
+            @umschalten="menueOffen = !menueOffen"
+          />
+        </div>
+        <Sidebar
+          v-if="istSmartphone && !teilnehmend && menueOffen"
+          id="menue"
+          class="absolute inset-0 z-50 bg-white dark:bg-dark-primary md:hidden print:hidden"
+        />
+        <div class="relative z-40 flex min-w-0 grow flex-col print:block">
+          <div
+            v-if="menueOffen"
+            class="absolute inset-0 z-50 hidden bg-black/40 md:block lg:hidden"
+            @click="menueOffen = false"
+          />
+          <div
+            class="relative z-10 hidden shrink-0 items-center justify-between space-y-1 pb-4 pt-5 print:hidden"
+            :class="teilnehmend ? 'lg:flex' : 'md:flex'"
+          >
+            <div class="flex flex-col justify-center pl-6 lg:pl-7">
               <Breadcrumbs />
               <h5 class="mb-0.5">
                 {{ title.name }}
               </h5>
             </div>
-          </div>
-          <div class="flex items-center space-x-6 pr-5 lg:pr-7 pb-2">
-            <button
-              v-if="darfSuchen"
-              type="button"
-              class="flex space-x-2 items-center group text-gray-500 dark:text-gray-400"
-              @click="globalSearch.showSearch = true"
-            >
-              <MagnifyingGlassIcon class="h-4" />
-              <span>Suche</span>
-              <kbd
-                class="hidden sm:block px-1.5 py-0.5 border border-gray-200 dark:border-gray-700 rounded-md text-xs font-sans group-hover:border-primary-500 group-hover:text-primary-500 transition-colors duration-200"
-                >{{ getSearchCommand() }}</kbd
+            <div class="flex items-center space-x-6 pr-6 lg:pr-7 pb-2">
+              <button
+                v-if="darfSuchen"
+                type="button"
+                class="flex space-x-2 items-center group text-gray-500 dark:text-gray-400"
+                @click="globalSearch.showSearch = true"
               >
-            </button>
-            <DarkModeSwitch />
+                <MagnifyingGlassIcon class="h-4" />
+                <span>Suche</span>
+                <kbd
+                  class="px-1.5 py-0.5 border border-gray-200 dark:border-gray-700 rounded-md text-xs font-sans group-hover:border-primary-500 group-hover:text-primary-500 transition-colors duration-200"
+                  >{{ getSearchCommand() }}</kbd
+                >
+              </button>
+              <DarkModeSwitch />
+            </div>
           </div>
+          <main
+            class="grow overflow-y-auto bg-white p-5 dark:bg-dark-primary lg:p-7 lg:rounded-tl-3xl lg:shadow-hover print:overflow-visible print:p-0 print:shadow-none"
+            :class="
+              teilnehmend
+                ? 'max-lg:pt-[max(20px,env(safe-area-inset-top))]'
+                : 'max-md:pt-[max(20px,env(safe-area-inset-top))] md:rounded-tl-3xl md:p-6 md:shadow-hover'
+            "
+          >
+            <div
+              v-if="!teilnehmend"
+              class="mb-1 flex min-h-11 items-center justify-between gap-3 md:hidden print:hidden"
+            >
+              <div class="min-w-0">
+                <RouterLink
+                  v-if="zurueck"
+                  :to="zurueck.to"
+                  class="flex items-center gap-1 text-primary-700 dark:text-primary-400"
+                >
+                  <ChevronLeftIcon
+                    class="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span class="truncate">{{ zurueck.text }}</span>
+                </RouterLink>
+                <!-- Seiten ohne eigenen Kopf, z.B. die Einstellungen mit ihren Reitern -->
+                <h1
+                  v-if="!seitenkopf"
+                  class="mb-0 text-2xl font-bold tracking-tight"
+                >
+                  {{ title.name }}
+                </h1>
+              </div>
+              <button
+                v-if="darfSuchen"
+                type="button"
+                class="flex size-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700"
+                aria-label="Suche"
+                @click="globalSearch.showSearch = true"
+              >
+                <MagnifyingGlassIcon class="size-5" />
+              </button>
+            </div>
+            <NichtGefunden v-if="seitenfehler" />
+            <router-view v-else />
+          </main>
         </div>
-        <main
-          class="bg-white dark:bg-dark-primary grow p-5 lg:p-7 lg:rounded-tl-3xl overflow-y-auto shadow-hover print:overflow-visible print:p-0 print:shadow-none"
-          :class="{ 'max-lg:pt-[max(20px,env(safe-area-inset-top))]': teilnehmend }"
-        >
-          <router-view />
-        </main>
-        <UntereLeiste
-          v-if="teilnehmend"
-          class="lg:hidden print:hidden"
-        />
       </div>
+      <UntereLeiste
+        v-if="teilnehmend"
+        class="lg:hidden print:hidden"
+        :punkte="leistenPunkte"
+      />
+      <VerwaltungLeiste
+        v-else
+        v-model:menue-offen="menueOffen"
+        class="md:hidden print:hidden"
+      />
     </div>
   </div>
 </template>

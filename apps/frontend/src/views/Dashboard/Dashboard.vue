@@ -48,6 +48,19 @@ const tabs = computed(() => [
     : []),
 ])
 
+/** Auf dem Smartphone ersetzen diese Knöpfe Reiter und Auswahlfelder */
+const knoepfe = computed(() => {
+  const [aktuell, ...weitere] = tabs.value
+  const vorhanden = new Set(aktuell.items.map((v) => v.art))
+  return [
+    { name: `Alle ${aktuell.items.length}`, tab: aktuell.id, art: '' },
+    ...mappingOptions(VeranstaltungArtMapping)
+      .filter(({ value }) => vorhanden.has(value as never))
+      .map(({ value, label }) => ({ name: label.replace(' und Familien', ''), tab: aktuell.id, art: String(value) })),
+    ...weitere.filter(({ items }) => items.length > 0).map(({ id, name }) => ({ name, tab: id, art: '' })),
+  ]
+})
+
 const years = computed(() => [...new Set(sorted.value.map((v) => dayjs(v.beginn).format('YYYY')))])
 
 const filtered = computed(() =>
@@ -75,7 +88,25 @@ const filtered = computed(() =>
     </Button>
   </PageHeader>
 
-  <div class="flex gap-x-7 overflow-x-auto border-b border-gray-300 dark:border-gray-700 mb-5">
+  <div class="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 md:hidden">
+    <button
+      v-for="knopf in knoepfe"
+      :key="knopf.name"
+      type="button"
+      :aria-pressed="tab === knopf.tab && art === knopf.art"
+      class="h-[42px] shrink-0 rounded-full border px-4 font-medium"
+      :class="
+        tab === knopf.tab && art === knopf.art
+          ? 'border-primary-700 bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-200'
+          : 'border-gray-200 dark:border-gray-700'
+      "
+      @click="((tab = knopf.tab), (art = knopf.art))"
+    >
+      {{ knopf.name }}
+    </button>
+  </div>
+
+  <div class="flex gap-x-7 overflow-x-auto border-b max-md:hidden border-gray-300 dark:border-gray-700 mb-5">
     <button
       v-for="{ id, name, items } in tabs"
       :key="id"
@@ -98,7 +129,7 @@ const filtered = computed(() =>
     </button>
   </div>
 
-  <div class="mb-5 grid grid-cols-1 gap-3.5 sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+  <div class="mb-5 grid grid-cols-1 gap-3.5 max-md:hidden sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
     <label class="font-medium">
       Veranstaltung
       <input
@@ -148,7 +179,7 @@ const filtered = computed(() =>
   />
   <div
     v-else-if="filtered.length > 0"
-    class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+    class="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3"
   >
     <VeranstaltungCard
       v-for="veranstaltung in filtered"

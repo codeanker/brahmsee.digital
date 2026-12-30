@@ -11,6 +11,7 @@ const routesVerwaltung: Route[] = [
   {
     name: 'Verwaltung',
     path: '/verwaltung',
+    redirect: { name: 'Dashboard' },
     children: [
       ...gliederungRoutes,
       ...orteRoutes,

@@ -1,22 +1,39 @@
 <script setup lang="ts">
 import type { FunctionalComponent } from 'vue'
-import type { RouteLocationRaw } from 'vue-router'
+import { nextTick, useTemplateRef, watch } from 'vue'
+import { useRoute, type RouteLocationRaw } from 'vue-router'
 
 import Badge from './Badge.vue'
 
-defineProps<{
+const { tabs } = defineProps<{
   tabs: {
     name: string
-    icon: FunctionalComponent
+    icon?: FunctionalComponent
     to: RouteLocationRaw
     count?: number
   }[]
 }>()
+
+const route = useRoute()
+const leiste = useTemplateRef<HTMLElement>('leiste')
+
+// Auf schmalen Bildschirmen passt nicht jeder Reiter in die Breite. Der offene steht immer in der Mitte.
+watch(
+  [leiste, () => route.name, () => tabs.map(({ count }) => count).join()],
+  async () => {
+    await nextTick()
+    const aktiv = leiste.value?.querySelector<HTMLElement>('.router-link-active')
+    if (!leiste.value || !aktiv) return
+    leiste.value.scrollLeft = aktiv.offsetLeft - (leiste.value.clientWidth - aktiv.offsetWidth) / 2
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
   <nav
-    class="flex overflow-x-auto border-b border-gray-300 dark:border-gray-700 gap-x-5 mb-6"
+    ref="leiste"
+    class="relative flex overflow-x-auto border-b border-gray-300 dark:border-gray-700 gap-x-5 mb-6"
     aria-label="Bereiche"
   >
     <RouterLink
@@ -27,6 +44,7 @@ defineProps<{
     >
       <component
         :is="tab.icon"
+        v-if="tab.icon"
         class="size-[18px]"
         aria-hidden="true"
       />

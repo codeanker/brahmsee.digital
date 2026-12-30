@@ -4,6 +4,7 @@ export const routesPublic: Route[] = [
   {
     name: 'Public',
     path: '/public',
+    redirect: { name: 'Impressum' },
     meta: {
       public: true,
       breadcrumbs: [

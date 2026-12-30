@@ -17,10 +17,13 @@ model Unterveranstaltung {
   beschreibung     String?
   bedingungen      String?
   type             UnterveranstaltungType       @default(GLIEDERUNG)
+  /// Ohne Veröffentlichung sehen die Marketingseite nur Verwaltende und Personen mit Anmeldelink
+  veroeffentlicht  Boolean                      @default(false)
   /// Treffpunkt und Abfahrt, steht beim Ticket
   anreise          String?
   rueckreise       String?
   kontaktName      String?
+  kontaktTelefon   String?
   packliste        String[]                     @default([])
   customFields     CustomField[]
   documents        UnterveranstaltungDocument[]

@@ -69,6 +69,7 @@ export async function createUnterveranstaltung(
       gliederungId,
       maxTeilnehmende: 50,
       teilnahmegebuehr: 50,
+      veroeffentlicht: true,
       meldebeginn: new Date(Date.now() - 10 * day),
       meldeschluss: new Date(Date.now() + 10 * day),
       customFields: { create: { name: 'Feld der Ausschreibung', type: 'BASIC_INPUT' } },

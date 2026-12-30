@@ -9,6 +9,7 @@ import { useRoute } from 'vue-router'
  * Liegt auf Modulebene, damit auch die Breadcrumbs in den Routen darauf zugreifen können.
  */
 export const aktiveVeranstaltungName = ref<string>()
+export const aktiveVeranstaltungId = ref<string>()
 
 /**
  * Ermittelt die Veranstaltung, in der man sich gerade befindet.
@@ -39,13 +40,21 @@ export function useAktiveVeranstaltung() {
 
   const query = useQuery({
     queryKey: ['veranstaltung', 'verwaltungGet', veranstaltungId],
+    meta: { seite: true },
     queryFn: () => apiClient.veranstaltung.verwaltungGet.query({ id: veranstaltungId.value! }),
     enabled: computed(() => isAdmin.value && !!veranstaltungId.value),
   })
 
   const veranstaltung = computed(() => (veranstaltungId.value ? query.data.value : undefined))
 
-  watch(veranstaltung, (value) => (aktiveVeranstaltungName.value = value?.name), { immediate: true })
+  watch(
+    veranstaltung,
+    (value) => {
+      aktiveVeranstaltungName.value = value?.name
+      aktiveVeranstaltungId.value = value?.id
+    },
+    { immediate: true }
+  )
 
   return {
     veranstaltungId,

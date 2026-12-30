@@ -14,6 +14,7 @@ export async function listFaqs(unterveranstaltungId: string) {
         },
       },
     },
+    orderBy: [{ position: 'asc' }, { id: 'asc' }],
     select: {
       id: true,
       question: true,
@@ -26,12 +27,10 @@ export async function listFaqs(unterveranstaltungId: string) {
     },
   })
 
-  const groups = groupBy(
+  return groupBy(
     list.map((v) => ({ ...v, category: v.category.name })),
     ({ category }) => category
   )
-
-  return Object.fromEntries(Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)))
 }
 
 export const faqListProcedure = defineProtectedQueryProcedure({

@@ -4,6 +4,7 @@ const routesDevelopment: Route[] = [
   {
     name: 'Development',
     path: '/development',
+    redirect: { name: 'Komponenten' },
     meta: {
       breadcrumbs: [
         {

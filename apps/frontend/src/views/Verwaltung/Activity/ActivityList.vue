@@ -98,13 +98,13 @@ const columns = [
     enableColumnFilter: true,
     enableSorting: true,
     cell: ({ getValue }) => dayjs(getValue()).format('HH:mm'),
-    meta: { filter: { type: 'date-range', label: 'Zeitraum', order: 1 } },
+    meta: { mobil: 'text', filter: { type: 'date-range', label: 'Zeitraum', order: 1 } },
   }),
   column.accessor('description', {
     header: 'Beschreibung',
     enableColumnFilter: true,
     cell: ({ getValue }) => activityText(getValue()),
-    meta: { filter: { type: 'text', label: 'Aktivität' } },
+    meta: { mobil: 'titel', filter: { type: 'text', label: 'Aktivität' } },
   }),
   column.accessor('type', {
     header: 'Typ',
@@ -140,7 +140,7 @@ const columns = [
     header: 'Akteur',
     enableColumnFilter: true,
     enableSorting: true,
-    meta: { sortKey: 'causer_person_lastname', filter: { type: 'text', optional: true } },
+    meta: { mobil: 'text', sortKey: 'causer_person_lastname', filter: { type: 'text', optional: true } },
   }),
 ]
 

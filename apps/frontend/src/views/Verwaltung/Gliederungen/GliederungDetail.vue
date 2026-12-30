@@ -28,6 +28,7 @@ setTitle('Gliederung')
 const route = useRoute()
 const gliederungId = computed(() => route.params.gliederungId as string)
 const { data: gliederung, error } = useQuery({
+  meta: { seite: true },
   queryKey: ['gliederung', 'get', gliederungId],
   queryFn: () => apiClient.gliederung.verwaltungGet.query({ id: gliederungId.value }),
 })

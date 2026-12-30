@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import authenticationGuard from './authenticationGuard'
 
+import type { Role } from '@codeanker/api'
 import { loggedInAccount } from '@/composables/useAuthentication'
 
 import routesPublicAnmeldung from '@/views/Anmeldung/routes'
@@ -19,6 +20,8 @@ import routesConfirm from '@/views/Confirm/routes'
 export type Route = RouteRecordRaw & {
   meta?: {
     public?: boolean
+    /** Ohne Angabe darf jede angemeldete Rolle die Seite öffnen, die Daten schützt der Server */
+    rollen?: Role[]
   }
 }
 
@@ -47,6 +50,11 @@ const routes: Route[] = [
         beforeEnter: () => (loggedInAccount.value?.role === 'USER' ? { name: 'Start' } : true),
       },
     ],
+  },
+  {
+    path: '/:pfad(.*)*',
+    component: () => import('@/components/UIComponents/NichtGefunden.vue'),
+    meta: { public: true },
   },
 ]
 

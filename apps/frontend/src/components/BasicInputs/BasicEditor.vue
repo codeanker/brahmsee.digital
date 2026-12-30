@@ -22,6 +22,8 @@ const props = withDefaults(
       disableValidation?: boolean
       /** Niedrigeres Feld für kurze Texte */
       compact?: boolean
+      /** Mit Auswahl der Überschrift, Hervorheben und Rückgängig, für lange Texte */
+      ausfuehrlich?: boolean
     }
   >(),
   {
@@ -101,10 +103,11 @@ watch(
       <BasicEditorMenu
         :editor="editor"
         :compact="compact"
+        :ausfuehrlich="ausfuehrlich"
       />
       <div
         class="p-2"
-        :class="{ compact }"
+        :class="{ compact, ausfuehrlich }"
       >
         <EditorContent :editor="editor" />
       </div>
@@ -115,7 +118,7 @@ watch(
 <style lang="scss" scoped>
 :deep(.ProseMirror) {
   padding: 0.4em 0.66em;
-  min-height: 10em;
+  min-height: 5.5em;
   word-break: auto-phrase;
 
   &:focus,
@@ -135,6 +138,14 @@ watch(
     @apply pl-4;
   }
 
+  h2 {
+    @apply mb-1 text-xl font-semibold;
+  }
+
+  h3 {
+    @apply mb-1 text-lg font-semibold;
+  }
+
   .highlight {
     @apply bg-primary-100 p-0.5 rounded-sm text-primary-800;
   }
@@ -144,7 +155,11 @@ watch(
   }
 }
 
+.ausfuehrlich :deep(.ProseMirror) {
+  min-height: 16em;
+}
+
 .compact :deep(.ProseMirror) {
-  min-height: 4em;
+  min-height: 3.5em;
 }
 </style>

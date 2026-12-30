@@ -149,8 +149,8 @@ const { mutate: remove } = useMutation({
           description="Geht nur, solange es keine bestätigten Anmeldungen gibt."
         >
           <Button
-            color="outline"
-            class="flex items-center text-red-700 dark:text-red-400"
+            color="danger-outline"
+            class="flex items-center"
             :disabled="veranstaltung.anzahlAnmeldungen > 0"
             @click="loeschenOffen = true"
           >

@@ -1,5 +1,7 @@
 <script setup lang="ts" generic="TData extends RowData">
+import { getColumnLabel } from './columnLabel'
 import illustrationNoData from '@/assets/illustration/undraw_empty_4zx0.svg'
+import { useBildschirm } from '@/composables/useBildschirm'
 import cn from '@/helpers/cn'
 import type { QueryResponse } from '@codeanker/api'
 import {
@@ -11,6 +13,7 @@ import {
   ChevronRightIcon,
   ChevronUpDownIcon,
   ChevronUpIcon,
+  AdjustmentsHorizontalIcon,
   FunnelIcon,
 } from '@heroicons/vue/24/solid'
 import { type UseQueryDefinedReturnType } from '@tanstack/vue-query'
@@ -38,6 +41,7 @@ import LoadingBar from '../LoadingBar.vue'
 import Button from '../UIComponents/Button.vue'
 import ColumnChooser from './ColumnChooser.vue'
 import Filter from './Filter.vue'
+import MobileListe from './MobileListe.vue'
 import MoreFilters from './MoreFilters.vue'
 import SavedFilters from './SavedFilters.vue'
 
@@ -210,6 +214,22 @@ function applyFilters(filters: ColumnFiltersState) {
   table.setColumnFilters(known)
 }
 
+// Auf dem Smartphone steht nur die Suche in der Leiste, der Rest hinter einem Knopf
+const { istSmartphone } = useBildschirm()
+const filterOffen = ref(false)
+const anzahlFilter = computed(() => columnFilters.value.filter(({ id }) => !searchColumns.value.some((c) => c.id === id)).length)
+
+const sortierbar = computed(() =>
+  table.getVisibleLeafColumns().filter((c) => c.columnDef.enableSorting === true && unref(c.columnDef.meta?.hidden) !== true)
+)
+const sortierung = computed({
+  get: () => (columnSorting.value[0] ? `${columnSorting.value[0].id}:${columnSorting.value[0].desc}` : ''),
+  set: (wert) => {
+    const [id, desc] = wert.split(':')
+    columnSorting.value = id ? [{ id, desc: desc === 'true' }] : []
+  },
+})
+
 const selectedIds = computed(() => Object.keys(rowSelection.value))
 
 function clearSelection() {
@@ -299,7 +319,39 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
       v-for="column in searchColumns"
       :key="column.id"
       :column="column"
+      class="max-md:w-0 max-md:grow"
     />
+    <button
+      v-if="istSmartphone"
+      type="button"
+      class="flex size-11 shrink-0 items-center justify-center gap-1 rounded-lg border border-gray-200 dark:border-gray-700"
+      :class="{ 'bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-200': filterOffen || anzahlFilter > 0 }"
+      :aria-expanded="filterOffen"
+      :aria-label="anzahlFilter > 0 ? `Filter und Sortierung, ${anzahlFilter} gesetzt` : 'Filter und Sortierung'"
+      @click="filterOffen = !filterOffen"
+    >
+      <AdjustmentsHorizontalIcon class="size-5" />
+    </button>
+    <div
+      v-if="!istSmartphone || filterOffen"
+      class="flex flex-wrap items-center gap-2 max-md:w-full md:contents"
+    >
+    <label
+      v-if="istSmartphone && sortierbar.length > 0"
+      class="flex w-full items-center gap-3 font-medium"
+    >
+      <span class="shrink-0">Sortieren nach</span>
+      <select v-model="sortierung">
+        <option value="">Vorgabe</option>
+        <template
+          v-for="column in sortierbar"
+          :key="column.id"
+        >
+          <option :value="`${column.id}:false`">{{ getColumnLabel(column) }}, aufsteigend</option>
+          <option :value="`${column.id}:true`">{{ getColumnLabel(column) }}, absteigend</option>
+        </template>
+      </select>
+    </label>
     <Filter
       v-for="column in visibleButtonColumns"
       :key="column.id"
@@ -326,11 +378,12 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
     >
       Filter zurücksetzen
     </button>
-    <div class="ml-auto">
+    <div class="ml-auto max-md:hidden">
       <ColumnChooser
         :table="table"
         @reset="storedVisibility = {}"
       />
+    </div>
     </div>
   </div>
 
@@ -363,7 +416,18 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 
   <LoadingBar :active="query.isFetching.value" />
 
-  <div class="overflow-x-auto">
+  <MobileListe
+    v-if="istSmartphone"
+    :rows="table.getRowModel().rows"
+    :group-title="groupTitle"
+    :is-active="isActive"
+    :leer="!query.isFetching.value"
+    @click="(row) => emit('click', row)"
+  />
+  <div
+    v-else
+    class="overflow-x-auto"
+  >
     <table class="w-full">
       <thead>
         <tr
@@ -447,11 +511,11 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
             </th>
           </tr>
           <tr
-            class="transition-colors hover:bg-slate-200 cursor-pointer dark:hover:bg-slate-700"
+            class="transition-colors cursor-pointer"
             :class="
               row.getIsSelected() || isActive?.(row.original)
                 ? 'bg-primary-100 dark:bg-primary-950'
-                : index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800'
+                : ['hover:bg-slate-200 dark:hover:bg-slate-700', index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800']
             "
             @click="emit('click', row.original)"
             @dblclick="emit('dblclick', row.original)"

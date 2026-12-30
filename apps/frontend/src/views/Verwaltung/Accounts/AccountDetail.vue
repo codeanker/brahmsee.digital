@@ -38,6 +38,7 @@ const router = useRouter()
 const queryClient = useQueryClient()
 const accountId = computed(() => route.params.accountId as string)
 const { data: account, error } = useQuery({
+  meta: { seite: true },
   queryKey: ['account', 'get', accountId],
   queryFn: () => apiClient.account.verwaltungGet.query({ id: accountId.value }),
 })

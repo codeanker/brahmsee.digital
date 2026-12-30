@@ -15,8 +15,14 @@ export const faqCreateProcedure = defineProtectedMutateProcedure({
   handler: async ({ ctx, input: { faq, unterveranstaltungId } }) => {
     await requireManagedUnterveranstaltung(ctx, unterveranstaltungId)
 
+    const { _max } = await prisma.faq.aggregate({
+      where: { category: { unterveranstaltungId } },
+      _max: { position: true },
+    })
+
     await prisma.faq.create({
       data: {
+        position: (_max.position ?? -1) + 1,
         question: faq.question,
         answer: faq.answer,
         unterveranstaltung: {

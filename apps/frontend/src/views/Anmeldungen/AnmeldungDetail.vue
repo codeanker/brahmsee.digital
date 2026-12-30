@@ -17,6 +17,7 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
+import steg from '@/assets/images/steg.webp'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Alert from '@/components/UIComponents/Alert.vue'
 import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
@@ -25,7 +26,7 @@ import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
-import UserLogo from '@/components/UIComponents/UserLogo.vue'
+import PersonFoto from '@/components/UIComponents/PersonFoto.vue'
 import { anmeldungRoute, useAnmeldung } from '@/composables/useAnmeldung'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { formatAge } from '@/helpers/formatAge'
@@ -186,11 +187,17 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       </component>
     </PageHeader>
 
-    <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
-      <div class="flex min-w-0 flex-col gap-5">
-        <Card title="Anmeldung">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
+    <!-- Unterhalb von xl liegen alle Karten in einem Raster, auf dem Tablet zweispaltig -->
+    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div class="flex min-w-0 flex-col gap-5 max-xl:contents">
+        <Card title="Anmeldung" class="max-xl:order-[1] md:max-xl:col-span-2">
+          <div class="flex flex-wrap items-center gap-4">
+            <img
+              :src="anmeldung.bildUrl ?? steg"
+              alt=""
+              class="size-[84px] shrink-0 rounded-[10px] object-cover"
+            />
+            <div class="min-w-0 grow basis-44">
               <p class="mb-0 text-gray-500 dark:text-gray-400">{{ anmeldung.unterveranstaltung.gliederung.name }}</p>
               <p class="mb-0 text-lg font-semibold">{{ veranstaltung.name }}</p>
               <p class="mb-0 text-gray-500 dark:text-gray-400">
@@ -207,12 +214,12 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           </div>
           <div
             v-if="anmeldung.verwaltet && anmeldung.status === 'OFFEN'"
-            class="-mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-gray-200 bg-slate-50 px-5 py-4 dark:border-gray-700 dark:bg-slate-900"
+            class="-mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-gray-200 bg-slate-50 px-5 py-4 dark:border-gray-700 dark:bg-slate-900 sm:flex-nowrap"
           >
-            <span class="text-gray-600 dark:text-gray-400">
+            <span class="min-w-0 text-gray-600 dark:text-gray-400">
               Die Familie bekommt eine E-Mail, sobald du entschieden hast.
             </span>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex gap-2 max-sm:flex-wrap sm:shrink-0">
               <Button
                 color="outline"
                 :disabled="isPending"
@@ -233,6 +240,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
         <Card
           title="Anwesenheit und Verpflegung"
+          class="max-xl:order-[6] md:max-xl:col-span-2"
           :description="verpflegung"
           edit-label="Anwesenheit und Verpflegung bearbeiten"
           @edit="bereich = 'verpflegung'"
@@ -246,6 +254,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
         <Card
           title="Zusätzliche Angaben"
+          class="max-xl:order-[7] md:max-xl:col-span-2"
           description="Eigene Felder aus der Ausschreibung"
           edit-label="Zusätzliche Angaben bearbeiten"
           @edit="bereich = 'felder'"
@@ -273,13 +282,15 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
         <AnmeldungVerlauf
           v-if="anmeldung.verwaltet"
+          class="max-xl:order-[10] md:max-xl:col-span-2"
           :anmeldung-id="anmeldung.id"
         />
       </div>
 
-      <div class="flex min-w-0 flex-col gap-5">
+      <div class="flex min-w-0 flex-col gap-5 max-xl:contents">
         <Card
           title="Bemerkung"
+          class="max-xl:order-[2]"
           :edit-label="anmeldung.verwaltet ? 'Bemerkung bearbeiten' : undefined"
           @edit="bereich = 'bemerkung'"
         >
@@ -291,7 +302,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           </p>
         </Card>
 
-        <Card title="Beitrag und Abrechnung">
+        <Card title="Beitrag und Abrechnung" class="max-xl:order-[8]">
           <dl class="mb-0">
             <div class="flex justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-900">
               <dt class="font-medium">Teilnahmebeitrag</dt>
@@ -308,7 +319,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           >
         </Card>
 
-        <Card title="Foto">
+        <Card title="Foto" class="max-xl:order-[4]">
           <template #aside>
             <Badge
               v-if="!anmeldung.person.photoId"
@@ -317,12 +328,10 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
             />
           </template>
           <div class="flex items-center gap-4">
-            <UserLogo
-              :key="anmeldung.person.photoId ?? anmeldung.person.id"
-              :firstname="anmeldung.person.firstname"
-              :lastname="anmeldung.person.lastname"
+            <PersonFoto
+              :person-id="anmeldung.person.id"
               :photo-id="anmeldung.person.photoId"
-              css-classes="size-20 shrink-0"
+              :name="name"
             />
             <div class="min-w-0">
               <p
@@ -355,6 +364,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
         <Card
           title="Person"
+          class="max-xl:order-[3]"
           edit-label="Person bearbeiten"
           @edit="bereich = 'person'"
         >
@@ -385,6 +395,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
         <Card
           title="Kontakt"
+          class="max-xl:order-[5]"
           edit-label="Kontakt bearbeiten"
           @edit="bereich = 'kontakt'"
         >
@@ -409,6 +420,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
         <Card
           title="Notfallkontakte"
+          class="max-xl:order-[9]"
           edit-label="Notfallkontakte bearbeiten"
           @edit="bereich = 'notfall'"
         >

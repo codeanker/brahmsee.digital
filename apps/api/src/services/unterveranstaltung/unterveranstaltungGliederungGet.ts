@@ -25,6 +25,8 @@ export const unterveranstaltungGliederungGetProcedure = defineProtectedQueryProc
         anreise: true,
         rueckreise: true,
         kontaktName: true,
+        kontaktTelefon: true,
+        veroeffentlicht: true,
         packliste: true,
         maxTeilnehmende: true,
         teilnahmegebuehr: true,
@@ -70,33 +72,6 @@ export const unterveranstaltungGliederungGetProcedure = defineProtectedQueryProc
                 createdAt: true,
               },
             },
-          },
-        },
-        landingSettings: {
-          select: {
-            eventDetailsContent: true,
-            eventDetailsTitle: true,
-            faqEmail: true,
-            faqVisible: true,
-            heroImages: {
-              select: {
-                id: true,
-                name: true,
-                file: true,
-              },
-            },
-            heroSubtitle: true,
-            heroTitle: true,
-            miscellaneousItems: {
-              select: {
-                id: true,
-                title: true,
-                content: true,
-              },
-            },
-            miscellaneousTitle: true,
-            miscellaneousSubtitle: true,
-            miscellaneousVisible: true,
           },
         },
       },

@@ -8,7 +8,8 @@ type Breadcrumb = {
   to?: RouteLocationRaw
 }
 
-type BreadcrumbDefinition = Breadcrumb | ((route: RouteLocationNormalizedLoadedGeneric) => Breadcrumb)
+/** Ohne Ergebnis entfällt der Eintrag, z.B. weil er nur für Admins gilt */
+type BreadcrumbDefinition = Breadcrumb | ((route: RouteLocationNormalizedLoadedGeneric) => Breadcrumb | undefined)
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -42,6 +43,8 @@ declare module '@tanstack/vue-table' {
         type: 'number-range'
       }
 
+  type MobilPlatz = 'bild' | 'titel' | 'text' | 'angabe' | 'ende'
+
   interface ColumnMeta {
     class?: {
       header?: string
@@ -53,6 +56,12 @@ declare module '@tanstack/vue-table' {
     hidden?: MaybeRef<boolean>
     /** Spalte ist erst nach Auswahl sichtbar */
     optional?: boolean
+    /**
+     * Platz in der Liste auf dem Smartphone. Ohne Angabe ist „foto“ das Bild, die erste andere Spalte der Titel,
+     * Status und Aktionen stehen rechts, der Rest mit seinem Namen darunter.
+     * `text` steht ohne Namen darunter, `false` lässt die Spalte weg.
+     */
+    mobil?: MaybeRef<MobilPlatz | false>
     /** Attribut, nach dem der Server sortiert, falls es von der Spalten-ID abweicht */
     sortKey?: string
     filter?: {

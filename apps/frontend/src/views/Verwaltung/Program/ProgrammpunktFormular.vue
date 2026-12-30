@@ -8,6 +8,7 @@ import BasicEditor from '@/components/BasicInputs/BasicEditor.vue'
 import BasicFormGroup from '@/components/BasicInputs/components/BasicFormGroup.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
+import Zeitfeld from '@/components/BasicInputs/Zeitfeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import type { RouterInput, RouterOutput } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
@@ -89,11 +90,9 @@ function submit() {
             :label="label"
             required
           >
-            <input
+            <Zeitfeld
               :id="`programm-${feld}`"
               v-model="form[feld]"
-              type="time"
-              class="input-style [&::-webkit-calendar-picker-indicator]:hidden"
               required
             />
           </BasicFormGroup>
@@ -159,8 +158,8 @@ function submit() {
     >
       <Button
         v-if="punkt"
-        color="outline"
-        class="flex items-center !text-red-700 dark:!text-red-400"
+        color="danger-outline"
+        class="flex items-center"
         @click="emit('remove')"
       >
         <TrashIcon class="size-5" />

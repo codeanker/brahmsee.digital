@@ -99,13 +99,19 @@ test.describe('Verwaltung als Admin', () => {
     await expect(page.getByRole('region', { name: 'Zugriff auf Gliederungen' }).getByText(testNamen.fremdeGliederung)).toBeVisible()
   })
 
-  test('Alle Veranstaltungen auflisten', async ({ page }) => {
+  test('Alte Adressen der Veranstaltungsliste führen zur Startseite', async ({ page }) => {
     await page.goto('/verwaltung/veranstaltung/liste')
-    // Andere Tests legen eigene Veranstaltungen an, deshalb passen nicht alle auf die erste Seite
-    for (const name of [testNamen.veranstaltung, testNamen.vergangeneVeranstaltung]) {
-      await page.getByRole('searchbox', { name: 'Name suchen' }).fill(name)
-      await expect(page.getByRole('cell', { name })).toBeVisible()
+    await expect(page).toHaveURL(/\/dashboard$/)
+    await expect(page.getByRole('link', { name: testNamen.veranstaltung })).toBeVisible()
+  })
+
+  test('Eine unbekannte Adresse zeigt einen Hinweis statt einer leeren Seite', async ({ page }) => {
+    for (const adresse of ['/gibt/es/nicht', '/verwaltung/accounts/00000000-0000-4000-8000-000000000000/detail']) {
+      await page.goto(adresse)
+      await expect(page.getByRole('heading', { name: 'Diese Seite gibt es hier nicht' })).toBeVisible()
     }
+    await page.getByRole('link', { name: 'Zur Startseite' }).click()
+    await expect(page.getByRole('link', { name: testNamen.veranstaltung })).toBeVisible()
   })
 })
 

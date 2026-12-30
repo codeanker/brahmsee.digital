@@ -25,8 +25,9 @@ model UnterveranstaltungLandingSettings {
 }
 
 model UnterveranstaltungLandingImages {
-  id   String  @id @default(uuid(7))
-  name String?
+  id       String  @id @default(uuid(7))
+  name     String?
+  position Int     @default(0)
 
   UnterveranstaltungLandingSettings   UnterveranstaltungLandingSettings? @relation(fields: [unterveranstaltungLandingSettingsId], references: [unterveranstaltungId])
   unterveranstaltungLandingSettingsId String?
@@ -38,8 +39,9 @@ model UnterveranstaltungLandingImages {
 model UnterveranstaltungLandingMiscellaneous {
   id String @id @default(uuid(7))
 
-  title   String
-  content String
+  title    String
+  content  String
+  position Int    @default(0)
 
   UnterveranstaltungLandingSettings   UnterveranstaltungLandingSettings? @relation(fields: [unterveranstaltungLandingSettingsId], references: [unterveranstaltungId])
   unterveranstaltungLandingSettingsId String?

@@ -74,30 +74,60 @@ const columns = [
       const { human } = UnterveranstaltungTypeMapping[getValue()]
       return getValue() === 'CREW' ? h(Badge, { text: human, color: 'warning' }) : human
     },
-    meta: { filter: { type: 'multi-select', options: mappingOptions(UnterveranstaltungTypeMapping) } },
+    meta: { mobil: false, filter: { type: 'multi-select', options: mappingOptions(UnterveranstaltungTypeMapping) } },
   }),
   column.accessor('bestaetigt', {
     id: 'belegung',
     header: 'Belegung',
     size: 220,
+    enableSorting: true,
     cell: ({ row: { original } }) =>
       h(BelegungsBalken, { belegt: original.bestaetigt, plaetze: original.maxTeilnehmende }),
+    meta: { mobil: false },
   }),
   column.accessor('offen', {
     header: 'Offen',
+    enableSorting: true,
     cell: ({ getValue }) => (getValue() > 0 ? h(Badge, { text: String(getValue()), color: 'warning' }) : '0'),
+    meta: { mobil: false },
+  }),
+  column.display({
+    id: 'mobilBelegung',
+    header: 'Belegung',
+    cell: ({ row: { original } }) =>
+      `${original.bestaetigt} / ${original.maxTeilnehmende} bestätigt, ${original.offen} offen`,
+    meta: { hidden: true, mobil: 'text' },
   }),
   column.accessor('meldeschluss', {
     header: 'Meldeschluss',
     enableColumnFilter: true,
     enableSorting: true,
     cell: ({ getValue }) => formatDate(getValue()),
-    meta: { filter: { type: 'date-range', optional: true } },
+    meta: { mobil: false, filter: { type: 'date-range', optional: true } },
   }),
   column.accessor('teilnahmegebuehr', {
     header: 'Gebühr',
     enableSorting: true,
     cell: ({ getValue }) => formatCurrency(getValue()),
+    meta: { mobil: false },
+  }),
+  column.accessor('veroeffentlicht', {
+    header: 'Marketingseite',
+    enableColumnFilter: true,
+    enableSorting: true,
+    cell: ({ getValue }) =>
+      h(Badge, getValue() ? { text: 'Veröffentlicht', color: 'secondary' } : { text: 'Entwurf', color: 'muted' }),
+    meta: {
+      mobil: 'ende',
+      filter: {
+        type: 'select',
+        optional: true,
+        options: [
+          { value: 'ja', label: 'Veröffentlicht' },
+          { value: 'nein', label: 'Entwurf' },
+        ],
+      },
+    },
   }),
   column.accessor(({ meldebeginn, meldeschluss }) => getStatus(meldebeginn, meldeschluss), {
     id: 'status',
@@ -108,6 +138,8 @@ const columns = [
       return h(Badge, { text: label, color })
     },
     meta: {
+      optional: true,
+      mobil: false,
       filter: { type: 'select', options: Object.entries(status).map(([value, { label }]) => ({ value, label })) },
     },
   }),

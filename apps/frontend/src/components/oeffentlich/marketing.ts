@@ -4,11 +4,13 @@ import { dayjs } from '@codeanker/helpers'
 /** Alles, was die Marketingseite zeigt. Die Vorschau in der Verwaltung füllt es mit dem Entwurf. */
 export type Marketing = Pick<
   OeffentlicheAusschreibung,
-  'id' | 'meldebeginn' | 'meldeschluss' | 'freiePlaetze' | 'teilnahmegebuehr' | 'faqs'
+  'id' | 'kontaktName' | 'kontaktTelefon' | 'meldebeginn' | 'meldeschluss' | 'freiePlaetze' | 'teilnahmegebuehr' | 'faqs'
 > & {
   gliederung: { name: string }
   veranstaltung: Pick<OeffentlicheAusschreibung['veranstaltung'], 'beginn' | 'ende' | 'ort' | 'zielgruppe' | '_count'>
-  landingSettings: OeffentlicheAusschreibung['landingSettings']
+  landingSettings:
+    | Omit<NonNullable<OeffentlicheAusschreibung['landingSettings']>, 'heroImages'>
+    | null
   heroImages: { url: string; name?: string | null }[]
 }
 

@@ -24,8 +24,9 @@ const veranstaltungRoutes: Route[] = [
   {
     name: 'Verwaltung Veranstaltungen',
     path: 'veranstaltung',
-    redirect: { name: 'Verwaltung Alle Veranstaltungen' },
+    redirect: { name: 'Dashboard' },
     meta: {
+      rollen: ['ADMIN'],
       breadcrumbs: [
         {
           text: 'Veranstaltungen',
@@ -34,18 +35,8 @@ const veranstaltungRoutes: Route[] = [
       ],
     },
     children: [
-      {
-        name: 'Verwaltung Alle Veranstaltungen',
-        path: 'liste',
-        component: () => import('./VeranstaltungList.vue'),
-        meta: {
-          breadcrumbs: [
-            {
-              text: 'Übersicht',
-            },
-          ],
-        },
-      },
+      // Früher gab es hier eine eigene Tabelle
+      { path: 'liste', redirect: { name: 'Dashboard' } },
       {
         name: 'Verwaltung Veranstaltung erstellen',
         path: 'erstellen',

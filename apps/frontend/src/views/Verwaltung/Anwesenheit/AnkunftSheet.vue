@@ -2,6 +2,7 @@
 import { PhoneIcon } from '@heroicons/vue/24/outline'
 import { ref, watch } from 'vue'
 
+import Zeitfeld from '@/components/BasicInputs/Zeitfeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Sheet from '@/components/UIComponents/Sheet.vue'
 import { vollerName, type Person } from './anwesenheit'
@@ -32,11 +33,9 @@ watch(open, () => (zeit.value = props.person?.kommtGegen ?? ''), { immediate: tr
             class="mb-1.5 block font-medium"
             >Kommt gegen</label
           >
-          <input
+          <Zeitfeld
             id="kommt-gegen"
             v-model="zeit"
-            type="time"
-            class="input-style"
             aria-describedby="kommt-gegen-hinweis"
           />
           <p

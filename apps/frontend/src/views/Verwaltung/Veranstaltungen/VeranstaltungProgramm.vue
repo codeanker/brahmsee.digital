@@ -49,6 +49,17 @@ const auswahl = async (wert: (punkt: Programmpunkt) => string, label = (value: s
   return [...new Set(punkte.map(wert))].sort((a, b) => a.localeCompare(b, 'de')).map((value) => ({ value, label: label(value) }))
 }
 
+const tageszeiten = [
+  { value: 'vormittag', label: 'Vormittag, bis 12 Uhr' },
+  { value: 'nachmittag', label: 'Nachmittag, 12 bis 18 Uhr' },
+  { value: 'abend', label: 'Abend, ab 18 Uhr' },
+]
+function tageszeit({ startingAt }: Programmpunkt) {
+  const stunde = dayjs(startingAt).hour()
+  if (stunde < 12) return 'vormittag'
+  return stunde < 18 ? 'nachmittag' : 'abend'
+}
+
 const column = createColumnHelper<Programmpunkt>()
 const columns = [
   column.accessor(({ startingAt }) => dayjs(startingAt).format('HH:mm'), {
@@ -57,6 +68,7 @@ const columns = [
     size: 90,
     enableColumnFilter: true,
     meta: {
+      mobil: 'text',
       filter: {
         type: 'multi-select',
         label: 'Tag',
@@ -65,21 +77,27 @@ const columns = [
       },
     },
   }),
-  column.accessor(({ endingAt }) => dayjs(endingAt).format('HH:mm'), { id: 'ende', header: 'Ende', size: 90 }),
+  column.accessor(({ endingAt }) => dayjs(endingAt).format('HH:mm'), {
+    id: 'ende',
+    header: 'Ende',
+    size: 90,
+    enableColumnFilter: true,
+    meta: { mobil: false, filter: { type: 'multi-select', label: 'Tageszeit', order: 4, optional: true, options: tageszeiten } },
+  }),
   column.accessor('name', {
     header: 'Programmpunkt',
     enableColumnFilter: true,
-    meta: { filter: { type: 'text', label: 'Programm' } },
+    meta: { mobil: 'titel', filter: { type: 'text', label: 'Programm' } },
   }),
   column.accessor('location', {
     header: 'Ort',
     enableColumnFilter: true,
-    meta: { filter: { type: 'multi-select', order: 2, options: () => auswahl(({ location }) => location) } },
+    meta: { mobil: 'text', filter: { type: 'multi-select', order: 2, options: () => auswahl(({ location }) => location) } },
   }),
   column.accessor('responsible', {
     header: 'Verantwortlich',
     enableColumnFilter: true,
-    meta: { filter: { type: 'multi-select', order: 3, options: () => auswahl(({ responsible }) => responsible) } },
+    meta: { mobil: 'text', filter: { type: 'multi-select', order: 3, options: () => auswahl(({ responsible }) => responsible) } },
   }),
 ]
 
@@ -99,6 +117,7 @@ const query: Query<Programmpunkt> = (_, filter) =>
         (punkt) =>
           punkt.name.toLowerCase().includes(suche) &&
           enthaelt('beginn', tagVon(punkt.startingAt)) &&
+          enthaelt('ende', tageszeit(punkt)) &&
           enthaelt('location', punkt.location) &&
           enthaelt('responsible', punkt.responsible)
       )
@@ -148,7 +167,7 @@ const drucken = () => window.print()
 <template>
   <PageHeader
     title="Programm"
-    description="Ablauf der Veranstaltung, nach Tagen sortiert."
+    description="Teilnehmende sehen das Programm in ihrem Konto."
   >
     <Button
       color="secondary"

@@ -19,6 +19,7 @@ import { dayjs } from '@codeanker/helpers'
 import DataTable, { type Query } from '../Table/DataTable.vue'
 import { mappingOptions, toOption, vorhandenOptions } from '../Table/filterOptions'
 import { toTableInput } from '../Table/tableInput'
+import Badge from '../UIComponents/Badge.vue'
 import Button from '../UIComponents/Button.vue'
 import ConfirmDialog from '../UIComponents/ConfirmDialog.vue'
 import UserLogo from '../UIComponents/UserLogo.vue'
@@ -28,6 +29,9 @@ const props = defineProps<{
   showStats?: boolean
   initialFilters?: ColumnFiltersState
 }>()
+
+/** Eine Ausschreibung gehört zu einer Gliederung, die Spalte wäre überall gleich */
+const inAusschreibung = props.filter.type === 'unterveranstaltung'
 
 const router = useRouter()
 const queryClient = useQueryClient()
@@ -68,7 +72,7 @@ const columns = [
         lastname: original.person.lastname,
         photoId: original.person.photoId,
         personId: original.person.id,
-        cssClasses: 'h-10 w-10',
+        cssClasses: 'size-10 max-md:size-[42px]',
       })
     },
     meta: { filter: { type: 'select', order: 1, options: vorhandenOptions } },
@@ -87,14 +91,14 @@ const columns = [
     enableSorting: true,
     invertSorting: true,
     cell: ({ getValue }) => formatAge(getValue()),
-    meta: { sortKey: 'person_birthday', filter: { type: 'number-range', optional: true } },
+    meta: { mobil: 'text', sortKey: 'person_birthday', filter: { type: 'number-range', order: 2, optional: !inAusschreibung } },
   }),
   column.accessor('createdAt', {
     header: 'Anmeldedatum',
     enableColumnFilter: true,
     enableSorting: true,
     cell: ({ getValue }) => dayjs(getValue()).format('dd, DD.MM.YYYY, HH:mm'),
-    meta: { filter: { type: 'date-range', optional: true } },
+    meta: { mobil: false, filter: { type: 'date-range', optional: true } },
   }),
   column.accessor('person.gliederung.name', {
     id: 'gliederung',
@@ -102,6 +106,8 @@ const columns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      hidden: inAusschreibung,
+      mobil: inAusschreibung ? false : 'text',
       sortKey: 'person_gliederung_name',
       filter: { type: 'multi-select', options: async () => (await filterOptions).gliederungen.map(toOption) },
     },
@@ -111,8 +117,9 @@ const columns = [
     header: 'Ausschreibung',
     enableColumnFilter: true,
     meta: {
-      hidden: props.filter.type === 'unterveranstaltung',
+      hidden: inAusschreibung,
       optional: true,
+      mobil: false,
       filter: {
         type: 'multi-select',
         optional: true,
@@ -120,8 +127,8 @@ const columns = [
       },
     },
   }),
-  column.accessor('person.email', { id: 'email', header: 'E-Mail', meta: { optional: true } }),
-  column.accessor('person.telefon', { id: 'telefon', header: 'Telefon', meta: { optional: true } }),
+  column.accessor('person.email', { id: 'email', header: 'E-Mail', meta: { optional: true, mobil: false } }),
+  column.accessor('person.telefon', { id: 'telefon', header: 'Telefon', meta: { optional: true, mobil: false } }),
   column.accessor('person.essgewohnheit', {
     id: 'essgewohnheit',
     header: 'Essgewohnheit',
@@ -132,6 +139,7 @@ const columns = [
     },
     meta: {
       optional: true,
+      mobil: false,
       filter: { type: 'multi-select', optional: true, options: mappingOptions(EssgewohnheitMapping) },
     },
   }),
@@ -152,6 +160,7 @@ const columns = [
       ])
     },
     meta: {
+      mobil: false,
       filter: {
         type: 'multi-select',
         order: -1,
@@ -165,6 +174,19 @@ const columns = [
         },
       },
     },
+  }),
+  column.accessor(({ status }) => AnmeldungStatusMapping[status].human, {
+    id: 'mobilStatus',
+    header: 'Status',
+    // Ist nur ein Status gewählt, steht er schon im Knopf über der Liste
+    meta: { hidden: true, mobil: computed(() => (statusFilter.value.length === 1 ? false : 'text')) },
+  }),
+  column.display({
+    id: 'mobilFoto',
+    header: 'Foto',
+    cell: ({ row: { original } }) =>
+      original.person.photoId ? null : h(Badge, { text: 'Foto fehlt', color: 'danger' }),
+    meta: { hidden: true, mobil: 'ende' },
   }),
 ]
 
@@ -203,29 +225,42 @@ const { mutate: entscheiden, isPending } = useMutation({
 <template>
   <div
     v-if="showStats"
-    class="grid grid-cols-2 gap-3 lg:grid-cols-4 mb-6"
+    class="mb-4 flex gap-2 overflow-x-auto md:mb-6 md:grid md:grid-cols-2 md:gap-3 lg:grid-cols-4"
   >
     <button
       v-for="stat in stats"
       :key="stat.name"
       type="button"
       :aria-pressed="nurStatus(stat.name)"
-      class="flex items-start gap-x-3 rounded-xl border p-4 text-left transition"
+      class="flex items-start gap-x-3 border text-left transition max-md:h-10 max-md:shrink-0 max-md:items-center max-md:rounded-full max-md:px-3.5 md:rounded-xl md:p-4"
       :class="
         nurStatus(stat.name)
-          ? 'border-primary-700 bg-primary-50 dark:bg-primary-950'
+          ? 'border-primary-700 bg-primary-50 max-md:bg-primary-100 max-md:text-primary-800 dark:bg-primary-950 dark:max-md:bg-primary-950 dark:max-md:text-primary-200'
           : 'border-gray-200 dark:border-gray-700 hover:border-primary-700'
       "
       @click="toggleStatusFilter(stat.name)"
     >
       <span
-        class="w-3 h-3 mt-1.5 rounded-full shrink-0"
+        class="w-3 h-3 mt-1.5 rounded-full shrink-0 max-md:hidden"
         :class="`bg-${getAnmeldungStatusColor(stat.name)}-600`"
       />
-      <span>
+      <span class="max-md:flex max-md:gap-1 max-md:font-medium">
         <span class="block font-medium">{{ AnmeldungStatusMapping[stat.name].human }}</span>
-        <span class="block text-2xl font-semibold tracking-tight">{{ stat.value }}</span>
+        <span class="block md:text-2xl md:font-semibold md:tracking-tight">{{ stat.value }}</span>
       </span>
+    </button>
+    <button
+      type="button"
+      :aria-pressed="statusFilter.length === 0"
+      class="h-10 shrink-0 rounded-full border px-3.5 font-medium transition md:hidden"
+      :class="
+        statusFilter.length === 0
+          ? 'border-primary-700 bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-200'
+          : 'border-gray-200 dark:border-gray-700'
+      "
+      @click="dataTable?.table.getColumn('status')?.setFilterValue(undefined)"
+    >
+      Alle {{ stats.reduce((summe, { value }) => summe + value, 0) }}
     </button>
   </div>
   <DataTable

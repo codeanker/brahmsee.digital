@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { useRoute, type RouteLocationNamedRaw } from 'vue-router'
+import type { RouteLocationNamedRaw } from 'vue-router'
 
+import { useIsCurrent } from './useIsCurrent'
 import Badge from '@/components/UIComponents/Badge.vue'
 
 export interface SidebarItem {
@@ -17,6 +18,9 @@ export interface SidebarItem {
 
 export interface SidebarChild {
   name: string
+  icon: Component
+  /** Steht auf dem Smartphone schon in der Leiste am unteren Rand */
+  inLeiste?: boolean
   route: RouteLocationNamedRaw
   badge?: string
   badgeTitle?: string
@@ -34,11 +38,7 @@ defineProps<{
   navigation: Array<SidebarItem | DividerItem>
 }>()
 
-const route = useRoute()
-
-function isCurrent({ route: target, activeFor = [] }: Pick<SidebarChild, 'route' | 'activeFor'>) {
-  return route.matched.some(({ name }) => name === target.name || activeFor.includes(String(name)))
-}
+const isCurrent = useIsCurrent()
 
 function isItemActive(item: SidebarItem) {
   return isCurrent(item) || (item.children?.length ?? 0) > 0
@@ -63,7 +63,7 @@ function isItemActive(item: SidebarItem) {
       <template v-else>
         <RouterLink
           :to="item.route"
-          class="flex items-center gap-x-3 px-2 py-[9px] rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+          class="flex items-center gap-x-3 px-2 py-[9px] max-md:py-3.5 max-md:text-lg rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
           :class="{ 'text-primary-700 dark:text-primary-400': isItemActive(item) }"
         >
           <component
@@ -87,11 +87,12 @@ function isItemActive(item: SidebarItem) {
             <li
               v-for="child in item.children"
               :key="child.name"
+              :class="{ 'max-md:hidden': child.inLeiste }"
             >
               <RouterLink
                 :to="child.route"
                 :aria-current="isCurrent(child) ? 'page' : undefined"
-                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-2 max-md:py-[11px] max-md:text-lg rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
                 :class="{ 'font-semibold text-primary-700 dark:text-primary-400': isCurrent(child) }"
               >
                 <span

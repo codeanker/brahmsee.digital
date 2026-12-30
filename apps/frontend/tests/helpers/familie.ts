@@ -20,6 +20,7 @@ export async function eigeneAusschreibung(name: string, zeitraum: Zeitraum = {})
       gliederung: { connect: { id: gliederungId } },
       maxTeilnehmende: 20,
       teilnahmegebuehr: 50,
+      veroeffentlicht: true,
       ...melden,
       veranstaltung: {
         create: {

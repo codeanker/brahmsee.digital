@@ -49,7 +49,7 @@ const columns = [
     sortDescFirst: true,
     invertSorting: true,
     cell: ({ getValue }) => formatAge(getValue()),
-    meta: { sortKey: 'birthday', filter: { type: 'number-range' } },
+    meta: { mobil: 'text', sortKey: 'birthday', filter: { type: 'number-range' } },
   }),
   column.accessor('gliederung.name', {
     id: 'gliederung',
@@ -57,6 +57,7 @@ const columns = [
     enableColumnFilter: true,
     enableSorting: true,
     meta: {
+      mobil: 'text',
       sortKey: 'gliederung_name',
       filter: {
         type: 'multi-select',
@@ -64,13 +65,13 @@ const columns = [
       },
     },
   }),
-  column.accessor('email', { header: 'E-Mail', enableSorting: true }),
+  column.accessor('email', { header: 'E-Mail', enableSorting: true, meta: { mobil: false } }),
   column.accessor('telefon', { header: 'Telefon', meta: { optional: true } }),
   column.accessor('_count.anmeldungen', {
     id: 'anmeldungen',
     header: 'Anmeldungen',
     enableSorting: true,
-    meta: { sortKey: 'anmeldungen__count' },
+    meta: { mobil: false, sortKey: 'anmeldungen__count' },
   }),
   column.accessor(({ account }) => (account ? 'Vorhanden' : 'Fehlt'), {
     id: 'account',

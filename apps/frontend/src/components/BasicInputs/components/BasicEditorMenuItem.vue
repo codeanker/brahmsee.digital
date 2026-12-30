@@ -43,9 +43,12 @@ defineProps<{
     width: 100%;
   }
 
-  &.is-active,
   &:hover {
-    @apply text-primary-600;
+    @apply bg-gray-100 dark:bg-gray-800;
+  }
+
+  &.is-active {
+    @apply bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-300;
   }
 }
 </style>

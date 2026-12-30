@@ -7,6 +7,7 @@ import { gliederungPublicListProcedure } from './gliederungPublicList.js'
 import { gliederungVerwaltungCreateProcedure } from './gliederungVerwaltungCreate.js'
 import { gliederungVerwaltungGetProcedure } from './gliederungVerwaltungGet.js'
 import { gliederungVerwaltungPatchProcedure } from './gliederungVerwaltungPatch.js'
+import { gliederungZahlenProcedure } from './gliederungZahlen.js'
 // Import Routes here - do not delete this line
 
 export const gliederungRouter = mergeRouters(
@@ -15,6 +16,7 @@ export const gliederungRouter = mergeRouters(
   gliederungVerwaltungCreateProcedure,
   gliederungVerwaltungGetProcedure,
   gliederungListProcedure,
-  gliederungVerwaltungPatchProcedure
+  gliederungVerwaltungPatchProcedure,
+  gliederungZahlenProcedure
   // Add Routes here - do not delete this line
 )

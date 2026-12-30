@@ -6,15 +6,18 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import CircularProgress from '@/components/UIComponents/CircularProgress.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
+import { useBildschirm } from '@/composables/useBildschirm'
 import type { StatusColors } from '@/helpers/getAccountStatusColors'
 import { belegungInProzent } from '@/helpers/belegung'
 import Badge from './Badge.vue'
 
-type Veranstaltung = RouterOutput['veranstaltung']['list'][number]
-
 const { veranstaltung } = defineProps<{
   veranstaltung: Veranstaltung
 }>()
+
+const { istSmartphone } = useBildschirm()
+
+type Veranstaltung = RouterOutput['veranstaltung']['list'][number]
 
 const eintaegig = computed(() => dayjs(veranstaltung.beginn).isSame(veranstaltung.ende, 'day'))
 const dateFormat = 'dd, DD.MM.YYYY'
@@ -53,6 +56,34 @@ const target = computed<RouteLocationRaw>(() => {
 
 <template>
   <RouterLink
+    v-if="istSmartphone"
+    :to="target"
+    class="flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700 dark:border-gray-700"
+  >
+    <div class="min-w-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0">{{ VeranstaltungArtMapping[veranstaltung.art].human }}</p>
+      <h2 class="mb-0 text-lg font-semibold leading-snug text-primary-950 dark:text-gray-200">{{ veranstaltung.name }}</h2>
+      <p class="mb-0">
+        <template v-if="!eintaegig">{{ formatDateWith(veranstaltung.beginn, 'DD.MM.') }} bis </template
+        >{{ formatDateWith(veranstaltung.ende, 'DD.MM.YYYY') }}
+      </p>
+      <p class="mb-0">
+        {{
+          plaetze === 0
+            ? 'Noch keine Ausschreibung'
+            : `${veranstaltung.anzahlAnmeldungen} / ${plaetze} Plätze belegt`
+        }}
+      </p>
+    </div>
+    <CircularProgress
+      class="shrink-0 [&_p]:text-sm"
+      :size="68"
+      :stroke-width="8"
+      :progress="belegungInProzent(veranstaltung.anzahlAnmeldungen, plaetze)"
+    />
+  </RouterLink>
+  <RouterLink
+    v-else
     :to="target"
     class="card flex flex-col hover:border-primary-700 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700"
   >

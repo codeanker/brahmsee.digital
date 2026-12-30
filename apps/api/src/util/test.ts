@@ -145,6 +145,7 @@ export async function seedTestData() {
         veranstaltungId: veranstaltung.id,
         gliederungId,
         beschreibung,
+        veroeffentlicht: true,
         maxTeilnehmende: 20,
         teilnahmegebuehr: 99,
         meldebeginn: veranstaltung.meldebeginn,

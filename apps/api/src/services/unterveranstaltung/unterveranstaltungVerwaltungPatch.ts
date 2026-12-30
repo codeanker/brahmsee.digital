@@ -5,8 +5,7 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { requireOwnNewFiles } from '../../util/accessScope.js'
 import { crudFiles } from './schema/crudFiles.js'
-import { crudMiscellaneousItems } from './schema/crudMiscellaneousItems.js'
-import { unterveranstaltungLandingSchema, unterveranstaltungUpdateSchema } from './schema/unterveranstaltung.schema.js'
+import { unterveranstaltungUpdateSchema } from './schema/unterveranstaltung.schema.js'
 
 export const unterveranstaltungVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungPatch',
@@ -14,31 +13,18 @@ export const unterveranstaltungVerwaltungPatchProcedure = defineProtectedMutateP
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     data: unterveranstaltungUpdateSchema.partial().optional(),
-    landingSettings: unterveranstaltungLandingSchema.partial().optional(),
   }),
   async handler(options) {
-    await requireOwnNewFiles(options.ctx.accountId, [
-      ...(options.input.data?.addDocuments ?? []).map(({ fileId }) => fileId),
-      ...(options.input.landingSettings?.addHeroImages ?? []).map(({ fileId }) => fileId),
-    ])
+    await requireOwnNewFiles(
+      options.ctx.accountId,
+      (options.input.data?.addDocuments ?? []).map(({ fileId }) => fileId)
+    )
 
     // Documents create, update, delete
     const documents = crudFiles(
       options.input.data?.addDocuments,
       options.input.data?.updateDocuments,
       options.input.data?.deleteDocumentIds
-    )
-
-    const heroImages = crudFiles(
-      options.input.landingSettings?.addHeroImages,
-      options.input.landingSettings?.updateHeroImages,
-      options.input.landingSettings?.deleteHeroImageIds
-    )
-
-    const miscellaneousItems = crudMiscellaneousItems(
-      options.input.landingSettings?.addMiscellaneousItems,
-      options.input.landingSettings?.updateMiscellaneousItems,
-      options.input.landingSettings?.deleteMiscellaneousItemIds
     )
 
     if (options.input.data) {
@@ -56,31 +42,10 @@ export const unterveranstaltungVerwaltungPatchProcedure = defineProtectedMutateP
           anreise: options.input.data.anreise,
           rueckreise: options.input.data.rueckreise,
           kontaktName: options.input.data.kontaktName,
+          kontaktTelefon: options.input.data.kontaktTelefon,
+          veroeffentlicht: options.input.data.veroeffentlicht,
           packliste: options.input.data.packliste,
           documents: documents,
-        },
-      })
-    }
-
-    if (options.input.landingSettings) {
-      await prisma.unterveranstaltungLandingSettings.update({
-        data: {
-          heroTitle: options.input.landingSettings.heroTitle,
-          heroSubtitle: options.input.landingSettings.heroSubtitle,
-          eventDetailsTitle: options.input.landingSettings.eventDetailsTitle,
-          eventDetailsContent: options.input.landingSettings.eventDetailsContent,
-          miscellaneousVisible: options.input.landingSettings.miscellaneousVisible,
-          miscellaneousTitle: options.input.landingSettings.miscellaneousTitle,
-          miscellaneousSubtitle: options.input.landingSettings.miscellaneousSubtitle,
-          faqVisible: options.input.landingSettings.faqVisible,
-          faqEmail: options.input.landingSettings.faqEmail,
-          heroImages: heroImages,
-          miscellaneousItems: miscellaneousItems,
-          facebookUrl: options.input.landingSettings.facebookUrl,
-          instagramUrl: options.input.landingSettings.instagramUrl,
-        },
-        where: {
-          unterveranstaltungId: options.input.id,
         },
       })
     }

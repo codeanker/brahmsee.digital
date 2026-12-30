@@ -1,8 +1,37 @@
+import { aktiveVeranstaltungId, aktiveVeranstaltungName } from '@/composables/useAktiveVeranstaltung'
+import { loggedInAccount } from '@/composables/useAuthentication'
 import type { Route } from '@/router'
+import { aktiveAusschreibungName } from '@/composables/useAusschreibung'
 import type { BreadcrumbDefinition } from '@/types'
+import type { RouteParamsGeneric } from 'vue-router'
+
+const inVeranstaltung = (params: RouteParamsGeneric) =>
+  loggedInAccount.value?.role === 'ADMIN' && !!(params.unterveranstaltungId || params.veranstaltungId)
+
+/** Admins kommen aus der Veranstaltung hierher, Gliederungen aus ihrer eigenen Liste */
+const wegZurListe: BreadcrumbDefinition[] = [
+  ({ params }) => (inVeranstaltung(params) ? { text: 'Veranstaltungen', to: { name: 'Dashboard' } } : undefined),
+  ({ params }) =>
+    inVeranstaltung(params) && aktiveVeranstaltungId.value
+      ? {
+          text: aktiveVeranstaltungName.value ?? 'Veranstaltung',
+          to: { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId: aktiveVeranstaltungId.value } },
+        }
+      : undefined,
+  ({ params }) => ({
+    text: 'Ausschreibungen',
+    to:
+      inVeranstaltung(params) && aktiveVeranstaltungId.value
+        ? {
+            name: 'Verwaltung Veranstaltung Ausschreibungen',
+            params: { veranstaltungId: aktiveVeranstaltungId.value },
+          }
+        : { name: 'UnterveranstaltungList' },
+  }),
+]
 
 const detailCrumb: BreadcrumbDefinition = ({ params }) => ({
-  text: 'Details zur Ausschreibung',
+  text: aktiveAusschreibungName.value ?? 'Ausschreibung',
   to: {
     name: 'UnterveranstaltungDetail',
     params,
@@ -15,48 +44,26 @@ export const routesUnterveranstaltung: Route[] = [
     path: 'unterveranstaltung',
     redirect: { name: 'UnterveranstaltungList' },
     meta: {
-      breadcrumbs: [
-        {
-          text: 'Ausschreibungen',
-        },
-      ],
+      rollen: ['ADMIN', 'GLIEDERUNG_ADMIN'],
+      breadcrumbs: wegZurListe,
     },
     children: [
       {
         name: 'UnterveranstaltungList',
         path: 'list',
         component: () => import('./UnterveranstaltungList.vue'),
-        meta: {
-          breadcrumbs: [
-            {
-              text: 'Liste',
-            },
-          ],
-        },
       },
       {
         name: 'UnterveranstaltungCreate',
         path: 'create/:veranstaltungId?',
         component: () => import('./UnterveranstaltungCreate.vue'),
-        meta: {
-          breadcrumbs: [
-            {
-              text: 'Neue Ausschreibung',
-            },
-          ],
-        },
       },
       {
         name: 'UnterveranstaltungEdit',
         path: ':unterveranstaltungId/edit',
         component: () => import('./UnterveranstaltungEdit.vue'),
         meta: {
-          breadcrumbs: [
-            detailCrumb,
-            {
-              text: 'Ausschreibung bearbeiten',
-            },
-          ],
+          breadcrumbs: [detailCrumb],
         },
       },
       {
@@ -64,9 +71,6 @@ export const routesUnterveranstaltung: Route[] = [
         path: ':unterveranstaltungId',
         component: () => import('./Ausschreibung.vue'),
         redirect: { name: 'UnterveranstaltungDetail' },
-        meta: {
-          breadcrumbs: [detailCrumb],
-        },
         children: [
           {
             name: 'UnterveranstaltungDetail',
@@ -99,6 +103,14 @@ export const routesUnterveranstaltung: Route[] = [
             component: () => import('./AusschreibungAnmeldelinks.vue'),
           },
         ],
+      },
+      {
+        name: 'Marketingseite bearbeiten',
+        path: ':unterveranstaltungId/marketing/:abschnitt(kopfbereich|beschreibung|gruende|fragen|kontakt)',
+        component: () => import('./MarketingBearbeiten.vue'),
+        meta: {
+          breadcrumbs: [detailCrumb],
+        },
       },
       {
         name: 'Ausschreibung Anmeldung',

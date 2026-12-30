@@ -14,6 +14,8 @@ model Faq {
   id       String @id @default(uuid(7))
   question String
   answer   String
+  /// Reihenfolge in der ganzen Ausschreibung. Kategorien stehen dort, wo ihre erste Frage steht.
+  position Int    @default(0)
 
   categoryId String
   category   FaqCategory @relation(fields: [categoryId], references: [id])

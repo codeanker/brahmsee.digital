@@ -22,7 +22,7 @@ import Card from '@/components/UIComponents/Card.vue'
 import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
-import UserLogo from '@/components/UIComponents/UserLogo.vue'
+import PersonFoto from '@/components/UIComponents/PersonFoto.vue'
 import { anmeldungRoute, type AnmeldungScope } from '@/composables/useAnmeldung'
 import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
@@ -51,6 +51,7 @@ const istAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
 const verwaltet = computed(() => loggedInAccount.value?.role !== 'USER')
 
 const { data: person, error } = useQuery({
+  meta: { seite: true },
   queryKey: ['person', 'get', personId],
   queryFn: () => apiClient.person.get.query({ id: personId.value }),
 })
@@ -260,11 +261,10 @@ async function zusammengefuehrt(bleibtId: string) {
             />
           </template>
           <div class="flex items-center gap-4">
-            <UserLogo
-              :key="person.photoId ?? person.id"
-              :name="name"
+            <PersonFoto
+              :person-id="person.id"
               :photo-id="person.photoId"
-              css-classes="size-20 shrink-0"
+              :name="name"
             />
             <div class="min-w-0">
               <p

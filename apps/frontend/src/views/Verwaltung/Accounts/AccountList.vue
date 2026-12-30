@@ -35,6 +35,7 @@ const statusColors: Record<AccountStatus, StatusColors> = {
 const column = createColumnHelper<Account>()
 const columns = [
   column.accessor('person.photoId', {
+    id: 'foto',
     size: 10,
     header: 'Foto',
     cell({ row: { original } }) {
@@ -51,9 +52,9 @@ const columns = [
     header: 'Person',
     enableColumnFilter: true,
     enableSorting: true,
-    meta: { sortKey: 'person_lastname', filter: { type: 'text', label: 'Name oder E-Mail' } },
+    meta: { mobil: 'titel', sortKey: 'person_lastname', filter: { type: 'text', label: 'Name oder E-Mail' } },
   }),
-  column.accessor('email', { header: 'E-Mail', enableSorting: true }),
+  column.accessor('email', { header: 'E-Mail', enableSorting: true, meta: { mobil: 'text' } }),
   column.accessor('role', {
     header: 'Rolle',
     enableColumnFilter: true,
@@ -62,7 +63,7 @@ const columns = [
       const role = getValue<Role>()
       return h(Badge, { text: roleMapping[role].human, color: roleColors[role] })
     },
-    meta: { filter: { type: 'multi-select', options: mappingOptions(roleMapping) } },
+    meta: { mobil: 'text', filter: { type: 'multi-select', options: mappingOptions(roleMapping) } },
   }),
   column.accessor('status', {
     header: 'Status',
@@ -79,7 +80,7 @@ const columns = [
     enableColumnFilter: true,
     enableSorting: true,
     cell: ({ getValue }) => formatDate(getValue()) || 'Noch nicht',
-    meta: { filter: { type: 'date-range', optional: true } },
+    meta: { mobil: false, filter: { type: 'date-range', optional: true } },
   }),
   column.accessor(({ isc }) => (isc ? 'ISC' : 'Passwort'), {
     id: 'login',

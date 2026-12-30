@@ -172,7 +172,7 @@ function uebernehmen() {
 
           <div class="overflow-x-auto">
             <table class="w-full">
-              <thead>
+              <thead class="max-md:sr-only">
                 <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700">
                   <th class="px-2.5 py-2.5 font-semibold">Abmeldung mindestens</th>
                   <th class="px-2.5 py-2.5 font-semibold">Zeitraum</th>
@@ -187,7 +187,7 @@ function uebernehmen() {
                 <tr
                   v-for="(stufe, index) in form.stornoStufen"
                   :key="index"
-                  class="even:bg-slate-50 dark:even:bg-slate-800"
+                  class="even:bg-slate-50 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:py-2 dark:even:bg-slate-800"
                 >
                   <td class="px-2.5 py-2">
                     <span class="flex items-center gap-2">
@@ -204,7 +204,7 @@ function uebernehmen() {
                       }}{{ hoehereStufe(stufe.tage) ? '' : ' oder mehr' }}
                     </span>
                   </td>
-                  <td class="whitespace-nowrap px-2.5 py-2">{{ zeitraum(stufe.tage) }}</td>
+                  <td class="whitespace-nowrap px-2.5 py-2 max-md:text-right">{{ zeitraum(stufe.tage) }}</td>
                   <td class="px-2.5 py-2">
                     <span class="flex items-center gap-2">
                       <input
@@ -222,7 +222,7 @@ function uebernehmen() {
                     </span>
                   </td>
                   <td class="whitespace-nowrap px-2.5 py-2 text-right">{{ betrag(stufe.wert) }}</td>
-                  <td class="px-2.5 py-2 text-right">
+                  <td class="px-2.5 py-2 text-right max-md:order-last max-md:col-span-2">
                     <button
                       type="button"
                       class="p-1 text-gray-600 hover:text-red-700 dark:text-gray-400 dark:hover:text-red-400"
@@ -233,7 +233,7 @@ function uebernehmen() {
                     </button>
                   </td>
                 </tr>
-                <tr>
+                <tr class="max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:py-2">
                   <th class="px-2.5 py-2 text-left font-semibold">Nach {{ bezugsName }}</th>
                   <td class="px-2.5 py-2">ab {{ vorBezug((sortiert.at(-1)?.tage ?? 1) - 1) }} oder nicht gekommen</td>
                   <td class="px-2.5 py-2">
@@ -253,7 +253,7 @@ function uebernehmen() {
                     </span>
                   </td>
                   <td class="whitespace-nowrap px-2.5 py-2 text-right">{{ betrag(form.stornoNachBeginn) }}</td>
-                  <td />
+                  <td class="max-md:hidden" />
                 </tr>
               </tbody>
             </table>

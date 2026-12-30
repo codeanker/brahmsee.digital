@@ -42,8 +42,9 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
         type: z.array(z.nativeEnum(UnterveranstaltungType)),
         status: z.enum(['geplant', 'laeuft', 'beendet']),
         meldeschluss: z.tuple([z.date(), z.date()]),
+        veroeffentlicht: z.enum(['ja', 'nein']),
       },
-      orderBy: ['veranstaltung_name', 'gliederung_name', 'type', 'meldeschluss', 'teilnahmegebuehr'],
+      orderBy: ['veranstaltung_name', 'gliederung_name', 'type', 'meldeschluss', 'teilnahmegebuehr', 'veroeffentlicht', 'belegung', 'offen'],
     }),
   }),
   async handler({
@@ -65,15 +66,20 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
       },
       type: filter?.type && { in: filter.type },
       meldeschluss: filter?.meldeschluss && dayRange(filter.meldeschluss),
+      veroeffentlicht: filter?.veroeffentlicht && filter.veroeffentlicht === 'ja',
     }
 
     const total = await prisma.unterveranstaltung.count({ where })
     const { pageIndex, pageSize, pages } = calculatePagination(total, pagination)
 
+    // Nach gezählten Anmeldungen kann die Datenbank nicht sortieren. Es gibt höchstens eine je Gliederung.
+    const [zuerst] = orderBy ?? []
+    const nachZahlen = zuerst && ('belegung' in zuerst || 'offen' in zuerst)
+
     const ausschreibungen = await prisma.unterveranstaltung.findMany({
-      take: pageSize,
-      skip: pageSize * pageIndex,
-      orderBy: [...(orderBy ?? []), { veranstaltung: { name: 'asc' } }, { gliederung: { name: 'asc' } }, { id: 'asc' }],
+      take: nachZahlen ? undefined : pageSize,
+      skip: nachZahlen ? undefined : pageSize * pageIndex,
+      orderBy: [...(nachZahlen ? [] : (orderBy ?? [])), { veranstaltung: { name: 'asc' } }, { gliederung: { name: 'asc' } }, { id: 'asc' }],
       where,
       select: {
         id: true,
@@ -96,6 +102,7 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
         meldeschluss: true,
         maxTeilnehmende: true,
         teilnahmegebuehr: true,
+        veroeffentlicht: true,
       },
     })
 
@@ -112,6 +119,15 @@ export const unterveranstaltungListProcedure = defineProtectedQueryProcedure({
       bestaetigt: countOf(ausschreibung.id, 'BESTAETIGT'),
       offen: countOf(ausschreibung.id, 'OFFEN'),
     }))
+
+    if (nachZahlen) {
+      const richtung = Object.values(zuerst)[0] === 'desc' ? -1 : 1
+      const wert = ({ offen, bestaetigt, maxTeilnehmende }: (typeof data)[number]) =>
+        'offen' in zuerst ? offen : bestaetigt / Math.max(maxTeilnehmende, 1)
+      data.sort((a, b) => (wert(a) - wert(b)) * richtung)
+      data.splice(0, pageIndex * pageSize)
+      data.splice(pageSize)
+    }
 
     return defineQueryResponse({ data, total, pagination: { pageIndex, pageSize, pages } })
   },

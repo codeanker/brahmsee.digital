@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Editor } from '@tiptap/vue-3'
+import { computed } from 'vue'
 
 import MenuItem from './BasicEditorMenuItem.vue'
 
@@ -7,19 +8,9 @@ const props = defineProps<{
   editor: Editor
   /** Nur die Knöpfe für kurze Texte */
   compact?: boolean
+  /** Alle Knöpfe, dazu die Auswahl der Überschrift */
+  ausfuehrlich?: boolean
 }>()
-
-type TMenuItem =
-  | {
-      type: 'divider'
-    }
-  | {
-      type: 'button'
-      icon: string
-      title: string
-      action: () => void
-      isActive?: () => boolean
-    }
 
 function toggleLink() {
   const chain = props.editor.chain().focus().extendMarkRange('link')
@@ -32,183 +23,96 @@ function toggleLink() {
   }
 }
 
-const compactIcons = ['bold', 'italic', 'list-unordered', 'link']
+const { editor, compact, ausfuehrlich } = props
 
-const allItems: TMenuItem[] = [
+type Umfang = 'kurz' | 'normal' | 'ausfuehrlich'
+const umfang: Umfang = ausfuehrlich ? 'ausfuehrlich' : compact ? 'kurz' : 'normal'
+
+const alle: { icon: string; title: string; nur?: Umfang[]; action: () => void; isActive?: () => boolean }[] = [
   {
-    type: 'button',
-    icon: 'bold',
-    title: 'Fett',
-    action: () => props.editor.chain().focus().toggleBold().run(),
-    isActive: () => props.editor.isActive('bold'),
-  },
-  {
-    type: 'button',
-    icon: 'italic',
-    title: 'Kursiv',
-    action: () => props.editor.chain().focus().toggleItalic().run(),
-    isActive: () => props.editor.isActive('italic'),
-  },
-  {
-    type: 'button',
-    icon: 'strikethrough',
-    title: 'Durchgestrichen',
-    action: () => props.editor.chain().focus().toggleStrike().run(),
-    isActive: () => props.editor.isActive('strike'),
-  },
-  // {
-  //   icon: 'code-view',
-  //   title: 'Code',
-  //   action: () => props.editor.chain().focus().toggleCode().run(),
-  //   isActive: () => props.editor.isActive('code'),
-  // },
-  {
-    type: 'button',
-    icon: 'mark-pen-line',
-    title: 'Hervorheben',
-    action: () => props.editor.chain().focus().toggleHighlight().run(),
-    isActive: () => props.editor.isActive('highlight'),
-  },
-  {
-    type: 'divider',
-  },
-  // {
-  //   icon: 'h-1',
-  //   title: 'Heading 1',
-  //   action: () => props.editor.chain().focus().toggleHeading({ level: 1 }).run(),
-  //   isActive: () => props.editor.isActive('heading', { level: 1 }),
-  // },
-  {
-    type: 'button',
     icon: 'h-2',
     title: 'Überschrift',
-    action: () => props.editor.chain().focus().toggleHeading({ level: 2 }).run(),
-    isActive: () => props.editor.isActive('heading', { level: 2 }),
+    nur: ['normal'],
+    action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
+    isActive: () => editor.isActive('heading', { level: 2 }),
   },
   {
-    type: 'button',
-    icon: 'h-3',
-    title: 'Kleine Überschrift',
-    action: () => props.editor.chain().focus().toggleHeading({ level: 3 }).run(),
-    isActive: () => props.editor.isActive('heading', { level: 3 }),
+    icon: 'bold',
+    title: 'Fett',
+    action: () => editor.chain().focus().toggleBold().run(),
+    isActive: () => editor.isActive('bold'),
   },
   {
-    type: 'button',
-    icon: 'paragraph',
-    title: 'Absatz',
-    action: () => props.editor.chain().focus().setParagraph().run(),
-    isActive: () => props.editor.isActive('paragraph'),
+    icon: 'italic',
+    title: 'Kursiv',
+    action: () => editor.chain().focus().toggleItalic().run(),
+    isActive: () => editor.isActive('italic'),
   },
   {
-    type: 'button',
+    icon: 'mark-pen-line',
+    title: 'Hervorheben',
+    nur: ['ausfuehrlich'],
+    action: () => editor.chain().focus().toggleHighlight().run(),
+    isActive: () => editor.isActive('highlight'),
+  },
+  {
     icon: 'list-unordered',
     title: 'Liste',
-    action: () => props.editor.chain().focus().toggleBulletList().run(),
-    isActive: () => props.editor.isActive('bulletList'),
+    action: () => editor.chain().focus().toggleBulletList().run(),
+    isActive: () => editor.isActive('bulletList'),
   },
   {
-    type: 'button',
     icon: 'list-ordered',
     title: 'Nummerierte Liste',
-    action: () => props.editor.chain().focus().toggleOrderedList().run(),
-    isActive: () => props.editor.isActive('orderedList'),
+    nur: ['normal', 'ausfuehrlich'],
+    action: () => editor.chain().focus().toggleOrderedList().run(),
+    isActive: () => editor.isActive('orderedList'),
   },
+  { icon: 'link', title: 'Link', action: toggleLink, isActive: () => editor.isActive('link') },
   {
-    type: 'button',
-    icon: 'link',
-    title: 'Link',
-    action: toggleLink,
-    isActive: () => props.editor.isActive('link'),
-  },
-  // {
-  //   icon: 'list-check-2',
-  //   title: 'Task List',
-  //   action: () => props.editor.chain().focus().toggleTaskList().run(),
-  //   isActive: () => props.editor.isActive('taskList'),
-  // },
-  // {
-  //   icon: 'code-box-line',
-  //   title: 'Code Block',
-  //   action: () => props.editor.chain().focus().toggleCodeBlock().run(),
-  //   isActive: () => props.editor.isActive('codeBlock'),
-  // },
-  // {
-  //   type: 'divider',
-  // },
-  // {
-  //   icon: 'double-quotes-l',
-  //   title: 'Blockquote',
-  //   action: () => props.editor.chain().focus().toggleBlockquote().run(),
-  //   isActive: () => props.editor.isActive('blockquote'),
-  // },
-  // {
-  //   icon: 'separator',
-  //   title: 'Horizontal Rule',
-  //   action: () => props.editor.chain().focus().setHorizontalRule().run(),
-  // },
-  // {
-  //   type: 'divider',
-  // },
-  // {
-  //   icon: 'text-wrap',
-  //   title: 'Hard Break',
-  //   action: () => props.editor.chain().focus().setHardBreak().run(),
-  // },
-  // {
-  //   icon: 'format-clear',
-  //   title: 'Clear Format',
-  //   action: () => props.editor.chain().focus().clearNodes().unsetAllMarks().run(),
-  // },
-  // {
-  //   icon: 'arrow-go-back-line',
-  //   title: 'Link hinzufügen',
-  //   action: () => props.editor.chain().focus().undo().run(),
-  // },
-  {
-    type: 'divider',
-  },
-  {
-    type: 'button',
     icon: 'arrow-go-back-line',
     title: 'Rückgängig',
-    action: () => props.editor.chain().focus().undo().run(),
+    nur: ['ausfuehrlich'],
+    action: () => editor.chain().focus().undo().run(),
   },
   {
-    type: 'button',
     icon: 'arrow-go-forward-line',
     title: 'Wiederholen',
-    action: () => props.editor.chain().focus().redo().run(),
+    nur: ['ausfuehrlich'],
+    action: () => editor.chain().focus().redo().run(),
   },
 ]
+const items = alle.filter(({ nur }) => !nur || nur.includes(umfang))
 
-const items = props.compact
-  ? allItems.filter((item) => item.type === 'button' && compactIcons.includes(item.icon))
-  : allItems
+const absatz = computed({
+  get: () => (editor.isActive('heading', { level: 2 }) ? '2' : editor.isActive('heading', { level: 3 }) ? '3' : ''),
+  set: (level) => {
+    const chain = editor.chain().focus()
+    if (level === '') chain.setParagraph().run()
+    else chain.setHeading({ level: Number(level) as 2 | 3 }).run()
+  },
+})
 </script>
 
 <template>
-  <div class="flex flex-wrap border-b border-gray-300 dark:border-gray-700 p-2">
-    <template v-for="(item, index) in items">
-      <div
-        v-if="item.type === 'divider'"
-        :key="`divider${index}`"
-        class="divider"
-      />
-      <MenuItem
-        v-else
-        :key="index"
-        v-bind="item"
-      />
-    </template>
+  <div class="flex flex-wrap items-center border-b border-gray-300 p-2 dark:border-gray-700">
+    <select
+      v-if="ausfuehrlich"
+      v-model="absatz"
+      aria-label="Art des Absatzes"
+      class="mr-2 w-auto border-0 bg-transparent py-1 font-medium text-primary-800 dark:text-primary-300"
+    >
+      <option value="">Text</option>
+      <option value="2">Überschrift</option>
+      <option value="3">Zwischenüberschrift</option>
+    </select>
+    <MenuItem
+      v-for="{ icon, title, action, isActive } in items"
+      :key="icon"
+      :icon="icon"
+      :title="title"
+      :action="action"
+      :is-active="isActive"
+    />
   </div>
 </template>
-
-<style lang="scss">
-.divider {
-  background-color: rgba(#fff, 0.25);
-  height: 1.25rem;
-  margin-left: 0.5rem;
-  margin-right: 0.75rem;
-  width: 1px;
-}
-</style>

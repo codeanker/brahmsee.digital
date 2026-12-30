@@ -399,14 +399,13 @@ describe('Ausschreibungen und Veranstaltungen', () => {
     await expect(leitung.unterveranstaltung.gliederungGet({ id: eigene.ausschreibung.id })).resolves.toBeDefined()
 
     const data = { beschreibung: 'geändert' }
-    const landingSettings = { heroTitle: 'geändert' }
     await expect(
-      leitung.unterveranstaltung.gliederungPatch({ id: fremde.ausschreibung.id, data, landingSettings })
+      leitung.unterveranstaltung.gliederungPatch({ id: fremde.ausschreibung.id, data })
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     await expect(
       unbestaetigt.unterveranstaltung.gliederungPatch({ id: eigene.ausschreibung.id, data })
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
-    await leitung.unterveranstaltung.gliederungPatch({ id: eigene.ausschreibung.id, data, landingSettings })
+    await leitung.unterveranstaltung.gliederungPatch({ id: eigene.ausschreibung.id, data })
   })
 
   it('Listen zeigen nur die eigenen Ausschreibungen und deren Zahlen', async () => {
@@ -487,7 +486,7 @@ describe('Dateien verknüpfen', () => {
     const { eigene, fremde } = world
     const { id } = eigene.ausschreibung
     const mitDatei = (fileId: string) => ({ id, data: { addDocuments: [{ name: 'Packliste', fileId }] } })
-    const mitBild = (fileId: string) => ({ id, landingSettings: { addHeroImages: [{ name: 'Bild', fileId }] } })
+    const mitBild = (fileId: string) => ({ id, data: { bilder: [{ name: 'Bild', fileId }] } })
 
     const fremdeDatei = await upload(fremde.leitung.id)
     const person = await prisma.person.findUniqueOrThrow({ where: { id: fremde.anmeldung.personId } })
@@ -496,7 +495,7 @@ describe('Dateien verknüpfen', () => {
 
     for (const fileId of [fremdeDatei.id, foto.id]) {
       await expect(leitung.unterveranstaltung.gliederungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
-      await expect(leitung.unterveranstaltung.gliederungPatch(mitBild(fileId))).rejects.toMatchObject(ablehnung)
+      await expect(leitung.unterveranstaltung.marketingPatch(mitBild(fileId))).rejects.toMatchObject(ablehnung)
       await expect(admin.unterveranstaltung.verwaltungPatch(mitDatei(fileId))).rejects.toMatchObject(ablehnung)
     }
 

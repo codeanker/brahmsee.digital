@@ -13,7 +13,7 @@ import { vorhandenOptions } from '@/components/Table/filterOptions'
 import Badge from '@/components/UIComponents/Badge.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import GliederungBearbeiten from './GliederungBearbeiten.vue'
-import { h } from 'vue'
+import { computed, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { type RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
@@ -36,12 +36,12 @@ const columns = [
     enableSorting: true,
     meta: { sortKey: 'name', filter: { type: 'text', label: 'Name oder EDV-Nummer' } },
   }),
-  column.accessor('edv', { header: 'EDV-Nummer', enableSorting: true }),
+  column.accessor('edv', { header: 'EDV-Nummer', enableSorting: true, meta: { mobil: 'text' } }),
   column.accessor('domain', {
     header: 'Domain',
     enableColumnFilter: true,
     enableSorting: true,
-    meta: { filter: { type: 'select', optional: true, options: vorhandenOptions } },
+    meta: { mobil: 'text', filter: { type: 'select', optional: true, options: vorhandenOptions } },
   }),
   column.accessor('_count.GliederungToAccount', {
     id: 'verantwortliche',
@@ -70,6 +70,17 @@ const query: Query<Gliederung> = (pagination, filter, orderBy) =>
     placeholderData: keepPreviousData,
   })
 
+const { data: zahlen } = useQuery({
+  queryKey: ['gliederung', 'zahlen'],
+  queryFn: () => apiClient.gliederung.zahlen.query(),
+})
+const beschreibung = computed(() => {
+  if (!zahlen.value) return ' '
+  const { gesamt, naechste } = zahlen.value
+  const text = `${gesamt} Gliederungen im Landesverband`
+  return naechste ? `${text}, bei „${naechste.name}“ ${naechste.dabei === 1 ? 'ist 1' : `sind ${naechste.dabei}`} dabei` : text
+})
+
 function onClick(gliederung: Gliederung) {
   router.push({
     name: 'Verwaltung Gliederungsdetails',
@@ -84,7 +95,7 @@ function onClick(gliederung: Gliederung) {
   <div>
     <PageHeader
       title="Gliederungen"
-      description="Alle Gliederungen, die Teilnehmende anmelden können."
+      :description="beschreibung"
     >
       <Button
         class="flex items-center"

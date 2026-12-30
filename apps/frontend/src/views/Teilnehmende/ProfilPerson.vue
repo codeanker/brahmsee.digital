@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpTrayIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
@@ -13,6 +13,7 @@ import FormEssgewohnheitGeneral from '@/components/forms/person/FormEssgewohnhei
 import GliederungFeld from '@/components/forms/person/GliederungFeld.vue'
 import NotfallkontaktTabelle from '@/components/forms/person/NotfallkontaktTabelle.vue'
 import { formToPatch, personToForm } from '@/components/forms/person/personForm'
+import PersonFoto from '@/components/UIComponents/PersonFoto.vue'
 import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -58,11 +59,6 @@ const { mutate: speichern, isPending } = useMutation({
   onError: (error) => toast.error(errorMessage(error, 'Die Änderungen konnten nicht gespeichert werden.')),
 })
 
-const { data: foto } = useQuery({
-  queryKey: ['file', 'url', computed(() => person.value?.photoId)],
-  queryFn: () => apiClient.file.fileGetUrl.query({ id: person.value!.photoId, personId: props.personId }),
-  enabled: computed(() => !!person.value?.photoId),
-})
 const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 
 const { mutate: loeschen } = useMutation({
@@ -104,17 +100,11 @@ const { mutate: loeschen } = useMutation({
           </ConfirmDialog>
         </template>
         <div class="mb-5 flex items-center gap-[18px]">
-          <div
-            class="flex h-[104px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-gray-400"
-          >
-            <img
-              v-if="person.photoId && foto"
-              :src="foto"
-              :alt="`Foto von ${person.firstname}`"
-              class="size-full object-cover"
-            />
-            <template v-else>Foto</template>
-          </div>
+          <PersonFoto
+            :person-id="personId"
+            :photo-id="person.photoId"
+            :name="person.firstname"
+          />
           <div class="flex flex-col items-start gap-2">
             <p class="mb-0 text-slate-600 dark:text-gray-400">
               Das Team erkennt {{ istSelbst ? 'dich' : person.firstname }} damit bei der Ankunft.

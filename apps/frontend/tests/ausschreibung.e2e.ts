@@ -30,6 +30,7 @@ test.describe('Ausschreibung als Admin', () => {
 
     await bereiche(page).getByRole('link', { name: 'Marketingseite' }).click()
     await expect(page.getByRole('heading', { name: 'Fragen & Antworten' })).toBeVisible()
+    await expect(page.getByRole('switch', { name: 'Seite veröffentlicht' })).toBeChecked()
 
     await bereiche(page)
       .getByRole('link', { name: /^Dokumente/ })
@@ -142,7 +143,7 @@ test.describe('Ausschreibung als Gliederung', () => {
 
   test('Eine fremde Ausschreibung bleibt verschlossen', async ({ page }) => {
     await page.goto(await ausschreibungVon(testNamen.fremdeGliederung))
-    await expect(page.getByRole('alert')).toContainText('keinen Zugriff')
+    await expect(page.getByRole('heading', { name: 'Diese Seite gibt es hier nicht' })).toBeVisible()
     await expect(page.getByText(testNamen.fremdeGliederung)).toHaveCount(0)
   })
 })

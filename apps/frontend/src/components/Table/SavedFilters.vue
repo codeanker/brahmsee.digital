@@ -58,13 +58,13 @@ function apply(next: ColumnFiltersState) {
 
 <template>
   <TablePopover
-    v-if="filters.length > 0 || saved?.length"
     v-model:open="open"
-    :label="filters.length > 0 ? 'Filter speichern' : 'Gespeicherte Filter'"
+    :label="filters.length === 0 && saved?.length ? 'Gespeicherte Filter' : 'Filter speichern'"
+    :disabled="filters.length === 0 && !saved?.length"
     plain
   >
     <template #trigger>
-      <span>{{ filters.length > 0 ? 'Filter speichern' : 'Gespeicherte Filter' }}</span>
+      <span>{{ filters.length === 0 && saved?.length ? 'Gespeicherte Filter' : 'Filter speichern' }}</span>
     </template>
 
     <form

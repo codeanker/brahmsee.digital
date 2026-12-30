@@ -1,38 +1,13 @@
 <script setup lang="ts">
 import { ChevronRightIcon, HomeIcon } from '@heroicons/vue/24/outline'
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
-const route = useRoute()
+import { useBreadcrumbs } from '@/composables/useBreadcrumbs'
 
-const breadcrumbs = computed(() =>
-  route.matched
-    .map((match) => {
-      const metaBreadcrumbs = match.meta.breadcrumbs
-      if (!metaBreadcrumbs) return []
-
-      return metaBreadcrumbs
-        .map((crumb) => {
-          if (typeof crumb === 'function') {
-            return crumb(route)
-          }
-
-          return crumb
-        })
-        .map((crumb) => ({
-          to: match,
-          ...crumb,
-        }))
-    })
-    .filter((breadcrumb) => {
-      return breadcrumb !== undefined && breadcrumb !== null
-    })
-    .flat()
-)
+const breadcrumbs = useBreadcrumbs()
 </script>
 
 <template>
-  <div class="hidden lg:flex items-center text-primary-700 dark:text-primary-400 text-sm gap-x-1">
+  <div class="flex items-center text-primary-700 dark:text-primary-400 text-sm gap-x-1">
     <RouterLink
       :to="{ name: 'Dashboard' }"
       aria-label="Startseite"

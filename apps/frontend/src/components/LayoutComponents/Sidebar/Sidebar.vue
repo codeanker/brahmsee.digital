@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import {
+  ArrowDownTrayIcon,
   ArrowRightOnRectangleIcon,
+  Bars3Icon,
   CalendarDaysIcon,
+  ClipboardDocumentCheckIcon,
+  Cog6ToothIcon,
   CubeIcon,
   KeyIcon,
   GlobeEuropeAfricaIcon,
   HandThumbUpIcon,
+  HomeIcon,
   MapPinIcon,
   MegaphoneIcon,
   QueueListIcon,
@@ -16,8 +21,10 @@ import {
 import { computed } from 'vue'
 
 import { teilnehmendeNavigation } from '../teilnehmendeNavigation'
+import SidebarSymbole from './SidebarSymbole.vue'
 import SidebarItems, { type DividerItem, type SidebarChild, type SidebarItem } from './SidebarItems.vue'
 
+import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
@@ -27,6 +34,13 @@ import { useAssets } from '@/composables/useAssets'
 import Badge from '@/components/UIComponents/Badge.vue'
 import { roleMapping } from '@codeanker/api'
 import { roleColors } from '@/helpers/constants'
+
+defineProps<{
+  /** Nur Symbole, für die Breite eines Tablets */
+  schmal?: boolean
+}>()
+
+const emit = defineEmits<{ umschalten: [] }>()
 
 const { logoSmall } = useAssets()
 
@@ -53,9 +67,11 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
   const offen = anmeldungen.value?.OFFEN ?? 0
 
   return [
-    { name: 'Übersicht', route: { name: 'Verwaltung Veranstaltungsdetails', params } },
+    { name: 'Übersicht', icon: HomeIcon, route: { name: 'Verwaltung Veranstaltungsdetails', params } },
     {
       name: 'Anmeldungen',
+      icon: UsersIcon,
+      inLeiste: true,
       route: { name: 'Verwaltung Veranstaltung Anmeldungen', params },
       activeFor: ['Verwaltung Veranstaltung Anmeldung'],
       badge: offen > 0 ? offen.toString() : undefined,
@@ -63,13 +79,19 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
     },
     {
       name: 'Ausschreibungen',
+      icon: MegaphoneIcon,
       route: { name: 'Verwaltung Veranstaltung Ausschreibungen', params },
       activeFor: ['Auschreibungen'],
     },
-    { name: 'Programm', route: { name: 'Verwaltung Veranstaltung Programm', params } },
-    { name: 'Anwesenheit', route: { name: 'Verwaltung Veranstaltung Anwesenheit', params } },
-    { name: 'Listen & Exporte', route: { name: 'Verwaltung Veranstaltung Exporte', params } },
-    { name: 'Einstellungen', route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
+    { name: 'Programm', icon: CalendarDaysIcon, route: { name: 'Verwaltung Veranstaltung Programm', params } },
+    {
+      name: 'Anwesenheit',
+      icon: ClipboardDocumentCheckIcon,
+      inLeiste: true,
+      route: { name: 'Verwaltung Veranstaltung Anwesenheit', params },
+    },
+    { name: 'Listen & Exporte', icon: ArrowDownTrayIcon, route: { name: 'Verwaltung Veranstaltung Exporte', params } },
+    { name: 'Einstellungen', icon: Cog6ToothIcon, route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
   ]
 })
 
@@ -183,9 +205,48 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
 </script>
 
 <template>
-  <div class="h-full flex flex-col text-primary-900 dark:text-gray-200 font-medium">
+  <div
+    v-if="schmal"
+    class="flex h-full flex-col items-center px-2.5 py-[18px] font-medium text-primary-900 dark:text-gray-200"
+  >
+    <RouterLink
+      :to="{ name: 'Dashboard' }"
+      aria-label="brahmsee.digital, zur Startseite"
+      class="relative h-[38px] w-[52px] shrink-0 overflow-hidden rounded-lg bg-primary-700"
+    >
+      <img
+        :src="logoSmall"
+        alt=""
+        class="absolute inset-x-0 bottom-0 mx-auto h-7"
+      />
+    </RouterLink>
+    <button
+      type="button"
+      class="mt-5 rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+      aria-label="Menü ausklappen"
+      title="Menü ausklappen"
+      aria-expanded="false"
+      @click="emit('umschalten')"
+    >
+      <Bars3Icon class="size-[22px]" />
+    </button>
+    <SidebarSymbole
+      :navigation="navigation"
+      class="mt-3 min-h-0 w-full grow overflow-y-auto border-t-2 border-primary-200 pt-3 dark:border-gray-600"
+    />
+    <div class="size-10 shrink-0 pt-2">
+      <UserLogo
+        :name="loggedInAccount?.person.firstname + ' ' + loggedInAccount?.person.lastname"
+        :photo-id="loggedInAccount?.person.photoId"
+      />
+    </div>
+  </div>
+  <div
+    v-else
+    class="flex h-full flex-col p-5 font-medium text-primary-900 max-md:pt-[max(20px,env(safe-area-inset-top))] dark:text-gray-200"
+  >
     <!-- Sidebar Header -->
-    <div class="mb-3 px-4 py-[9px] relative text-white bg-primary-700 w-full rounded-lg text-right text-[15px]">
+    <div class="shrink-0 mb-3 px-4 py-[9px] relative text-white bg-primary-700 w-full rounded-lg text-right text-[15px]">
       <img
         :src="logoSmall"
         alt="Dilly"
@@ -220,10 +281,13 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
       </button>
     </div>
 
-    <Badge
-      :text="roleMapping[role].human"
-      :color="roleColors[role]"
-      class="text-xs mt-4 w-fit mx-auto"
-    />
+    <div class="mt-4 flex items-center justify-between md:justify-center">
+      <Badge
+        :text="roleMapping[role].human"
+        :color="roleColors[role]"
+        class="text-xs"
+      />
+      <DarkModeSwitch class="md:hidden" />
+    </div>
   </div>
 </template>

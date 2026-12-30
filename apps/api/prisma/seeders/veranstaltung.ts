@@ -140,6 +140,7 @@ const createVeranstaltung: Seeder = async (prisma: PrismaClient) => {
     ...fristen,
     maxTeilnehmende,
     teilnahmegebuehr,
+    veroeffentlicht: true,
     beschreibung: `Fahrt der Gliederung ${ortsgruppe}`,
     bedingungen:
       '<p>Die Anmeldung ist verbindlich, sobald wir sie bestätigt haben. Bei einer Absage nach dem Meldeschluss behalten wir die Hälfte des Beitrags ein.</p>',
@@ -232,6 +233,7 @@ const createVeranstaltung: Seeder = async (prisma: PrismaClient) => {
       unterveranstaltungId: eckernfoerde.id,
     },
   })
+  let position = 0
   for (const { name: kategorie, faqs } of fragen) {
     await prisma.faqCategory.create({
       data: {
@@ -241,6 +243,7 @@ const createVeranstaltung: Seeder = async (prisma: PrismaClient) => {
           create: faqs.map(([question, answer]) => ({
             question: question!,
             answer: answer!,
+            position: position++,
             unterveranstaltung: { connect: { id: eckernfoerde.id } },
           })),
         },

@@ -5,6 +5,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { managedAnmeldungWhere } from '../../util/accessScope.js'
+import { getFileUrl } from '../file/helpers/getFileUrl.js'
 import { getScope, scopeSchema } from './scope.js'
 
 /**
@@ -53,6 +54,11 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
             beschreibung: true,
             teilnahmegebuehr: true,
             gliederung: { select: { id: true, name: true } },
+            landingSettings: {
+              select: {
+                heroImages: { select: { file: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }], take: 1 },
+              },
+            },
             veranstaltung: {
               select: {
                 id: true,
@@ -88,8 +94,14 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
         : prisma.anmeldung.findFirst({ where: { AND: [{ id }, managedAnmeldungWhere(ctx)] }, select: { id: true } }),
     ])
 
+    const { landingSettings, ...unterveranstaltung } = anmeldung.unterveranstaltung
+    const bild = landingSettings?.heroImages[0]?.file
+
     return {
       ...anmeldung,
+      unterveranstaltung,
+      /** Erstes Bild der Marketingseite */
+      bildUrl: bild ? await getFileUrl(bild) : null,
       vorigeId: vorige?.id ?? null,
       naechsteId: naechste?.id ?? null,
       /** Der Account entscheidet über diese Anmeldung und sieht Verlauf und Notizen */

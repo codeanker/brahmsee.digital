@@ -40,7 +40,7 @@ const columns = [
       const value = getValue<Address>()
       return value ? `${value.street} ${value.streetNumber}, ${value.zip} ${value.city}` : 'Keine Adresse angegeben'
     },
-    meta: { sortKey: 'address_city' },
+    meta: { mobil: 'text', sortKey: 'address_city' },
   }),
   column.accessor('_count.Veranstaltung', {
     id: 'veranstaltungen',

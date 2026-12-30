@@ -45,6 +45,14 @@ const fakten = computed(() => {
 })
 const gruende = computed(() => (texte.value?.miscellaneousVisible ? texte.value.miscellaneousItems : []))
 const fragen = computed(() => (texte.value?.faqVisible ? Object.values(props.seite.faqs).flat() : []))
+const kontakt = computed(() => {
+  const { kontaktTelefon } = props.seite
+  const email = texte.value?.faqEmail
+  return [
+    ...(email ? [{ href: `mailto:${email}`, text: email }] : []),
+    ...(kontaktTelefon ? [{ href: `tel:${kontaktTelefon.replaceAll(' ', '')}`, text: kontaktTelefon }] : []),
+  ]
+})
 /** Die erste Antwort steht offen da, damit man sieht, dass sich etwas aufklappen lässt */
 const offen = ref<Record<string, boolean>>({})
 const istOffen = (id: string, index: number) => offen.value[id] ?? index === 0
@@ -218,18 +226,28 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
             />
           </div>
         </div>
-        <p
-          v-if="texte?.faqEmail"
-          class="mb-0 mt-[18px] text-slate-600 dark:text-gray-400"
-        >
-          Deine Frage fehlt?
-          <a
-            :href="`mailto:${texte.faqEmail}`"
-            class="link font-semibold"
-            >Schreib uns eine E-Mail</a
-          >
-        </p>
       </div>
+    </section>
+
+    <section
+      v-if="kontakt.length > 0"
+      class="inhalt pb-11 lg:pb-[88px]"
+    >
+      <h2 class="mb-1.5 text-[20px] font-semibold leading-7">{{ fragen.length > 0 ? 'Deine Frage fehlt?' : 'Noch Fragen?' }}</h2>
+      <p class="mb-0 text-slate-600 dark:text-gray-400">
+        {{ seite.kontaktName ? `${seite.kontaktName} hilft dir weiter:` : 'Melde dich bei uns:' }}
+        <template
+          v-for="({ href, text }, index) in kontakt"
+          :key="href"
+        >
+          {{ index > 0 ? ' oder ' : '' }}
+          <a
+            :href="href"
+            class="link font-semibold"
+            >{{ text }}</a
+          >
+        </template>
+      </p>
     </section>
 
     <section
