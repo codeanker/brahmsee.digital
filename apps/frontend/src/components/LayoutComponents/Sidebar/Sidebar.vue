@@ -61,21 +61,9 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       route: { name: 'Verwaltung Veranstaltung Ausschreibungen', params },
       activeFor: ['Auschreibungen'],
     },
-    {
-      name: 'Programm',
-      route: { name: 'Verwaltung Veranstaltung Programm', params },
-      activeFor: ['Verwaltung Programmpunkt erstellen', 'Verwaltung Programmpunkt bearbeiten'],
-    },
+    { name: 'Programm', route: { name: 'Verwaltung Veranstaltung Programm', params } },
     { name: 'Listen & Exporte', route: { name: 'Verwaltung Veranstaltung Exporte', params } },
-    {
-      name: 'Einstellungen',
-      route: { name: 'Verwaltung Veranstaltung Einstellungen', params },
-      activeFor: [
-        'Verwaltung Custom Field erstellen',
-        'Verwaltung Custom Field bearbeiten',
-        'Veranstaltung Custom Fields sortieren',
-      ],
-    },
+    { name: 'Einstellungen', route: { name: 'Verwaltung Veranstaltung Einstellungen', params } },
   ]
 })
 

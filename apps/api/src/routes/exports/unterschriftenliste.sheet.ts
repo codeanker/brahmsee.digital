@@ -7,12 +7,12 @@ import { getWorkbookDefaultProps } from './helpers/getWorkbookDefaultProps.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
 
 export async function veranstaltungUnterschriftenliste(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, unterveranstaltungWhere } = ctx.var
+  const { account, query, anmeldungWhere } = ctx.var
 
   const anmeldungenList = await prisma.anmeldung.findMany({
     where: {
-      unterveranstaltung: unterveranstaltungWhere,
-      status: 'BESTAETIGT',
+      AND: anmeldungWhere,
+      status: query.status ?? 'BESTAETIGT',
     },
     select: {
       id: true,

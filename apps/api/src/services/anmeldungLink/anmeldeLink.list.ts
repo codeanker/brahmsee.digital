@@ -3,6 +3,7 @@ import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { dayRange } from '../../util/dayRange.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 const filterSchema = z.discriminatedUnion('type', [
@@ -42,13 +43,20 @@ export const anmeldungLinkListProcedure = defineProtectedQueryProcedure({
       filter: {
         status: z.enum(['used', 'unused']),
         comment: z.string(),
+        ausschreibung: z.array(z.string().uuid()),
+        createdAt: z.tuple([z.date(), z.date()]),
       },
       orderBy: ['comment', 'createdAt', 'usedAt', 'createdBy_person_lastname', 'unterveranstaltung_gliederung_name'],
     }),
   }),
   async handler({ ctx, input }) {
     const where: Prisma.AnmeldungLinkWhereInput = {
-      AND: [getSection(input.section), { unterveranstaltung: managedUnterveranstaltungWhere(ctx) }],
+      AND: [
+        getSection(input.section),
+        { unterveranstaltung: managedUnterveranstaltungWhere(ctx) },
+        { unterveranstaltungId: input.table.filter?.ausschreibung && { in: input.table.filter.ausschreibung } },
+      ],
+      createdAt: input.table.filter?.createdAt && dayRange(input.table.filter.createdAt),
     }
     if (input.table.filter?.status === 'used') {
       where.NOT = [{ usedAt: null }]

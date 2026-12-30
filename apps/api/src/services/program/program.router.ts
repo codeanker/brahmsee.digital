@@ -4,7 +4,6 @@ import { programSearchLocationProcedure, programSearchResponsiblesProcedure } fr
 import { programCreateProcedure } from './program.create.js'
 import { programDeleteProcedure } from './program.delete.js'
 import { programEditProcedure } from './program.edit.js'
-import { programGetProcedure } from './program.get.js'
 import { programListProcedure } from './program.list.js'
 
 // Import Routes here - do not delete this line
@@ -12,7 +11,6 @@ import { programListProcedure } from './program.list.js'
 export const programRouter = mergeRouters(
   // Queries
   programListProcedure,
-  programGetProcedure,
   programSearchLocationProcedure,
   programSearchResponsiblesProcedure,
 

@@ -1,76 +1,227 @@
 <script setup lang="ts">
-import { CameraIcon, DocumentDuplicateIcon, UsersIcon } from '@heroicons/vue/24/outline'
+import {
+  ArrowDownTrayIcon,
+  CakeIcon,
+  CameraIcon,
+  DocumentDuplicateIcon,
+  ReceiptPercentIcon,
+  UsersIcon,
+} from '@heroicons/vue/24/outline'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { useTimeoutFn } from '@vueuse/core'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import FilesExport, { type ExportedFileType } from '@/components/FilesExport.vue'
+import { apiClient } from '@/api'
+import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
+import Badge from '@/components/UIComponents/Badge.vue'
+import Card from '@/components/UIComponents/Card.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import { wann } from '@/helpers/wann'
+import { AnmeldungStatusMapping, getEnumOptions, type AnmeldungStatus, type RouterInput } from '@codeanker/api'
 
 const { setTitle } = useRouteTitle()
 setTitle('Listen & Exporte')
 
 const route = useRoute()
+const veranstaltungId = computed(() => route.params.veranstaltungId as string)
 
-const exportParams = `jwt=${localStorage.getItem('jwt')}&veranstaltungId=${route.params.veranstaltungId}`
+type Alter = NonNullable<RouterInput['veranstaltung']['exporte']['alter']>
 
-const files: ExportedFileType[] = [
+// Die Auswahlliste kennt keinen leeren Wert, deshalb steht „alle“ für keine Einschränkung
+const ausschreibung = ref('alle')
+const status = ref<AnmeldungStatus | 'alle'>('BESTAETIGT')
+const alter = ref<Alter | 'alle'>('alle')
+const ohneAlle = <T extends string>(value: T | 'alle') => (value === 'alle' ? undefined : (value as T))
+
+const auswahl = computed(() => ({
+  veranstaltungId: veranstaltungId.value,
+  unterveranstaltungId: ohneAlle(ausschreibung.value),
+  status: ohneAlle(status.value),
+  alter: ohneAlle(alter.value),
+}))
+
+const { data: ausschreibungen } = useQuery({
+  queryKey: ['unterveranstaltung', 'auswahl', veranstaltungId],
+  queryFn: () => apiClient.veranstaltung.ausschreibungen.query({ veranstaltungId: veranstaltungId.value }),
+})
+const { data, refetch } = useQuery({
+  queryKey: ['veranstaltung', 'exporte', auswahl],
+  queryFn: () => apiClient.veranstaltung.exporte.query(auswahl.value),
+  placeholderData: keepPreviousData,
+})
+
+const ausschreibungOptionen = computed(() => [
+  { value: 'alle', label: `Alle ${ausschreibungen.value?.length ?? ''} Ausschreibungen` },
+  ...(ausschreibungen.value ?? []).map(({ id, type, gliederung }) => ({
+    value: id,
+    label: type === 'CREW' ? `CREW (${gliederung.name})` : gliederung.name,
+  })),
+])
+const statusOptionen = [
+  { value: 'alle', label: 'Alle' },
+  ...getEnumOptions(AnmeldungStatusMapping).map(({ value, label }) => ({ value, label })),
+]
+const alterOptionen: { value: Alter | 'alle'; label: string }[] = [
+  { value: 'alle', label: 'Alle' },
+  { value: 'UNTER_16', label: 'Unter 16' },
+  { value: 'UNTER_18', label: '16 und 17' },
+  { value: 'AB_18', label: 'Ab 18' },
+]
+
+const dateien = [
   {
     name: 'Teilnehmendenliste',
+    text: 'Liste aller Teilnehmenden',
+    format: 'Excel',
     icon: UsersIcon,
-    href: `/api/export/sheet/teilnehmendenliste?${exportParams}`,
-    description: 'Liste aller Teilnehmenden',
-    bgColor: 'bg-blue-600',
-    hoverColor: 'hover:text-blue-700',
+    farbe: 'bg-blue-600',
+    pfad: 'sheet/teilnehmendenliste',
   },
   {
     name: 'Unterschriftenliste',
+    text: 'Unterschriftenliste für Förderungen',
+    format: 'Excel',
     icon: DocumentDuplicateIcon,
-    href: `/api/export/sheet/unterschriftenliste?${exportParams}`,
-    description: 'Unterschriftenliste für Förderungen',
-    bgColor: 'bg-green-600',
-    hoverColor: 'hover:text-green-700',
+    farbe: 'bg-primary-700',
+    pfad: 'sheet/unterschriftenliste',
   },
   {
     name: 'Verpflegung',
-    initial: 'VP',
-    href: `/api/export/sheet/verpflegung?${exportParams}`,
-    description: 'Übersicht der Verpflegungswünsche',
-    bgColor: 'bg-primary-600',
-    hoverColor: 'hover:text-primary-700',
+    text: 'Übersicht der Verpflegungswünsche',
+    format: 'Excel',
+    icon: CakeIcon,
+    farbe: 'bg-primary-700',
+    pfad: 'sheet/verpflegung',
   },
   {
-    name: 'Fotos (Gruppiert)',
-    description: 'Alle Fotos von bestätigten Teilnehmenden, gruppiert nach Veranstaltung und Ausschreibung',
+    name: 'Fotos, gruppiert',
+    text: 'Alle Fotos, geordnet nach Ausschreibung',
+    format: 'ZIP',
     icon: CameraIcon,
-    bgColor: 'bg-orange-600',
-    hoverColor: 'hover:text-orange-700',
-    href: `/api/export/archive/photos?${exportParams}&mode=group`,
+    farbe: 'bg-orange-700',
+    pfad: 'archive/photos',
+    mode: 'group',
   },
   {
-    name: 'Fotos (Für automatisierte Verarbeitung)',
-    description: 'Alle Fotos von bestätigten Teilnehmenden, optimiert für automatisierte Verarbeitung',
+    name: 'Fotos für die Weiterverarbeitung',
+    text: 'Alle Fotos in einem Ordner, einheitlich benannt',
+    format: 'ZIP',
     icon: CameraIcon,
-    bgColor: 'bg-orange-600',
-    hoverColor: 'hover:text-orange-700',
-    href: `/api/export/archive/photos?${exportParams}&mode=flat`,
+    farbe: 'bg-orange-700',
+    pfad: 'archive/photos',
+    mode: 'flat',
   },
   {
     name: 'Rechnungsimport',
-    initial: 'RE',
-    href: `/api/export/csv/rechnungsimport?${exportParams}`,
-    description: 'CSV-Import für bestätigte Teilnehmende (Fakturierung)',
-    bgColor: 'bg-indigo-600',
-    hoverColor: 'hover:text-indigo-700',
+    text: 'CSV-Datei für die Fakturierung, immer nur mit bestätigten Personen',
+    format: 'CSV',
+    icon: ReceiptPercentIcon,
+    farbe: 'bg-indigo-600',
+    pfad: 'csv/rechnungsimport',
   },
 ]
+
+function href(pfad: string, mode?: string) {
+  const params = new URLSearchParams({ jwt: localStorage.getItem('jwt') ?? '' })
+  for (const [key, value] of Object.entries({ ...auswahl.value, mode })) {
+    if (value !== undefined) params.set(key, value)
+  }
+  return `/api/export/${pfad}?${params.toString()}`
+}
+
+// Den Download übernimmt der Browser. Kurz danach steht er im Protokoll.
+const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate: false })
 </script>
 
 <template>
   <PageHeader
     title="Listen & Exporte"
-    description="Listen und Dateien mit den Daten dieser Veranstaltung."
+    description="Alle Listen mit den aktuellen Daten der Veranstaltung"
   />
-  <div class="max-w-4xl">
-    <FilesExport :files="files" />
+  <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div class="flex min-w-0 flex-col gap-5">
+      <Card
+        title="Auswahl"
+        :description="`Gilt für alle Listen auf dieser Seite. ${data?.anzahl === 1 ? '1 Person ist' : `${data?.anzahl ?? 0} Personen sind`} enthalten.`"
+      >
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-[1.4fr_1fr_1fr]">
+          <BasicSelect
+            v-model="ausschreibung"
+            label="Ausschreibung"
+            :options="ausschreibungOptionen"
+          />
+          <BasicSelect
+            v-model="status"
+            label="Status"
+            :options="statusOptionen"
+          />
+          <BasicSelect
+            v-model="alter"
+            label="Alter"
+            :options="alterOptionen"
+          />
+        </div>
+      </Card>
+
+      <ul class="flex flex-col gap-3">
+        <li
+          v-for="{ name, text, format, icon, farbe, pfad, mode } in dateien"
+          :key="name"
+          class="flex min-h-[84px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700"
+        >
+          <span
+            class="flex w-[68px] shrink-0 items-center justify-center text-white"
+            :class="farbe"
+          >
+            <component
+              :is="icon"
+              class="size-6"
+              aria-hidden="true"
+            />
+          </span>
+          <span class="flex min-w-0 grow flex-col justify-center px-4 py-3.5">
+            <b class="font-semibold">{{ name }}</b>
+            <span class="text-slate-600 dark:text-gray-400">{{ text }}</span>
+          </span>
+          <span class="flex items-center gap-2.5 pr-3.5">
+            <Badge :text="format" />
+            <a
+              :href="href(pfad, mode)"
+              download
+              class="inline-flex size-10 items-center justify-center rounded-lg border border-gray-200 text-primary-950 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+              :aria-label="`${name} herunterladen`"
+              title="Herunterladen"
+              @click="aktualisieren()"
+            >
+              <ArrowDownTrayIcon class="size-5" />
+            </a>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <Card title="Zuletzt heruntergeladen">
+      <ul v-if="data && data.zuletzt.length > 0">
+        <li
+          v-for="{ id, name, person, createdAt } in data.zuletzt"
+          :key="id"
+          class="border-t border-gray-200 py-2.5 last:pb-0 dark:border-gray-700"
+        >
+          <span class="flex justify-between gap-3">
+            <b class="min-w-0 font-semibold">{{ name }}</b>
+            <span class="shrink-0 text-slate-600 dark:text-gray-400">{{ wann(createdAt) }}</span>
+          </span>
+          <span class="text-sm text-slate-600 dark:text-gray-400">{{ person ?? 'Gelöschter Account' }}</span>
+        </li>
+      </ul>
+      <p
+        v-else
+        class="mb-0 text-gray-500 dark:text-gray-400"
+      >
+        Noch nichts heruntergeladen.
+      </p>
+    </Card>
   </div>
 </template>

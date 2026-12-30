@@ -43,7 +43,7 @@ function escapeCsvField(value: string): string {
 }
 
 export async function veranstaltungRechnungsimport(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { query, unterveranstaltungWhere } = ctx.var
+  const { query, unterveranstaltungWhere, anmeldungWhere } = ctx.var
 
   if (!query.veranstaltungId) {
     return ctx.text('veranstaltungId is required', 400)
@@ -58,7 +58,7 @@ export async function veranstaltungRechnungsimport(ctx: Context<{ Variables: Aut
         where: unterveranstaltungWhere,
         select: {
           Anmeldung: {
-            where: { status: 'BESTAETIGT' },
+            where: { AND: anmeldungWhere, status: 'BESTAETIGT' },
             select: {
               person: {
                 select: {

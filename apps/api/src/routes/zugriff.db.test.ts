@@ -1,4 +1,5 @@
 import XLSX from '@e965/xlsx'
+import { dayjs } from '@codeanker/helpers'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import prisma from '../prisma.js'
@@ -64,6 +65,45 @@ describe('Exporte', () => {
     }
     expect(await zeilen(world.admin)).toBe(2)
     expect(await zeilen(world.eigene.leitung)).toBe(1)
+  })
+
+  it('Auswahl nach Status und Alter bei Beginn', async () => {
+    const { admin, eigene, veranstaltung } = world
+    const { beginn } = await prisma.veranstaltung.findUniqueOrThrow({ where: { id: veranstaltung.id } })
+    const query = { unterveranstaltungId: eigene.ausschreibung.id }
+    const geboren = (jahre: number, tage: number) =>
+      prisma.person.update({
+        where: { id: eigene.anmeldung.person.id },
+        data: { birthday: dayjs(beginn).subtract(jahre, 'year').add(tage, 'day').toDate() },
+      })
+    const treffer = async (auswahl: Record<string, string>) => {
+      const zahlen = paths.slice(0, 2).map(async (path) => (await rows(await request(path, admin, { ...query, ...auswahl }))).length)
+      return Promise.all(zahlen)
+    }
+
+    await geboren(16, 1)
+    expect(await treffer({ alter: 'UNTER_16' })).toEqual([1, 1])
+    expect(await treffer({ alter: 'UNTER_18' })).toEqual([0, 0])
+    await geboren(16, 0)
+    expect(await treffer({ alter: 'UNTER_16' })).toEqual([0, 0])
+    expect(await treffer({ alter: 'UNTER_18' })).toEqual([1, 1])
+    await geboren(18, 0)
+    expect(await treffer({ alter: 'AB_18' })).toEqual([1, 1])
+
+    expect(await treffer({ status: 'OFFEN' })).toEqual([0, 0])
+    expect((await request(paths[0]!, admin, { ...query, status: 'x' })).status).toBe(400)
+  })
+
+  it('Jeder Download steht im Protokoll, ein abgelehnter nicht', async () => {
+    const { admin, eigene, veranstaltung } = world
+    const where = { description: 'Verpflegung heruntergeladen' }
+    await prisma.activity.deleteMany({ where })
+    await request('/sheet/verpflegung', eigene.teilnehmer, { veranstaltungId: veranstaltung.id })
+    expect(await prisma.activity.count({ where })).toBe(0)
+    await request('/sheet/verpflegung', admin, { veranstaltungId: veranstaltung.id })
+    expect(await prisma.activity.findMany({ where, select: { causerId: true, subjectId: true } })).toEqual([
+      { causerId: admin.id, subjectId: veranstaltung.id },
+    ])
   })
 
   it('Fotos für die Automatisierung nur als ADMIN', async () => {

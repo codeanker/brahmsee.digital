@@ -22,6 +22,13 @@ type Props = {
 
 const props = defineProps<Props>()
 
+async function ausschreibungen() {
+  if (props.filter.type !== 'veranstaltung') return []
+  const { veranstaltungId } = props.filter
+  const liste = await apiClient.veranstaltung.ausschreibungen.query({ veranstaltungId })
+  return liste.map(({ id, gliederung }) => ({ value: id, label: gliederung.name }))
+}
+
 const column = createColumnHelper<AnmeldeLink>()
 const columns = [
   column.accessor('comment', {
@@ -33,7 +40,11 @@ const columns = [
     id: 'unterveranstaltung_gliederung_name',
     header: 'Gliederung',
     enableSorting: true,
-    meta: { hidden: props.filter.type === 'unterveranstaltung' },
+    enableColumnFilter: props.filter.type === 'veranstaltung',
+    meta: {
+      hidden: props.filter.type === 'unterveranstaltung',
+      filter: { type: 'multi-select', order: 1, options: ausschreibungen },
+    },
   }),
   column.accessor(({ createdBy: { person } }) => `${person.firstname} ${person.lastname}`, {
     id: 'createdBy_person_lastname',
@@ -42,8 +53,10 @@ const columns = [
   }),
   column.accessor('createdAt', {
     header: 'Erstellt am',
+    enableColumnFilter: true,
     enableSorting: true,
     cell: ({ getValue }) => formatDate(getValue()),
+    meta: { filter: { type: 'date-range', optional: true } },
   }),
   column.accessor('usedAt', {
     id: 'status',
@@ -108,7 +121,7 @@ const query: Query<AnmeldeLink> = (pagination, filter, orderBy) =>
           filter: filter.value.reduce((prev, curr) => {
             return {
               ...prev,
-              [curr.id]: curr.value,
+              [curr.id === 'unterveranstaltung_gliederung_name' ? 'ausschreibung' : curr.id]: curr.value,
             }
           }, {}),
           orderBy: orderBy.value as TableInput['orderBy'],

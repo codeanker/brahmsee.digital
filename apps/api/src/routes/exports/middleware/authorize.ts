@@ -4,7 +4,9 @@ import { createMiddleware } from 'hono/factory'
 import { getEntityIdFromHeader } from '../../../authentication.js'
 import prisma from '../../../prisma.js'
 import { managedUnterveranstaltungWhere } from '../../../util/accessScope.js'
+import logActivity from '../../../util/activity.js'
 import { zodSafe } from '../../../util/zod.js'
+import { alterWhere, exportName } from '../auswahl.js'
 import { sheetQuerySchema } from '../sheets.schema.js'
 
 export type AuthorizeResults = Omit<Extract<Awaited<ReturnType<typeof sheetAuthorize>>, { ok: true }>, 'ok'>
@@ -19,9 +21,24 @@ export const authorize = createMiddleware<{
 
   ctx.set('query', result.query)
   ctx.set('account', result.account)
+  ctx.set('accountId', result.accountId)
   ctx.set('unterveranstaltungWhere', result.unterveranstaltungWhere)
+  ctx.set('anmeldungWhere', result.anmeldungWhere)
 
   await next()
+
+  const name = exportName(ctx.req.path, result.query.mode)
+  if (ctx.res.ok && name !== undefined) {
+    const { veranstaltungId, unterveranstaltungId } = result.query
+    await logActivity({
+      type: 'OTHER',
+      description: `${name} heruntergeladen`,
+      causerId: result.accountId,
+      subjectType: unterveranstaltungId ? 'unterveranstaltung' : 'veranstaltung',
+      subjectId: unterveranstaltungId ?? veranstaltungId,
+      metadata: { export: name },
+    })
+  }
 })
 
 function getAccountId(jwt: string) {
@@ -75,5 +92,19 @@ async function sheetAuthorize(ctx: Context) {
     ],
   }
 
-  return { ok: true, query, account, unterveranstaltungWhere } as const
+  const veranstaltung = await prisma.veranstaltung.findFirst({
+    where: {
+      id: query.veranstaltungId,
+      unterveranstaltungen: query.unterveranstaltungId ? { some: { id: query.unterveranstaltungId } } : undefined,
+    },
+    select: { beginn: true },
+  })
+  if (veranstaltung === null) {
+    return { ok: false, status: 404, message: 'Not Found' } as const
+  }
+  const anmeldungWhere: Prisma.AnmeldungWhereInput = {
+    AND: [{ unterveranstaltung: unterveranstaltungWhere }, alterWhere(query.alter, veranstaltung.beginn)],
+  }
+
+  return { ok: true, query, accountId, account, unterveranstaltungWhere, anmeldungWhere } as const
 }

@@ -39,7 +39,7 @@ test.describe('Ausschreibung als Admin', () => {
     await bereiche(page)
       .getByRole('link', { name: /^Felder/ })
       .click()
-    await expect(page.getByRole('link', { name: 'Eigenes Feld hinzufügen' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Eigenes Feld hinzufügen' })).toBeVisible()
 
     await bereiche(page)
       .getByRole('link', { name: /^Anmeldelinks/ })
@@ -50,9 +50,11 @@ test.describe('Ausschreibung als Admin', () => {
   test('Anmeldelink erstellen und in der Liste finden', async ({ page }) => {
     await page.goto(`${await ausschreibungVon(testNamen.gliederung)}/anmeldelinks`)
     await page.getByRole('button', { name: 'Anmeldelink erstellen' }).click()
-    await page.getByRole('dialog').getByRole('textbox').fill('Geschwisterkind, nachträglich')
-    await page.getByRole('button', { name: 'Speichern' }).click()
-    await expect(page.getByText('Der Anmeldelink wurde erfolgreich erstellt.')).toBeVisible()
+    const blende = page.getByRole('dialog', { name: 'Anmeldelink erstellen' })
+    await expect(blende.getByRole('button', { name: testNamen.gliederung })).toBeDisabled()
+    await blende.getByLabel('Bemerkung').fill('Geschwisterkind, nachträglich')
+    await blende.getByRole('button', { name: 'Link erstellen' }).click()
+    await expect(blende.getByRole('textbox', { name: 'Anmeldelink' })).toHaveValue(/\?token=/)
 
     await page.reload()
     const zeile = page.getByRole('row', { name: /Geschwisterkind/ })
@@ -88,21 +90,25 @@ test.describe('Ausschreibung als Gliederung', () => {
       prisma.customField.create({
         data: { name: 'Schwimmabzeichen', type: 'BASIC_SELECT', required: true, veranstaltungId },
       }),
-      prisma.customField.create({ data: { name: 'Zustieg', type: 'BASIC_INPUT', unterveranstaltungId: id } }),
+      prisma.customField.create({ data: { name: 'Zustieg', type: 'BASIC_INPUT', positions: ['INTERN_ANMELDUNG'], unterveranstaltungId: id },
+       }),
     ])
 
     await page.goto(`${pfad}/felder`)
     const gesperrt = page.getByRole('row', { name: /Schwimmabzeichen/ })
     await expect(gesperrt).toContainText('Auswahl aus einer Liste')
     await expect(gesperrt).toContainText('Landesverband')
-    await expect(gesperrt.getByRole('link')).toHaveCount(0)
+    await expect(gesperrt.getByRole('button')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Feld', exact: true }).click()
     await page.getByRole('button', { name: 'Feld', exact: true }).click()
     await expect(page.getByRole('row').nth(1)).toContainText('Zustieg')
 
-    await page.getByRole('link', { name: 'Zustieg bearbeiten' }).click()
-    await expect(page).toHaveURL(new RegExp(`/fields/${angelegt[1].id}`))
+    await page.getByRole('button', { name: 'Zustieg bearbeiten' }).click()
+    const blende = page.getByRole('dialog', { name: 'Feld bearbeiten' })
+    await blende.getByLabel('Name').fill('Zustieg Bus')
+    await blende.getByRole('button', { name: 'Speichern' }).click()
+    await expect(page.getByRole('row', { name: /Zustieg Bus/ })).toBeVisible()
 
     // Die Pflichtfrage würde sonst in den Anmeldungen anderer Tests auftauchen
     await prisma.customField.deleteMany({ where: { id: { in: angelegt.map((feld) => feld.id) } } })

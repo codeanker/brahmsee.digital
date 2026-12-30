@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { PlusIcon } from '@heroicons/vue/24/outline'
-import { computed, useTemplateRef } from 'vue'
+import { ref } from 'vue'
 
+import AnmeldeLinkErstellen from '@/components/data/AnmeldeLinkErstellen.vue'
 import AnmeldeLinkTable from '@/components/data/AnmeldeLinkTable.vue'
-import AnmeldeLinkCreateModal from '@/components/UIComponents/AnmeldeLinkCreateModal.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import { useAusschreibung } from '@/composables/useAusschreibung'
 
 const { id, ausschreibung } = useAusschreibung()
 
-const createModal = useTemplateRef('createModal')
-
-const anmeldungUrl = computed(() => {
-  const hostname = ausschreibung.value?.veranstaltung.hostname?.hostname ?? ''
-  return `https://${hostname}/ausschreibung/${id.value}/anmeldung`
-})
+const erstellenOffen = ref(false)
 </script>
 
 <template>
@@ -24,18 +19,18 @@ const anmeldungUrl = computed(() => {
     </p>
     <Button
       class="flex items-center shrink-0 self-start"
-      @click="createModal?.open()"
+      @click="erstellenOffen = true"
     >
       <PlusIcon class="size-5" />
       <span>Anmeldelink erstellen</span>
     </Button>
   </div>
   <AnmeldeLinkTable :filter="{ type: 'unterveranstaltung', unterveranstaltungId: id }" />
-  <AnmeldeLinkCreateModal
+  <AnmeldeLinkErstellen
     v-if="ausschreibung"
-    ref="createModal"
-    :veranstaltung="`${ausschreibung.veranstaltung.name} (${ausschreibung.gliederung.name})`"
+    v-model:open="erstellenOffen"
+    :veranstaltung-id="ausschreibung.veranstaltung.id"
+    :hostname="ausschreibung.veranstaltung.hostname?.hostname"
     :unterveranstaltung-id="id"
-    :url="anmeldungUrl"
   />
 </template>

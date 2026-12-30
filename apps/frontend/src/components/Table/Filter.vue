@@ -3,7 +3,7 @@ import { formatDate } from '@codeanker/helpers'
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import type { Column, FilterOption, RowData } from '@tanstack/vue-table'
 import { useAsyncState } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BasicDatepicker from '../BasicInputs/BasicDatepicker.vue'
 import BasicInputNumber from '../BasicInputs/BasicInputNumber.vue'
 import { getFilterLabel } from './columnLabel'
@@ -20,13 +20,16 @@ const type = computed(() => column.columnDef.meta?.filter?.type ?? 'text')
 const isSelect = computed(() => type.value === 'select' || type.value === 'multi-select')
 const label = computed(() => getFilterLabel(column))
 
-const { state: options } = useAsyncState<FilterOption[]>(async () => {
+const { state: options, execute: loadOptions } = useAsyncState<FilterOption[]>(async () => {
   const filter = column.columnDef.meta?.filter
   if (filter?.type !== 'select' && filter?.type !== 'multi-select') {
     return []
   }
   return typeof filter.options === 'function' ? await filter.options() : filter.options
-}, [])
+}, [], { resetOnExecute: false })
+
+// Seit dem Öffnen der Seite können neue Werte dazugekommen sein
+watch(open, (isOpen) => isOpen && loadOptions())
 
 const foundOptions = computed(() =>
   options.value.filter((o) => o.label.toLowerCase().includes(search.value.trim().toLowerCase()))

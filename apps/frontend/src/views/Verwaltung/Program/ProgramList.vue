@@ -1,38 +1,12 @@
 <script setup lang="ts">
-import { apiClient } from '@/api'
 import type { RouterOutput } from '@codeanker/api'
 import { dayjs, groupBy } from '@codeanker/helpers'
-import { useAsyncState } from '@vueuse/core'
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 
-type ProgrammPunkte = RouterOutput['program']['list']
-
-const props = defineProps<{
-  veranstaltungId: string
-  programm?: ProgrammPunkte
-}>()
-
-const emit = defineEmits<{
-  dblclick: []
-}>()
-
-const router = useRouter()
-
-const { state: programm } = useAsyncState(
-  () => apiClient.program.list.query({ veranstaltungId: props.veranstaltungId }),
-  undefined,
-  {
-    immediate: props.programm === undefined,
-  }
-)
-
-const programmPunkte = computed(() => props.programm ?? programm.value)
-
-const hasData = computed(() => (programmPunkte.value?.length ?? 0) > 0)
+const props = defineProps<{ programm: RouterOutput['program']['list'] }>()
 
 const programmGroups = computed(() =>
-  groupBy(programmPunkte.value ?? [], (item) => dayjs(item.startingAt).format('dddd, DD. MMMM'))
+  groupBy(props.programm, (item) => dayjs(item.startingAt).format('dddd, DD. MMMM'))
 )
 </script>
 
@@ -48,7 +22,7 @@ const programmGroups = computed(() =>
       </tr>
     </thead>
     <tbody>
-      <template v-if="hasData">
+      <template v-if="programm.length > 0">
         <template
           v-for="(list, timestamp) in programmGroups"
           :key="timestamp"
@@ -64,13 +38,7 @@ const programmGroups = computed(() =>
           <tr
             v-for="(row, index) in list"
             :key="index"
-            class="*:p-2 transition-colors hover:bg-slate-200 dark:hover:bg-slate-800/90 cursor-pointer"
-            @click="
-              router.currentRoute.value.meta.public
-                ? undefined
-                : router.push({ name: 'Verwaltung Programmpunkt bearbeiten', params: { programId: row.id } })
-            "
-            @dblclick="emit('dblclick')"
+            class="*:p-2"
           >
             <td>
               <strong>{{ dayjs(row.startingAt).format('HH:mm [Uhr]') }}</strong>

@@ -59,6 +59,10 @@ const props = defineProps<{
   selectId?: (row: TData) => string
   /** Überschrift, unter der aufeinanderfolgende Zeilen zusammenstehen */
   groupBy?: (row: TData) => string
+  /** Hebt die Zeile hervor, die gerade daneben geöffnet ist */
+  isActive?: (row: TData) => boolean
+  /** Alle Zeilen stehen auf einer Seite */
+  hidePagination?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -290,7 +294,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 mb-4">
+  <div class="flex flex-wrap items-center gap-2 mb-4 print:hidden">
     <Filter
       v-for="column in searchColumns"
       :key="column.id"
@@ -445,7 +449,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
           <tr
             class="transition-colors hover:bg-slate-200 cursor-pointer dark:hover:bg-slate-700"
             :class="
-              row.getIsSelected()
+              row.getIsSelected() || isActive?.(row.original)
                 ? 'bg-primary-100 dark:bg-primary-950'
                 : index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800'
             "
@@ -524,7 +528,10 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
   </div>
 
   <!-- md:justify-self-end -->
-  <div class="flex flex-wrap items-center gap-2 mt-4">
+  <div
+    v-if="!hidePagination"
+    class="flex flex-wrap items-center gap-2 mt-4"
+  >
     <Button
       color="secondary"
       title="Neu laden"

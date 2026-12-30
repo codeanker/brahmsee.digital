@@ -7,11 +7,12 @@ import { getSecurityWorksheet } from './helpers/getSecurityWorksheet.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
 
 export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, unterveranstaltungWhere } = ctx.var
+  const { account, query, anmeldungWhere } = ctx.var
 
   const anmeldungenList = await prisma.anmeldung.findMany({
     where: {
-      unterveranstaltung: unterveranstaltungWhere,
+      AND: anmeldungWhere,
+      status: query.status,
     },
     select: {
       id: true,

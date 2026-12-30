@@ -19,6 +19,7 @@ import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { activityText } from '@/helpers/activityText'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
+import { wann } from '@/helpers/wann'
 import { EssgewohnheitMapping, NahrungsmittelIntoleranzMapping } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
 
@@ -162,11 +163,6 @@ const anteil = (anzahl: number) => {
   return gesamt === 0 ? 0 : (anzahl / gesamt) * 100
 }
 
-function wann(date: Date): string {
-  const tage = -tageBis(date)
-  if (tage === 0) return `Heute, ${dayjs(date).format('HH:mm')}`
-  return tage === 1 ? `Gestern, ${dayjs(date).format('HH:mm')}` : dayjs(date).format('D. MMMM, HH:mm')
-}
 </script>
 
 <template>

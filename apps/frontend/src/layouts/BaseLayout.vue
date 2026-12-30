@@ -46,10 +46,10 @@ function getSearchCommand() {
   <div>
     <GlobalSearch ref="globalSearch" />
     <div
-      class="flex h-screen overflow-hidden relative apply bg-gray-50 dark:bg-dark-secondary text-primary-950 dark:text-gray-200"
+      class="flex h-screen overflow-hidden print:block print:h-auto print:overflow-visible relative apply bg-gray-50 dark:bg-dark-secondary text-primary-950 dark:text-gray-200"
     >
       <Sidebar
-        class="shrink-0 h-full p-5 w-64 absolute lg:relative z-50"
+        class="shrink-0 h-full p-5 w-64 absolute lg:relative z-50 print:hidden"
         :class="{ 'hidden lg:flex': !showMobileMenu, 'flex bg-white dark:bg-dark-secondary': showMobileMenu }"
       />
       <div class="grow min-w-0 flex flex-col relative z-40">
@@ -58,7 +58,7 @@ function getSearchCommand() {
           class="inset-0 absolute bg-black/40 z-50"
           @click="toggleSidebarMenu(false)"
         />
-        <div class="relative flex items-center justify-between pt-3 pb-3 lg:pt-5 lg:pb-4 shrink-0 space-y-1 z-10">
+        <div class="print:hidden relative flex items-center justify-between pt-3 pb-3 lg:pt-5 lg:pb-4 shrink-0 space-y-1 z-10">
           <div class="flex lg:pl-7">
             <MobileMenuButton
               ref="mobileMenuButton"
@@ -90,7 +90,7 @@ function getSearchCommand() {
             <DarkModeSwitch />
           </div>
         </div>
-        <div class="bg-white dark:bg-dark-primary grow p-5 lg:p-7 lg:rounded-tl-3xl overflow-y-auto shadow-hover">
+        <div class="bg-white dark:bg-dark-primary grow p-5 lg:p-7 lg:rounded-tl-3xl overflow-y-auto shadow-hover print:overflow-visible print:p-0">
           <router-view />
         </div>
       </div>

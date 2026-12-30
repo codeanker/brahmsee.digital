@@ -1,6 +1,6 @@
 import { dayjs } from '@codeanker/helpers'
 import XLSX from '@e965/xlsx'
-import type { Prisma } from '@prisma/client'
+import type { AnmeldungStatus, Prisma } from '@prisma/client'
 import archiver from 'archiver'
 import type { Context } from 'hono'
 import { stream } from 'hono/streaming'
@@ -15,11 +15,11 @@ const querySchema = z.object({
   mode: z.enum(['group', 'flat']),
 })
 
-function queryAnmeldungen(unterveranstaltungWhere: Prisma.UnterveranstaltungWhereInput) {
+function queryAnmeldungen(anmeldungWhere: Prisma.AnmeldungWhereInput, status: AnmeldungStatus = 'BESTAETIGT') {
   return prisma.anmeldung.findMany({
     where: {
-      unterveranstaltung: unterveranstaltungWhere,
-      status: 'BESTAETIGT',
+      AND: anmeldungWhere,
+      status,
       person: {
         photoId: {
           not: null,
@@ -91,14 +91,14 @@ function buildSheet(
 const baseDirectory = 'Fotos'
 
 export async function veranstaltungPhotoArchive(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, unterveranstaltungWhere } = ctx.var
+  const { account, query, anmeldungWhere } = ctx.var
   const { mode } = querySchema.parse(ctx.req.query())
 
   if (mode === 'flat' && account.role !== 'ADMIN') {
     return ctx.text('Forbidden', 403)
   }
 
-  const anmeldungen = await queryAnmeldungen(unterveranstaltungWhere)
+  const anmeldungen = await queryAnmeldungen(anmeldungWhere, query.status)
 
   const zip = archiver('zip')
 

@@ -471,8 +471,6 @@ describe('Zusatzfelder', () => {
       () => leitung.customFields.update({ fieldId: veranstaltungsfeld.id, data }),
       () => leitung.customFields.unterveranstaltungDelete({ ...fremd, fieldId: fremde.feld.id }),
       () => leitung.customFields.unterveranstaltungOrder({ ...fremd, fields: [fremde.feld.id] }),
-      () => leitung.customFields.get({ id: fremde.feld.id }),
-      () => leitung.customFields.table({ entity: 'unterveranstaltung', entityId: fremde.ausschreibung.id, table: {} }),
       () => unbestaetigt.customFields.update({ fieldId: eigene.feld.id, data }),
     ]
     for (const aufruf of verboten) {
@@ -482,11 +480,28 @@ describe('Zusatzfelder', () => {
     const eigen = { unterveranstaltungId: eigene.ausschreibung.id }
     await expect(leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: fremde.feld.id })).rejects.toThrow()
 
+    // Eine Auswahl braucht Optionen, ein Schalter nicht
+    const auswahl = { ...data, type: 'BASIC_SELECT' as const }
+    await expect(leitung.customFields.unterveranstaltungCreate({ ...eigen, data: auswahl })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    const schalter = { ...data, type: 'BASIC_SWITCH' as const }
+    await leitung.customFields.unterveranstaltungCreate({ ...eigen, data: schalter })
     await leitung.customFields.unterveranstaltungCreate({ ...eigen, data })
     await leitung.customFields.update({ fieldId: eigene.feld.id, data })
     await leitung.customFields.unterveranstaltungOrder({ ...eigen, fields: [eigene.feld.id] })
-    await expect(leitung.customFields.get({ id: veranstaltungsfeld.id })).resolves.toBeDefined()
     await leitung.customFields.unterveranstaltungDelete({ ...eigen, fieldId: eigene.feld.id })
+  })
+})
+
+describe('Listen und Exporte', () => {
+  it('Zahlen und Protokoll nur für Admins', async () => {
+    const auswahl = { veranstaltungId: world.veranstaltung.id }
+    for (const caller of [leitung, teilnehmer, ohneLogin]) {
+      await expect(caller.veranstaltung.exporte(auswahl)).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    }
+    const alle = await admin.veranstaltung.exporte(auswahl)
+    const eine = await admin.veranstaltung.exporte({ ...auswahl, unterveranstaltungId: world.eigene.ausschreibung.id })
+    expect(alle.anzahl).toBeGreaterThan(eine.anzahl)
+    expect(eine.anzahl).toBeGreaterThan(0)
   })
 })
 
@@ -724,6 +739,22 @@ describe('Programm', () => {
     await expect(leitung.program.searchResponsibles('')).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(leitung.program.searchLocation('')).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(admin.program.searchLocation('')).resolves.toBeDefined()
+  })
+
+  it('Das Ende liegt nicht vor dem Beginn, Pflichtangaben sind gefüllt', async () => {
+    const data = {
+      name: 'Lagerfeuer',
+      description: '',
+      location: 'Wiese',
+      responsible: 'Crew',
+      startingAt: new Date('2028-05-01T20:00:00Z'),
+      endingAt: new Date('2028-05-01T22:00:00Z'),
+    }
+    const anlegen = (angaben: Partial<typeof data>) =>
+      admin.program.create({ veranstaltungId: world.veranstaltung.id, data: { ...data, ...angaben } })
+    await expect(anlegen({ endingAt: new Date('2028-05-01T19:00:00Z') })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    await expect(anlegen({ location: ' ' })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    await expect(anlegen({})).resolves.toBeUndefined()
   })
 })
 

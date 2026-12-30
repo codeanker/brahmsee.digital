@@ -3,6 +3,7 @@ import { mergeRouters } from '../../trpc.js'
 import { veranstaltungListProcedure } from './veranstaltung.list.js'
 import { veranstaltungTableProcedure } from './veranstaltung.table.js'
 import { veranstaltungAusschreibungenProcedure } from './veranstaltungAusschreibungen.js'
+import { veranstaltungExporteProcedure } from './veranstaltungExporte.js'
 import { veranstaltungStornoPatchProcedure } from './veranstaltungStorno.js'
 import { veranstaltungUebersichtProcedure } from './veranstaltungUebersicht.js'
 import { veranstaltungVerwaltungRemoveProcedure } from './veranstaltungVerwaltungRemove.js'
@@ -16,6 +17,7 @@ export const veranstaltungRouter = mergeRouters(
   veranstaltungListProcedure,
   veranstaltungAusschreibungenProcedure,
   veranstaltungUebersichtProcedure,
+  veranstaltungExporteProcedure,
   veranstaltungStornoPatchProcedure,
   veranstaltungVerwaltungRemoveProcedure,
   veranstaltungTableProcedure,

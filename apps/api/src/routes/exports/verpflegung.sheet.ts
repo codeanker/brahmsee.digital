@@ -8,7 +8,7 @@ import { getWorkbookDefaultProps } from './helpers/getWorkbookDefaultProps.js'
 import type { AuthorizeResults } from './middleware/authorize.js'
 
 export async function veranstaltungVerpflegung(ctx: Context<{ Variables: AuthorizeResults }>) {
-  const { account, unterveranstaltungWhere } = ctx.var
+  const { account, query, unterveranstaltungWhere, anmeldungWhere } = ctx.var
 
   const unterveranstaltungen = await prisma.unterveranstaltung.findMany({
     where: unterveranstaltungWhere,
@@ -23,7 +23,8 @@ export async function veranstaltungVerpflegung(ctx: Context<{ Variables: Authori
       },
       Anmeldung: {
         where: {
-          status: AnmeldungStatus.BESTAETIGT,
+          AND: anmeldungWhere,
+          status: query.status ?? AnmeldungStatus.BESTAETIGT,
         },
         select: {
           person: {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { testNamen } from '@codeanker/api/test'
+import { prisma, testNamen } from '@codeanker/api/test'
 
 import { sessionFor } from './helpers/session'
 
@@ -56,23 +56,108 @@ test.describe('Veranstaltung als Admin', () => {
     await bereich(page, 'Programm').click()
     await expect(page.getByRole('cell', { name: testNamen.programmpunkt })).toBeVisible()
 
-    await page.getByRole('link', { name: 'Programmpunkt anlegen' }).click()
-    await page.getByLabel('Titel').fill('Nachtwanderung')
-    await page.getByLabel(/^Ort/).fill('Waldrand')
-    await page.getByLabel('Verantwortlichkeit').fill('Crew')
-    await page.getByRole('button', { name: 'Erstellen' }).click()
+    await page.getByRole('button', { name: 'Programmpunkt anlegen' }).click()
+    const formular = page.getByRole('region', { name: 'Neuer Programmpunkt' })
+    await formular.getByLabel('Titel').fill('Nachtwanderung')
+    await formular.getByLabel('Beginn').fill('22:00')
+    await formular.getByLabel('Ende').fill('00:30')
+    await expect(formular.getByText('Endet am nächsten Tag')).toBeVisible()
+    await formular.getByLabel(/^Ort/).fill('Waldrand')
+    await formular.getByLabel('Verantwortlich').fill('Crew')
+    await formular.getByRole('button', { name: 'Speichern' }).click()
 
-    await expect(page.getByRole('cell', { name: 'Nachtwanderung' })).toBeVisible()
+    const zeile = page.getByRole('row', { name: /Nachtwanderung/ })
+    await expect(zeile).toContainText('00:30')
+
+    // Nach dem Filtern bleibt nur der passende Punkt stehen
+    await page.getByRole('button', { name: 'Nach Ort filtern' }).click()
+    await page.getByRole('checkbox', { name: 'Waldrand' }).check()
+    await expect(page.getByRole('cell', { name: testNamen.programmpunkt })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+
+    await zeile.click()
+    await page.getByRole('region', { name: 'Programmpunkt bearbeiten' }).getByRole('button', { name: 'Löschen' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click()
+    await expect(zeile).toHaveCount(0)
+  })
+
+  test('Feld aus Vorlage anlegen, sortieren und löschen', async ({ page }) => {
+    const { id: veranstaltungId } = await prisma.veranstaltung.findFirstOrThrow({
+      where: { name: testNamen.veranstaltung },
+    })
+    const vermerk = await prisma.customField.create({
+      data: { name: 'Vermerk', type: 'BASIC_INPUT', order: 1, positions: ['INTERN_ANMELDUNG'], veranstaltungId },
+    })
+    await openVeranstaltung(page)
+    await bereich(page, 'Einstellungen').click()
+    await page.getByRole('link', { name: 'Felder' }).click()
+
+    await page.getByRole('button', { name: 'Vorlage nutzen' }).click()
+    await page.getByRole('menuitem', { name: 'Fahrerlaubnis' }).click()
+    const neu = page.getByRole('region', { name: 'Neues Feld' })
+    await expect(neu.getByLabel('Name')).toHaveValue('Fahrerlaubnis')
+    await expect(neu.getByRole('textbox', { name: /^Option/ })).toHaveCount(10)
+    // Die Frage soll nicht in den Anmeldungen anderer Tests auftauchen
+    await neu.getByLabel('Im öffentlichen Anmeldeformular').uncheck()
+    await neu.getByLabel('In der Verwaltung').uncheck()
+    await neu.getByRole('button', { name: 'Speichern' }).click()
+    await expect(neu.getByRole('alert')).toContainText('mindestens an einer Stelle')
+    await neu.getByLabel('In der Verwaltung').check()
+    await neu.getByRole('button', { name: 'Speichern' }).click()
+
+    const felder = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /verschieben/ }) })
+    await expect(felder.last()).toContainText('Fahrerlaubnis')
+    await expect(felder.last()).toContainText('Nur intern')
+    const anzahl = await felder.count()
+
+    await page.getByRole('button', { name: /^Fahrerlaubnis verschieben/ }).focus()
+    await page.keyboard.press('ArrowUp')
+    await expect(felder.nth(anzahl - 2)).toContainText('Fahrerlaubnis')
+    await expect
+      .poll(() => prisma.customField.findFirst({ where: { name: 'Fahrerlaubnis' }, select: { order: true } }))
+      .toEqual({ order: anzahl - 1 })
+
+    await page.getByRole('button', { name: 'Aktionen für Fahrerlaubnis' }).click()
+    await page.getByRole('menuitem', { name: 'Löschen' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click()
+    await expect(felder).toHaveCount(anzahl - 1)
+    await prisma.customField.delete({ where: { id: vermerk.id } })
+  })
+
+  test('Anmeldelink für eine Ausschreibung erstellen', async ({ page }) => {
+    await openVeranstaltung(page)
+    await bereich(page, 'Einstellungen').click()
+    await page.getByRole('link', { name: 'Anmeldelinks' }).click()
+
+    await page.getByRole('button', { name: 'Anmeldelink erstellen' }).click()
+    const blende = page.getByRole('dialog', { name: 'Anmeldelink erstellen' })
+    await blende.getByRole('button', { name: /^Ausschreibung|Bitte wählen/ }).click()
+    await page.getByRole('option', { name: testNamen.gliederung }).click()
+    await expect(blende.getByText(/Der Link umgeht die Platzgrenze/)).toBeVisible()
+    await blende.getByLabel('Bemerkung').fill('Ersatz für Absage')
+    await blende.getByRole('button', { name: 'Link erstellen' }).click()
+    await expect(blende.getByRole('textbox', { name: 'Anmeldelink' })).toHaveValue(/anmeldung\?token=/)
+    await blende.getByRole('button', { name: 'Fertig' }).click()
+    await expect(page.getByRole('row', { name: /Ersatz für Absage/ })).toContainText('Offen')
   })
 
   test('Listen & Exporte liefert die Teilnehmendenliste', async ({ page }) => {
     await openVeranstaltung(page)
     await bereich(page, 'Listen & Exporte').click()
 
-    const href = await page.getByRole('link', { name: /Teilnehmendenliste/ }).first().getAttribute('href')
-    const response = await page.request.get(href!)
+    await expect(page.getByText('1 Person ist enthalten')).toBeVisible()
+    await page.getByRole('button', { name: 'Bestätigt' }).click()
+    await page.getByRole('option', { name: 'Offen' }).click()
+
+    const link = page.getByRole('link', { name: 'Teilnehmendenliste herunterladen' })
+    await expect(link).toHaveAttribute('href', /status=OFFEN/)
+    const response = await page.request.get((await link.getAttribute('href'))!)
     expect(response.ok()).toBe(true)
     expect((await response.body()).byteLength).toBeGreaterThan(1000)
+
+    await page.reload()
+    const zuletzt = page.locator('section').filter({ hasText: 'Zuletzt heruntergeladen' })
+    await expect(zuletzt.getByRole('listitem').first()).toContainText('Teilnehmendenliste')
   })
 
   test('Einstellungen zeigen Bedingungen ohne ausführbares HTML', async ({ page }) => {

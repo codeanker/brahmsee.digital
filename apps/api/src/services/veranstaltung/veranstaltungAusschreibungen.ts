@@ -15,7 +15,7 @@ export const veranstaltungAusschreibungenProcedure = defineProtectedQueryProcedu
     veranstaltungId: z.string().uuid(),
   }),
   async handler({ ctx, input }) {
-    return prisma.unterveranstaltung.findMany({
+    const ausschreibungen = await prisma.unterveranstaltung.findMany({
       where: { AND: [{ veranstaltungId: input.veranstaltungId }, managedUnterveranstaltungWhere(ctx)] },
       orderBy: [{ gliederung: { name: 'asc' } }, { id: 'asc' }],
       select: {
@@ -23,8 +23,11 @@ export const veranstaltungAusschreibungenProcedure = defineProtectedQueryProcedu
         beschreibung: true,
         type: true,
         maxTeilnehmende: true,
+        meldeschluss: true,
         gliederung: { select: { name: true } },
+        _count: { select: { Anmeldung: { where: { status: 'BESTAETIGT' } } } },
       },
     })
+    return ausschreibungen.map(({ _count, ...ausschreibung }) => ({ ...ausschreibung, bestaetigt: _count.Anmeldung }))
   },
 })

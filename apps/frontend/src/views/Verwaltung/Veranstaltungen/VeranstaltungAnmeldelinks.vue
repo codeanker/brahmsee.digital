@@ -1,15 +1,38 @@
 <script setup lang="ts">
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
+import AnmeldeLinkErstellen from '@/components/data/AnmeldeLinkErstellen.vue'
 import AnmeldeLinkTable from '@/components/data/AnmeldeLinkTable.vue'
+import Button from '@/components/UIComponents/Button.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 
 const route = useRoute()
+const veranstaltungId = computed(() => route.params.veranstaltungId as string)
+const { veranstaltung } = useAktiveVeranstaltung()
+
+const erstellenOffen = ref(false)
 </script>
 
 <template>
-  <p class="text-gray-500 dark:text-gray-400 max-w-3xl mb-6">
-    Mit einem Anmeldelink können sich Personen auch nach dem Meldeschluss anmelden oder wenn alle Plätze belegt sind. Du
-    musst die Anmeldung trotzdem bestätigen. Neue Links legst du in der jeweiligen Ausschreibung an.
-  </p>
-  <AnmeldeLinkTable :filter="{ type: 'veranstaltung', veranstaltungId: route.params.veranstaltungId as string }" />
+  <PageHeader
+    title="Anmeldelinks"
+    description="Mit einem Anmeldelink kann sich eine Person auch nach dem Meldeschluss oder bei voller Ausschreibung anmelden. Bestätigen musst du die Anmeldung trotzdem."
+  >
+    <Button
+      class="flex items-center"
+      @click="erstellenOffen = true"
+    >
+      <PlusIcon class="size-5" />
+      <span>Anmeldelink erstellen</span>
+    </Button>
+  </PageHeader>
+  <AnmeldeLinkTable :filter="{ type: 'veranstaltung', veranstaltungId }" />
+  <AnmeldeLinkErstellen
+    v-model:open="erstellenOffen"
+    :veranstaltung-id="veranstaltungId"
+    :hostname="veranstaltung?.hostname?.hostname"
+  />
 </template>
