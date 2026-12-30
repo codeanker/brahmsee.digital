@@ -60,7 +60,7 @@ export const routesUnterveranstaltung: Route[] = [
         },
       },
       {
-        name: 'Ausschreibung',
+        name: 'Ausschreibung verwalten',
         path: ':unterveranstaltungId',
         component: () => import('./Ausschreibung.vue'),
         redirect: { name: 'UnterveranstaltungDetail' },
