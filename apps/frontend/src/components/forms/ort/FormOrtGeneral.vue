@@ -5,7 +5,7 @@ import { ref, watch } from 'vue'
 
 import { apiClient } from '@/api'
 import type { IAddress } from '@/components/BasicInputs/BasicAddressPicker.vue'
-import BasicAddressPicker from '@/components/BasicInputs/BasicAddressPicker.vue'
+import AddressFields from '@/components/BasicInputs/AddressFields.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import router from '@/router'
@@ -38,17 +38,6 @@ watch(addressForm, (addressForm) => {
     nameForm.value = `${addressForm.street} ${addressForm.streetNumber}`
   }
 })
-
-async function addressFind(params: { query: string; country: string; language: string }) {
-  return apiClient.address.findAddress.query({
-    query: params.query,
-    zip: addressForm.value.zip,
-    city: addressForm.value.city,
-    street: addressForm.value.street,
-    streetNumber: addressForm.value.streetNumber,
-    country: addressForm.value.country,
-  })
-}
 
 const {
   execute: createOrt,
@@ -129,39 +118,7 @@ const handle = async (event: Event) => {
         required
       />
 
-      <BasicAddressPicker
-        label="Adresse"
-        country-label="Land"
-        city-label="Ort"
-        zip-label="Postleitzahl"
-        street-label="Straße"
-        house-number-label="Hausnummer"
-        autocomplete-label="Intelligente Suche"
-        manual-entry-label="Adresse nicht gefunden? Manuell eingeben"
-        :address-find="addressFind"
-        :country-formatter="(country) => country.name"
-        :country="addressForm.country"
-        :ort="addressForm.city"
-        :plz="addressForm.zip"
-        :strasse="addressForm.street"
-        :hausnummer="addressForm.streetNumber"
-        :is-valid-address="addressForm.valid"
-        :validation="true"
-        required
-        :include-non-independent-countries="true"
-        :street="addressForm.street"
-        :street-number="addressForm.streetNumber"
-        :zip="addressForm.zip"
-        :city="addressForm.city"
-        :position="addressForm.position"
-        @update:country="addressForm['country'] = $event ?? ''"
-        @update:city="addressForm['city'] = $event ?? ''"
-        @update:zip="addressForm['zip'] = $event ?? ''"
-        @update:street="addressForm['street'] = $event ?? ''"
-        @update:street-number="addressForm['streetNumber'] = $event ?? ''"
-        @update:position="addressForm['position'] = $event"
-        @update:is-valid-address="addressForm['valid'] = $event"
-      />
+      <AddressFields v-model="addressForm" />
     </div>
 
     <div class="mt-4 flex gap-4 items-center">

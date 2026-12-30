@@ -18,10 +18,12 @@ declare module 'vue-router' {
 }
 
 declare module '@tanstack/vue-table' {
+  type FilterOption = Option & { count?: number }
+
   type ColumnFilters =
     | {
         type: 'select' | 'multi-select'
-        options: Option[] | (() => Promise<Option[]>)
+        options: FilterOption[] | (() => Promise<FilterOption[]>)
       }
     | {
         type: 'text'
@@ -35,6 +37,10 @@ declare module '@tanstack/vue-table' {
     | {
         type: 'number'
       }
+    | {
+        /** Von und bis als Zahl, jede Grenze darf fehlen */
+        type: 'number-range'
+      }
 
   interface ColumnMeta {
     class?: {
@@ -43,9 +49,18 @@ declare module '@tanstack/vue-table' {
       footer?: string
     }
 
+    /** Spalte gibt es hier nicht, auch nicht in der Spaltenauswahl */
     hidden?: MaybeRef<boolean>
+    /** Spalte ist erst nach Auswahl sichtbar */
+    optional?: boolean
+    /** Attribut, nach dem der Server sortiert, falls es von der Spalten-ID abweicht */
+    sortKey?: string
     filter?: {
       label?: string
+      /** Filter steht erst nach Auswahl unter „Weitere Filter“ in der Leiste */
+      optional?: boolean
+      /** Reihenfolge der Knöpfe, ohne Angabe 0 */
+      order?: number
     } & ColumnFilters
   }
 }

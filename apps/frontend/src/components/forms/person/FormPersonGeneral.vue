@@ -11,7 +11,8 @@ import FormEssgewohnheitGeneral, { type IEssgewohnheiten } from './FormEssgewohn
 import FormNotfallkontakteGeneral, { type INotfallKontakte } from './FormNotfallkontakteGeneral.vue'
 
 import { apiClient } from '@/api'
-import BasicAddressPicker, { type IAddress } from '@/components/BasicInputs/BasicAddressPicker.vue'
+import AddressFields from '@/components/BasicInputs/AddressFields.vue'
+import type { IAddress } from '@/components/BasicInputs/BasicAddressPicker.vue'
 import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
@@ -75,17 +76,6 @@ const addressForm = ref<IAddress>({
   },
 })
 
-async function addressFind(params: { query: string; country: string; language: string }) {
-  return apiClient.address.findAddress.query({
-    query: params.query,
-    zip: addressForm.value.zip,
-    city: addressForm.value.city,
-    street: addressForm.value.street,
-    streetNumber: addressForm.value.streetNumber,
-    country: addressForm.value.country,
-  })
-}
-
 const contactForm = ref<IContact>({
   email: props.person?.email ?? '',
   telefon: props.person?.telefon ?? '',
@@ -145,39 +135,7 @@ const submit = () => {
       <Stammdaten v-model="stammdatenForm" />
       <hr class="my-5" />
 
-      <BasicAddressPicker
-        label="Adresse"
-        country-label="Land"
-        city-label="Ort"
-        zip-label="Postleitzahl"
-        street-label="Straße"
-        house-number-label="Hausnummer"
-        autocomplete-label="Intelligente Suche"
-        manual-entry-label="Adresse nicht gefunden? Manuell eingeben"
-        :address-find="addressFind"
-        :country-formatter="(country) => country.name"
-        :country="addressForm.country"
-        :ort="addressForm.city"
-        :plz="addressForm.zip"
-        :strasse="addressForm.street"
-        :hausnummer="addressForm.streetNumber"
-        :is-valid-address="addressForm.valid"
-        :validation="true"
-        required
-        :include-non-independent-countries="true"
-        :street="addressForm.street"
-        :street-number="addressForm.streetNumber"
-        :zip="addressForm.zip"
-        :city="addressForm.city"
-        :position="addressForm.position"
-        @update:country="addressForm['country'] = $event ?? ''"
-        @update:city="addressForm['city'] = $event ?? ''"
-        @update:zip="addressForm['zip'] = $event ?? ''"
-        @update:street="addressForm['street'] = $event ?? ''"
-        @update:street-number="addressForm['streetNumber'] = $event ?? ''"
-        @update:position="addressForm['position'] = $event"
-        @update:is-valid-address="addressForm['valid'] = $event"
-      />
+      <AddressFields v-model="addressForm" />
       <hr class="my-5" />
 
       <FormContactGeneral v-model="contactForm" />

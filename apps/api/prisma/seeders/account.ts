@@ -92,7 +92,7 @@ const createAccount: Seeder = async (prisma: PrismaClient) => {
 
     await logActivity({
       type: 'CREATE',
-      description: 'account was created via db seeder',
+      description: 'Account angelegt',
       subjectType: 'account',
       subjectId: id,
     })

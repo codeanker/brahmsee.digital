@@ -1,12 +1,11 @@
 <script setup lang="ts" generic="TData extends RowData">
 import { formatDate } from '@codeanker/helpers'
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
-import type { Column, RowData } from '@tanstack/vue-table'
+import type { Column, FilterOption, RowData } from '@tanstack/vue-table'
 import { useAsyncState } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import BasicDatepicker from '../BasicInputs/BasicDatepicker.vue'
 import BasicInputNumber from '../BasicInputs/BasicInputNumber.vue'
-import type { Option } from '../BasicInputs/BasicSelect.vue'
 import { getFilterLabel } from './columnLabel'
 import TablePopover from './TablePopover.vue'
 
@@ -15,17 +14,23 @@ const { column } = defineProps<{
 }>()
 
 const open = ref(false)
+const search = ref('')
 
 const type = computed(() => column.columnDef.meta?.filter?.type ?? 'text')
+const isSelect = computed(() => type.value === 'select' || type.value === 'multi-select')
 const label = computed(() => getFilterLabel(column))
 
-const { state: options } = useAsyncState<Option[]>(async () => {
+const { state: options } = useAsyncState<FilterOption[]>(async () => {
   const filter = column.columnDef.meta?.filter
   if (filter?.type !== 'select' && filter?.type !== 'multi-select') {
     return []
   }
   return typeof filter.options === 'function' ? await filter.options() : filter.options
 }, [])
+
+const foundOptions = computed(() =>
+  options.value.filter((o) => o.label.toLowerCase().includes(search.value.trim().toLowerCase()))
+)
 
 // Der Typ hängt von der Spalte ab und lässt sich hier nicht herleiten
 const value = computed<any>(() => column.getFilterValue())
@@ -51,10 +56,15 @@ const summary = computed<string | undefined>(() => {
   if (type.value === 'date') {
     return formatDate(value.value)
   }
+  if (type.value === 'number-range') {
+    const [from, to] = value.value as NumberRange
+    if (from === null) return `bis ${to}`
+    return to === null ? `ab ${from}` : `${from} bis ${to}`
+  }
   return String(value.value)
 })
 
-function toggleOption(option: Option) {
+function toggleOption(option: FilterOption) {
   if (type.value === 'multi-select') {
     const next = selectedValues.value.includes(option.value)
       ? selectedValues.value.filter((v) => v !== option.value)
@@ -67,6 +77,15 @@ function toggleOption(option: Option) {
   open.value = false
 }
 
+type NumberRange = [number | null, number | null]
+
+function setRange(index: 0 | 1, input: string) {
+  const range: NumberRange = [...((value.value as NumberRange | undefined) ?? [null, null])]
+  const number = Number.parseInt(input, 10)
+  range[index] = Number.isNaN(number) || number < 0 ? null : number
+  column.setFilterValue(range.every((v) => v === null) ? undefined : range)
+}
+
 function setValue(next: unknown) {
   // Der Kalender liefert null, wenn die Auswahl geleert wird
   column.setFilterValue(next === null || next === '' ? undefined : next)
@@ -76,7 +95,7 @@ function setValue(next: unknown) {
 <template>
   <div
     v-if="type === 'text'"
-    class="relative w-full sm:w-60"
+    class="relative w-full sm:w-72"
   >
     <MagnifyingGlassIcon class="size-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
     <input
@@ -97,18 +116,26 @@ function setValue(next: unknown) {
   >
     <template #trigger>
       <span
-        >{{ label }}<template v-if="summary">: {{ summary }}</template></span
+        >{{ label }}<template v-if="summary">: <strong class="font-semibold">{{ summary }}</strong></template></span
       >
       <ChevronDownIcon class="size-4" />
     </template>
 
+    <input
+      v-if="isSelect && options.length > 3"
+      v-model="search"
+      type="search"
+      class="mb-3"
+      :placeholder="`${label} suchen`"
+      :aria-label="`${label} suchen`"
+    />
     <fieldset
-      v-if="type === 'select' || type === 'multi-select'"
+      v-if="isSelect"
       class="max-h-72 overflow-y-auto"
     >
       <legend class="sr-only">{{ label }}</legend>
       <label
-        v-for="option in options"
+        v-for="option in foundOptions"
         :key="String(option.value)"
         class="flex items-center gap-x-3 py-1.5 cursor-pointer"
       >
@@ -117,8 +144,19 @@ function setValue(next: unknown) {
           :checked="selectedValues.includes(option.value)"
           @change="toggleOption(option)"
         />
-        {{ option.label }}
+        <span class="grow">{{ option.label }}</span>
+        <span
+          v-if="option.count !== undefined"
+          class="text-sm text-gray-500 dark:text-gray-400"
+          >{{ option.count }}</span
+        >
       </label>
+      <p
+        v-if="foundOptions.length === 0"
+        class="text-gray-500 mb-0"
+      >
+        Nichts gefunden
+      </p>
     </fieldset>
 
     <BasicInputNumber
@@ -128,6 +166,26 @@ function setValue(next: unknown) {
       @update:model-value="setValue"
     />
 
+    <fieldset
+      v-if="type === 'number-range'"
+      class="grid grid-cols-2 gap-3"
+    >
+      <legend class="sr-only">{{ label }}</legend>
+      <label
+        v-for="(text, index) in ['Von', 'Bis']"
+        :key="text"
+      >
+        {{ text }}
+        <input
+          type="number"
+          min="0"
+          class="mt-1"
+          :value="value?.[index] ?? ''"
+          @change="setRange(index as 0 | 1, ($event.target as HTMLInputElement).value)"
+        />
+      </label>
+    </fieldset>
+
     <BasicDatepicker
       v-if="type === 'date' || type === 'date-range'"
       :label="label"
@@ -136,13 +194,20 @@ function setValue(next: unknown) {
       @update:model-value="setValue"
     />
 
-    <button
-      v-if="summary"
-      type="button"
-      class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 w-full text-left font-medium text-primary-700 dark:text-primary-400"
-      @click="column.setFilterValue(undefined)"
-    >
-      Auswahl löschen
-    </button>
+    <div class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 mt-3 pt-3">
+      <button
+        type="button"
+        class="hover:underline disabled:text-gray-400 disabled:no-underline"
+        :disabled="!summary"
+        @click="column.setFilterValue(undefined)"
+      >
+        Auswahl löschen
+      </button>
+      <span
+        v-if="isSelect"
+        class="text-sm text-gray-500 dark:text-gray-400"
+        >{{ selectedValues.length }} von {{ options.length }}</span
+      >
+    </div>
   </TablePopover>
 </template>

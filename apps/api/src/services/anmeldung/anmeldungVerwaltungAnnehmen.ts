@@ -51,7 +51,7 @@ export const anmeldungVerwaltungAnnehmenProcedure = defineProtectedMutateProcedu
 
     await logActivity({
       type: 'UPDATE',
-      description: `registration approved`,
+      description: 'Anmeldung bestätigt',
       subjectType: 'anmeldung',
       subjectId: res.id,
       causerId: options.ctx.accountId,

@@ -6,6 +6,7 @@ import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { accessiblePersonWhere, requireOwnNewFiles } from '../../util/accessScope.js'
 
 import { getPersonCreateData, personSchemaOptional } from './schema/person.schema.js'
+import logActivity from '../../util/activity.js'
 import { TRPCError } from '@trpc/server'
 import { updateMeiliPerson } from '../../meilisearch/person.js'
 
@@ -64,6 +65,14 @@ export const personVerwaltungPatchProcedure = defineProtectedMutateProcedure({
       birthday: person.birthday,
       email: person.email,
       gliederung: person.gliederung,
+    })
+
+    await logActivity({
+      type: 'UPDATE',
+      description: 'Angaben zur Person geändert',
+      subjectType: 'person',
+      subjectId: person.id,
+      causerId: ctx.accountId,
     })
 
     return person

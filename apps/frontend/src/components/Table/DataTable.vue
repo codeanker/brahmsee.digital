@@ -26,17 +26,20 @@ import {
   type OnChangeFn,
   type PaginationState,
   type RowData,
+  type RowSelectionState,
   type SortDirection,
   type SortingState,
   type VisibilityState,
 } from '@tanstack/vue-table'
 import { useLocalStorage } from '@vueuse/core'
-import { computed, ref, unref, watch, type Ref } from 'vue'
+import { computed, ref, unref, watch, type Ref, type VNode } from 'vue'
 import { useRoute } from 'vue-router'
 import LoadingBar from '../LoadingBar.vue'
 import Button from '../UIComponents/Button.vue'
 import ColumnChooser from './ColumnChooser.vue'
 import Filter from './Filter.vue'
+import MoreFilters from './MoreFilters.vue'
+import SavedFilters from './SavedFilters.vue'
 
 export type Query<T> = (
   pagination: Ref<PaginationState>,
@@ -49,14 +52,24 @@ const props = defineProps<{
   query: Query<TData>
   initialPagination?: PaginationState
   initialSort?: SortingState
-  /** Name, unter dem die Spaltenauswahl gespeichert wird. Ohne Angabe gilt der Name der Route. */
+  initialFilters?: ColumnFiltersState
+  /** Name, unter dem Spaltenauswahl und Filter gespeichert werden. Ohne Angabe gilt der Name der Route. */
   storageKey?: string
+  /** Zeilen mit dieser ID lassen sich auswählen, die Aktionen dazu stehen im Slot `selection` */
+  selectId?: (row: TData) => string
+  /** Überschrift, unter der aufeinanderfolgende Zeilen zusammenstehen */
+  groupBy?: (row: TData) => string
 }>()
 
 const emit = defineEmits<{
   click: [row: TData]
   dblclick: [row: TData]
   refresh: []
+}>()
+
+defineSlots<{
+  filter?: () => VNode[]
+  selection?: (props: { ids: string[]; clear: () => void }) => VNode[]
 }>()
 
 function useUpdater<T>(ref: Ref<T>): OnChangeFn<T> {
@@ -76,13 +89,32 @@ const pagination = ref<PaginationState>(
     pageSize: 10,
   }
 )
-const columnFilters = ref<ColumnFiltersState>([])
+const columnFilters = ref<ColumnFiltersState>(props.initialFilters ?? [])
 const columnSorting = ref<SortingState>(props.initialSort ?? [])
 
 const route = useRoute()
-const columnVisibility = useLocalStorage<VisibilityState>(`table-columns:${props.storageKey ?? String(route.name)}`, {})
+const storageKey = props.storageKey ?? String(route.name)
+const storedVisibility = useLocalStorage<VisibilityState>(`table-columns:${storageKey}`, {})
+const extraFilters = useLocalStorage<string[]>(`table-filters:${storageKey}`, [])
+const rowSelection = ref<RowSelectionState>({})
 
-const query = props.query(pagination, columnFilters, columnSorting)
+// Dieselbe Regel, nach der TanStack Table eine ID aus dem Pfad bildet
+function columnId(column: ColumnDef<TData, any>): string {
+  return column.id ?? ('accessorKey' in column ? String(column.accessorKey).replaceAll('.', '_') : String(column.header))
+}
+
+const sortKeys = new Map(props.columns.map((c) => [columnId(c), c.meta?.sortKey]))
+const serverSorting = computed<SortingState>(() =>
+  columnSorting.value.map(({ id, desc }) => ({ id: sortKeys.get(id) ?? id, desc }))
+)
+
+// Zusätzliche Spalten sind aus, bis sie jemand einschaltet
+const defaultVisibility: VisibilityState = Object.fromEntries(
+  props.columns.filter((c) => c.meta?.optional === true).map((c) => [columnId(c), false])
+)
+const columnVisibility = computed<VisibilityState>(() => ({ ...defaultVisibility, ...storedVisibility.value }))
+
+const query = props.query(pagination, columnFilters, serverSorting)
 const data = computed(() => query.data.value.data)
 
 const table = useVueTable({
@@ -102,7 +134,12 @@ const table = useVueTable({
   onPaginationChange: useUpdater(pagination),
   onColumnFiltersChange: useUpdater(columnFilters),
   onSortingChange: useUpdater(columnSorting),
-  onColumnVisibilityChange: useUpdater(columnVisibility),
+  onColumnVisibilityChange: (updater) => {
+    storedVisibility.value = typeof updater === 'function' ? updater(columnVisibility.value) : updater
+  },
+  onRowSelectionChange: useUpdater(rowSelection),
+  enableRowSelection: props.selectId !== undefined,
+  getRowId: props.selectId,
   sortDescFirst: false,
   state: {
     get pagination() {
@@ -117,22 +154,87 @@ const table = useVueTable({
     get columnVisibility() {
       return columnVisibility.value
     },
+    get rowSelection() {
+      return rowSelection.value
+    },
   },
 })
 
-const filterColumns = computed(() => {
-  const columns = table
+// Suchfelder stehen links, danach folgen die Filterknöpfe
+const isText = (c: Column<TData>) => (c.columnDef.meta?.filter?.type ?? 'text') === 'text'
+const isOptional = (c: Column<TData>) => c.columnDef.meta?.filter?.optional === true
+
+const filterColumns = computed(() =>
+  table
     .getAllLeafColumns()
     .filter((c) => c.columnDef.enableColumnFilter === true && unref(c.columnDef.meta?.hidden) !== true)
-  const isText = (c: Column<TData>) => (c.columnDef.meta?.filter?.type ?? 'text') === 'text'
-  // Suchfelder stehen links, danach folgen die Filterknöpfe
-  return [...columns.filter(isText), ...columns.filter((c) => !isText(c))]
-})
+)
+const searchColumns = computed(() => filterColumns.value.filter((c) => isText(c) && !isOptional(c)))
+const filterOrder = (c: Column<TData>) => c.columnDef.meta?.filter?.order ?? 0
+const buttonColumns = computed(() =>
+  filterColumns.value
+    .filter((c) => !isText(c) || isOptional(c))
+    .sort((a, b) => filterOrder(a) - filterOrder(b))
+)
+const hasOptionalFilters = computed(() => buttonColumns.value.some(isOptional))
 
-// reset pagination when filter change
+// Gespeichert ist nur die Abweichung vom Standard, damit neue Filter von selbst erscheinen
+const visibleFilters = computed<string[]>({
+  get: () =>
+    buttonColumns.value.filter((c) => isOptional(c) === extraFilters.value.includes(c.id)).map((c) => c.id),
+  set: (ids) =>
+    (extraFilters.value = buttonColumns.value.filter((c) => isOptional(c) === ids.includes(c.id)).map((c) => c.id)),
+})
+const visibleButtonColumns = computed(() =>
+  buttonColumns.value.filter((c) => visibleFilters.value.includes(c.id) || c.getIsFiltered())
+)
+
+function resetFilters() {
+  table.setColumnFilters([])
+  extraFilters.value = []
+}
+
+function applyFilters(filters: ColumnFiltersState) {
+  const known = filters.flatMap(({ id, value }) => {
+    const column = filterColumns.value.find((c) => c.id === id)
+    if (column === undefined) return []
+    const type = column.columnDef.meta?.filter?.type
+    if (type === 'date') return [{ id, value: new Date(value as string) }]
+    if (type === 'date-range') return [{ id, value: (value as string[]).map((v) => new Date(v)) }]
+    return [{ id, value }]
+  })
+  table.setColumnFilters(known)
+}
+
+const selectedIds = computed(() => Object.keys(rowSelection.value))
+
+function clearSelection() {
+  rowSelection.value = {}
+}
+
+// Eine Auswahl, die man nicht mehr sieht, darf keine Aktion auslösen
 watch(columnFilters, () => {
   table.setPageIndex(0)
+  clearSelection()
 })
+
+const visibleColumnCount = computed(
+  () =>
+    table.getVisibleLeafColumns().filter((c) => unref(c.columnDef.meta?.hidden) !== true).length +
+    (props.selectId ? 1 : 0)
+)
+
+// Ohne eigene Breite richtet sich eine Spalte nach ihrem Inhalt, 150 ist die Vorgabe von TanStack Table
+function columnWidth({ columnDef: { size } }: Column<TData>): string | undefined {
+  return size === undefined || size === 150 ? undefined : `${size}px`
+}
+
+function groupTitle(index: number): string | undefined {
+  if (props.groupBy === undefined) return undefined
+  const rows = table.getRowModel().rows
+  const title = props.groupBy(rows[index].original)
+  return index > 0 && props.groupBy(rows[index - 1].original) === title ? undefined : title
+}
 
 defineExpose({
   query,
@@ -156,6 +258,11 @@ function toggleSorting(column: Column<TData>): void {
   if (column.columnDef.enableSorting === true) {
     column.toggleSorting()
   }
+}
+
+function ariaSort(column: Column<TData>) {
+  if (isShowSortIcon(column, 'asc')) return 'ascending'
+  return isShowSortIcon(column, 'desc') ? 'descending' : undefined
 }
 
 function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean {
@@ -185,11 +292,28 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
 <template>
   <div class="flex flex-wrap items-center gap-2 mb-4">
     <Filter
-      v-for="column in filterColumns"
+      v-for="column in searchColumns"
+      :key="column.id"
+      :column="column"
+    />
+    <Filter
+      v-for="column in visibleButtonColumns"
       :key="column.id"
       :column="column"
     />
     <slot name="filter" />
+    <MoreFilters
+      v-if="hasOptionalFilters"
+      v-model="visibleFilters"
+      :columns="buttonColumns"
+      @reset="resetFilters"
+    />
+    <SavedFilters
+      v-if="filterColumns.length > 0"
+      :table="storageKey"
+      :filters="columnFilters"
+      @apply="applyFilters"
+    />
     <button
       v-if="columnFilters.length > 0"
       type="button"
@@ -201,7 +325,34 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
     <div class="ml-auto">
       <ColumnChooser
         :table="table"
-        @reset="columnVisibility = {}"
+        @reset="storedVisibility = {}"
+      />
+    </div>
+  </div>
+
+  <div
+    v-if="selectedIds.length > 0"
+    class="flex flex-wrap items-center gap-2 mb-4 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 dark:border-primary-800 dark:bg-primary-950"
+    role="region"
+    aria-label="Auswahl"
+  >
+    <span
+      class="font-medium"
+      aria-live="polite"
+      >{{ selectedIds.length }} ausgewählt</span
+    >
+    <button
+      type="button"
+      class="text-primary-700 dark:text-primary-400 hover:underline"
+      @click="clearSelection"
+    >
+      Aufheben
+    </button>
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <slot
+        name="selection"
+        :ids="selectedIds"
+        :clear="clearSelection"
       />
     </div>
   </div>
@@ -215,23 +366,38 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
           v-for="headerGroup in table.getHeaderGroups()"
           :key="headerGroup.id"
         >
+          <th
+            v-if="selectId"
+            class="w-10 px-2 py-3 border-b-2 border-gray-300 dark:border-gray-700"
+          >
+            <input
+              type="checkbox"
+              aria-label="Alle auf dieser Seite auswählen"
+              :checked="table.getIsAllPageRowsSelected()"
+              :indeterminate="table.getIsSomePageRowsSelected()"
+              @change="table.toggleAllPageRowsSelected()"
+            />
+          </th>
           <template
             v-for="header in headerGroup.headers"
             :key="header.id"
           >
             <th
               v-if="unref(header.column.columnDef.meta?.hidden) !== true"
+              :aria-sort="ariaSort(header.column)"
               :colSpan="header.colSpan"
               :class="
                 cn(
-                  'text-left font-semibold whitespace-nowrap px-2 py-3 border-b-2 border-gray-300 dark:border-gray-700',
+                  'text-left font-semibold whitespace-nowrap px-2.5 py-3 border-b-2 border-gray-300 dark:border-gray-700',
                   header.column.columnDef.meta?.class?.header
                 )
               "
-              :style="{ width: `${header.getSize()}px` }"
+              :style="{ width: columnWidth(header.column) }"
             >
-              <div
-                :class="cn('flex flex-row gap-x-2 items-center', { 'cursor-pointer': isSortingEnabled(header) })"
+              <component
+                :is="isSortingEnabled(header) ? 'button' : 'div'"
+                :type="isSortingEnabled(header) ? 'button' : undefined"
+                class="flex flex-row gap-x-2 items-center font-semibold"
                 @click="() => toggleSorting(header.column)"
               >
                 <FlexRender
@@ -257,40 +423,69 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
                     class="size-4"
                   />
                 </template>
-              </div>
+              </component>
             </th>
           </template>
         </tr>
       </thead>
       <tbody v-if="table.getRowCount() > 0">
-        <tr
-          v-for="row in table.getRowModel().rows"
+        <template
+          v-for="(row, index) in table.getRowModel().rows"
           :key="row.id"
-          class="even:bg-slate-50 transition-colors hover:bg-slate-200 cursor-pointer dark:even:bg-slate-800 dark:hover:bg-slate-700"
-          @click="emit('click', row.original)"
-          @dblclick="emit('dblclick', row.original)"
         >
-          <template
-            v-for="cell in row.getVisibleCells()"
-            :key="cell.id"
+          <tr v-if="groupTitle(index) !== undefined">
+            <th
+              :colspan="visibleColumnCount"
+              scope="rowgroup"
+              class="px-2 pt-5 pb-2 text-left text-base font-semibold"
+            >
+              {{ groupTitle(index) }}
+            </th>
+          </tr>
+          <tr
+            class="transition-colors hover:bg-slate-200 cursor-pointer dark:hover:bg-slate-700"
+            :class="
+              row.getIsSelected()
+                ? 'bg-primary-100 dark:bg-primary-950'
+                : index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800'
+            "
+            @click="emit('click', row.original)"
+            @dblclick="emit('dblclick', row.original)"
           >
             <td
-              v-if="unref(cell.column.columnDef.meta?.hidden) !== true"
-              :class="cn('px-2 py-4', cell.column.columnDef.meta?.class?.body)"
-              :style="{ width: `${cell.column.getSize()}px` }"
+              v-if="selectId"
+              class="w-10 px-2 py-3"
+              @click.stop
             >
-              <FlexRender
-                :render="cell.column.columnDef.cell"
-                :props="cell.getContext()"
+              <input
+                type="checkbox"
+                :aria-label="`Zeile ${index + 1} auswählen`"
+                :checked="row.getIsSelected()"
+                @change="row.toggleSelected()"
               />
             </td>
-          </template>
-        </tr>
+            <template
+              v-for="cell in row.getVisibleCells()"
+              :key="cell.id"
+            >
+              <td
+                v-if="unref(cell.column.columnDef.meta?.hidden) !== true"
+                :class="cn('px-2.5 py-3.5', cell.column.columnDef.meta?.class?.body)"
+                :style="{ width: columnWidth(cell.column) }"
+              >
+                <FlexRender
+                  :render="cell.column.columnDef.cell"
+                  :props="cell.getContext()"
+                />
+              </td>
+            </template>
+          </tr>
+        </template>
       </tbody>
       <tbody v-else-if="!query.isFetching.value">
         <tr>
           <td
-            :colspan="table.getVisibleLeafColumns().length"
+            :colspan="visibleColumnCount"
             class="py-12 space-y-12"
           >
             <p class="font-medium text-2xl text-center">Keine Ergebnisse …</p>
@@ -314,7 +509,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
               v-if="unref(header.column.columnDef.meta?.hidden) !== true"
               :colSpan="header.colSpan"
               :class="cn(header.column.columnDef.meta?.class?.footer)"
-              :style="{ width: `${header.getSize()}px` }"
+              :style="{ width: columnWidth(header.column) }"
             >
               <FlexRender
                 v-if="!header.isPlaceholder"
@@ -383,7 +578,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
     </Button>
     <div class="space-x-8 ml-2">
       <span> Seite {{ table.getState().pagination.pageIndex + 1 }} von {{ Math.max(table.getPageCount(), 1) }} </span>
-      <span class="text-sm"
+      <span
         >Insgesamt <u>{{ query.data.value.total }}</u>
         {{ query.data.value.total === 1 ? 'Ergebnis' : 'Ergebnisse' }}</span
       >

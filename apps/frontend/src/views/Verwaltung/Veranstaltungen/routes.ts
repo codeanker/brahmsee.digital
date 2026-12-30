@@ -79,6 +79,20 @@ const veranstaltungRoutes: Route[] = [
         },
       },
       {
+        name: 'Verwaltung Veranstaltung Anmeldung',
+        path: ':veranstaltungId/anmeldungen/:anmeldungId',
+        component: () => import('@/views/Anmeldungen/AnmeldungDetail.vue'),
+        meta: {
+          breadcrumbs: [
+            detailCrumb,
+            ({ params }) => ({
+              text: 'Anmeldungen',
+              to: { name: 'Verwaltung Veranstaltung Anmeldungen', params: { veranstaltungId: params.veranstaltungId } },
+            }),
+          ],
+        },
+      },
+      {
         name: 'Verwaltung Veranstaltung Ausschreibungen',
         path: ':veranstaltungId/ausschreibungen',
         component: () => import('./VeranstaltungAusschreibungen.vue'),

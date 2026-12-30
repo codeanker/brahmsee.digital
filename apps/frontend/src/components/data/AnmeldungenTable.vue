@@ -1,289 +1,202 @@
 <script setup lang="ts">
-import { CodeBracketIcon, SquaresPlusIcon, TicketIcon, UserIcon } from '@heroicons/vue/24/outline'
-import { useAsyncState } from '@vueuse/core'
-import { computed, ref, useTemplateRef } from 'vue'
+import { CheckIcon } from '@heroicons/vue/24/outline'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { createColumnHelper } from '@tanstack/vue-table'
+import { computed, h, useTemplateRef } from 'vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import AnmeldungStatusSelect from '@/components/AnmeldungStatusSelect.vue'
-import CustomFieldsFormUser from '@/components/CustomFields/CustomFieldsFormUser.vue'
-import FormPersonGeneral, { type FormPersonGeneralSubmit } from '@/components/forms/person/FormPersonGeneral.vue'
-import Drawer from '@/components/LayoutComponents/Drawer.vue'
-import Notification from '@/components/LayoutComponents/Notifications.vue'
 import initialData from '@/components/Table/initialData'
-import Tab from '@/components/UIComponents/components/Tab.vue'
-import Tabs from '@/components/UIComponents/Tabs.vue'
-import { anmeldungenCountKey, useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
+import { anmeldungRoute, type AnmeldungScope } from '@/composables/useAnmeldung'
+import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { loggedInAccount } from '@/composables/useAuthentication'
+import { formatAge } from '@/helpers/formatAge'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
-import {
-  AnmeldungStatusMapping,
-  type AnmeldungStatus,
-  type NahrungsmittelIntoleranz,
-  type RouterInput,
-  type RouterOutput,
-} from '@codeanker/api'
+import { AnmeldungStatusMapping, EssgewohnheitMapping, type AnmeldungStatus, type RouterOutput } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { createColumnHelper } from '@tanstack/vue-table'
-import { h } from 'vue'
-import BasicSwitch from '../BasicInputs/BasicSwitch.vue'
 import DataTable, { type Query } from '../Table/DataTable.vue'
+import { mappingOptions, toOption, vorhandenOptions } from '../Table/filterOptions'
+import { toTableInput } from '../Table/tableInput'
+import Button from '../UIComponents/Button.vue'
+import ConfirmDialog from '../UIComponents/ConfirmDialog.vue'
 import UserLogo from '../UIComponents/UserLogo.vue'
-import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/solid'
 
-type Props = {
-  filter: Exclude<RouterInput['anmeldung']['list']['filter'], undefined>['scope']
+const props = defineProps<{
+  filter: AnmeldungScope
   showStats?: boolean
-}
+}>()
 
-const props = defineProps<Props>()
-
-const tabs = [
-  { name: 'Anmeldung', icon: TicketIcon },
-  { name: 'Person', icon: UserIcon },
-  { name: 'Zusatzfelder', icon: SquaresPlusIcon },
-]
-
-if (loggedInAccount.value?.role === 'ADMIN') {
-  tabs.push({ name: 'Entwickler:in', icon: CodeBracketIcon })
-}
-
-const showNotification = ref(false)
-
+const router = useRouter()
 const queryClient = useQueryClient()
-const { data: countAnmeldungen } = useAnmeldungenCount(() => props.filter ?? { type: 'own' })
-
-async function onStatusChanged() {
-  await Promise.all([
-    dataTable.value?.query.refetch(),
-    queryClient.invalidateQueries({ queryKey: [anmeldungenCountKey] }),
-  ])
-}
-
-const stats = computed<
-  {
-    name: AnmeldungStatus
-    value: number
-  }[]
->(() => {
-  if (!countAnmeldungen.value) return []
-  return [
-    { name: 'OFFEN', value: countAnmeldungen.value.OFFEN },
-    { name: 'BESTAETIGT', value: countAnmeldungen.value.BESTAETIGT },
-    { name: 'STORNIERT', value: countAnmeldungen.value.STORNIERT },
-    { name: 'ABGELEHNT', value: countAnmeldungen.value.ABGELEHNT },
-  ]
-})
-
-const statusFilter = computed(() => dataTable.value?.table.getColumn('status')?.getFilterValue())
-
-function toggleStatusFilter(status: AnmeldungStatus) {
-  dataTable.value?.table.getColumn('status')?.setFilterValue(statusFilter.value === status ? undefined : status)
-}
-
-const selectedAnmeldungId = ref()
-const showDrawer = ref(false)
-
-async function toggleDrawer(anmeldung: Anmeldung) {
-  selectedAnmeldungId.value = anmeldung.id
-  showDrawer.value = true
-  await getSingleAnmeldung()
-  await loadCustomFields()
-}
-
-async function onDrawerStatusChanged() {
-  await Promise.all([getSingleAnmeldung(), onStatusChanged()])
-}
-
-const { state: customFields, execute: loadCustomFields } = useAsyncState(
-  async () => {
-    if (!currentAnmeldung.value) {
-      return []
-    }
-
-    return await apiClient.customFields.list.query({
-      entity: 'unterveranstaltung',
-      entityId: currentAnmeldung.value.unterveranstaltung.id,
-    })
-  },
-  [],
-  {
-    immediate: false,
-  }
-)
-
-const {
-  state: currentAnmeldung,
-  execute: getSingleAnmeldung,
-  isLoading: isLoading,
-} = useAsyncState(
-  async () => {
-    const result = await apiClient.anmeldung.get.query({
-      anmeldungId: selectedAnmeldungId.value,
-    })
-
-    return result[0]
-  },
-  null,
-  { immediate: false }
-)
-
+const { data: counts, refetch: refetchCounts } = useAnmeldungenCount(() => props.filter)
 const dataTable = useTemplateRef('data-table')
 
-const { execute: updateAnmeldung } = useAsyncState(
-  async (anmeldung: FormPersonGeneralSubmit) => {
-    const nahrungsmittelIntoleranzen = Object.entries(anmeldung.essgewohnheiten.intoleranzen)
-      .filter((entry) => {
-        return entry[1]
-      })
-      .map((entry) => entry[0] as NahrungsmittelIntoleranz)
-    const personId = currentAnmeldung.value?.person.id
-    if (personId) {
-      const data = {
-        id: personId,
-        data: {
-          gliederungId: anmeldung.gliederung.id,
-          firstname: anmeldung.stammdaten.firstname,
-          lastname: anmeldung.stammdaten.lastname,
-          gender: anmeldung.stammdaten.gender,
-          birthday: anmeldung.stammdaten.birthday ?? new Date(),
-          email: anmeldung.contact.email,
-          telefon: anmeldung.contact.telefon,
+const kannEntscheiden = computed(() => props.filter.type !== 'own' && loggedInAccount.value?.role !== 'USER')
 
-          address: {
-            ...anmeldung.address,
-          },
+// Zählung und Liste liegen beide unter Schlüsseln, die mit „anmeldung“ beginnen
+function refresh() {
+  return Promise.all([queryClient.invalidateQueries({ queryKey: ['anmeldung'] }), refetchCounts()])
+}
 
-          notfallkontaktPersonen: anmeldung.notfallKontakte.personen,
-          essgewohnheit: anmeldung.essgewohnheiten.essgewohnheit,
-          nahrungsmittelIntoleranzen,
-          weitereIntoleranzen: anmeldung.essgewohnheiten.weitereIntoleranzen,
-        },
-      }
-      await apiClient.person.patch.mutate(data)
-      if (loggedInAccount.value?.role === 'ADMIN') {
-        await apiClient.anmeldung.verwaltungPatch.mutate({
-          id: selectedAnmeldungId.value,
-          data: {
-            comment: anmeldung.comment,
-          },
-        })
-      } else {
-        await apiClient.anmeldung.gliederungPatch.mutate({
-          id: selectedAnmeldungId.value,
-          data: {
-            comment: anmeldung.comment,
-          },
-        })
-      }
-      showNotification.value = true
+const alleStatus: AnmeldungStatus[] = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT']
+const stats = computed(() => alleStatus.map((name) => ({ name, value: counts.value?.[name] ?? 0 })))
 
-      await getSingleAnmeldung()
-      await dataTable.value?.query.refetch()
-    }
-  },
-  null,
-  {
-    immediate: false,
-  }
-)
+const statusFilter = computed(() => (dataTable.value?.table.getColumn('status')?.getFilterValue() ?? []) as string[])
+const nurStatus = (status: AnmeldungStatus) => statusFilter.value.length === 1 && statusFilter.value[0] === status
+
+function toggleStatusFilter(status: AnmeldungStatus) {
+  dataTable.value?.table.getColumn('status')?.setFilterValue(nurStatus(status) ? undefined : [status])
+}
+
 type Anmeldung = RouterOutput['anmeldung']['list']['data'][number]
+
+const filterOptions = apiClient.anmeldung.filterOptions.query({ filter: props.filter })
 
 const column = createColumnHelper<Anmeldung>()
 const columns = [
   column.accessor('person.photoId', {
+    id: 'foto',
     size: 10,
     header: 'Foto',
-    cell({ row }) {
+    enableColumnFilter: true,
+    cell({ row: { original } }) {
       return h(UserLogo, {
-        firstname: row.original.person.firstname,
-        lastname: row.original.person.lastname,
-        photoId: row.original.person.photoId,
-        personId: row.original.person.id,
+        firstname: original.person.firstname,
+        lastname: original.person.lastname,
+        photoId: original.person.photoId,
+        personId: original.person.id,
         cssClasses: 'h-10 w-10',
       })
     },
+    meta: { filter: { type: 'select', order: 1, options: vorhandenOptions } },
   }),
-  column.accessor('person', {
+  column.accessor(({ person }) => `${person.firstname} ${person.lastname}`, {
+    id: 'person',
     header: 'Person',
     enableColumnFilter: true,
-    cell({ row }) {
-      return `${row.original.person.firstname} ${row.original.person.lastname}`
-    },
+    enableSorting: true,
+    meta: { sortKey: 'person_lastname', filter: { type: 'text', label: 'Name' } },
   }),
   column.accessor('person.birthday', {
+    id: 'alter',
     header: 'Alter',
-    cell({ getValue }) {
-      const value = getValue<Date>()
-      return dayjs().diff(value, 'year') + ' Jahre'
-    },
+    enableColumnFilter: true,
+    enableSorting: true,
+    invertSorting: true,
+    cell: ({ getValue }) => formatAge(getValue()),
+    meta: { sortKey: 'person_birthday', filter: { type: 'number-range', optional: true } },
   }),
   column.accessor('createdAt', {
     header: 'Anmeldedatum',
-    cell({ getValue }) {
-      const value = getValue<Date>()
-      return dayjs(value).format('dd, DD.MM.YYYY, HH:mm')
-    },
+    enableColumnFilter: true,
+    enableSorting: true,
+    cell: ({ getValue }) => dayjs(getValue()).format('dd, DD.MM.YYYY, HH:mm'),
+    meta: { filter: { type: 'date-range', optional: true } },
   }),
   column.accessor('person.gliederung.name', {
     id: 'gliederung',
     header: 'Gliederung',
     enableColumnFilter: true,
+    enableSorting: true,
     meta: {
-      hidden: computed(() => loggedInAccount.value?.role === 'ADMIN' && props.filter?.type !== 'veranstaltung'),
+      sortKey: 'person_gliederung_name',
+      filter: { type: 'multi-select', options: async () => (await filterOptions).gliederungen.map(toOption) },
+    },
+  }),
+  column.accessor('unterveranstaltung.gliederung.name', {
+    id: 'ausschreibung',
+    header: 'Ausschreibung',
+    enableColumnFilter: true,
+    meta: {
+      hidden: props.filter.type === 'unterveranstaltung',
+      optional: true,
+      filter: {
+        type: 'multi-select',
+        optional: true,
+        options: async () => (await filterOptions).ausschreibungen.map(toOption),
+      },
+    },
+  }),
+  column.accessor('person.email', { id: 'email', header: 'E-Mail', meta: { optional: true } }),
+  column.accessor('person.telefon', { id: 'telefon', header: 'Telefon', meta: { optional: true } }),
+  column.accessor('person.essgewohnheit', {
+    id: 'essgewohnheit',
+    header: 'Essgewohnheit',
+    enableColumnFilter: true,
+    cell({ getValue }) {
+      const value = getValue()
+      return value ? EssgewohnheitMapping[value].human : '-'
+    },
+    meta: {
+      optional: true,
+      filter: { type: 'multi-select', optional: true, options: mappingOptions(EssgewohnheitMapping) },
     },
   }),
   column.accessor('status', {
     header: 'Status',
-    size: 150,
+    size: 180,
     enableColumnFilter: true,
+    enableSorting: true,
+    cell({ row: { original } }) {
+      // Ein Klick auf die Auswahl soll nicht auch die Anmeldung öffnen
+      return h('div', { onClick: (event: Event) => event.stopPropagation() }, [
+        h(AnmeldungStatusSelect, {
+          id: original.id,
+          status: original.status,
+          meldeschluss: original.unterveranstaltung.veranstaltung.meldeschluss,
+          onChanged: refresh,
+        }),
+      ])
+    },
     meta: {
       filter: {
-        type: 'select',
-        options: [
-          { label: 'Abgelehnt', value: 'ABGELEHNT' },
-          { label: 'Bestätigt', value: 'BESTAETIGT' },
-          { label: 'Offen', value: 'OFFEN' },
-          { label: 'Storniert', value: 'STORNIERT' },
-        ] satisfies { label: string; value: AnmeldungStatus }[],
+        type: 'multi-select',
+        order: -1,
+        options: async () => {
+          const zahlen = await apiClient.anmeldung.count.query({ filter: props.filter })
+          return alleStatus.map((value) => ({
+            value,
+            label: AnmeldungStatusMapping[value].human,
+            count: zahlen[value],
+          }))
+        },
       },
-    },
-    cell({ row }) {
-      return h(AnmeldungStatusSelect, {
-        id: row.original.id,
-        status: row.original.status,
-        meldeschluss: row.original.unterveranstaltung.veranstaltung.meldeschluss,
-        onChanged: onStatusChanged,
-      })
     },
   }),
 ]
 
-const ohneFoto = ref(false)
-
-const query: Query<Anmeldung> = (pagination, filter) =>
+const query: Query<Anmeldung> = (pagination, filter, orderBy) =>
   useQuery({
-    queryKey: ['anmeldung', props.filter, pagination, filter, ohneFoto],
-    queryFn: () =>
-      apiClient.anmeldung.list.query({
-        pagination: {
-          pageIndex: pagination.value.pageIndex,
-          pageSize: pagination.value.pageSize,
-        },
-        filter: {
-          scope: props.filter,
-          withoutPhoto: ohneFoto.value,
-          ...filter.value.reduce((prev, curr) => {
-            return {
-              ...prev,
-              [curr.id]: curr.value,
-            }
-          }, {}),
-        },
-      }),
+    queryKey: ['anmeldung', 'list', computed(() => props.filter), pagination, filter, orderBy],
+    queryFn: () => {
+      const input = toTableInput(pagination, filter, orderBy)
+      return apiClient.anmeldung.list.query({ ...input, filter: { ...input.filter, scope: props.filter } })
+    },
     initialData,
     placeholderData: keepPreviousData,
   })
+
+const { mutate: entscheiden, isPending } = useMutation({
+  mutationFn: async ({ ids, status }: { ids: string[]; status: 'BESTAETIGT' | 'ABGELEHNT'; clear: () => void }) => {
+    const { verwaltungAnnehmen, verwaltungAblehnen } = apiClient.anmeldung
+    const procedure = status === 'BESTAETIGT' ? verwaltungAnnehmen : verwaltungAblehnen
+    let fehler = 0
+    // Nacheinander, damit auch bei vielen Anmeldungen jede E-Mail rausgeht
+    for (const anmeldungId of ids) {
+      await procedure.mutate({ anmeldungId }).catch(() => fehler++)
+    }
+    return fehler
+  },
+  onSuccess: (fehler, { ids, status, clear }) => {
+    const text = AnmeldungStatusMapping[status].human
+    if (fehler > 0) toast.error(`${fehler} von ${ids.length} Anmeldungen konnten nicht geändert werden.`)
+    else toast.success(ids.length === 1 ? `1 Anmeldung: ${text}` : `${ids.length} Anmeldungen: ${text}`)
+    clear()
+  },
+  onSettled: refresh,
+})
 </script>
 
 <template>
@@ -295,10 +208,10 @@ const query: Query<Anmeldung> = (pagination, filter) =>
       v-for="stat in stats"
       :key="stat.name"
       type="button"
-      :aria-pressed="statusFilter === stat.name"
+      :aria-pressed="nurStatus(stat.name)"
       class="flex items-start gap-x-3 rounded-xl border p-4 text-left transition"
       :class="
-        statusFilter === stat.name
+        nurStatus(stat.name)
           ? 'border-primary-700 bg-primary-50 dark:bg-primary-950'
           : 'border-gray-200 dark:border-gray-700 hover:border-primary-700'
       "
@@ -314,169 +227,35 @@ const query: Query<Anmeldung> = (pagination, filter) =>
       </span>
     </button>
   </div>
-  <div class="grid-rows[1fr, 50px] grid flex-grow">
-    <DataTable
-      ref="data-table"
-      :query="query"
-      :columns="columns"
-      @click="toggleDrawer"
-    >
-      <template #filter>
-        <BasicSwitch
-          v-model="ohneFoto"
-          label="Ohne Foto"
-          class="ml-2"
-        />
-      </template>
-    </DataTable>
-  </div>
-  <Drawer
-    v-if="showDrawer"
-    @close="showDrawer = false"
+  <DataTable
+    ref="data-table"
+    :query="query"
+    :columns="columns"
+    :initial-sort="[{ id: 'createdAt', desc: true }]"
+    :select-id="kannEntscheiden ? ({ id }) => id : undefined"
+    @click="({ id }) => router.push(anmeldungRoute(filter, id))"
   >
-    <template #title>
-      <div class="mb-4 md:w-[700px] xl:w-[900px]">
-        <div class="mx-auto lg:mx-0 flex items-center space-x-4">
-          <div class="w-20 h-20 shrink-0">
-            <UserLogo
-              v-if="currentAnmeldung?.person?.firstname && currentAnmeldung?.person?.lastname"
-              :firstname="currentAnmeldung?.person?.firstname"
-              :lastname="currentAnmeldung?.person?.lastname"
-              :edit="true"
-              :person-id="currentAnmeldung?.person.id"
-              :photo-id="currentAnmeldung?.person.photoId"
-              size="xl"
-            />
-          </div>
-          <div class="flex items-center">
-            <h2 class="my-2 text-xl font-bold tracking-tight sm:text-2xl">
-              {{ currentAnmeldung?.person?.firstname }} {{ currentAnmeldung?.person?.lastname }}
-            </h2>
-            <div
-              class="w-4 h-4 rounded-full shrink-0 ml-2"
-              :class="`bg-${getAnmeldungStatusColor(currentAnmeldung?.status)}-600`"
-            />
-          </div>
-        </div>
-      </div>
-    </template>
-    <template #content>
-      <div class="p-4">
-        <Tabs
-          content-space="4"
-          :default-index="0"
-          :tabs="tabs"
-          :persistent="false"
+    <template #selection="{ ids, clear }">
+      <ConfirmDialog
+        :title="ids.length === 1 ? '1 Anmeldung ablehnen?' : `${ids.length} Anmeldungen ablehnen?`"
+        description="Jede abgelehnte Person bekommt darüber eine E-Mail."
+        action="Ablehnen"
+        @confirm="entscheiden({ ids, status: 'ABGELEHNT', clear })"
+      >
+        <Button
+          color="outline"
+          :disabled="isPending"
+          >Ablehnen</Button
         >
-          <Tab>
-            <div class="px-4 py-5 sm:px-0 sm:py-0">
-              <dl class="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-                <div class="sm:flex sm:px-6 sm:py-5">
-                  <dt class="text-gray-500 dark:text-gray-300 sm:w-40 sm:flex-shrink-0 lg:w-48">Veranstaltung</dt>
-                  <dd class="mt-1 text-gray-900 dark:text-gray-100 sm:col-span-2 sm:ml-6 sm:mt-0 whitespace-pre-line">
-                    {{ currentAnmeldung?.unterveranstaltung.veranstaltung.name }}
-                  </dd>
-                </div>
-                <div class="sm:flex sm:px-6 sm:py-5">
-                  <dt class="text-gray-500 dark:text-gray-300 sm:w-40 sm:flex-shrink-0 lg:w-48">Unterveranstaltung</dt>
-                  <dd class="mt-1 text-gray-900 dark:text-gray-100 sm:col-span-2 sm:ml-6 sm:mt-0 whitespace-pre-line">
-                    <div class="flex space-x-1 items-center">
-                      <span>{{ currentAnmeldung?.unterveranstaltung.beschreibung }}</span>
-                      <RouterLink
-                        v-if="currentAnmeldung?.unterveranstaltung.id && loggedInAccount?.role !== 'USER'"
-                        target="_blank"
-                        class="text-primary-600 hover:text-primary-700"
-                        :to="{
-                          name: 'UnterveranstaltungDetail',
-                          params: { unterveranstaltungId: currentAnmeldung?.unterveranstaltung.id },
-                        }"
-                      >
-                        <ArrowTopRightOnSquareIcon class="h-4 w-4" />
-                      </RouterLink>
-                      <span class="text-gray-500">({{ currentAnmeldung?.unterveranstaltung.gliederung.name }})</span>
-                    </div>
-                  </dd>
-                </div>
-                <div class="sm:flex sm:px-6 sm:py-5">
-                  <dt class="text-gray-500 dark:text-gray-300 sm:w-40 sm:flex-shrink-0 lg:w-48">Status</dt>
-                  <dd class="mt-1 text-gray-900 dark:text-gray-100 sm:col-span-2 sm:ml-6 sm:mt-0">
-                    <AnmeldungStatusSelect
-                      v-if="currentAnmeldung?.unterveranstaltung.veranstaltung.meldeschluss"
-                      :id="currentAnmeldung.id"
-                      class="w-[300px]"
-                      :status="currentAnmeldung.status"
-                      :meldeschluss="currentAnmeldung.unterveranstaltung.veranstaltung.meldeschluss"
-                      @changed="onDrawerStatusChanged"
-                    />
-                  </dd>
-                </div>
-
-                <div class="sm:flex sm:px-6 sm:py-5">
-                  <dt class="text-gray-500 dark:text-gray-300 sm:w-40 sm:flex-shrink-0 lg:w-48">Bemerkung</dt>
-                  <dd
-                    class="mt-1 text-gray-900 dark:text-gray-100 sm:col-span-2 sm:ml-6 sm:mt-0 whitespace-pre-line max-w-96"
-                  >
-                    <template v-if="currentAnmeldung?.comment">
-                      {{ currentAnmeldung?.comment }}
-                    </template>
-                    <template v-if="!currentAnmeldung?.comment"> - </template>
-                  </dd>
-                </div>
-                <div class="sm:flex sm:px-6 sm:py-5">
-                  <dt class="text-gray-500 dark:text-gray-300 sm:w-40 sm:flex-shrink-0 lg:w-48">Angemeldet am</dt>
-                  <dd class="mt-1 text-gray-900 dark:text-gray-100 sm:col-span-2 sm:ml-6 sm:mt-0 whitespace-pre-line">
-                    {{ dayjs(currentAnmeldung?.createdAt).format('DD.MM.YYYY HH:mm') }}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </Tab>
-          <Tab>
-            <FormPersonGeneral
-              v-if="currentAnmeldung?.person"
-              class="mt-8"
-              :is-loading="isLoading"
-              :person="currentAnmeldung.person"
-              :error="undefined"
-              @submit="(data) => updateAnmeldung(undefined, data)"
-            />
-          </Tab>
-          <Tab>
-            <CustomFieldsFormUser
-              v-if="currentAnmeldung?.customFieldValues"
-              class="mt-8"
-              :entry-id="currentAnmeldung.id"
-              :custom-fields="customFields"
-              :custom-field-values="currentAnmeldung?.customFieldValues"
-              @update:success="showNotification = true"
-            />
-          </Tab>
-          <Tab v-if="loggedInAccount?.role === 'ADMIN'">
-            <div class="my-10">
-              <div class="text-lg font-semibold">Entwickler:innen</div>
-              <p class="max-w-2xl text-sm">Informationen für Entwickler:innen</p>
-            </div>
-            <pre>{{ currentAnmeldung }}</pre>
-          </Tab>
-        </Tabs>
-      </div>
+      </ConfirmDialog>
+      <Button
+        class="flex items-center"
+        :disabled="isPending"
+        @click="entscheiden({ ids, status: 'BESTAETIGT', clear })"
+      >
+        <CheckIcon class="size-5" />
+        <span>{{ ids.length }} bestätigen</span>
+      </Button>
     </template>
-  </Drawer>
-  <Notification
-    v-if="showNotification"
-    :duration="2000"
-    @close="showNotification = false"
-  >
-    <template #title> Erfolgreich gespeichert </template>
-    <template #content>
-      <p class="mt-1 text-sm text-gray-500">Deine Änderungen wurden erfolgreich gespeichert.</p>
-    </template>
-  </Notification>
+  </DataTable>
 </template>
-
-<style lang="scss" scoped>
-.relative.h-full.w-full {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-</style>

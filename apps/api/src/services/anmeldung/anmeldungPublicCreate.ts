@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import prisma from '../../prisma.js'
 import { customFieldValuesCreateMany, defineCustomFieldValues } from '../../types/defineCustomFieldValues.js'
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
+import { requireVerpflegungOfVeranstaltung } from './verpflegung.js'
 import { requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
 import { sendMail } from '../../util/mail.js'
@@ -83,6 +84,8 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       unterveranstaltung.id,
       input.customFieldValues.map(({ fieldId }) => fieldId)
     )
+
+    await requireVerpflegungOfVeranstaltung(unterveranstaltung.veranstaltung.id, input.data)
 
     const anmeldeLink = input.token
       ? await prisma.anmeldungLink.findFirst({
@@ -189,13 +192,15 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
 
     await logActivity({
       type: 'CREATE',
-      description: 'person created via public registration',
+      description: 'Person über das Anmeldeformular angelegt',
+      causerId: ctx.accountId ?? undefined,
       subjectType: 'person',
       subjectId: person.id,
     })
     await logActivity({
       type: 'CREATE',
-      description: 'new public registration',
+      description: 'Anmeldung eingegangen',
+      causerId: ctx.accountId ?? undefined,
       subjectType: 'anmeldung',
       subjectId: anmeldung.id,
     })

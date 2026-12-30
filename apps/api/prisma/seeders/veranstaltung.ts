@@ -264,7 +264,7 @@ const createVeranstaltung: Seeder = async (prisma: PrismaClient) => {
     type: 'CREATE',
     subjectType: 'veranstaltung',
     subjectId: id,
-    description: 'veranstaltung created via db seeder',
+    description: 'Veranstaltung angelegt',
   })
 }
 

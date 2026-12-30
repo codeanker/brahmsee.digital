@@ -15,6 +15,8 @@ defineProps<{
     type="button"
     :class="{ 'is-active': isActive ? isActive() : null }"
     :title="title"
+    :aria-label="title"
+    :aria-pressed="isActive?.()"
     @click="action"
   >
     <svg class="remix">

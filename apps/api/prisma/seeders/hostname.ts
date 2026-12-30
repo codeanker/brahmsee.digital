@@ -11,7 +11,7 @@ const importHostnames: Seeder = async (prisma: PrismaClient) => {
   await logActivity({
     type: 'CREATE',
     subjectType: 'hostname',
-    description: 'hostname list created via db seeder',
+    description: 'Adressen der Webseiten eingelesen',
   })
 }
 

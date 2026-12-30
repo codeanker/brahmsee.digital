@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PlusIcon } from '@heroicons/vue/24/outline'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import Button from '@/components/UIComponents/Button.vue'
 import KontaktItem from '@/components/UIComponents/KontaktItem.vue'
@@ -24,7 +24,7 @@ const model = computed({
   get() {
     const model = props.modelValue
     if (props.modelValue.personen.length === 0) {
-      model.personen.push(personTemplate.value)
+      model.personen.push({ ...personTemplate })
     }
     return model
   },
@@ -33,12 +33,13 @@ const model = computed({
   },
 })
 
-const personTemplate = ref<TKontaktSchema>({
+// Jeder neue Kontakt braucht ein eigenes Objekt, sonst ändern sich alle zusammen
+const personTemplate: TKontaktSchema = {
   firstname: '',
   lastname: '',
   telefon: '',
   istErziehungsberechtigt: false,
-})
+}
 </script>
 
 <template>
@@ -61,7 +62,7 @@ const personTemplate = ref<TKontaktSchema>({
   <Button
     color="secondary"
     class="mt-5 flex flex-row items-center justify-center w-full"
-    @click="model.personen.push(personTemplate)"
+    @click="model.personen.push({ ...personTemplate })"
   >
     <PlusIcon class="h-5 mr-2" />
     <span>Notfallkontakt hinzufügen</span>

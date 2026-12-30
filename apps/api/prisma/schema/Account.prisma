@@ -27,4 +27,20 @@ model Account {
   Anmeldung           Anmeldung[]
   AnmeldungLink       AnmeldungLink[]
   uploadedFiles       File[]
+  tableFilters        TableFilter[]
+  notizen             AnmeldungNotiz[]
+}
+
+/// Gespeicherte Filter einer Tabelle. Jeder Account sieht nur die eigenen.
+model TableFilter {
+  id        String   @id @default(uuid(7))
+  createdAt DateTime @default(now())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  /// Name der Tabelle im Frontend
+  table     String
+  name      String
+  filters   Json
+
+  @@unique([accountId, table, name])
 }

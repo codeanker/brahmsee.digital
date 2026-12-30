@@ -1,11 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import prisma from '../prisma.js'
+import { sendMail } from '../util/mail.js'
 import {
   callerFor,
   createAccount,
   createAnmeldung,
   createUnterveranstaltung,
+  createVeranstaltung,
   createWorld,
   day,
   type World,
@@ -547,6 +549,173 @@ describe('Accounts', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     await expect(unbestaetigt.access.requestGliederungAdminDecide({ requestId, decision: true })).rejects.toThrow()
     await expect(leitung.access.requestGliederungAdminDecide({ requestId, decision: true })).resolves.toBe(true)
+  })
+})
+
+describe('Anmeldung im Detail', () => {
+  const scope = () => ({ type: 'veranstaltung', veranstaltungId: world.veranstaltung.id }) as const
+
+  it('zeigt nur erlaubte Anmeldungen und blättert nur durch diese', async () => {
+    const { eigene, fremde } = world
+    const eingabe = (anmeldungId: string) => ({ anmeldungId, scope: scope() })
+
+    for (const caller of [leitung, teilnehmer, unbestaetigt]) {
+      await expect(caller.anmeldung.detail(eingabe(fremde.anmeldung.id))).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    }
+    expect(await leitung.anmeldung.detail(eingabe(eigene.anmeldung.id))).toMatchObject({
+      vorigeId: null,
+      naechsteId: null,
+      verwaltet: true,
+    })
+    expect(await teilnehmer.anmeldung.detail(eingabe(eigene.anmeldung.id))).toMatchObject({ verwaltet: false })
+    // Die fremde Anmeldung ist die neuere und steht deshalb davor
+    expect(await admin.anmeldung.detail(eingabe(eigene.anmeldung.id))).toMatchObject({
+      vorigeId: fremde.anmeldung.id,
+      naechsteId: null,
+    })
+  })
+
+  it('Verlauf und Notizen sieht nur, wer die Anmeldung verwaltet', async () => {
+    const anmeldungId = world.eigene.anmeldung.id
+    const { id } = await leitung.anmeldung.notizCreate({ anmeldungId, text: '<p>Bringt Medikamente mit</p>' })
+
+    expect(await leitung.anmeldung.verlauf({ anmeldungId })).toMatchObject([{ id, art: 'notiz', eigene: true }])
+    expect(await admin.anmeldung.verlauf({ anmeldungId })).toMatchObject([{ id, art: 'notiz', eigene: false }])
+    for (const caller of [fremdeLeitung, unbestaetigt]) {
+      await expect(caller.anmeldung.verlauf({ anmeldungId })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+      await expect(caller.anmeldung.notizCreate({ anmeldungId, text: 'x' })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+      await expect(caller.anmeldung.notizRemove({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    }
+    await expect(teilnehmer.anmeldung.verlauf({ anmeldungId })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await expect(admin.anmeldung.notizRemove({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    expect(JSON.stringify(await teilnehmer.anmeldung.detail({ anmeldungId, scope: scope() }))).not.toContain('Medikamente')
+
+    await leitung.anmeldung.notizRemove({ id })
+    expect(await leitung.anmeldung.verlauf({ anmeldungId })).toEqual([])
+  })
+
+  it('Verpflegung nur für verwaltete Anmeldungen und nur aus derselben Veranstaltung', async () => {
+    const { veranstaltung, eigene } = world
+    const andere = await createVeranstaltung()
+    const mahlzeit = (veranstaltungId: string) =>
+      prisma.mahlzeit.create({ data: { veranstaltungId, type: 'ABENDESSEN', date: veranstaltung.beginn } })
+    const [passend, falsch] = [await mahlzeit(veranstaltung.id), await mahlzeit(andere.id)]
+    const { beginn, ende } = await prisma.veranstaltung.findUniqueOrThrow({ where: { id: veranstaltung.id } })
+    const eingabe = { anmeldungId: eigene.anmeldung.id, mahlzeitenIds: [passend.id], uebernachtungsTage: [beginn] }
+
+    await expect(fremdeLeitung.anmeldung.verpflegungPatch(eingabe)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(
+      leitung.anmeldung.verpflegungPatch({ ...eingabe, mahlzeitenIds: [falsch.id] })
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+    await expect(
+      leitung.anmeldung.verpflegungPatch({ ...eingabe, uebernachtungsTage: [ende] })
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+
+    await leitung.anmeldung.verpflegungPatch(eingabe)
+    const detail = await leitung.anmeldung.detail({ anmeldungId: eigene.anmeldung.id, scope: scope() })
+    expect(detail.mahlzeiten).toEqual([{ id: passend.id }])
+    expect(detail.uebernachtungsTage).toEqual([beginn])
+  })
+
+  it('Erinnert nur an fehlende Fotos der eigenen Gliederung und nur einmal am Tag', async () => {
+    vi.mocked(sendMail).mockResolvedValue({} as never)
+    const { eigene, fremde } = world
+    await prisma.person.updateMany({
+      where: { id: { in: [eigene.anmeldung.personId, fremde.anmeldung.personId] } },
+      data: { photoId: null },
+    })
+
+    expect(await leitung.anmeldung.fotoErinnerung({ anmeldungId: fremde.anmeldung.id })).toEqual({
+      verschickt: 0,
+      ausgelassen: 0,
+    })
+    expect(await leitung.anmeldung.fotoErinnerung({ scope: scope() })).toEqual({ verschickt: 1, ausgelassen: 0 })
+    expect(await admin.anmeldung.fotoErinnerung({ scope: scope() })).toEqual({ verschickt: 1, ausgelassen: 1 })
+    await expect(teilnehmer.anmeldung.fotoErinnerung({ scope: scope() })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+})
+
+describe('Gespeicherte Filter', () => {
+  const eingabe = { table: 'anmeldungen', name: 'Ohne Foto', filters: [{ id: 'foto', value: 'fehlt' }] }
+
+  it('gehören zum Account und sind für andere unsichtbar', async () => {
+    const { id } = await leitung.tableFilter.save(eingabe)
+
+    expect(await leitung.tableFilter.list({ table: 'anmeldungen' })).toEqual([
+      { id, name: 'Ohne Foto', filters: eingabe.filters },
+    ])
+    expect(await leitung.tableFilter.list({ table: 'personen' })).toEqual([])
+    expect(await admin.tableFilter.list({ table: 'anmeldungen' })).toEqual([])
+    await expect(admin.tableFilter.remove({ id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(ohneLogin.tableFilter.list({ table: 'anmeldungen' })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+
+    await leitung.tableFilter.remove({ id })
+    expect(await leitung.tableFilter.list({ table: 'anmeldungen' })).toEqual([])
+  })
+
+  it('ein gleicher Name ersetzt den eigenen Filter und lässt fremde stehen', async () => {
+    const { id } = await leitung.tableFilter.save(eingabe)
+    await admin.tableFilter.save(eingabe)
+    const filters = [{ id: 'status', value: ['OFFEN'] }]
+
+    expect(await leitung.tableFilter.save({ ...eingabe, filters })).toEqual({ id })
+    expect((await leitung.tableFilter.list({ table: 'anmeldungen' }))[0]?.filters).toEqual(filters)
+    expect((await admin.tableFilter.list({ table: 'anmeldungen' }))[0]?.filters).toEqual(eingabe.filters)
+  })
+})
+
+describe('Listen filtern', () => {
+  it('Filterwerte nennen nur Gliederungen und Ausschreibungen aus dem eigenen Ausschnitt', async () => {
+    const filter = { type: 'veranstaltung', veranstaltungId: world.veranstaltung.id } as const
+    const { eigene, fremde } = world
+
+    const fuerLeitung = await leitung.anmeldung.filterOptions({ filter })
+    expect(ids(fuerLeitung.ausschreibungen)).toEqual([eigene.ausschreibung.id])
+    expect(ids(fuerLeitung.gliederungen)).toEqual([eigene.gliederungId])
+    const fuerAdmin = await admin.anmeldung.filterOptions({ filter })
+    expect(ids(fuerAdmin.ausschreibungen)).toEqual(ids([eigene.ausschreibung, fremde.ausschreibung]))
+    expect(ids((await teilnehmer.person.filterOptions()).gliederungen)).toEqual([eigene.gliederungId])
+  })
+
+  it('Ein Filter öffnet keine fremden Anmeldungen', async () => {
+    const scope = { type: 'veranstaltung', veranstaltungId: world.veranstaltung.id } as const
+    const filter = { scope, ausschreibung: [world.fremde.ausschreibung.id] }
+
+    expect((await leitung.anmeldung.list({ filter })).data).toEqual([])
+    expect(ids((await admin.anmeldung.list({ filter })).data)).toEqual([world.fremde.anmeldung.id])
+  })
+
+  it('Vor- und Nachname zusammen finden die Person', async () => {
+    const id = world.eigene.anmeldung.personId
+    await prisma.person.update({ where: { id }, data: { firstname: 'Mila Sophie', lastname: 'Petersen' } })
+
+    expect(ids((await admin.person.list({ filter: { name: 'petersen mila' } })).data)).toContain(id)
+    expect(ids((await admin.person.list({ filter: { name: 'mila hansen' } })).data)).not.toContain(id)
+  })
+
+  it('Jede angebotene Sortierung läuft', async () => {
+    const sort = (id: string) => [{ id, desc: true }] as never
+    for (const id of ['name', 'edv', 'domain', 'unterveranstaltungen__count']) {
+      await expect(admin.gliederung.list({ orderBy: sort(id) })).resolves.toBeDefined()
+    }
+    for (const id of ['person_lastname', 'person_birthday', 'person_gliederung_name', 'createdAt', 'status']) {
+      await expect(admin.anmeldung.list({ orderBy: sort(id) })).resolves.toBeDefined()
+    }
+    for (const id of ['lastname', 'birthday', 'gliederung_name', 'email', 'anmeldungen__count']) {
+      await expect(admin.person.list({ orderBy: sort(id) })).resolves.toBeDefined()
+    }
+    for (const id of ['person_lastname', 'email', 'role', 'status', 'activatedAt']) {
+      await expect(admin.account.verwaltungList({ orderBy: sort(id) })).resolves.toBeDefined()
+    }
+    for (const id of ['name', 'address_city']) {
+      await expect(admin.ort.table({ orderBy: sort(id) })).resolves.toBeDefined()
+    }
+    for (const id of ['createdAt', 'type', 'subjectType', 'causer_person_lastname']) {
+      await expect(admin.activity.list({ orderBy: sort(id) })).resolves.toBeDefined()
+    }
+    for (const id of ['veranstaltung_name', 'gliederung_name', 'type', 'meldeschluss', 'teilnahmegebuehr']) {
+      await expect(admin.unterveranstaltung.list({ table: { orderBy: sort(id) } })).resolves.toBeDefined()
+    }
   })
 })
 

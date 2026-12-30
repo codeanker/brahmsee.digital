@@ -51,7 +51,10 @@ for (const rolle of ['gliederung', 'teilnehmer'] as const) {
     test('Accounts werden vom Server verweigert', async ({ page }) => {
       const antwort = page.waitForResponse((r) => r.url().includes('account.verwaltungList'))
       await page.goto('/verwaltung/accounts/list')
-      expect((await antwort).status()).toBe(403)
+      // Mehrere Abfragen teilen sich eine Antwort, deshalb zählt der Eintrag dieser Prozedur
+      const response = await antwort
+      const index = new URL(response.url()).pathname.split('/').at(-1)!.split(',').indexOf('account.verwaltungList')
+      expect((await response.json())[index].error.json.data.httpStatus).toBe(403)
       await expect(page.getByText(testAccounts.admin.email)).toHaveCount(0)
     })
   })

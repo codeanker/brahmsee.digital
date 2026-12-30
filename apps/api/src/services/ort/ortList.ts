@@ -5,7 +5,7 @@ import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
-const select: Prisma.OrtSelect = {
+const select = {
   id: true,
   name: true,
   address: {
@@ -17,7 +17,8 @@ const select: Prisma.OrtSelect = {
       streetNumber: true,
     },
   },
-}
+  _count: { select: { Veranstaltung: true } },
+} satisfies Prisma.OrtSelect
 
 export const ortListProcedure = defineProtectedQueryProcedure({
   key: 'list',
@@ -35,15 +36,19 @@ export const ortTableProcedure = defineProtectedQueryProcedure({
   roleIds: [Role.ADMIN],
   inputSchema: defineTableInput({
     filter: {
-      name: z.string().optional(),
+      search: z.string(),
+      veranstaltungen: z.enum(['vorhanden', 'fehlt']),
     },
-    orderBy: ['name'],
+    orderBy: ['name', 'address_city'],
   }),
   async handler({ input: { pagination, filter, orderBy } }) {
+    const contains = { contains: filter?.search?.trim(), mode: 'insensitive' } as const
     const where: Prisma.OrtWhereInput = {
-      name: {
-        contains: filter?.name,
-        mode: 'insensitive',
+      OR: filter?.search
+        ? [{ name: contains }, { address: { OR: [{ street: contains }, { zip: contains }, { city: contains }] } }]
+        : undefined,
+      Veranstaltung: filter?.veranstaltungen && {
+        [filter.veranstaltungen === 'vorhanden' ? 'some' : 'none']: {},
       },
     }
 
@@ -54,7 +59,7 @@ export const ortTableProcedure = defineProtectedQueryProcedure({
       take: pageSize,
       skip: pageSize * pageIndex,
       where,
-      orderBy,
+      orderBy: [...(orderBy ?? []), { id: 'asc' }],
       select,
     })
 

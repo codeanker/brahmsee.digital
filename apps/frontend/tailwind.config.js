@@ -1,4 +1,10 @@
 const colors = require('tailwindcss/colors')
+const { spacing } = require('tailwindcss/defaultTheme')
+
+// Die Grundschrift ist 14px groß. Abstände zählen trotzdem in Schritten von 4px, wie im Entwurf.
+const spacingInPx = Object.fromEntries(
+  Object.entries(spacing).map(([name, value]) => [name, value.endsWith('rem') ? `${parseFloat(value) * 16}px` : value])
+)
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -11,6 +17,7 @@ module.exports = {
     '../packages/**/*.{js,jsx,ts,tsx,vue}',
   ],
   theme: {
+    spacing: spacingInPx,
     container: {
       center: true,
       padding: '1rem',
@@ -31,6 +38,21 @@ module.exports = {
       mono: ['"Inconsolate", monospace'],
     },
     extend: {
+      fontSize: {
+        xs: ['12px', '16px'],
+        sm: ['13px', '18px'],
+        base: ['14px', '20px'],
+        lg: ['16px', '24px'],
+        xl: ['18px', '26px'],
+        '2xl': ['24px', '31px'],
+      },
+      borderRadius: {
+        md: '6px',
+        lg: '8px',
+        xl: '12px',
+        '2xl': '16px',
+        '3xl': '24px',
+      },
       colors: {
         success: colors.lime,
         warning: colors.yellow,

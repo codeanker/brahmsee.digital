@@ -19,6 +19,8 @@ const props = withDefaults(
   defineProps<
     BasicInputDefaultProps<string> & {
       disableValidation?: boolean
+      /** Niedrigeres Feld für kurze Texte */
+      compact?: boolean
     }
   >(),
   {
@@ -59,6 +61,9 @@ const editor = new Editor({
     }),
   ],
   content: props.modelValue,
+  editorProps: {
+    attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': props.label ?? 'Text' },
+  },
   onUpdate: () => {
     model.value = editor.getHTML()
   },
@@ -91,8 +96,14 @@ watch(
       v-if="editor"
       class="rounded-md border border-gray-300 dark:border-gray-700 dark:bg-dark-secondary"
     >
-      <BasicEditorMenu :editor="editor" />
-      <div class="p-2 min-h-">
+      <BasicEditorMenu
+        :editor="editor"
+        :compact="compact"
+      />
+      <div
+        class="p-2"
+        :class="{ compact }"
+      >
         <EditorContent :editor="editor" />
       </div>
     </div>
@@ -129,5 +140,9 @@ watch(
   .link {
     @apply text-primary-600 underline cursor-pointer;
   }
+}
+
+.compact :deep(.ProseMirror) {
+  min-height: 4em;
 }
 </style>

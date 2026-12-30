@@ -5,6 +5,8 @@ import MenuItem from './BasicEditorMenuItem.vue'
 
 const props = defineProps<{
   editor: Editor
+  /** Nur die Knöpfe für kurze Texte */
+  compact?: boolean
 }>()
 
 type TMenuItem =
@@ -19,25 +21,38 @@ type TMenuItem =
       isActive?: () => boolean
     }
 
-const items: TMenuItem[] = [
+function toggleLink() {
+  const chain = props.editor.chain().focus().extendMarkRange('link')
+  const href = window.prompt('Adresse des Links', props.editor.getAttributes('link').href ?? 'https://')
+  if (href === null) return
+  if (href.trim() === '' || href.trim() === 'https://') {
+    chain.unsetLink().run()
+  } else {
+    chain.setLink({ href: href.trim() }).run()
+  }
+}
+
+const compactIcons = ['bold', 'italic', 'list-unordered', 'link']
+
+const allItems: TMenuItem[] = [
   {
     type: 'button',
     icon: 'bold',
-    title: 'Bold',
+    title: 'Fett',
     action: () => props.editor.chain().focus().toggleBold().run(),
     isActive: () => props.editor.isActive('bold'),
   },
   {
     type: 'button',
     icon: 'italic',
-    title: 'Italic',
+    title: 'Kursiv',
     action: () => props.editor.chain().focus().toggleItalic().run(),
     isActive: () => props.editor.isActive('italic'),
   },
   {
     type: 'button',
     icon: 'strikethrough',
-    title: 'Strike',
+    title: 'Durchgestrichen',
     action: () => props.editor.chain().focus().toggleStrike().run(),
     isActive: () => props.editor.isActive('strike'),
   },
@@ -50,7 +65,7 @@ const items: TMenuItem[] = [
   {
     type: 'button',
     icon: 'mark-pen-line',
-    title: 'Highlight',
+    title: 'Hervorheben',
     action: () => props.editor.chain().focus().toggleHighlight().run(),
     isActive: () => props.editor.isActive('highlight'),
   },
@@ -66,37 +81,44 @@ const items: TMenuItem[] = [
   {
     type: 'button',
     icon: 'h-2',
-    title: 'Heading 2',
+    title: 'Überschrift',
     action: () => props.editor.chain().focus().toggleHeading({ level: 2 }).run(),
     isActive: () => props.editor.isActive('heading', { level: 2 }),
   },
   {
     type: 'button',
     icon: 'h-3',
-    title: 'Heading 3',
+    title: 'Kleine Überschrift',
     action: () => props.editor.chain().focus().toggleHeading({ level: 3 }).run(),
     isActive: () => props.editor.isActive('heading', { level: 3 }),
   },
   {
     type: 'button',
     icon: 'paragraph',
-    title: 'Paragraph',
+    title: 'Absatz',
     action: () => props.editor.chain().focus().setParagraph().run(),
     isActive: () => props.editor.isActive('paragraph'),
   },
   {
     type: 'button',
     icon: 'list-unordered',
-    title: 'Bullet List',
+    title: 'Liste',
     action: () => props.editor.chain().focus().toggleBulletList().run(),
     isActive: () => props.editor.isActive('bulletList'),
   },
   {
     type: 'button',
     icon: 'list-ordered',
-    title: 'Ordered List',
+    title: 'Nummerierte Liste',
     action: () => props.editor.chain().focus().toggleOrderedList().run(),
     isActive: () => props.editor.isActive('orderedList'),
+  },
+  {
+    type: 'button',
+    icon: 'link',
+    title: 'Link',
+    action: toggleLink,
+    isActive: () => props.editor.isActive('link'),
   },
   // {
   //   icon: 'list-check-2',
@@ -148,20 +170,24 @@ const items: TMenuItem[] = [
   {
     type: 'button',
     icon: 'arrow-go-back-line',
-    title: 'Undo',
+    title: 'Rückgängig',
     action: () => props.editor.chain().focus().undo().run(),
   },
   {
     type: 'button',
     icon: 'arrow-go-forward-line',
-    title: 'Redo',
+    title: 'Wiederholen',
     action: () => props.editor.chain().focus().redo().run(),
   },
 ]
+
+const items = props.compact
+  ? allItems.filter((item) => item.type === 'button' && compactIcons.includes(item.icon))
+  : allItems
 </script>
 
 <template>
-  <div class="flex border-b p-2">
+  <div class="flex flex-wrap border-b border-gray-300 dark:border-gray-700 p-2">
     <template v-for="(item, index) in items">
       <div
         v-if="item.type === 'divider'"

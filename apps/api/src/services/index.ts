@@ -16,6 +16,7 @@ import { personRouter } from './person/person.router.js'
 import { programRouter } from './program/program.router.js'
 import { searchRouter } from './search/search.router.js'
 import { systemRouter } from './system/system.router.js'
+import { tableFilterRouter } from './tableFilter/tableFilter.router.js'
 import { unterveranstaltungRouter } from './unterveranstaltung/unterveranstaltung.router.js'
 import { veranstaltungRouter } from './veranstaltung/veranstaltung.router.js'
 // Add Imports here - do not delete this line
@@ -39,5 +40,6 @@ export const serviceRouter = router({
   program: programRouter,
   anmeldungLink: anmeldungLinkRouter,
   access: accessRouter,
+  tableFilter: tableFilterRouter,
   // Add Routers here - do not delete this line
 })

@@ -41,7 +41,7 @@ export const accountEmailConfirmRequestProcedure = defineProtectedQueryProcedure
       subjectType: 'account',
       subjectId: options.input.accountId,
       causerId: options.ctx.accountId,
-      description: 'email confirmation requested',
+      description: 'Bestätigung der E-Mail angefordert',
     })
 
     await sendMailConfirmEmailRequest(account.email, account.activationToken)

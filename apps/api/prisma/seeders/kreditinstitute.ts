@@ -99774,7 +99774,7 @@ const importKreditinstitute: Seeder = async (prisma: PrismaClient) => {
   await logActivity({
     type: 'CREATE',
     subjectType: 'kreditinstitute',
-    description: 'kreditinstitute list created via db seeder',
+    description: 'Kreditinstitute eingelesen',
   })
 }
 

@@ -7969,7 +7969,7 @@ const importGliederungen: Seeder = async (prisma: PrismaClient) => {
   await logActivity({
     type: 'CREATE',
     subjectType: 'gliederung',
-    description: 'gliederung list created via db seeder',
+    description: 'Gliederungen eingelesen',
   })
 }
 

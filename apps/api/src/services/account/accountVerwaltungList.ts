@@ -3,6 +3,8 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { dayRange } from '../../util/dayRange.js'
+import { personSearchWhere } from '../../util/personSearch.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 export const accountVerwaltungListProcedure = defineProtectedQueryProcedure({
@@ -10,27 +12,24 @@ export const accountVerwaltungListProcedure = defineProtectedQueryProcedure({
   roleIds: [Role.ADMIN],
   inputSchema: defineTableInput({
     filter: {
-      person: z.string(),
-      email: z.string(),
-      status: z.nativeEnum(AccountStatus),
-      role: z.nativeEnum(Role),
+      search: z.string(),
+      status: z.array(z.nativeEnum(AccountStatus)),
+      role: z.array(z.nativeEnum(Role)),
+      activatedAt: z.tuple([z.date(), z.date()]),
+      login: z.enum(['passwort', 'isc']),
     },
-    orderBy: ['email', 'activatedAt'],
+    orderBy: ['person_lastname', 'email', 'role', 'status', 'activatedAt'],
   }),
   handler: async ({ input: { filter, pagination, orderBy } }) => {
     const where: Prisma.AccountWhereInput = {
-      email: filter?.email
-        ? {
-            contains: filter.email,
-            mode: 'insensitive',
-          }
-        : undefined,
-      status: filter?.status,
-      role: filter?.role,
-      OR: filter?.person
+      status: filter?.status && { in: filter.status },
+      role: filter?.role && { in: filter.role },
+      activatedAt: filter?.activatedAt && dayRange(filter.activatedAt),
+      dlrgOauthId: filter?.login && (filter.login === 'isc' ? { not: null } : null),
+      OR: filter?.search
         ? [
-            { person: { firstname: { contains: filter.person, mode: 'insensitive' } } },
-            { person: { lastname: { contains: filter.person, mode: 'insensitive' } } },
+            { email: { contains: filter.search.trim(), mode: 'insensitive' } },
+            { person: personSearchWhere(filter.search) },
           ]
         : undefined,
     }
@@ -42,12 +41,13 @@ export const accountVerwaltungListProcedure = defineProtectedQueryProcedure({
       take: pageSize,
       skip: pageSize * pageIndex,
       where,
-      orderBy,
+      orderBy: [...(orderBy ?? []), { id: 'asc' }],
       select: {
         id: true,
         email: true,
         activatedAt: true,
         status: true,
+        dlrgOauthId: true,
         role: true,
         personId: true,
         person: {
@@ -70,6 +70,9 @@ export const accountVerwaltungListProcedure = defineProtectedQueryProcedure({
       },
     })
 
-    return defineQueryResponse({ data: accounts, total, pagination: { pageIndex, pageSize, pages } })
+    // Die Kennung aus dem ISC braucht niemand im Browser
+    const data = accounts.map(({ dlrgOauthId, ...account }) => ({ ...account, isc: dlrgOauthId !== null }))
+
+    return defineQueryResponse({ data, total, pagination: { pageIndex, pageSize, pages } })
   },
 })

@@ -38,7 +38,7 @@ export const accountActivateProcedure = defineProtectedMutateProcedure({
 
     await logActivity({
       type: 'UPDATE',
-      description: `account was activated`,
+      description: 'Account aktiviert',
       subjectType: 'account',
       subjectId: options.input.accountId,
       causerId: options.ctx.accountId,

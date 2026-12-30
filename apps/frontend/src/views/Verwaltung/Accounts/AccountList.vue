@@ -7,12 +7,14 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import { apiClient } from '@/api'
 import DataTable, { type Query } from '@/components/Table/DataTable.vue'
 import initialData from '@/components/Table/initialData'
+import { mappingOptions } from '@/components/Table/filterOptions'
+import { toTableInput } from '@/components/Table/tableInput'
 import Badge from '@/components/UIComponents/Badge.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import type { StatusColors } from '@/helpers/getAccountStatusColors'
 import { type AccountStatus, AccountStatusMapping, type Role, roleMapping, type RouterOutput } from '@codeanker/api'
-import { formatTimestamp } from '@codeanker/helpers'
+import { formatDate } from '@codeanker/helpers'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { h } from 'vue'
@@ -25,9 +27,9 @@ setTitle('Accounts')
 type Account = RouterOutput['account']['verwaltungList']['data'][number]
 
 const statusColors: Record<AccountStatus, StatusColors> = {
-  AKTIV: 'primary',
+  AKTIV: 'secondary',
   DEAKTIVIERT: 'danger',
-  OFFEN: 'muted',
+  OFFEN: 'warning',
 }
 
 const column = createColumnHelper<Account>()
@@ -35,72 +37,63 @@ const columns = [
   column.accessor('person.photoId', {
     size: 10,
     header: 'Foto',
-    enableColumnFilter: false,
-    cell({ getValue, row }) {
-      const id = getValue<string>()
+    cell({ row: { original } }) {
       return h(UserLogo, {
-        firstname: row.original.person.firstname,
-        lastname: row.original.person.lastname,
-        photoId: id,
+        firstname: original.person.firstname,
+        lastname: original.person.lastname,
+        photoId: original.person.photoId,
         cssClasses: 'h-10 w-10',
       })
     },
   }),
-  column.accessor('person', {
-    id: 'person',
+  column.accessor(({ person }) => `${person.firstname} ${person.lastname}`, {
+    id: 'search',
     header: 'Person',
     enableColumnFilter: true,
-    cell({ row }) {
-      return `${row.original.person.firstname} ${row.original.person.lastname}`
-    },
-  }),
-  column.accessor('email', {
-    header: 'E-Mail Adresse',
-    enableColumnFilter: true,
     enableSorting: true,
+    meta: { sortKey: 'person_lastname', filter: { type: 'text', label: 'Name oder E-Mail' } },
   }),
-  column.accessor('activatedAt', {
-    header: 'Aktiviert am',
-    enableSorting: true,
-    cell: ({ getValue }) => formatTimestamp(getValue<Date>()),
-  }),
+  column.accessor('email', { header: 'E-Mail', enableSorting: true }),
   column.accessor('role', {
     header: 'Rolle',
     enableColumnFilter: true,
+    enableSorting: true,
     cell({ getValue }) {
       const role = getValue<Role>()
-      return h(Badge, {
-        text: roleMapping[role].human,
-        color: roleColors[role],
-      })
+      return h(Badge, { text: roleMapping[role].human, color: roleColors[role] })
     },
-    meta: {
-      filter: {
-        type: 'select',
-        options: Object.keys(roleMapping).map((r) => ({
-          label: roleMapping[r].human,
-          value: r,
-        })),
-      },
-    },
+    meta: { filter: { type: 'multi-select', options: mappingOptions(roleMapping) } },
   }),
   column.accessor('status', {
     header: 'Status',
     enableColumnFilter: true,
+    enableSorting: true,
     cell({ getValue }) {
       const status = getValue<AccountStatus>()
-      return h(Badge, {
-        text: AccountStatusMapping[status].human,
-        color: statusColors[status],
-      })
+      return h(Badge, { text: AccountStatusMapping[status].human, color: statusColors[status] })
     },
+    meta: { filter: { type: 'multi-select', options: mappingOptions(AccountStatusMapping) } },
+  }),
+  column.accessor('activatedAt', {
+    header: 'Aktiviert am',
+    enableColumnFilter: true,
+    enableSorting: true,
+    cell: ({ getValue }) => formatDate(getValue()) || 'Noch nicht',
+    meta: { filter: { type: 'date-range', optional: true } },
+  }),
+  column.accessor(({ isc }) => (isc ? 'ISC' : 'Passwort'), {
+    id: 'login',
+    header: 'Anmeldung über',
+    enableColumnFilter: true,
     meta: {
+      optional: true,
       filter: {
         type: 'select',
-        options: Object.keys(AccountStatusMapping).map((r) => ({
-          label: AccountStatusMapping[r].human,
-          value: r,
-        })),
+        optional: true,
+        options: [
+          { label: 'Passwort', value: 'passwort' },
+          { label: 'ISC', value: 'isc' },
+        ],
       },
     },
   }),
@@ -109,20 +102,7 @@ const columns = [
 const query: Query<Account> = (pagination, filter, orderBy) =>
   useQuery({
     queryKey: ['account', pagination, filter, orderBy],
-    queryFn: () =>
-      apiClient.account.verwaltungList.query({
-        pagination: {
-          pageIndex: pagination.value.pageIndex,
-          pageSize: pagination.value.pageSize,
-        },
-        filter: filter.value.reduce((prev, curr) => {
-          return {
-            ...prev,
-            [curr.id]: curr.value,
-          }
-        }, {}),
-        orderBy: orderBy.value,
-      }),
+    queryFn: () => apiClient.account.verwaltungList.query(toTableInput(pagination, filter, orderBy)),
     initialData,
     placeholderData: keepPreviousData,
   })
@@ -137,7 +117,7 @@ function onClick(account: Account) {
 <template>
   <PageHeader
     title="Accounts"
-    description="Alle Zugänge zur Plattform mit Rolle und Status."
+    description="Zugänge zur Plattform. Jeder Account gehört zu einer Person."
   >
     <Button
       class="flex items-center"

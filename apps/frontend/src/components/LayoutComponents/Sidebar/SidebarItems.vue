@@ -2,6 +2,8 @@
 import type { Component } from 'vue'
 import { useRoute, type RouteLocationNamedRaw } from 'vue-router'
 
+import Badge from '@/components/UIComponents/Badge.vue'
+
 export interface SidebarItem {
   type: 'SidebarItem'
   name: string
@@ -54,14 +56,14 @@ function isItemActive(item: SidebarItem) {
     >
       <div
         v-if="item.type === 'DividerItem'"
-        class="pt-6 pb-1 px-2 text-xs font-bold"
+        class="pt-[22px] pb-1.5 px-2 text-sm font-bold"
       >
         {{ item.name }}
       </div>
       <template v-else>
         <RouterLink
           :to="item.route"
-          class="flex items-center gap-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+          class="flex items-center gap-x-3 px-2 py-[9px] rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
           :class="{ 'text-primary-700 dark:text-primary-400': isItemActive(item) }"
         >
           <component
@@ -89,7 +91,7 @@ function isItemActive(item: SidebarItem) {
               <RouterLink
                 :to="child.route"
                 :aria-current="isCurrent(child) ? 'page' : undefined"
-                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-1.5 rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
                 :class="{ 'font-semibold text-primary-700 dark:text-primary-400': isCurrent(child) }"
               >
                 <span
@@ -98,13 +100,13 @@ function isItemActive(item: SidebarItem) {
                   aria-hidden="true"
                 />
                 {{ child.name }}
-                <span
+                <Badge
                   v-if="child.badge"
                   :title="child.badgeTitle"
-                  class="text-xs rounded-md bg-yellow-50 text-yellow-800 ring-1 ring-inset ring-yellow-600/20 px-1.5 py-0.5"
-                >
-                  {{ child.badge }}
-                </span>
+                  color="warning"
+                  class="-my-0.5"
+                  :text="child.badge"
+                />
               </RouterLink>
             </li>
           </ul>

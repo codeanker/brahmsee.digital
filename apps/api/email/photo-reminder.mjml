@@ -1,0 +1,27 @@
+{{#> layout }}
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Für die Anmeldung von {{ name }} zur Veranstaltung {{ veranstaltung }} fehlt noch ein Foto.
+</mj-text>
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  <a
+    href="https://{{ hostname }}/ausschreibung/{{ unterveranstaltungId }}/anmeldung/{{ anmeldungId }}/foto-upload?accessToken={{ accessToken }}"
+    >Hier Foto hochladen</a
+  >
+</mj-text>
+
+<mj-text
+  font-size="16px"
+  line-height="1.5"
+>
+  Du kannst das Foto bis zum Meldeschluss austauschen.
+</mj-text>
+
+{{/layout}}

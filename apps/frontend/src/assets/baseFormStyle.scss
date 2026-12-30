@@ -14,7 +14,7 @@
 textarea,
 select,
 .input-style {
-  @apply block w-full py-2 px-4 text-gray-900 dark:text-gray-100 bg-gray-100 dark:bg-dark-secondary border-gray-100 dark:border-gray-700 border rounded-lg transition focus:border-primary-700 ring-0 focus:ring-0 leading-5 focus:outline-none dark:placeholder:text-gray-500;
+  @apply block w-full py-2.5 px-3.5 text-[15px] text-gray-900 dark:text-gray-100 bg-gray-100 dark:bg-dark-secondary border-gray-100 dark:border-gray-700 border rounded-lg transition focus:border-primary-700 ring-0 focus:ring-0 leading-5 focus:outline-none dark:placeholder:text-gray-500;
 
   &:disabled,
   &.disabled {

@@ -28,6 +28,22 @@ model Anmeldung {
   customFieldValues  CustomFieldValue[]
 
   link AnmeldungLink?
+
+  notizen AnmeldungNotiz[]
+}
+
+/// Interne Notiz der Verwaltung. Teilnehmende sehen sie nicht.
+model AnmeldungNotiz {
+  id          String    @id @default(uuid(7))
+  createdAt   DateTime  @default(now())
+  /// HTML aus dem Texteditor
+  text        String
+  anmeldungId String
+  anmeldung   Anmeldung @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
+  createdById String?
+  createdBy   Account?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([anmeldungId])
 }
 
 model AnmeldungLink {

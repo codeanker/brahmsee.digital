@@ -51,7 +51,7 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
 
     await logActivity({
       type: 'UPDATE',
-      description: `registration rejected`,
+      description: 'Anmeldung abgelehnt',
       subjectType: 'anmeldung',
       subjectId: res.id,
       causerId: options.ctx.accountId,

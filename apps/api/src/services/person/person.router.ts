@@ -2,7 +2,7 @@
 import { mergeRouters } from '../../trpc.js'
 import { personAuthenticatedGetProcedure } from './personAuthenticatedGet.js'
 import { personGetProcedure } from './personGet.js'
-import { personListProcedure } from './personList.js'
+import { personFilterOptionsProcedure, personListProcedure } from './personList.js'
 import { personVerwaltungPatchProcedure } from './personPatch.js'
 import { personVerwaltungCreateProcedure } from './personVerwaltungCreate.js'
 import { personVerwaltungRemoveProcedure } from './personVerwaltungRemove.js'
@@ -12,6 +12,7 @@ export const personRouter = mergeRouters(
   personAuthenticatedGetProcedure,
   personVerwaltungCreateProcedure,
   personListProcedure,
+  personFilterOptionsProcedure,
   personGetProcedure,
   personVerwaltungPatchProcedure,
   personVerwaltungRemoveProcedure

@@ -1,13 +1,21 @@
 // Prettier ignored is because this file is generated
 import { mergeRouters } from '../../trpc.js'
 import { anmeldungAccessTokenValidateProcedure } from './anmeldungAccessTokenValidate.js'
+import { anmeldungDetailProcedure } from './anmeldungDetail.js'
+import { anmeldungFotoErinnerungProcedure } from './anmeldungFotoErinnerung.js'
 import { anmeldungFotoUploadProcedure } from './anmeldungFotoUpload.js'
 
 import { anmeldungGetProcedure } from './anmeldungGet.js'
 import { anmeldungGliederungPatchProcedure } from './anmeldungGliederungPatch.js'
-import { anmeldungCountProcedure, anmeldungListProcedure } from './anmeldungList.js'
+import { anmeldungCountProcedure, anmeldungFilterOptionsProcedure, anmeldungListProcedure } from './anmeldungList.js'
 import { anmeldungPublicCreateProcedure } from './anmeldungPublicCreate.js'
 import { anmeldungTeilnehmerStornoProcedure } from './anmeldungTeilnehmerStorno.js'
+import {
+  anmeldungNotizCreateProcedure,
+  anmeldungNotizRemoveProcedure,
+  anmeldungVerlaufProcedure,
+} from './anmeldungVerlauf.js'
+import { anmeldungVerpflegungPatchProcedure } from './anmeldungVerpflegungPatch.js'
 import { anmeldungVerwaltungAblehnenProcedure } from './anmeldungVerwaltungAblehnen.js'
 import { anmeldungVerwaltungAnnehmenProcedure } from './anmeldungVerwaltungAnnehmen.js'
 import { anmeldungVerwaltungPatchProcedure } from './anmeldungVerwaltungPatch.js'
@@ -25,9 +33,16 @@ export const anmeldungRouter = mergeRouters(
   anmeldungGliederungPatchProcedure,
   anmeldungCountProcedure,
   anmeldungListProcedure,
+  anmeldungFilterOptionsProcedure,
   anmeldungGetProcedure,
   anmeldungZuordnenProcedure,
   anmeldungAccessTokenValidateProcedure,
-  anmeldungFotoUploadProcedure
+  anmeldungFotoUploadProcedure,
+  anmeldungDetailProcedure,
+  anmeldungVerlaufProcedure,
+  anmeldungNotizCreateProcedure,
+  anmeldungNotizRemoveProcedure,
+  anmeldungVerpflegungPatchProcedure,
+  anmeldungFotoErinnerungProcedure
   // Add Routes here - do not delete this line
 )

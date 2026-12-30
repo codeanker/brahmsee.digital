@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRightIcon, HomeIcon } from '@heroicons/vue/24/solid'
+import { ChevronRightIcon, HomeIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 

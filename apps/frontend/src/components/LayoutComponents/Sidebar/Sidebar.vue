@@ -52,6 +52,7 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
     {
       name: 'Anmeldungen',
       route: { name: 'Verwaltung Veranstaltung Anmeldungen', params },
+      activeFor: ['Verwaltung Veranstaltung Anmeldung'],
       badge: offen > 0 ? offen.toString() : undefined,
       badgeTitle: `${offen} offen`,
     },
@@ -193,11 +194,11 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
 <template>
   <div class="h-full flex flex-col text-primary-900 dark:text-gray-200 font-medium">
     <!-- Sidebar Header -->
-    <div class="mb-4 px-4 py-2 relative text-white bg-primary-700 w-full rounded-lg text-right">
+    <div class="mb-3 px-4 py-[9px] relative text-white bg-primary-700 w-full rounded-lg text-right text-[15px]">
       <img
         :src="logoSmall"
         alt="Dilly"
-        class="absolute left-4 h-8"
+        class="absolute left-3 bottom-0 h-7"
       />
       brahmsee.digital
     </div>

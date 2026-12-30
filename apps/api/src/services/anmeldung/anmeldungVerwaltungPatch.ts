@@ -11,7 +11,6 @@ export const anmeldungVerwaltungPatchProcedure = defineProtectedMutateProcedure(
   inputSchema: z.strictObject({
     id: z.string().uuid(),
     data: z.strictObject({
-      tshirtBestellt: z.boolean().optional(),
       comment: z.string().optional(),
     }),
   }),

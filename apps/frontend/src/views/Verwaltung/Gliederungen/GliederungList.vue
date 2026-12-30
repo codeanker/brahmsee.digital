@@ -8,7 +8,11 @@ import { apiClient } from '@/api'
 import type { Query } from '@/components/Table/DataTable.vue'
 import DataTable from '@/components/Table/DataTable.vue'
 import initialData from '@/components/Table/initialData'
+import { toTableInput } from '@/components/Table/tableInput'
+import { vorhandenOptions } from '@/components/Table/filterOptions'
+import Badge from '@/components/UIComponents/Badge.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import { h } from 'vue'
 import { useRouter } from 'vue-router'
 import { type RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
@@ -24,39 +28,42 @@ type Gliederung = RouterOutput['gliederung']['list']['data'][number]
 const column = createColumnHelper<Gliederung>()
 const columns = [
   column.accessor('name', {
+    id: 'search',
     header: 'Name',
     enableColumnFilter: true,
     enableSorting: true,
+    meta: { sortKey: 'name', filter: { type: 'text', label: 'Name oder EDV-Nummer' } },
   }),
-  column.accessor('edv', {
-    header: 'EDV Nummer',
-    enableColumnFilter: true,
-    enableSorting: true,
-  }),
+  column.accessor('edv', { header: 'EDV-Nummer', enableSorting: true }),
   column.accessor('domain', {
     header: 'Domain',
     enableColumnFilter: true,
     enableSorting: true,
+    meta: { filter: { type: 'select', optional: true, options: vorhandenOptions } },
+  }),
+  column.accessor('_count.GliederungToAccount', {
+    id: 'verantwortliche',
+    header: 'Verantwortliche',
+    enableColumnFilter: true,
+    cell: ({ getValue }) => getValue() || h(Badge, { color: 'danger', text: 'Niemand' }),
+    meta: { filter: { type: 'select', options: vorhandenOptions } },
+  }),
+  column.accessor('_count.unterveranstaltungen', {
+    id: 'ausschreibungen',
+    header: 'Ausschreibungen',
+    enableColumnFilter: true,
+    enableSorting: true,
+    meta: {
+      sortKey: 'unterveranstaltungen__count',
+      filter: { type: 'select', optional: true, options: vorhandenOptions },
+    },
   }),
 ]
 
 const query: Query<Gliederung> = (pagination, filter, orderBy) =>
   useQuery({
     queryKey: ['gliederung', pagination, filter, orderBy],
-    queryFn: () =>
-      apiClient.gliederung.list.query({
-        pagination: {
-          pageIndex: pagination.value.pageIndex,
-          pageSize: pagination.value.pageSize,
-        },
-        filter: filter.value.reduce((prev, curr) => {
-          return {
-            ...prev,
-            [curr.id]: curr.value,
-          }
-        }, {}),
-        orderBy: orderBy.value,
-      }),
+    queryFn: () => apiClient.gliederung.list.query(toTableInput(pagination, filter, orderBy)),
     initialData,
     placeholderData: keepPreviousData,
   })
@@ -89,7 +96,7 @@ function onClick(gliederung: Gliederung) {
     <DataTable
       :query="query"
       :columns="columns"
-      :initial-sort="[{ id: 'name', desc: false }]"
+      :initial-sort="[{ id: 'search', desc: false }]"
       @click="onClick"
     />
   </div>

@@ -39,7 +39,7 @@ async function queryObjectGliederungen(searchTerm) {
 }
 async function queryObjectAccount(searchTerm) {
   return apiClient.account.verwaltungList.query({
-    filter: { email: searchTerm },
+    filter: { search: searchTerm },
   })
 }
 

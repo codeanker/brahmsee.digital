@@ -22,6 +22,14 @@ const routesMeineDaten: Route[] = [
         path: 'anmeldungen',
         component: () => import('./MeineAnmeldungen.vue'),
       },
+      {
+        name: 'Meine Anmeldung',
+        path: 'anmeldungen/:anmeldungId',
+        component: () => import('@/views/Anmeldungen/AnmeldungDetail.vue'),
+        meta: {
+          breadcrumbs: [{ text: 'Anmeldungen', to: { name: 'Meine Anmeldungen' } }],
+        },
+      },
 
       {
         name: 'Anmeldung zuordnen',

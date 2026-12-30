@@ -8,6 +8,8 @@ import { apiClient } from '@/api'
 import type { Query } from '@/components/Table/DataTable.vue'
 import DataTable from '@/components/Table/DataTable.vue'
 import initialData from '@/components/Table/initialData'
+import { toTableInput } from '@/components/Table/tableInput'
+import { vorhandenOptions } from '@/components/Table/filterOptions'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { type RouterOutput } from '@codeanker/api'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
@@ -23,36 +25,33 @@ type Address = Ort['address']
 const column = createColumnHelper<Ort>()
 const columns = [
   column.accessor('name', {
+    id: 'search',
     header: 'Name',
     enableColumnFilter: true,
     enableSorting: true,
+    meta: { sortKey: 'name', filter: { type: 'text', label: 'Name oder Adresse' } },
   }),
   column.accessor('address', {
     header: 'Adresse',
+    enableSorting: true,
     cell({ getValue }) {
       const value = getValue<Address>()
       return value ? `${value.street} ${value.streetNumber}, ${value.zip} ${value.city}` : 'Keine Adresse angegeben'
     },
+    meta: { sortKey: 'address_city' },
+  }),
+  column.accessor('_count.Veranstaltung', {
+    id: 'veranstaltungen',
+    header: 'Veranstaltungen',
+    enableColumnFilter: true,
+    meta: { filter: { type: 'select', optional: true, options: vorhandenOptions } },
   }),
 ]
 
 const query: Query<Ort> = (pagination, filter, orderBy) =>
   useQuery({
     queryKey: ['ort', pagination, filter, orderBy],
-    queryFn: () =>
-      apiClient.ort.table.query({
-        pagination: {
-          pageIndex: pagination.value.pageIndex,
-          pageSize: pagination.value.pageSize,
-        },
-        filter: filter.value.reduce((prev, curr) => {
-          return {
-            ...prev,
-            [curr.id]: curr.value,
-          }
-        }, {}),
-        orderBy: orderBy.value,
-      }),
+    queryFn: () => apiClient.ort.table.query(toTableInput(pagination, filter, orderBy)),
     initialData,
     placeholderData: keepPreviousData,
   })
@@ -68,7 +67,7 @@ function onClick(ort: Ort) {
   <div>
     <PageHeader
       title="Orte"
-      description="Orte, an denen Veranstaltungen stattfinden."
+      description="Orte kannst du beim Anlegen einer Veranstaltung auswählen."
     >
       <Button
         class="flex items-center"
@@ -82,7 +81,7 @@ function onClick(ort: Ort) {
     <DataTable
       :query="query"
       :columns="columns"
-      :initial-sort="[{ id: 'name', desc: false }]"
+      :initial-sort="[{ id: 'search', desc: false }]"
       @click="onClick"
     />
   </div>

@@ -1,9 +1,11 @@
 import { ActivityType, Prisma, Role } from '@prisma/client'
 import z from 'zod'
 
-import dayjs from 'dayjs'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { dayRange } from '../../util/dayRange.js'
+import { personSearchWhere } from '../../util/personSearch.js'
+import { getSubjectNames } from './subjectNames.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 export const activityListProcedure = defineProtectedQueryProcedure({
@@ -11,24 +13,21 @@ export const activityListProcedure = defineProtectedQueryProcedure({
   roleIds: [Role.ADMIN],
   inputSchema: defineTableInput({
     filter: {
-      createdAt: z
-        .tuple([z.date(), z.date()])
-        .transform(([from, to]) => [dayjs(from).startOf('day').toDate(), dayjs(to).endOf('day').toDate()]),
-      type: z.nativeEnum(ActivityType),
-      subjectType: z.string(),
+      description: z.string(),
+      createdAt: z.tuple([z.date(), z.date()]),
+      type: z.array(z.nativeEnum(ActivityType)),
+      subjectType: z.array(z.string()),
+      causer: z.string(),
     },
-    orderBy: ['createdAt'],
+    orderBy: ['createdAt', 'type', 'subjectType', 'causer_person_lastname'],
   }),
   handler: async ({ input: { pagination, filter, orderBy } }) => {
     const where: Prisma.ActivityWhereInput = {
-      createdAt: filter?.createdAt
-        ? {
-            gte: filter.createdAt[0],
-            lte: filter.createdAt[1],
-          }
-        : undefined,
-      type: filter?.type,
-      subjectType: filter?.subjectType,
+      description: filter?.description ? { contains: filter.description.trim(), mode: 'insensitive' } : undefined,
+      createdAt: filter?.createdAt && dayRange(filter.createdAt),
+      type: filter?.type && { in: filter.type },
+      subjectType: filter?.subjectType && { in: filter.subjectType },
+      causer: filter?.causer ? { person: personSearchWhere(filter.causer) } : undefined,
     }
 
     const total = await prisma.activity.count({ where })
@@ -58,7 +57,13 @@ export const activityListProcedure = defineProtectedQueryProcedure({
       },
     })
 
-    return defineQueryResponse({ data: activities, total, pagination: { pageIndex, pageSize, pages } })
+    const names = await getSubjectNames(activities)
+    const data = activities.map((activity) => {
+      const subject = activity.subjectId === null ? undefined : names.get(activity.subjectId)
+      return { ...activity, subjectName: subject?.name ?? null, veranstaltungId: subject?.veranstaltungId ?? null }
+    })
+
+    return defineQueryResponse({ data, total, pagination: { pageIndex, pageSize, pages } })
   },
 })
 

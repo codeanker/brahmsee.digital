@@ -37,7 +37,7 @@ export const anmeldungTeilnehmerStornoProcedure = defineProtectedMutateProcedure
 
     await logActivity({
       type: 'UPDATE',
-      description: `registration canceled`,
+      description: 'Anmeldung storniert',
       subjectType: 'anmeldung',
       subjectId: res.id,
       causerId: options.ctx.accountId,

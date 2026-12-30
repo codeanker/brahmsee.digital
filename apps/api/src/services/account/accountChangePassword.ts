@@ -68,7 +68,7 @@ export const accountChangePasswordProcedure = defineProtectedMutateProcedure({
       subjectType: 'account',
       subjectId: options.input.id,
       causerId: options.ctx.accountId,
-      description: 'password changed',
+      description: 'Passwort geändert',
     })
   },
 })

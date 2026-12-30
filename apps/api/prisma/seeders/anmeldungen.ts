@@ -141,7 +141,7 @@ const createAnmeldung: Seeder = async function (prisma: PrismaClient) {
         type: 'CREATE',
         subjectType: 'anmeldung',
         subjectId: anmeldung.id,
-        description: 'anmeldung created via db seeder',
+        description: 'Anmeldung eingegangen',
       })
     }
   }

@@ -5,6 +5,8 @@ defineProps<{
   align?: 'start' | 'end'
   label: string
   active?: boolean
+  /** Auslöser als Text ohne Fläche */
+  plain?: boolean
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -24,11 +26,13 @@ function onInteractOutside(event: Event) {
       type="button"
       :aria-label="label"
       :title="label"
-      class="inline-flex items-center gap-x-2 rounded-lg px-3 py-2 leading-5 font-medium whitespace-nowrap transition text-primary-800 dark:text-primary-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700"
+      class="inline-flex items-center gap-x-2 rounded-lg px-3 py-2 leading-5 font-medium whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700"
       :class="
-        active || open
-          ? 'bg-primary-200 dark:bg-primary-800'
-          : 'bg-primary-100 hover:bg-primary-200 dark:bg-primary-950 dark:hover:bg-primary-900'
+        plain
+          ? 'text-primary-700 dark:text-primary-400 hover:underline'
+          : active || open
+            ? 'text-primary-800 dark:text-primary-200 bg-primary-200 dark:bg-primary-800'
+            : 'text-primary-800 dark:text-primary-200 bg-primary-100 hover:bg-primary-200 dark:bg-primary-950 dark:hover:bg-primary-900'
       "
     >
       <slot name="trigger" />
