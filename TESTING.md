@@ -1,62 +1,63 @@
-# Testing
+# Tests
 
-This document provides quick reference for running tests. For complete documentation, see `apps/docs/src/testing.md`.
+## Alle Prüfungen
 
-## Quick Commands
+Diese Befehle laufen auch in der CI, siehe `.github/workflows/code-checks.yml`.
 
-### Unit Tests
 ```bash
-# Run all unit tests
-pnpm test
-
-# Run in watch mode  
-pnpm test --watch
-
-# Run with coverage
-pnpm test --coverage
+pnpm run turbo-checks              # Typen und ESLint
+pnpm run lint:strict               # ESLint, jede Warnung zählt als Fehler
+pnpm knip                          # ungenutzte Dateien, Exporte und Abhängigkeiten
+pnpm test --run                    # Unit-Tests
+pnpm test:e2e                      # E2E-Tests im Browser
+pnpm -C apps/frontend run build    # Build
 ```
 
-### E2E Tests
+## Unit-Tests
 
-**Prerequisites** (one-time setup):
+Die Tests laufen mit Vitest und liegen als `*.test.ts` neben dem Code, den sie prüfen.
+
 ```bash
-cd apps/frontend
-pnpm exec playwright install
-pnpm exec playwright install-deps
+pnpm test                          # beobachtet Änderungen
+pnpm test --run belegung           # nur Dateien mit "belegung" im Namen
 ```
 
-**Running E2E tests**:
-```bash
-# 1. Start services (in separate terminals)
-pnpm run start:services  # Docker services (database, etc.)
-pnpm run start:api       # Backend API
-pnpm run start:frontend  # Frontend dev server
+## E2E-Tests
 
-# 2. Run tests
-cd apps/frontend
-NODE_ENV=test pnpm exec vitest --run -c ./vitest.config.e2e.ts
+Die Tests laufen mit `@playwright/test` und liegen in `apps/frontend/tests`.
+
+Vor dem ersten Lauf Chromium installieren:
+
+```bash
+pnpm -C apps/frontend exec playwright install --with-deps chromium
 ```
 
-## Test Locations
+Playwright unterstützt Debian 11 auf ARM nicht. Betroffen ist der DevContainer auf einem Mac mit Apple-Chip. Dort hilft der Build für Debian 12:
 
-- **Unit Tests**: `packages/*/src/*.test.ts`
-- **E2E Tests**: `apps/frontend/tests/*.e2e.ts`
-- **Test Utilities**: `apps/api/src/util/test.ts`
+```bash
+PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=debian12-arm64 pnpm -C apps/frontend exec playwright install chromium-headless-shell
+sudo apt-get install -y libnss3 libnspr4 libgbm1 libatk1.0-0 libatk-bridge2.0-0 libdbus-1-3 libxcomposite1 \
+  libxdamage1 libxfixes3 libxrandr2 libxkbcommon0 libasound2 libatspi2.0-0
+```
 
-## Documentation
+API und Frontend startet Playwright selbst, auf den Ports 3131 und 8181. Die Entwicklungsserver dürfen weiterlaufen. Nur Postgres muss erreichbar sein.
 
-For detailed testing documentation including:
-- How to write tests
-- Test structure and patterns
-- Current test coverage
-- Best practices
+```bash
+pnpm test:e2e                                  # alles
+pnpm test:e2e verwaltung                       # nur Dateien mit "verwaltung" im Namen
+pnpm test:e2e --project=smartphone             # nur Smartphone
+pnpm -C apps/frontend exec playwright show-trace <trace.zip>
+```
 
-See: `apps/docs/src/testing.md` or run `pnpm run start:docs` and visit the "Testing Guide" section.
+### Datenbank
 
-## Test Status
+Jeder Lauf legt eine neue Datenbank `brahmsee_e2e_…` an, füllt sie mit erfundenen Daten und entfernt sie am Ende. Der Server kommt aus `DATABASE_URL`, ohne Angabe gilt der aus dem DevContainer. Die Entwicklungsdatenbank bleibt unberührt.
 
-✅ **Unit Tests**: Working - 1 test passing
-✅ **E2E Test Infrastructure**: Fixed - tests load and run correctly
-⏸️ **E2E Test Coverage**: Limited - most tests are skipped and need implementation
+Die Testdaten stehen in `apps/api/src/util/test.ts`, die Accounts je Rolle in `testAccounts.ts`.
 
-The E2E test infrastructure is now properly configured. Tests can run successfully but most test scenarios are marked as `it.skip()` and need to be implemented.
+### Neue Tests
+
+- `*.e2e.ts` läuft am Desktop, `*.mobil.e2e.ts` in Smartphone-Größe.
+- `test.use({ storageState: sessionFor('gliederung') })` startet mit einer gespeicherten Anmeldung.
+- Zu jedem Bereich gehört ein Fall, in dem das Recht fehlt.
+- Tests werden nicht übersprungen und nicht mit festen Wartezeiten beruhigt.
