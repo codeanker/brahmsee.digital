@@ -208,3 +208,5 @@ tsconfig.tsbuildinfo
 uploads/
 .turbo
 dist/
+
+codeanker-todo/
