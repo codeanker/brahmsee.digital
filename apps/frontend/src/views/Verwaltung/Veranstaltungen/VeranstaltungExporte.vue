@@ -18,6 +18,8 @@ import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
+import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
+import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { wann } from '@/helpers/wann'
 import { AnmeldungStatusMapping, getEnumOptions, type AnmeldungStatus, type RouterInput } from '@codeanker/api'
@@ -26,18 +28,19 @@ const { setTitle } = useRouteTitle()
 setTitle('Listen & Exporte')
 
 const route = useRoute()
-const veranstaltungId = computed(() => route.params.veranstaltungId as string)
+const { veranstaltungId } = useAktiveVeranstaltung()
+const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
 
 type Alter = NonNullable<RouterInput['veranstaltung']['exporte']['alter']>
 
 // Die Auswahlliste kennt keinen leeren Wert, deshalb steht „alle“ für keine Einschränkung
-const ausschreibung = ref('alle')
+const ausschreibung = ref((route.params.unterveranstaltungId as string | undefined) ?? 'alle')
 const status = ref<AnmeldungStatus | 'alle'>('BESTAETIGT')
 const alter = ref<Alter | 'alle'>('alle')
 const ohneAlle = <T extends string>(value: T | 'alle') => (value === 'alle' ? undefined : (value as T))
 
 const auswahl = computed(() => ({
-  veranstaltungId: veranstaltungId.value,
+  veranstaltungId: veranstaltungId.value!,
   unterveranstaltungId: ohneAlle(ausschreibung.value),
   status: ohneAlle(status.value),
   alter: ohneAlle(alter.value),
@@ -45,11 +48,13 @@ const auswahl = computed(() => ({
 
 const { data: ausschreibungen } = useQuery({
   queryKey: ['unterveranstaltung', 'auswahl', veranstaltungId],
-  queryFn: () => apiClient.veranstaltung.ausschreibungen.query({ veranstaltungId: veranstaltungId.value }),
+  queryFn: () => apiClient.veranstaltung.ausschreibungen.query({ veranstaltungId: veranstaltungId.value! }),
+  enabled: computed(() => !!veranstaltungId.value),
 })
 const { data, refetch } = useQuery({
   queryKey: ['veranstaltung', 'exporte', auswahl],
   queryFn: () => apiClient.veranstaltung.exporte.query(auswahl.value),
+  enabled: computed(() => !!veranstaltungId.value),
   placeholderData: keepPreviousData,
 })
 
@@ -71,7 +76,8 @@ const alterOptionen: { value: Alter | 'alle'; label: string }[] = [
   { value: 'AB_18', label: 'Ab 18' },
 ]
 
-const dateien = [
+// Die letzten beiden Dateien gehen an Programme des Landesverbands
+const alleDateien = [
   {
     name: 'Teilnehmendenliste',
     text: 'Liste aller Teilnehmenden',
@@ -113,6 +119,7 @@ const dateien = [
     farbe: 'bg-orange-700',
     pfad: 'archive/photos',
     mode: 'flat',
+    nurAdmin: true,
   },
   {
     name: 'Rechnungsimport',
@@ -121,8 +128,11 @@ const dateien = [
     icon: ReceiptPercentIcon,
     farbe: 'bg-indigo-600',
     pfad: 'csv/rechnungsimport',
+    nurAdmin: true,
   },
 ]
+
+const dateien = computed(() => alleDateien.filter(({ nurAdmin }) => isAdmin.value || !nurAdmin))
 
 function href(pfad: string, mode?: string) {
   const params = new URLSearchParams({ jwt: getJwt() ?? '' })
@@ -147,8 +157,12 @@ const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate
         title="Auswahl"
         :description="`Gilt für alle Listen auf dieser Seite. ${data?.anzahl === 1 ? '1 Person ist' : `${data?.anzahl ?? 0} Personen sind`} enthalten.`"
       >
-        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-[1.4fr_1fr_1fr]">
+        <div
+          class="grid grid-cols-1 gap-3.5"
+          :class="isAdmin ? 'sm:grid-cols-[1.4fr_1fr_1fr]' : 'sm:grid-cols-2'"
+        >
           <BasicSelect
+            v-if="isAdmin"
             v-model="ausschreibung"
             label="Ausschreibung"
             :options="ausschreibungOptionen"

@@ -3,7 +3,6 @@ import { PlusIcon, PrinterIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
@@ -15,6 +14,7 @@ import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
 import CopyField from '@/components/UIComponents/CopyField.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
+import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
@@ -24,14 +24,15 @@ import ProgrammpunktFormular, { type Programmpunkt } from '../Program/Programmpu
 const { setTitle } = useRouteTitle()
 setTitle('Programm')
 
-const route = useRoute()
 const queryClient = useQueryClient()
-const { veranstaltung } = useAktiveVeranstaltung()
-const veranstaltungId = computed(() => route.params.veranstaltungId as string)
+const { veranstaltung, veranstaltungId } = useAktiveVeranstaltung()
+/** Das Programm schreibt der Landesverband, Gliederungen lesen es */
+const kannBearbeiten = computed(() => loggedInAccount.value?.role === 'ADMIN')
 
 const programm = useQuery({
   queryKey: ['program', veranstaltungId],
-  queryFn: () => apiClient.program.list.query({ veranstaltungId: veranstaltungId.value }),
+  queryFn: () => apiClient.program.list.query({ veranstaltungId: veranstaltungId.value! }),
+  enabled: computed(() => !!veranstaltungId.value),
 })
 
 const tagVon = (date: Date) => dayjs(date).format('YYYY-MM-DD')
@@ -124,11 +125,14 @@ const query: Query<Programmpunkt> = (_, filter) =>
       return { ...initialData, data, total: data.length, pagination: { ...initialData.pagination, pages: 1 } }
     },
     initialData,
+    enabled: computed(() => !!veranstaltungId.value),
     placeholderData: (previous) => previous,
   })
 
 const offen = ref<{ key: string; punkt?: Programmpunkt }>()
-const oeffnen = (punkt?: Programmpunkt) => (offen.value = { key: punkt?.id ?? crypto.randomUUID(), punkt })
+function oeffnen(punkt?: Programmpunkt) {
+  if (kannBearbeiten.value) offen.value = { key: punkt?.id ?? crypto.randomUUID(), punkt }
+}
 
 const reload = () => queryClient.invalidateQueries({ queryKey: ['program'] })
 
@@ -136,7 +140,7 @@ const { mutate: speichern, isPending } = useMutation({
   mutationFn: (data: RouterInput['program']['create']['data']) =>
     offen.value?.punkt
       ? apiClient.program.edit.mutate({ programId: offen.value.punkt.id, data })
-      : apiClient.program.create.mutate({ veranstaltungId: veranstaltungId.value, data }),
+      : apiClient.program.create.mutate({ veranstaltungId: veranstaltungId.value!, data }),
   onSuccess: async () => {
     offen.value = undefined
     await reload()
@@ -178,6 +182,7 @@ const drucken = () => window.print()
       <span>Drucken</span>
     </Button>
     <Button
+      v-if="kannBearbeiten"
       class="flex items-center print:hidden"
       @click="oeffnen()"
     >
@@ -195,6 +200,7 @@ const drucken = () => window.print()
         :is-active="({ id }) => id === offen?.punkt?.id"
         :initial-pagination="{ pageIndex: 0, pageSize: 1000 }"
         hide-pagination
+        :nur-lesen="!kannBearbeiten"
         @click="oeffnen"
       />
     </div>

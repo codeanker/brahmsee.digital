@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeftIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
@@ -9,6 +9,7 @@ import Sidebar from '@/components/LayoutComponents/Sidebar/Sidebar.vue'
 import { teilnehmendeNavigation } from '@/components/LayoutComponents/teilnehmendeNavigation'
 import UntereLeiste from '@/components/LayoutComponents/UntereLeiste.vue'
 import VerwaltungLeiste from '@/components/LayoutComponents/VerwaltungLeiste.vue'
+import OfflineHinweis from '@/components/ticket/OfflineHinweis.vue'
 import NichtGefunden from '@/components/UIComponents/NichtGefunden.vue'
 import Breadcrumbs from '@/components/UIComponents/Breadcrumbs.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
@@ -16,6 +17,7 @@ import { useBildschirm } from '@/composables/useBildschirm'
 import { useBreadcrumbs } from '@/composables/useBreadcrumbs'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { useSeitenfehler } from '@/composables/useSeitenfehler'
+import { einrichtenServiceWorker } from '@/helpers/serviceWorker'
 
 const { title, seitenkopf } = useRouteTitle()
 const { istSmartphone, istTablet } = useBildschirm()
@@ -36,6 +38,8 @@ watch(
 )
 
 const seitenfehler = useSeitenfehler()
+
+onMounted(einrichtenServiceWorker)
 
 const breadcrumbs = useBreadcrumbs()
 // Der letzte Eintrag kann die geöffnete Seite selbst sein
@@ -146,6 +150,7 @@ function getSearchCommand() {
                 <MagnifyingGlassIcon class="size-5" />
               </button>
             </div>
+            <OfflineHinweis />
             <NichtGefunden v-if="seitenfehler" />
             <router-view v-else />
           </main>

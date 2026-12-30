@@ -4,12 +4,12 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
-import { accessiblePersonWhere } from '../../util/accessScope.js'
+import { accessibleAnmeldungWhere, accessiblePersonWhere } from '../../util/accessScope.js'
 import { ageRangeSchema, ageRangeToBirthday, personSearchWhere } from '../../util/personSearch.js'
 
 export const personListProcedure = defineProtectedQueryProcedure({
   key: 'list',
-  roleIds: [Role.ADMIN, Role.USER],
+  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
   inputSchema: defineTableInput({
     filter: {
       name: z.string(),
@@ -57,7 +57,7 @@ export const personListProcedure = defineProtectedQueryProcedure({
         },
         _count: {
           select: {
-            anmeldungen: true,
+            anmeldungen: { where: accessibleAnmeldungWhere(ctx) },
           },
         },
         anmeldungen: {
@@ -85,7 +85,7 @@ export const personListProcedure = defineProtectedQueryProcedure({
  */
 export const personFilterOptionsProcedure = defineProtectedQueryProcedure({
   key: 'filterOptions',
-  roleIds: [Role.ADMIN, Role.USER],
+  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN, Role.USER],
   inputSchema: z.void(),
   async handler({ ctx }) {
     const personen = accessiblePersonWhere(ctx)

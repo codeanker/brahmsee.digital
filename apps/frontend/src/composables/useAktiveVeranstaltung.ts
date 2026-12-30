@@ -19,15 +19,19 @@ export function useAktiveVeranstaltung() {
   const route = useRoute()
 
   const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
+  const verwaltet = computed(() => isAdmin.value || loggedInAccount.value?.role === 'GLIEDERUNG_ADMIN')
   const unterveranstaltungId = computed(() => route.params.unterveranstaltungId as string | undefined)
 
   const { data: unterveranstaltung } = useQuery({
     queryKey: ['unterveranstaltung', 'veranstaltungId', unterveranstaltungId],
     queryFn: async () => {
-      const result = await apiClient.unterveranstaltung.verwaltungGet.query({ id: unterveranstaltungId.value! })
-      return { veranstaltungId: result.veranstaltung.id }
+      const input = { id: unterveranstaltungId.value! }
+      const { veranstaltung } = isAdmin.value
+        ? await apiClient.unterveranstaltung.verwaltungGet.query(input)
+        : await apiClient.unterveranstaltung.gliederungGet.query(input)
+      return { veranstaltungId: veranstaltung.id }
     },
-    enabled: computed(() => isAdmin.value && !!unterveranstaltungId.value),
+    enabled: computed(() => verwaltet.value && !!unterveranstaltungId.value),
     staleTime: Infinity,
   })
 
@@ -42,7 +46,7 @@ export function useAktiveVeranstaltung() {
     queryKey: ['veranstaltung', 'verwaltungGet', veranstaltungId],
     meta: { seite: true },
     queryFn: () => apiClient.veranstaltung.verwaltungGet.query({ id: veranstaltungId.value! }),
-    enabled: computed(() => isAdmin.value && !!veranstaltungId.value),
+    enabled: computed(() => verwaltet.value && !!veranstaltungId.value),
   })
 
   const veranstaltung = computed(() => (veranstaltungId.value ? query.data.value : undefined))

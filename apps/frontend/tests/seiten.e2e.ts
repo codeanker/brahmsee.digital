@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test'
 
 import { adressenFuer, alleRouten, pruefeAdressen, type Rolle } from './helpers/seiten'
 
+// Jede Rolle steht für sich und liest nur
+test.describe.configure({ mode: 'parallel' })
+
 test('Kein Routenname kommt doppelt vor', async ({ page }) => {
   const { namen } = await alleRouten(page)
   expect(namen.length).toBeGreaterThan(20)

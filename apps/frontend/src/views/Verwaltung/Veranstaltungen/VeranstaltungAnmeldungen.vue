@@ -12,6 +12,7 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import type { AnmeldungScope } from '@/composables/useAnmeldung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import { anmeldungenFilter } from '@/helpers/anmeldungenFilter'
 
 const { setTitle } = useRouteTitle()
 setTitle('Anmeldungen')
@@ -33,12 +34,6 @@ const description = computed(() => {
   const plaetze = ausschreibungen.value.reduce((sum, { maxTeilnehmende }) => sum + maxTeilnehmende, 0)
   return `${anmeldungen} Anmeldungen in ${ausschreibungen.value.length} Ausschreibungen, ${plaetze} Plätze`
 })
-
-// Kacheln und Aufgaben der Übersicht verlinken auf eine gefilterte Liste
-const initialFilters = [
-  ...(route.query.status ? [{ id: 'status', value: [route.query.status].flat() }] : []),
-  ...(route.query.foto ? [{ id: 'foto', value: route.query.foto }] : []),
-]
 
 // Angemeldet wird über das Formular der Ausschreibung, deshalb wird sie zuerst gewählt
 const auswahl = computed(() =>
@@ -75,7 +70,7 @@ const auswahl = computed(() =>
   <AnmeldungenTable
     :key="veranstaltungId"
     :filter="filter"
-    :initial-filters="initialFilters"
+    :initial-filters="anmeldungenFilter(route.query)"
     show-stats
   />
 </template>

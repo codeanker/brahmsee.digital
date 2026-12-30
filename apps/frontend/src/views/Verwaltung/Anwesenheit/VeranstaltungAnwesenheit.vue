@@ -3,7 +3,6 @@ import { ArrowDownTrayIcon, CheckIcon, MagnifyingGlassIcon, PhoneIcon, PrinterIc
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useMediaQuery } from '@vueuse/core'
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
@@ -26,10 +25,8 @@ import { daSeitText, gruppieren, uhrzeit, vollerName, type Person, type Stand } 
 const { setTitle } = useRouteTitle()
 setTitle('Anwesenheit')
 
-const route = useRoute()
 const queryClient = useQueryClient()
-const { veranstaltung } = useAktiveVeranstaltung()
-const veranstaltungId = computed(() => route.params.veranstaltungId as string)
+const { veranstaltung, veranstaltungId } = useAktiveVeranstaltung()
 
 // Die Tabelle braucht Platz, auf dem Tablet und Smartphone gibt es stattdessen große Zeilen zum Antippen
 const alsTabelle = useMediaQuery('(min-width: 1280px)')
@@ -39,7 +36,8 @@ const mitGruppen = useMediaQuery('(min-width: 768px)')
 const queryKey = computed(() => ['anwesenheit', veranstaltungId.value])
 const { data, isPending, isError } = useQuery({
   queryKey,
-  queryFn: () => apiClient.anwesenheit.list.query({ veranstaltungId: veranstaltungId.value }),
+  queryFn: () => apiClient.anwesenheit.list.query({ veranstaltungId: veranstaltungId.value! }),
+  enabled: computed(() => !!veranstaltungId.value),
   refetchInterval: 15_000,
 })
 const personen = computed(() => data.value ?? [])
@@ -147,7 +145,7 @@ const telLink = (nummer: string) => `tel:${nummer.replaceAll(' ', '')}`
 const exportLink = computed(() => {
   const params = new URLSearchParams({
     jwt: getJwt() ?? '',
-    veranstaltungId: veranstaltungId.value,
+    veranstaltungId: veranstaltungId.value ?? '',
     status: 'BESTAETIGT',
   })
   return `/api/export/sheet/fehlende?${params.toString()}`
@@ -538,6 +536,7 @@ const drucken = () => window.print()
   </div>
 
   <AnkunftSheet
+    v-if="veranstaltungId"
     v-model:open="ankunftOffen"
     :person="ankunft"
     :veranstaltung-id="veranstaltungId"

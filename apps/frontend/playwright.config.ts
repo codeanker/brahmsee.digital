@@ -7,6 +7,7 @@ import { testDatabaseUrl } from '@codeanker/api/test-database'
 import { iscClientId } from './tests/helpers/isc'
 
 const apiPort = 3131
+const build = 'test-results/dist'
 const frontendUrl = 'https://localhost:8181'
 
 // Je Lauf entsteht eine neue Datenbank. Der Name wird nur einmal gebildet, die Worker übernehmen ihn aus der Umgebung.
@@ -52,6 +53,8 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // Nur offline.mobil.e2e.ts prüft den Service Worker, sonst lädt jede Seite frisch
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -82,11 +85,14 @@ export default defineConfig({
     },
     {
       name: 'frontend',
-      command: 'pnpm exec vite --port 8181 --strictPort',
+      // Der fertige Build lädt je Seite wenige Dateien statt mehrerer Hundert, damit läuft alles in einem Bruchteil der Zeit
+      command: process.env.E2E_DEV
+        ? 'pnpm exec vite --port 8181 --strictPort'
+        : `pnpm exec vite build --outDir ${build} --emptyOutDir --logLevel warn && pnpm exec vite preview --outDir ${build} --port 8181 --strictPort`,
       port: 8181,
       env: { E2E: '1', API_PROXY_TARGET: `http://127.0.0.1:${apiPort}` },
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 120_000,
     },
   ],
 })

@@ -6,12 +6,13 @@ import { unref } from 'vue'
 import { getColumnLabel } from './columnLabel'
 
 /** Zeilen einer Tabelle als Liste. Auf dem Smartphone ist für Spalten nebeneinander kein Platz. */
-const { rows, groupTitle, isActive } = defineProps<{
+const { rows, groupTitle, isActive, nurLesen } = defineProps<{
   rows: Row<TData>[]
   groupTitle: (index: number) => string | undefined
   isActive?: (row: TData) => boolean
   /** Es wird nicht mehr geladen */
   leer: boolean
+  nurLesen?: boolean
 }>()
 
 const emit = defineEmits<{ click: [row: TData] }>()
@@ -71,8 +72,9 @@ function plaetze(row: Row<TData>) {
         </div>
         <div class="min-w-0 grow">
           <!-- Die Fläche des Knopfs deckt die ganze Zeile ab -->
-          <button
-            type="button"
+          <component
+            :is="nurLesen ? 'div' : 'button'"
+            :type="nurLesen ? undefined : 'button'"
             class="block max-w-full break-words text-left text-lg font-semibold leading-snug after:absolute after:inset-0"
             @click="emit('click', row.original)"
           >
@@ -82,7 +84,7 @@ function plaetze(row: Row<TData>) {
               :render="cell.column.columnDef.cell"
               :props="cell.getContext()"
             />
-          </button>
+          </component>
           <div class="liste-angaben break-words text-slate-600 dark:text-gray-400">
             <span
               v-for="cell in [...zellen.text, ...zellen.angabe]"
@@ -108,6 +110,7 @@ function plaetze(row: Row<TData>) {
           />
         </div>
         <ChevronRightIcon
+          v-if="!nurLesen"
           class="size-5 shrink-0 text-gray-600 dark:text-gray-400"
           aria-hidden="true"
         />

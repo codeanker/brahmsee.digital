@@ -4,6 +4,9 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type FunctionalComponent } from 'vue'
 
 import { apiClient } from '@/api'
+import { leseOfflineKopie, offlineStand, speichereOfflineKopie } from '@/composables/offlineKopie'
+import { loggedInAccount } from '@/composables/useAuthentication'
+import { istNetzfehler } from '@/helpers/netzfehler'
 
 export type Ticket = RouterOutput['anmeldung']['tickets']['tickets'][number]
 
@@ -17,12 +20,28 @@ export const ticketStatus: Record<AnmeldungStatus, { text: string; icon: Functio
 
 export const istAktiv = ({ status, vergangen }: Ticket) => !vergangen && (status === 'OFFEN' || status === 'BESTAETIGT')
 
+async function ticketsLaden() {
+  try {
+    const ergebnis = await apiClient.anmeldung.tickets.query()
+    offlineStand.value = undefined
+    if (loggedInAccount.value) speichereOfflineKopie(loggedInAccount.value, ergebnis)
+    return ergebnis
+  } catch (error) {
+    const kopie = istNetzfehler(error) ? leseOfflineKopie() : undefined
+    if (!kopie || kopie.account.id !== loggedInAccount.value?.id) throw error
+    offlineStand.value = kopie.stand
+    return kopie.tickets
+  }
+}
+
 /** Anmeldungen der Familie, die nächste Veranstaltung zuerst */
 export function useTickets() {
   const queryClient = useQueryClient()
   const { data, isPending } = useQuery({
     queryKey: ['anmeldung', 'tickets'],
-    queryFn: () => apiClient.anmeldung.tickets.query(),
+    queryFn: ticketsLaden,
+    // Auch ohne Netz ausführen, dann kommt die Kopie vom Gerät
+    networkMode: 'always',
   })
 
   const tickets = computed(() => data.value?.tickets ?? [])

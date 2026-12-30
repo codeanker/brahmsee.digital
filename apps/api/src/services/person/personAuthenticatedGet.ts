@@ -19,6 +19,11 @@ export const personSelfSelect = {
       photoId: true,
     },
   },
+  // Gliederungen, die der Account verwaltet
+  GliederungToAccount: {
+    where: { role: 'DELEGATIONSLEITER', confirmedByGliederung: true, confirmByGliederungToken: null },
+    select: { gliederung: { select: { id: true, name: true } } },
+  },
 } satisfies Prisma.AccountSelect
 
 export const personAuthenticatedGetProcedure = defineProtectedQueryProcedure({

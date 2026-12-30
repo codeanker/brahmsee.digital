@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronRightIcon } from '@heroicons/vue/24/outline'
 import { VeranstaltungArtMapping, type RouterOutput } from '@codeanker/api'
 import { dayjs, formatDateWith } from '@codeanker/helpers'
 import { computed } from 'vue'
@@ -31,11 +32,12 @@ const plaetze = computed(() =>
   isAdmin.value ? veranstaltung.maxTeilnehmende : (ausschreibung.value?.maxTeilnehmende ?? 0)
 )
 
+const vorbei = computed(() => dayjs().isAfter(veranstaltung.ende, 'day'))
+
 const status = computed<{ text: string; color: StatusColors }>(() => {
   const now = dayjs()
   if (veranstaltung.entwurf) return { text: 'Entwurf', color: 'muted' }
-  if (!isAdmin.value && !ausschreibung.value) return { text: 'Ausschreibung anlegen', color: 'warning' }
-  if (now.isAfter(veranstaltung.ende, 'day')) return { text: 'Vorbei', color: 'muted' }
+  if (vorbei.value) return { text: 'Vergangen', color: 'muted' }
   if (veranstaltung.anzahlOffen > 0) return { text: `${veranstaltung.anzahlOffen} offen`, color: 'warning' }
   if (now.isBefore(veranstaltung.meldebeginn)) return { text: 'Geplant', color: 'muted' }
   if (now.isAfter(veranstaltung.meldeschluss)) return { text: 'Meldeschluss vorbei', color: 'muted' }
@@ -47,10 +49,7 @@ const target = computed<RouteLocationRaw>(() => {
   if (isAdmin.value) {
     return { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId: veranstaltung.id } }
   }
-  if (ausschreibung.value) {
-    return { name: 'UnterveranstaltungDetail', params: { unterveranstaltungId: ausschreibung.value.id } }
-  }
-  return { name: 'UnterveranstaltungCreate', params: { veranstaltungId: veranstaltung.id } }
+  return { name: 'UnterveranstaltungDetail', params: { unterveranstaltungId: ausschreibung.value?.id } }
 })
 </script>
 
@@ -113,9 +112,21 @@ const target = computed<RouteLocationRaw>(() => {
     >
       <span v-if="plaetze === 0">Noch keine Ausschreibung</span>
       <span v-else>
-        <b>{{ veranstaltung.anzahlAnmeldungen }} / {{ plaetze }}</b> Plätze belegt
+        <b>{{ veranstaltung.anzahlAnmeldungen }} / {{ plaetze }}</b>
+        {{ !isAdmin && veranstaltung.anzahlOffen > 0 ? `Plätze, ${veranstaltung.anzahlOffen} offen` : 'Plätze belegt' }}
+      </span>
+      <span
+        v-if="!isAdmin && !vorbei"
+        class="-my-1.5 flex items-center gap-2.5 rounded-lg bg-primary-200 px-[15px] py-2 font-semibold text-primary-800"
+      >
+        Öffnen
+        <ChevronRightIcon
+          class="size-4"
+          aria-hidden="true"
+        />
       </span>
       <Badge
+        v-else
         :text="status.text"
         :color="status.color"
       />

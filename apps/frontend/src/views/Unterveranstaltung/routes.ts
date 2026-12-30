@@ -5,66 +5,74 @@ import { aktiveAusschreibungName } from '@/composables/useAusschreibung'
 import type { BreadcrumbDefinition } from '@/types'
 import type { RouteParamsGeneric } from 'vue-router'
 
-const inVeranstaltung = (params: RouteParamsGeneric) =>
-  loggedInAccount.value?.role === 'ADMIN' && !!(params.unterveranstaltungId || params.veranstaltungId)
+const isAdmin = () => loggedInAccount.value?.role === 'ADMIN'
+const uebersicht = ({ unterveranstaltungId }: RouteParamsGeneric) => ({
+  name: 'UnterveranstaltungDetail',
+  params: { unterveranstaltungId },
+})
 
-/** Admins kommen aus der Veranstaltung hierher, Gliederungen aus ihrer eigenen Liste */
-const wegZurListe: BreadcrumbDefinition[] = [
-  ({ params }) => (inVeranstaltung(params) ? { text: 'Veranstaltungen', to: { name: 'Dashboard' } } : undefined),
-  ({ params }) =>
-    inVeranstaltung(params) && aktiveVeranstaltungId.value
-      ? {
-          text: aktiveVeranstaltungName.value ?? 'Veranstaltung',
-          to: { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId: aktiveVeranstaltungId.value } },
-        }
-      : undefined,
-  ({ params }) => ({
-    text: 'Ausschreibungen',
-    to:
-      inVeranstaltung(params) && aktiveVeranstaltungId.value
-        ? {
-            name: 'Verwaltung Veranstaltung Ausschreibungen',
-            params: { veranstaltungId: aktiveVeranstaltungId.value },
-          }
-        : { name: 'UnterveranstaltungList' },
-  }),
+/** Für Admins liegt die Ausschreibung in der Veranstaltung, für Gliederungen ist sie die Veranstaltung */
+const wegZurVeranstaltung: BreadcrumbDefinition[] = [
+  { text: 'Veranstaltungen', to: { name: 'Dashboard' } },
+  ({ params }) => {
+    const text = aktiveVeranstaltungName.value ?? 'Veranstaltung'
+    if (!isAdmin()) return params.unterveranstaltungId ? { text, to: uebersicht(params) } : undefined
+    const veranstaltungId = aktiveVeranstaltungId.value
+    return veranstaltungId ? { text, to: { name: 'Verwaltung Veranstaltungsdetails', params: { veranstaltungId } } } : undefined
+  },
+  () => {
+    const veranstaltungId = aktiveVeranstaltungId.value
+    return isAdmin() && veranstaltungId
+      ? { text: 'Ausschreibungen', to: { name: 'Verwaltung Veranstaltung Ausschreibungen', params: { veranstaltungId } } }
+      : undefined
+  },
 ]
 
-const detailCrumb: BreadcrumbDefinition = ({ params }) => ({
-  text: aktiveAusschreibungName.value ?? 'Ausschreibung',
-  to: {
-    name: 'UnterveranstaltungDetail',
-    params,
-  },
-})
+const detailCrumb: BreadcrumbDefinition = ({ params }) =>
+  isAdmin() ? { text: aktiveAusschreibungName.value ?? 'Ausschreibung', to: uebersicht(params) } : undefined
 
 export const routesUnterveranstaltung: Route[] = [
   {
     name: 'Auschreibungen',
     path: 'unterveranstaltung',
-    redirect: { name: 'UnterveranstaltungList' },
+    redirect: { name: 'Dashboard' },
     meta: {
       rollen: ['ADMIN', 'GLIEDERUNG_ADMIN'],
-      breadcrumbs: wegZurListe,
+      breadcrumbs: wegZurVeranstaltung,
     },
     children: [
-      {
-        name: 'UnterveranstaltungList',
-        path: 'list',
-        component: () => import('./UnterveranstaltungList.vue'),
-      },
+      // Früher gab es hier eine eigene Tabelle
+      { path: 'list', redirect: { name: 'Dashboard' } },
+      { path: 'create', redirect: { name: 'Dashboard' } },
       {
         name: 'UnterveranstaltungCreate',
-        path: 'create/:veranstaltungId?',
+        path: 'create/:veranstaltungId',
         component: () => import('./UnterveranstaltungCreate.vue'),
       },
+      { path: ':unterveranstaltungId/edit', redirect: { name: 'UnterveranstaltungEdit' } },
       {
         name: 'UnterveranstaltungEdit',
-        path: ':unterveranstaltungId/edit',
-        component: () => import('./UnterveranstaltungEdit.vue'),
+        path: ':unterveranstaltungId/einstellungen',
+        component: () => import('./AusschreibungEinstellungen.vue'),
         meta: {
           breadcrumbs: [detailCrumb],
         },
+      },
+      // Admins finden diese Bereiche an der Veranstaltung
+      {
+        name: 'Ausschreibung Programm',
+        path: ':unterveranstaltungId/programm',
+        component: () => import('@/views/Verwaltung/Veranstaltungen/VeranstaltungProgramm.vue'),
+      },
+      {
+        name: 'Ausschreibung Anwesenheit',
+        path: ':unterveranstaltungId/anwesenheit',
+        component: () => import('@/views/Verwaltung/Anwesenheit/VeranstaltungAnwesenheit.vue'),
+      },
+      {
+        name: 'Ausschreibung Exporte',
+        path: ':unterveranstaltungId/exporte',
+        component: () => import('@/views/Verwaltung/Veranstaltungen/VeranstaltungExporte.vue'),
       },
       {
         name: 'Ausschreibung verwalten',

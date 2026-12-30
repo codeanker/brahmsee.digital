@@ -6,14 +6,15 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
 import { visibleVeranstaltungWhere } from '../veranstaltung/veranstaltung.schema.js'
-import { landingDefaults } from './landingDefaults.js'
 import { unterveranstaltungCreateSchema } from './schema/unterveranstaltung.schema.js'
+import { faqsUebernehmen, kopfSchema, neueMarketingseite } from './unterveranstaltungVorlage.js'
 
 export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutateProcedure({
   key: 'gliederungCreate',
   roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
   inputSchema: z.strictObject({
     data: unterveranstaltungCreateSchema,
+    kopf: kopfSchema.optional(),
   }),
   async handler({ ctx, input }) {
     // check logged in user is admin of gliederung
@@ -57,36 +58,42 @@ export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutate
       })
     }
 
-    return await prisma.unterveranstaltung.create({
-      data: {
-        veranstaltung: {
-          connect: {
-            id: input.data.veranstaltungId,
+    const { landingSettings, faqs } = await neueMarketingseite(gliederung.id, input.data.veranstaltungId, input.kopf)
+    return prisma.$transaction(async (tx) => {
+      const unterveranstaltung = await tx.unterveranstaltung.create({
+        data: {
+          veranstaltung: {
+            connect: {
+              id: input.data.veranstaltungId,
+            },
           },
-        },
-        maxTeilnehmende: input.data.maxTeilnehmende,
-        teilnahmegebuehr: input.data.teilnahmegebuehr,
-        meldebeginn: input.data.meldebeginn,
-        meldeschluss: input.data.meldeschluss,
-        beschreibung: input.data.beschreibung,
-        bedingungen: input.data.bedingungen,
-        anreise: input.data.anreise,
-        rueckreise: input.data.rueckreise,
-        kontaktName: input.data.kontaktName,
-        kontaktTelefon: input.data.kontaktTelefon,
-        veroeffentlicht: input.data.veroeffentlicht,
-        packliste: input.data.packliste,
-        type: 'GLIEDERUNG',
-        gliederung: {
-          connect: {
-            id: gliederung.id,
+          maxTeilnehmende: input.data.maxTeilnehmende,
+          teilnahmegebuehr: input.data.teilnahmegebuehr,
+          meldebeginn: input.data.meldebeginn,
+          meldeschluss: input.data.meldeschluss,
+          beschreibung: input.data.beschreibung,
+          bedingungen: input.data.bedingungen,
+          anreise: input.data.anreise,
+          rueckreise: input.data.rueckreise,
+          kontaktName: input.data.kontaktName,
+          kontaktTelefon: input.data.kontaktTelefon,
+          veroeffentlicht: input.data.veroeffentlicht,
+          packliste: input.data.packliste,
+          type: 'GLIEDERUNG',
+          gliederung: {
+            connect: {
+              id: gliederung.id,
+            },
           },
+          landingSettings: { create: landingSettings },
         },
-        landingSettings: { create: landingDefaults },
-      },
-      select: {
-        id: true,
-      },
+        select: {
+          id: true,
+        },
+      })
+
+      await faqsUebernehmen(tx, unterveranstaltung.id, faqs)
+      return unterveranstaltung
     })
   },
 })

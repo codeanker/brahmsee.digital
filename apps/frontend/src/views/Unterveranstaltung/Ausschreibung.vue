@@ -24,7 +24,8 @@ import { useRouteTitle } from '@/composables/useRouteTitle'
 const { setTitle } = useRouteTitle()
 const { id, isAdmin, ausschreibung, summary, error } = useAusschreibung()
 
-watch(ausschreibung, () => setTitle('Ausschreibung'), { immediate: true })
+// Gliederungen finden die Bereiche im Menü, jede Seite hat dort ihren eigenen Kopf
+watch(ausschreibung, () => isAdmin.value && setTitle('Ausschreibung'), { immediate: true })
 
 const beschreibung = computed(() => {
   if (!ausschreibung.value || !summary.value) return ''
@@ -49,17 +50,12 @@ const tabs = computed(() => [
     count: summary.value?.dokumente,
   },
   { name: 'Felder', icon: SquaresPlusIcon, to: { name: 'Ausschreibung Felder' }, count: summary.value?.felder },
-  // Anmeldelinks umgehen Meldeschluss und Platzzahl, erstellen darf sie nur ADMIN
-  ...(isAdmin.value
-    ? [
-        {
-          name: 'Anmeldelinks',
-          icon: LinkIcon,
-          to: { name: 'Ausschreibung Anmeldelinks' },
-          count: summary.value?.anmeldelinks,
-        },
-      ]
-    : []),
+  {
+    name: 'Anmeldelinks',
+    icon: LinkIcon,
+    to: { name: 'Ausschreibung Anmeldelinks' },
+    count: summary.value?.anmeldelinks,
+  },
 ])
 
 function exportUrl(path: string, extra: Record<string, string> = {}) {
@@ -90,6 +86,7 @@ const exporte = computed(() => [
     v-else-if="!ausschreibung"
     color="primary"
   />
+  <RouterView v-else-if="!isAdmin" />
   <template v-else>
     <PageHeader
       :title="ausschreibung.gliederung.name"

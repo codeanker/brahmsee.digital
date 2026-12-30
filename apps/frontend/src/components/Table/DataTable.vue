@@ -67,6 +67,8 @@ const props = defineProps<{
   isActive?: (row: TData) => boolean
   /** Alle Zeilen stehen auf einer Seite */
   hidePagination?: boolean
+  /** Zeilen lassen sich nicht öffnen */
+  nurLesen?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -422,6 +424,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
     :group-title="groupTitle"
     :is-active="isActive"
     :leer="!query.isFetching.value"
+    :nur-lesen="nurLesen"
     @click="(row) => emit('click', row)"
   />
   <div
@@ -511,12 +514,13 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
             </th>
           </tr>
           <tr
-            class="transition-colors cursor-pointer"
-            :class="
+            class="transition-colors"
+            :class="[
+              !nurLesen && 'cursor-pointer',
               row.getIsSelected() || isActive?.(row.original)
                 ? 'bg-primary-100 dark:bg-primary-950'
-                : ['hover:bg-slate-200 dark:hover:bg-slate-700', index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800']
-            "
+                : ['hover:bg-slate-200 dark:hover:bg-slate-700', index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800'],
+            ]"
             @click="emit('click', row.original)"
             @dblclick="emit('dblclick', row.original)"
           >

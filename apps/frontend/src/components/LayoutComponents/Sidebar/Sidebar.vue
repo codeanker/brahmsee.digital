@@ -19,6 +19,7 @@ import {
   LockOpenIcon,
 } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { teilnehmendeNavigation } from '../teilnehmendeNavigation'
 import SidebarSymbole from './SidebarSymbole.vue'
@@ -28,7 +29,7 @@ import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
-import { loggedInAccount, logout } from '@/composables/useAuthentication'
+import { eigeneGliederung, loggedInAccount, logout } from '@/composables/useAuthentication'
 import { useTickets } from '@/composables/useTickets'
 import { useAssets } from '@/composables/useAssets'
 import Badge from '@/components/UIComponents/Badge.vue'
@@ -54,17 +55,62 @@ const { tickets } = useTickets()
 
 const { veranstaltungId, veranstaltung } = useAktiveVeranstaltung()
 const { data: anmeldungen } = useAnmeldungenCount(() =>
-  role.value === 'ADMIN' && veranstaltungId.value
+  role.value !== 'USER' && veranstaltungId.value
     ? { type: 'veranstaltung', veranstaltungId: veranstaltungId.value }
     : undefined
 )
+const route = useRoute()
+
+/** Bereiche der eigenen Ausschreibung einer Gliederung */
+function gliederungNavigation(unterveranstaltungId: string): SidebarChild[] {
+  const params = { unterveranstaltungId }
+  return [
+    { name: 'Übersicht', icon: HomeIcon, route: { name: 'UnterveranstaltungDetail', params } },
+    {
+      name: 'Anmeldungen',
+      icon: UsersIcon,
+      inLeiste: true,
+      route: { name: 'Ausschreibung Anmeldungen', params },
+      activeFor: ['Ausschreibung Anmeldung'],
+      ...offeneAnmeldungen.value,
+    },
+    {
+      name: 'Marketingseite',
+      icon: MegaphoneIcon,
+      route: { name: 'Marketingseite bearbeiten', params: { ...params, abschnitt: 'kopfbereich' } },
+      activeFor: ['Ausschreibung Marketingseite'],
+    },
+    { name: 'Programm', icon: CalendarDaysIcon, route: { name: 'Ausschreibung Programm', params } },
+    {
+      name: 'Anwesenheit',
+      icon: ClipboardDocumentCheckIcon,
+      inLeiste: true,
+      route: { name: 'Ausschreibung Anwesenheit', params },
+    },
+    { name: 'Listen & Exporte', icon: ArrowDownTrayIcon, route: { name: 'Ausschreibung Exporte', params } },
+    {
+      name: 'Einstellungen',
+      icon: Cog6ToothIcon,
+      route: { name: 'UnterveranstaltungEdit', params },
+      activeFor: ['Ausschreibung Dokumente', 'Ausschreibung Felder'],
+    },
+  ]
+}
+
+const offeneAnmeldungen = computed(() => {
+  const offen = anmeldungen.value?.OFFEN ?? 0
+  return { badge: offen > 0 ? offen.toString() : undefined, badgeTitle: `${offen} offen` }
+})
 
 /** Bereiche der geöffneten Veranstaltung */
 const veranstaltungNavigation = computed<SidebarChild[]>(() => {
+  const { unterveranstaltungId } = route.params
+  if (role.value === 'GLIEDERUNG_ADMIN' && unterveranstaltungId) {
+    return gliederungNavigation(unterveranstaltungId as string)
+  }
   if (role.value !== 'ADMIN' || !veranstaltungId.value) return []
 
   const params = { veranstaltungId: veranstaltungId.value }
-  const offen = anmeldungen.value?.OFFEN ?? 0
 
   return [
     { name: 'Übersicht', icon: HomeIcon, route: { name: 'Verwaltung Veranstaltungsdetails', params } },
@@ -74,8 +120,7 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       inLeiste: true,
       route: { name: 'Verwaltung Veranstaltung Anmeldungen', params },
       activeFor: ['Verwaltung Veranstaltung Anmeldung'],
-      badge: offen > 0 ? offen.toString() : undefined,
-      badgeTitle: `${offen} offen`,
+      ...offeneAnmeldungen.value,
     },
     {
       name: 'Ausschreibungen',
@@ -116,12 +161,16 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
     })
   ),
 
-  { type: 'DividerItem', name: 'Gliederung', visible: hasPermissionToView(['GLIEDERUNG_ADMIN']) },
+  {
+    type: 'DividerItem',
+    name: eigeneGliederung.value?.name ?? 'Gliederung',
+    visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
+  },
   {
     type: 'SidebarItem',
-    name: 'Ausschreibungen',
-    route: { name: 'Auschreibungen' },
-    icon: MegaphoneIcon,
+    name: 'Personen',
+    route: { name: 'Verwaltung Personen' },
+    icon: UsersIcon,
     visible: hasPermissionToView(['GLIEDERUNG_ADMIN']),
   },
   {

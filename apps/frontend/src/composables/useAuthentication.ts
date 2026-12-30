@@ -2,6 +2,8 @@ import { computed, ref } from 'vue'
 
 import { apiClient } from '../api'
 
+import { leseOfflineKopie, offlineStand } from '@/composables/offlineKopie'
+import { istNetzfehler } from '@/helpers/netzfehler'
 import { clearJwt, getJwt, saveJwt } from '@/helpers/session'
 import { queryClient } from '@/queryClient'
 import router from '@/router'
@@ -15,6 +17,9 @@ export const loggedInAccount = ref<LoggedInAccount>()
 export const wartetAufZugriff = computed(
   () => loggedInAccount.value?.role === 'USER' && loggedInAccount.value.zugang === 'VERWALTUNG'
 )
+
+/** Die Gliederung, die der Account verwaltet */
+export const eigeneGliederung = computed(() => loggedInAccount.value?.GliederungToAccount[0]?.gliederung)
 
 export async function login(input: RouterInput['authentication']['login']) {
   const { accessToken, account } = await apiClient.authentication.login.mutate(input)
@@ -38,12 +43,15 @@ export async function reAuthenticate() {
   try {
     loggedInAccount.value = await apiClient.person.authenticatedGet.query()
     return loggedInAccount.value
-  } catch {
-    return false
+  } catch (error) {
+    // Ohne Netz bleibt angemeldet, wer Tickets auf dem Gerät hat. Eine Ablehnung des Servers gilt immer.
+    loggedInAccount.value = istNetzfehler(error) ? leseOfflineKopie()?.account : undefined
+    return loggedInAccount.value ?? false
   }
 }
 
 export async function logout() {
+  offlineStand.value = undefined
   const login = loggedInAccount.value?.zugang === 'VERWALTUNG' ? 'LoginVerwaltung' : 'Login'
   clearJwt()
   loggedInAccount.value = undefined

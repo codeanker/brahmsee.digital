@@ -146,7 +146,7 @@ export async function pruefeAdressen(
       await page.close()
     }
   }
-  await Promise.all([abarbeiten(), abarbeiten(), abarbeiten()])
+  await Promise.all(Array.from({ length: 5 }, abarbeiten))
   await context.close()
   return fehler
 }

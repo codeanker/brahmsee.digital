@@ -9,15 +9,23 @@ import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import CopyField from '@/components/UIComponents/CopyField.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+import { useAusschreibung } from '@/composables/useAusschreibung'
 import { useMarketing } from '@/composables/useMarketing'
 import { abschnitte, abschnittStand } from './marketing/abschnitte'
 
+const { isAdmin } = useAusschreibung()
 const { id, seite, link, speichern, isPending } = useMarketing()
 
 const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefined))
 </script>
 
 <template>
+  <PageHeader
+    v-if="!isAdmin"
+    title="Marketingseite"
+    description="Über diese Seite melden sich eure Teilnehmenden an."
+  />
   <Loading
     v-if="!seite || !stand"
     color="primary"

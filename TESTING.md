@@ -40,7 +40,7 @@ sudo apt-get install -y libnss3 libnspr4 libgbm1 libatk1.0-0 libatk-bridge2.0-0 
   libxdamage1 libxfixes3 libxrandr2 libxkbcommon0 libasound2 libatspi2.0-0
 ```
 
-API und Frontend startet Playwright selbst, auf den Ports 3131 und 8181. Die Entwicklungsserver dürfen weiterlaufen. Nur Postgres muss erreichbar sein.
+API und Frontend startet Playwright selbst, auf den Ports 3131 und 8181. Getestet wird der fertige Build, `E2E_DEV=1` nimmt stattdessen den Entwicklungsserver. Die Entwicklungsserver dürfen weiterlaufen. Nur Postgres muss erreichbar sein.
 
 ```bash
 pnpm test:e2e                                  # alles
@@ -60,4 +60,5 @@ Die Testdaten stehen in `apps/api/src/util/test.ts`, die Accounts je Rolle in `t
 - `*.e2e.ts` läuft am Desktop, `*.mobil.e2e.ts` in Smartphone-Größe.
 - `test.use({ storageState: sessionFor('gliederung') })` startet mit einer gespeicherten Anmeldung.
 - Zu jedem Bereich gehört ein Fall, in dem das Recht fehlt.
+- Service Worker sind gesperrt, damit jede Seite frisch lädt. Nur `offline.mobil.e2e.ts` schaltet ihn ein und prüft das Ticket ohne Netz.
 - Tests werden nicht übersprungen und nicht mit festen Wartezeiten beruhigt.

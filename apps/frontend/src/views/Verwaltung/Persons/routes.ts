@@ -15,7 +15,9 @@ const routesPerson: Route[] = [
         name: 'Verwaltung Person erstellen',
         path: 'create',
         component: () => import('./PersonCreate.vue'),
-        meta: { breadcrumbs: [{ text: 'Personen', to: { name: 'Verwaltung Alle Personen' } }] },
+        meta: {
+          rollen: ['ADMIN'],
+          breadcrumbs: [{ text: 'Personen', to: { name: 'Verwaltung Alle Personen' } }] },
       },
       {
         name: 'Verwaltung Persondetails',

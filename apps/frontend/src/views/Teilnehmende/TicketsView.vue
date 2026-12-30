@@ -27,6 +27,7 @@ import Loading from '@/components/UIComponents/Loading.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { istAktiv, useTickets } from '@/composables/useTickets'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
+import { offlineBereit } from '@/helpers/serviceWorker'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
 import { dayjs, formatCurrency } from '@codeanker/helpers'
 
@@ -192,6 +193,16 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
         :ticket="ticket"
         class="[print-color-adjust:exact]"
       />
+      <p
+        v-if="offlineBereit"
+        class="mb-0 mt-4 flex items-center gap-2.5 text-slate-600 dark:text-gray-400 print:hidden"
+      >
+        <ArrowDownTrayIcon
+          class="size-[18px] shrink-0"
+          aria-hidden="true"
+        />
+        Auf dem Gerät gespeichert, geht auch ohne Netz
+      </p>
 
       <div class="mt-5 grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
         <Card

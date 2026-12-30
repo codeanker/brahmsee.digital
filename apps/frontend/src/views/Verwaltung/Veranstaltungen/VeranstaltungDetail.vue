@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { CameraIcon, KeyIcon, MegaphoneIcon, PencilSquareIcon, PlusIcon, UsersIcon } from '@heroicons/vue/24/outline'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, type FunctionalComponent } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { computed } from 'vue'
 import { useRoute, type RouteLocationRaw } from 'vue-router'
-import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
-import carrotIcon from '@/assets/images/icons/carrot-regular.svg'
-import seedlingIcon from '@/assets/images/icons/seedling-regular.svg'
-import steakIcon from '@/assets/images/icons/steak-regular.svg'
+import AufgabenKarte, { type Aufgabe } from '@/components/data/AufgabenKarte.vue'
+import { essgewohnheitIcons } from '@/components/forms/person/essgewohnheitIcons'
 import BelegungsBalken from '@/components/UIComponents/BelegungsBalken.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -16,9 +14,12 @@ import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
+import { useFotoErinnerung } from '@/composables/useFotoErinnerung'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { activityText } from '@/helpers/activityText'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
+import { mehrzahl } from '@/helpers/mehrzahl'
+import { tageBis } from '@/helpers/tageBis'
 import { wann } from '@/helpers/wann'
 import { EssgewohnheitMapping, NahrungsmittelIntoleranzMapping } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
@@ -27,7 +28,6 @@ const { setTitle } = useRouteTitle()
 setTitle('Übersicht')
 
 const route = useRoute()
-const queryClient = useQueryClient()
 const { veranstaltung } = useAktiveVeranstaltung()
 const veranstaltungId = computed(() => route.params.veranstaltungId as string)
 
@@ -41,9 +41,6 @@ const beschreibung = computed(() => {
   const { beginn, ende, ort } = veranstaltung.value
   return [formatZeitraum(beginn, ende), ort?.name].filter(Boolean).join(', ')
 })
-
-const tageBis = (date: Date) => dayjs(date).startOf('day').diff(dayjs().startOf('day'), 'day')
-const mehrzahl = (anzahl: number, eins: string, viele: string) => `${anzahl} ${anzahl === 1 ? eins : viele}`
 
 const kacheln = computed(() => {
   if (!veranstaltung.value || !uebersicht.value) return []
@@ -81,27 +78,7 @@ function anmeldungen(query: { status?: string[]; foto?: string }): RouteLocation
   return { name: 'Verwaltung Veranstaltung Anmeldungen', params: { veranstaltungId: veranstaltungId.value }, query }
 }
 
-type Aufgabe = {
-  icon: FunctionalComponent
-  title: string
-  text: string
-  action: string
-  to?: RouteLocationRaw
-  onClick?: () => void
-}
-
-const { mutate: erinnern, isPending: erinnert } = useMutation({
-  mutationFn: () =>
-    apiClient.anmeldung.fotoErinnerung.mutate({
-      scope: { type: 'veranstaltung', veranstaltungId: veranstaltungId.value },
-    }),
-  onSuccess: ({ verschickt, ausgelassen }) =>
-    verschickt > 0
-      ? toast.success(`${mehrzahl(verschickt, 'Erinnerung', 'Erinnerungen')} verschickt`)
-      : toast.info(`Alle ${ausgelassen} wurden in den letzten 24 Stunden schon erinnert.`),
-  onError: () => toast.error('Die Erinnerungen konnten nicht verschickt werden.'),
-  onSettled: () => queryClient.invalidateQueries({ queryKey: ['veranstaltung', 'uebersicht'] }),
-})
+const { mutate: erinnern, isPending: erinnert } = useFotoErinnerung()
 
 const aufgaben = computed<Aufgabe[]>(() => {
   if (!uebersicht.value) return []
@@ -124,7 +101,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       title: plaetze.fotosFehlen === 1 ? '1 Foto fehlt' : `${plaetze.fotosFehlen} Fotos fehlen`,
       text: letzte ? `Letzte Erinnerung am ${dayjs(letzte).format('D. MMMM')}` : 'Noch keine Erinnerung verschickt',
       action: 'Erinnern',
-      onClick: () => erinnern(),
+      onClick: () => erinnern({ type: 'veranstaltung', veranstaltungId: veranstaltungId.value }),
     })
   }
   if (zugriffsanfragen.anzahl > 0) {
@@ -155,8 +132,6 @@ const aufgaben = computed<Aufgabe[]>(() => {
   }
   return liste
 })
-
-const essgewohnheitIcons = { OMNIVOR: steakIcon, VEGETARISCH: carrotIcon, VEGAN: seedlingIcon }
 
 const anteil = (anzahl: number) => {
   const gesamt = uebersicht.value?.plaetze.bestaetigt ?? 0
@@ -209,39 +184,10 @@ const anteil = (anzahl: number) => {
 
     <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div class="flex min-w-0 flex-col gap-5">
-        <Card title="Zu erledigen">
-          <ul v-if="aufgaben.length > 0">
-            <li
-              v-for="aufgabe in aufgaben"
-              :key="aufgabe.title"
-              class="flex items-center gap-3.5 border-t border-gray-200 py-3 last:pb-0 dark:border-gray-700"
-            >
-              <component
-                :is="aufgabe.icon"
-                class="size-5 shrink-0 text-primary-700 dark:text-primary-400"
-                aria-hidden="true"
-              />
-              <div class="min-w-0 grow">
-                <p class="mb-0 font-semibold">{{ aufgabe.title }}</p>
-                <p class="mb-0 text-gray-500 dark:text-gray-400">{{ aufgabe.text }}</p>
-              </div>
-              <Button
-                color="outline"
-                class="shrink-0"
-                :to="aufgabe.to"
-                :disabled="!aufgabe.to && erinnert"
-                @click="aufgabe.onClick?.()"
-                >{{ aufgabe.action }}</Button
-              >
-            </li>
-          </ul>
-          <p
-            v-else
-            class="mb-0 text-gray-500 dark:text-gray-400"
-          >
-            Alles erledigt.
-          </p>
-        </Card>
+        <AufgabenKarte
+          :aufgaben="aufgaben"
+          :laeuft="erinnert"
+        />
 
         <Card title="Ausschreibungen">
           <template #aside>

@@ -11,8 +11,9 @@ import { belegungInProzent } from '@/helpers/belegung'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import { AnmeldungStatusMapping } from '@codeanker/api'
 import { formatCurrency, formatDateWith } from '@codeanker/helpers'
+import GliederungUebersicht from './gliederung/GliederungUebersicht.vue'
 
-const { ausschreibung, summary } = useAusschreibung()
+const { ausschreibung, summary, isAdmin } = useAusschreibung()
 
 const dateFormat = 'D. MMMM YYYY'
 
@@ -48,8 +49,9 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
 </script>
 
 <template>
+  <GliederungUebersicht v-if="!isAdmin" />
   <div
-    v-if="ausschreibung"
+    v-else-if="ausschreibung"
     class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-5 items-start"
   >
     <div class="flex flex-col gap-5 min-w-0">

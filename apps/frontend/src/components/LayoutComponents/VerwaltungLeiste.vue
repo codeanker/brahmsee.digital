@@ -26,24 +26,29 @@ const punkte = computed<LeistenPunkt[]>(() => {
       'Ausschreibung Anmeldung',
     ]),
   }
+  const anwesenheit = {
+    name: 'Anwesenheit',
+    icon: ClipboardDocumentCheckIcon,
+    aktiv: passt(['Verwaltung Veranstaltung Anwesenheit', 'Ausschreibung Anwesenheit']),
+  }
   if (!veranstaltung.value) return [start]
 
   if (loggedInAccount.value?.role !== 'ADMIN') {
     const unterveranstaltungId = veranstaltung.value.unterveranstaltungen[0]?.id
     if (!unterveranstaltungId) return [start]
-    return [start, { ...anmeldungen, to: { name: 'Ausschreibung Anmeldungen', params: { unterveranstaltungId } } }]
+    const params = { unterveranstaltungId }
+    return [
+      start,
+      { ...anmeldungen, to: { name: 'Ausschreibung Anmeldungen', params } },
+      { ...anwesenheit, to: { name: 'Ausschreibung Anwesenheit', params } },
+    ]
   }
 
   const params = { veranstaltungId: veranstaltung.value.id }
   return [
     start,
     { ...anmeldungen, to: { name: 'Verwaltung Veranstaltung Anmeldungen', params } },
-    {
-      name: 'Anwesenheit',
-      icon: ClipboardDocumentCheckIcon,
-      to: { name: 'Verwaltung Veranstaltung Anwesenheit', params },
-      aktiv: passt(['Verwaltung Veranstaltung Anwesenheit']),
-    },
+    { ...anwesenheit, to: { name: 'Verwaltung Veranstaltung Anwesenheit', params } },
   ]
 })
 </script>

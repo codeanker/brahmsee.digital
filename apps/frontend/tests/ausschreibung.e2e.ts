@@ -78,8 +78,9 @@ test.describe('Ausschreibung als Gliederung', () => {
 
   test('Die eigene Ausschreibung ist ohne Anmeldelinks sichtbar', async ({ page }) => {
     await page.goto(await ausschreibungVon(testNamen.gliederung))
-    await expect(page.getByRole('heading', { name: testNamen.gliederung, level: 1 })).toBeVisible()
-    await expect(bereiche(page).getByRole('link', { name: /^Anmeldelinks/ })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: testNamen.veranstaltung, level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Belegung' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Anmeldelinks/ })).toHaveCount(0)
   })
 
   test('Felder vom Landesverband sind gesperrt, eigene lassen sich bearbeiten', async ({ page }) => {
@@ -124,7 +125,6 @@ test.describe('Ausschreibung als Gliederung', () => {
     const zeile = page.getByRole('row', { name: /Packliste/ })
     await expect(zeile).toContainText('PDF, 61 KB')
     await expect(zeile).toContainText('Gero Gliedermann')
-    await expect(bereiche(page).getByRole('link', { name: /^Dokumente/ })).toContainText('1')
 
     const href = await zeile.getByRole('link', { name: 'Packliste herunterladen' }).getAttribute('href')
     expect((await (await page.request.get(href!)).body()).length).toBe(61_000)
@@ -135,9 +135,16 @@ test.describe('Ausschreibung als Gliederung', () => {
     await page.getByRole('button', { name: 'Speichern' }).click()
     await expect(page.getByRole('row', { name: /Badeerlaubnis/ })).toBeVisible()
 
+    // Dieselben Dokumente stehen in den Einstellungen, dort findet sie die Gliederung
+    await page.getByRole('navigation', { name: 'Hauptmenü' }).getByRole('link', { name: 'Einstellungen' }).click()
+    await expect(page.getByRole('heading', { name: 'Einstellungen', level: 1 })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Aktionen für Badeerlaubnis' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('row', { name: /Badeerlaubnis/ })).toBeVisible()
+
     await page.getByRole('button', { name: 'Aktionen für Badeerlaubnis' }).click()
     await page.getByRole('menuitem', { name: 'Löschen' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click()
     await expect(page.getByText('Noch keine Dokumente hochgeladen.')).toBeVisible()
   })
 

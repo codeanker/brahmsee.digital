@@ -10,7 +10,8 @@ function retry(failureCount: number, error: Error) {
 }
 
 export const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry } },
+  // Ohne Netz soll Speichern sofort einen Fehler melden und nicht still warten
+  defaultOptions: { queries: { retry }, mutations: { networkMode: 'always' } },
   queryCache: new QueryCache({
     onError: (error, { meta, state }) => {
       if (meta?.seite && state.data === undefined) meldeSeitenfehler(error)

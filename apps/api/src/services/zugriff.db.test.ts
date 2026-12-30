@@ -580,11 +580,25 @@ describe('Zusatzfelder', () => {
 })
 
 describe('Listen und Exporte', () => {
-  it('Zahlen und Protokoll nur für Admins', async () => {
+  it('Zahlen und Protokoll nur aus dem eigenen Bereich', async () => {
     const auswahl = { veranstaltungId: world.veranstaltung.id }
-    for (const caller of [leitung, teilnehmer, ohneLogin]) {
+    for (const caller of [teilnehmer, ohneLogin]) {
       await expect(caller.veranstaltung.exporte(auswahl)).rejects.toMatchObject({ code: 'FORBIDDEN' })
     }
+    const geladen = (subjectId: string, was: string) =>
+      prisma.activity.create({
+        data: { type: 'OTHER', subjectType: 'unterveranstaltung', subjectId, description: `${was} heruntergeladen` },
+      })
+    await geladen(world.eigene.ausschreibung.id, 'Fotos')
+    await geladen(world.fremde.ausschreibung.id, 'Verpflegung')
+    await geladen(world.veranstaltung.id, 'Rechnungsimport')
+    const eigene = await leitung.veranstaltung.exporte(auswahl)
+    expect(eigene.zuletzt.map(({ name }) => name)).toEqual(['Fotos'])
+    expect(eigene.anzahl).toBe(1)
+    expect((await unbestaetigt.veranstaltung.exporte(auswahl).catch(() => ({ anzahl: 0 }))).anzahl).toBe(0)
+    const fremd = { ...auswahl, unterveranstaltungId: world.fremde.ausschreibung.id }
+    expect((await leitung.veranstaltung.exporte(fremd)).anzahl).toBe(0)
+
     const alle = await admin.veranstaltung.exporte(auswahl)
     const eine = await admin.veranstaltung.exporte({ ...auswahl, unterveranstaltungId: world.eigene.ausschreibung.id })
     expect(alle.anzahl).toBeGreaterThan(eine.anzahl)

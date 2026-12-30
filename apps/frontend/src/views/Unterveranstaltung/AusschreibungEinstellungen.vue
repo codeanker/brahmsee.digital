@@ -1,0 +1,160 @@
+<script setup lang="ts">
+import { useMutation } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+
+import { apiClient } from '@/api'
+import BasicEditor from '@/components/BasicInputs/BasicEditor.vue'
+import BasicInput from '@/components/BasicInputs/BasicInput.vue'
+import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
+import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
+import { toAngaben, toAngabenData } from '@/components/forms/unterveranstaltung/angaben'
+import AngabenFields from '@/components/forms/unterveranstaltung/AngabenFields.vue'
+import Card from '@/components/UIComponents/Card.vue'
+import Loading from '@/components/UIComponents/Loading.vue'
+import PageHeader from '@/components/UIComponents/PageHeader.vue'
+import SaveBar from '@/components/UIComponents/SaveBar.vue'
+import { useAusschreibung } from '@/composables/useAusschreibung'
+import { useFormDraft } from '@/composables/useFormDraft'
+import { useRouteTitle } from '@/composables/useRouteTitle'
+import { errorMessage } from '@/composables/useVeranstaltungPatch'
+import { ValidateForm } from '@codeanker/validation'
+import DokumenteKarte from './gliederung/DokumenteKarte.vue'
+import FragenKarte from './gliederung/FragenKarte.vue'
+import VomLandesverband from './VomLandesverband.vue'
+
+const { setTitle } = useRouteTitle()
+setTitle('Einstellungen')
+
+const { id, isAdmin, ausschreibung, summary, refresh } = useAusschreibung()
+const { form, dirty, reset } = useFormDraft(ausschreibung, (quelle) => ({
+  angaben: toAngaben(quelle),
+  veroeffentlicht: quelle.veroeffentlicht,
+}))
+
+const { mutate: speichern, isPending } = useMutation({
+  mutationFn: () =>
+    apiClient.unterveranstaltung.gliederungPatch.mutate({
+      id: id.value,
+      data: { ...toAngabenData(form.value!.angaben), veroeffentlicht: form.value!.veroeffentlicht },
+    }),
+  onSuccess: async () => {
+    await refresh()
+    // Der Server räumt Leerzeichen und leere Zeilen auf
+    reset()
+    toast.success('Änderungen gespeichert')
+  },
+  onError: (error) => toast.error(errorMessage(error, 'Die Änderungen konnten nicht gespeichert werden.')),
+})
+</script>
+
+<template>
+  <Loading
+    v-if="!ausschreibung || !form"
+    color="primary"
+  />
+  <template v-else>
+    <PageHeader
+      title="Einstellungen"
+      :description="
+        isAdmin
+          ? `${ausschreibung.gliederung.name} beim ${ausschreibung.veranstaltung.name}`
+          : `Eure Veranstaltung beim ${ausschreibung.veranstaltung.name}`
+      "
+    />
+    <ValidateForm @submit="speichern()">
+      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div class="flex min-w-0 flex-col gap-5">
+          <VomLandesverband :veranstaltung="ausschreibung.veranstaltung" />
+
+          <Card :title="isAdmin ? 'Angaben' : 'Eure Angaben'">
+            <AngabenFields
+              v-model="form.angaben"
+              :meldezeitraum="ausschreibung.veranstaltung"
+              :hinweis="summary ? `${summary.anmeldungen.BESTAETIGT} sind bereits bestätigt` : undefined"
+            />
+            <BasicInput
+              v-if="isAdmin"
+              v-model="form.angaben.beschreibung"
+              class="mt-4"
+              label="Eigener Titel"
+              placeholder="Unterscheidet mehrere Ausschreibungen einer Gliederung"
+            />
+          </Card>
+
+          <section class="card">
+            <BasicEditor
+              v-model="form.angaben.bedingungen"
+              label="Bedingungen der Gliederung"
+              compact
+            />
+            <p class="mb-0 mt-1.5 text-slate-600 dark:text-gray-400">
+              Stehen zusätzlich zu den Bedingungen des Landesverbands im Formular.
+            </p>
+          </section>
+
+          <Card
+            title="Reise und Kontakt"
+            description="Steht bei jedem Ticket, sobald die Anmeldung bestätigt ist."
+          >
+            <div class="grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
+              <BasicTextArea
+                v-model="form.angaben.anreise"
+                label="Anreise"
+                placeholder="z.B. Freitag, 15 Uhr, Parkplatz am Vereinsheim"
+                :rows="2"
+              />
+              <BasicTextArea
+                v-model="form.angaben.rueckreise"
+                label="Rückreise"
+                placeholder="z.B. Montag, gegen 13 Uhr am Vereinsheim"
+                :rows="2"
+              />
+              <BasicInput
+                v-model="form.angaben.kontaktName"
+                label="Kontakt vor Ort"
+                placeholder="Vor- und Nachname"
+              />
+              <BasicInput
+                v-model="form.angaben.kontaktTelefon"
+                type="tel"
+                label="Telefon"
+                placeholder="Nummer für die Tage vor Ort"
+              />
+              <div class="sm:col-span-2">
+                <BasicTextArea
+                  v-model="form.angaben.packliste"
+                  label="Packliste"
+                  placeholder="z.B. Schlafsack"
+                  :rows="6"
+                />
+                <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">Ein Eintrag je Zeile</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-5">
+          <Card title="Sichtbarkeit">
+            <BasicSwitch
+              v-model="form.veroeffentlicht"
+              label="Seite veröffentlicht"
+            />
+            <p class="mb-0 ml-[60px] text-slate-600 dark:text-gray-400">
+              {{ form.veroeffentlicht ? 'Der Link funktioniert für alle' : 'Anmelden geht nur mit einem Anmeldelink' }}
+            </p>
+          </Card>
+          <!-- Für Admins sind das eigene Reiter der Ausschreibung -->
+          <template v-if="!isAdmin">
+            <FragenKarte />
+            <DokumenteKarte />
+          </template>
+        </div>
+      </div>
+      <SaveBar
+        :dirty="dirty"
+        :saving="isPending"
+        @discard="reset"
+      />
+    </ValidateForm>
+  </template>
+</template>

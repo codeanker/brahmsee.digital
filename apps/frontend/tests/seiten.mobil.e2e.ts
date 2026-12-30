@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test'
 
 import { adressenFuer, pruefeAdressen, ueberstand, type Rolle } from './helpers/seiten'
 
+// Jede Rolle steht für sich und liest nur
+test.describe.configure({ mode: 'parallel' })
+
 // Schmaler als das Gerät der übrigen Tests, damit auch kleine Smartphones passen
 const viewport = { width: 375, height: 812 }
 
