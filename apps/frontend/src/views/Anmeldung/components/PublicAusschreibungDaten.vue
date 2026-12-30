@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import InfoList from '@/components/UIComponents/InfoList.vue'
 import { injectUnterveranstaltung } from '@/layouts/AnmeldungLayout.vue'
 import { formatCurrency } from '@codeanker/helpers'
@@ -56,10 +57,9 @@ const stats = computed(() => {
             <h1 class="mt-2 text-4xl font-semibold tracking-tight text-pretty text-gray-900 sm:text-5xl">
               {{ unterveranstaltung?.landingSettings?.eventDetailsTitle }}
             </h1>
-            <!-- eslint-disable vue/no-v-html -->
-            <div
+            <SanitizedHtml
               class="max-w-xl prose dark:prose-invert"
-              v-html="unterveranstaltung?.landingSettings?.eventDetailsContent"
+              :html="unterveranstaltung?.landingSettings?.eventDetailsContent"
             />
           </div>
           <dl class="mt-10 grid grid-cols-2 gap-8 border-t border-gray-900/10 pt-10 sm:grid-cols-4">

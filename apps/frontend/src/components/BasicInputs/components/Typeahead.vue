@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 
@@ -219,12 +220,11 @@ const highlight = computed(() => {
                     active ? 'bg-primary-600 text-white' : 'text-gray-900',
                   ]"
                 >
-                  <!-- eslint-disable vue/no-v-html -->
-                  <span
+                  <SanitizedHtml
+                    as="span"
                     :class="['block truncate', selected && 'font-semibold']"
-                    v-html="highlight(resultFormatter(item))"
+                    :html="highlight(resultFormatter(item))"
                   />
-                  <!-- eslint-enable vue/no-v-html -->
                   <span
                     v-if="selected"
                     :class="[

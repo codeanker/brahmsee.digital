@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import {
   Combobox,
   ComboboxInput,
@@ -176,13 +177,12 @@ const { state: searchResults, execute: searchAPI } = useAsyncState(
                             aria-hidden="true"
                           />
                           <div :class="['ml-3 flex-auto truncate highlight text-gray-900']">
-                            <!-- eslint-disable vue/no-v-html -->
-                            <span
+                            <SanitizedHtml
+                              as="span"
                               class="mr-1"
-                              v-html="person?._formatted?.firstname"
+                              :html="person?._formatted?.firstname"
                             />
-                            <!-- eslint-disable vue/no-v-html -->
-                            <span v-html="person?._formatted?.lastname" />
+                            <SanitizedHtml as="span" :html="person?._formatted?.lastname" />
                             <br />
                             <span class="text-xs">{{ formatDate(person?.birthday) }}</span>
                             <span
@@ -190,10 +190,10 @@ const { state: searchResults, execute: searchAPI } = useAsyncState(
                               class="mx-1"
                               >-</span
                             >
-                            <!-- eslint-disable vue/no-v-html -->
-                            <span
+                            <SanitizedHtml
+                              as="span"
                               class="text-xs"
-                              v-html="person?._formatted?.email"
+                              :html="person?._formatted?.email"
                             />
                           </div>
                           <span

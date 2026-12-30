@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { FaceFrownIcon } from '@heroicons/vue/24/outline'
 import { useAsyncState } from '@vueuse/core'
 import { ref, watch } from 'vue'
@@ -10,7 +11,6 @@ import FormPersonGeneral, { type FormPersonGeneralSubmit } from '@/components/fo
 import Drawer from '@/components/LayoutComponents/Drawer.vue'
 import { injectUnterveranstaltung } from '@/layouts/AnmeldungLayout.vue'
 import { type NahrungsmittelIntoleranz } from '@codeanker/api'
-import { sanitizeHtml } from '@/helpers/sanitizeHtml'
 
 const props = withDefaults(
   defineProps<{
@@ -112,17 +112,17 @@ const {
     <template #content>
       <div class="container mx-auto">
         <div class="text-lg font-semibold">Teilnahmebedingungen der Gliederung</div>
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="sanitizeHtml(unterveranstaltung?.bedingungen)"
+          :html="unterveranstaltung?.bedingungen"
         />
 
         <hr class="my-10" />
 
         <div class="text-lg font-semibold">Allgemeine Teilnahmebedingungen</div>
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="sanitizeHtml(unterveranstaltung?.veranstaltung?.teilnahmeBedingungenPublic)"
+          :html="unterveranstaltung?.veranstaltung?.teilnahmeBedingungenPublic"
         />
       </div>
     </template>
@@ -135,9 +135,9 @@ const {
       <div class="container mx-auto">
         <div class="text-lg font-semibold mt-10">Datenschutz</div>
 
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="sanitizeHtml(unterveranstaltung?.veranstaltung?.datenschutz)"
+          :html="unterveranstaltung?.veranstaltung?.datenschutz"
         />
       </div>
     </template>

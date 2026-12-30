@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { computed } from 'vue'
 
 import Button from '@/components/UIComponents/Button.vue'
@@ -37,13 +38,11 @@ const texte = computed(() => [
     >
       <h2 class="text-lg font-semibold mb-0">{{ text.title }}</h2>
       <p class="text-gray-500 dark:text-gray-400 mb-4">{{ text.description }}</p>
-      <!-- eslint-disable vue/no-v-html -->
-      <div
+      <SanitizedHtml
         v-if="text.content"
         class="prose dark:prose-invert"
-        v-html="text.content"
+        :html="text.content"
       />
-      <!-- eslint-enable vue/no-v-html -->
       <p
         v-else
         class="mb-0"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import {
   CameraIcon,
   ChatBubbleLeftRightIcon,
@@ -218,10 +219,9 @@ const anmeldeLinkCreateModal = useTemplateRef('anmeldeLinkCreateModal')
           <div class="text-lg font-semibold">Bedingungen <Badge color="secondary"> Gliederung </Badge></div>
           <p class="text-sm text-gray-500">Bitte beachte die folgenden Bedingungen</p>
         </div>
-        <!-- eslint-disable vue/no-v-html -->
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="unterveranstaltung?.bedingungen"
+          :html="unterveranstaltung?.bedingungen"
         />
         <hr class="my-10" />
         <div class="my-10">
@@ -230,29 +230,28 @@ const anmeldeLinkCreateModal = useTemplateRef('anmeldeLinkCreateModal')
             Bitte beachte die folgenden Teilnahmebedingungen, diese sind bei der Anmeldung öffentlich einsehbar.
           </p>
         </div>
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="unterveranstaltung?.veranstaltung?.teilnahmeBedingungenPublic"
+          :html="unterveranstaltung?.veranstaltung?.teilnahmeBedingungenPublic"
         />
         <hr class="my-10" />
         <div class="my-10">
           <div class="text-lg font-semibold">Interne Teilnahmebedingungen <Badge>Veranstaltung</Badge></div>
           <p class="text-sm text-gray-500">Bitte beachte die folgenden Teilnahmebedingungen für die Gliederung</p>
         </div>
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="unterveranstaltung?.veranstaltung?.teilnahmeBedingungen"
+          :html="unterveranstaltung?.veranstaltung?.teilnahmeBedingungen"
         />
         <hr class="my-10" />
         <div class="my-10">
           <div class="text-lg font-semibold">Datenschutz <Badge>Veranstaltung</Badge></div>
           <p class="text-sm text-gray-500">Bitte beachte die Hinweise zum Datenschutz</p>
         </div>
-        <div
+        <SanitizedHtml
           class="prose dark:prose-invert"
-          v-html="unterveranstaltung?.veranstaltung?.datenschutz"
+          :html="unterveranstaltung?.veranstaltung?.datenschutz"
         />
-        <!-- eslint-enable vue/no-v-html -->
       </Tab>
       <Tab key="marketing">
         <div class="flex justify-between items-center mt-5 lg:mt-10 mb-5">
