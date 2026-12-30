@@ -33,10 +33,10 @@ const emit = defineEmits<{ submit: []; close: [] }>()
       class="flex min-h-0 grow flex-col"
       @submit="emit('submit')"
     >
-      <div class="felder flex min-h-0 grow flex-col gap-5 overflow-y-auto px-7 py-2">
+      <div class="flex min-h-0 grow flex-col gap-5 overflow-y-auto px-7 py-2">
         <slot />
       </div>
-      <div class="mx-7 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-gray-200 py-5 dark:border-gray-700 max-sm:mx-4 max-sm:[&_svg]:hidden">
+      <div class="mx-7 flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 py-5 dark:border-gray-700 max-sm:mx-4 max-sm:[&_svg]:hidden">
         <slot name="aktionen" />
         <Button
           color="outline"

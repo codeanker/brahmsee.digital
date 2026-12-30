@@ -33,7 +33,7 @@ function wechsle(nacht: Date) {
         :key="nacht.getTime()"
         class="flex cursor-pointer flex-col items-center gap-1 whitespace-nowrap rounded-xl border px-1 font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-700"
         :class="[
-          gross ? 'py-3.5' : 'py-2 text-[length:var(--schrift-sm,13px)]',
+          gross ? 'py-3.5' : 'py-2 text-[13px]',
           istIn(gewaehlt, nacht)
             ? 'border-primary-700 bg-primary-200 dark:border-primary-500 dark:bg-primary-900'
             : 'border-slate-300 dark:border-gray-600',

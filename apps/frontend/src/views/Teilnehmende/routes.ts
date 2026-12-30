@@ -10,7 +10,7 @@ const routesTeilnehmende: Route[] = [
     name: 'Tickets',
     path: '/tickets/:anmeldungId?',
     component: () => import('./TicketsView.vue'),
-    meta: { breadcrumbs: [{ text: 'Tickets' }] },
+    meta: { detailseite: true, breadcrumbs: [{ text: 'Tickets' }] },
   },
   {
     name: 'Programm',
@@ -22,13 +22,13 @@ const routesTeilnehmende: Route[] = [
     name: 'Profil',
     path: '/profil/:personId?',
     component: () => import('./ProfilView.vue'),
-    meta: { breadcrumbs: [{ text: 'Profil' }] },
+    meta: { detailseite: true, breadcrumbs: [{ text: 'Profil' }] },
   },
   {
     name: 'Meine Anmeldung',
     path: '/my/anmeldungen/:anmeldungId',
     component: () => import('@/views/Anmeldungen/AnmeldungDetail.vue'),
-    meta: { breadcrumbs: [{ text: 'Tickets', to: { name: 'Tickets' } }] },
+    meta: { detailseite: true, breadcrumbs: [{ text: 'Tickets', to: { name: 'Tickets' } }] },
   },
   {
     name: 'Anmeldung zuordnen',

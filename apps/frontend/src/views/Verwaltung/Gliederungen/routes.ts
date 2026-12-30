@@ -22,7 +22,7 @@ const gliederungRoutes: Route[] = [
         name: 'Verwaltung Gliederungsdetails',
         path: ':gliederungId',
         component: () => import('./GliederungDetail.vue'),
-        meta: { recht: 'stammdaten.ansehen', breadcrumbs: [{ text: 'Gliederungen', to: { name: 'Verwaltung Alle Gliederungen' } }] },
+        meta: { detailseite: true, recht: 'stammdaten.ansehen', breadcrumbs: [{ text: 'Gliederungen', to: { name: 'Verwaltung Alle Gliederungen' } }] },
       },
     ],
   },

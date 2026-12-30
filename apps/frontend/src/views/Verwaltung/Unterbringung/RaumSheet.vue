@@ -156,7 +156,7 @@ const { mutate: speichern, isPending } = useSpeichern(
         />
       </div>
     </section>
-    <div class="kurzes-feld">
+    <div>
       <BasicInput
         v-model="form.reserviertFuer"
         label="Reserviert für"

@@ -15,6 +15,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     public?: boolean
     breadcrumbs?: BreadcrumbDefinition[]
+    /** Der Drawer liegt auch auf breiten Bildschirmen über der Seite, statt daneben zu stehen */
+    detailseite?: boolean
   }
 }
 

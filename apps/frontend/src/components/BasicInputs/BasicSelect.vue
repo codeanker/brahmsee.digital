@@ -38,7 +38,6 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
 <template>
   <div
     :id="id"
-    class="kurzes-feld"
     :data-error-scroll-anchor="feldId"
   >
     <Listbox

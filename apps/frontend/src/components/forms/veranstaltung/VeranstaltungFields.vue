@@ -44,11 +44,16 @@ function setDatum(feld: Datum, value: Date | null) {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
+  <div class="felder-zeile grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
     <template
-      v-for="gruppe in gruppen"
+      v-for="(gruppe, i) in gruppen"
       :key="gruppe"
     >
+      <!-- Zusammengehörige Daten fangen in einer neuen Zeile an -->
+      <div
+        v-if="i > 0 && (gruppe === 'zeitraum' || gruppe === 'anmeldung')"
+        class="ganze-zeile -mt-4 hidden 2xl:block"
+      />
       <BasicInput
         v-if="gruppe === 'name'"
         v-model="form.name"
@@ -137,7 +142,7 @@ function setDatum(feld: Datum, value: Date | null) {
       <BasicEditor
         v-else-if="gruppe === 'beschreibung'"
         v-model="form.beschreibung"
-        class="sm:col-span-2"
+        class="ganze-zeile sm:col-span-2"
         label="Beschreibung"
         compact
       />

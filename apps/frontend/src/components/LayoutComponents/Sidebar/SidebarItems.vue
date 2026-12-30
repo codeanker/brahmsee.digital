@@ -63,12 +63,12 @@ function isItemActive(item: SidebarItem) {
       <template v-else>
         <RouterLink
           :to="item.route"
-          class="flex items-center gap-x-3 px-2 py-[9px] 3xl:py-[11px] max-md:py-3.5 max-md:text-lg rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+          class="flex items-center gap-x-3 px-2 py-[9px] max-md:py-3.5 max-md:text-lg rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
           :class="{ 'text-primary-700 dark:text-primary-400': isItemActive(item) }"
         >
           <component
             :is="item.icon"
-            class="size-5 3xl:size-[22px] shrink-0"
+            class="size-5 shrink-0"
             aria-hidden="true"
           />
           {{ item.name }}
@@ -92,7 +92,7 @@ function isItemActive(item: SidebarItem) {
               <RouterLink
                 :to="child.route"
                 :aria-current="isCurrent(child) ? 'page' : undefined"
-                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-2 3xl:py-2.5 max-md:py-[11px] max-md:text-lg rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+                class="relative flex items-center justify-between gap-x-2 pl-10 pr-2 py-2 max-md:py-[11px] max-md:text-lg rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
                 :class="{ 'font-semibold text-primary-700 dark:text-primary-400': isCurrent(child) }"
               >
                 <span
@@ -105,7 +105,7 @@ function isItemActive(item: SidebarItem) {
                   v-if="child.badge"
                   :title="child.badgeTitle"
                   color="warning"
-                  class="-my-0.5 3xl:h-7"
+                  class="-my-0.5"
                   :text="child.badge"
                 />
               </RouterLink>

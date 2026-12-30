@@ -61,7 +61,7 @@ const betroffene = computed(() => {
     />
     <div
       v-if="ansicht === 'mahlzeit'"
-      class="grid items-start gap-5 xl:grid-cols-detail"
+      class="grid items-start gap-5 xl:grid-cols-seitenspalte"
     >
       <p v-if="verpflegung.mahlzeiten.length === 0">Für diese Veranstaltung sind noch keine Mahlzeiten eingetragen.</p>
       <MahlzeitenTabelle

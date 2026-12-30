@@ -106,8 +106,8 @@ function weiter() {
     title="Hauptveranstaltung anlegen"
     description="Danach können die Gliederungen eigene Veranstaltungen dazu erstellen."
   />
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_260px]">
-    <ol class="flex flex-wrap gap-4 py-2 lg:flex-col">
+  <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
+    <ol class="flex flex-wrap gap-x-6 gap-y-3 py-1 xl:col-span-2">
       <li
         v-for="(name, index) in schritte"
         :key="name"
@@ -252,7 +252,6 @@ function weiter() {
 
     <Card
       title="Vorlage"
-      class="lg:col-start-2 xl:col-start-auto"
     >
       <BasicSelect
         v-model="vorlageId"

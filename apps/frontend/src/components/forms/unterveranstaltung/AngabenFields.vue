@@ -28,7 +28,7 @@ function setMeldeschluss(value: Date | null) {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
+  <div class="felder-zeile grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
     <div>
       <BasicInputNumber
         v-model="form.maxTeilnehmende"

@@ -24,7 +24,7 @@ const routesPerson: Route[] = [
         name: 'Verwaltung Persondetails',
         path: ':personId/detail',
         component: () => import('./PersonDetail.vue'),
-        meta: { breadcrumbs: [{ text: 'Personen', to: { name: 'Verwaltung Alle Personen' } }] },
+        meta: { detailseite: true, breadcrumbs: [{ text: 'Personen', to: { name: 'Verwaltung Alle Personen' } }] },
       },
     ],
   },

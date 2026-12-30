@@ -65,7 +65,7 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
       { text: 'zusammen', wert: summen.zusammen, farbe: 'gut' },
     ]"
   />
-  <div class="grid items-start gap-5 xl:grid-cols-detail">
+  <div class="grid items-start gap-5 xl:grid-cols-seitenspalte">
     <MengenTabelle
       label="Bedarf je Größe"
       class="max-md:[&_td]:!px-1.5 max-md:[&_th]:!px-1.5"

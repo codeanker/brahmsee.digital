@@ -56,6 +56,7 @@ export const routesUnterveranstaltung: Route[] = [
         path: ':unterveranstaltungId/einstellungen',
         component: () => import('./AusschreibungEinstellungen.vue'),
         meta: {
+          detailseite: true,
           recht: 'ausschreibungen.bearbeiten',
           breadcrumbs: [detailCrumb],
         },
@@ -141,7 +142,7 @@ export const routesUnterveranstaltung: Route[] = [
         name: 'Ausschreibung Anmeldung',
         path: ':unterveranstaltungId/anmeldungen/:anmeldungId',
         component: () => import('@/views/Anmeldungen/AnmeldungDetail.vue'),
-        meta: {
+        meta: { detailseite: true,
           breadcrumbs: [
             detailCrumb,
             ({ params }) => ({

@@ -49,7 +49,7 @@ const routesBerechtigungen: Route[] = [
     name: 'Berechtigungen Rolle',
     path: 'berechtigungen/rollen/:rolleId',
     component: () => import('./RolleDetail.vue'),
-    meta: {
+    meta: { detailseite: true,
       recht: 'systemAdmin',
       breadcrumbs: [
         { text: 'Berechtigungen', to: { name: 'Berechtigungen Personen' } },

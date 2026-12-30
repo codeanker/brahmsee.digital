@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeftIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
@@ -13,6 +13,7 @@ import OfflineHinweis from '@/components/ticket/OfflineHinweis.vue'
 import NichtGefunden from '@/components/UIComponents/NichtGefunden.vue'
 import Breadcrumbs from '@/components/UIComponents/Breadcrumbs.vue'
 import { istTeilnehmend } from '@/composables/useRechte'
+import { drawerSpalteKey } from '@/components/UIComponents/drawerSpalte'
 import { useBildschirm } from '@/composables/useBildschirm'
 import { useBreadcrumbs } from '@/composables/useBreadcrumbs'
 import { useRouteTitle } from '@/composables/useRouteTitle'
@@ -27,6 +28,7 @@ const teilnehmend = computed(istTeilnehmend)
 const leistenPunkte = teilnehmendeNavigation.map(({ name, icon }) => ({ name, icon, to: { name } }))
 
 const menueOffen = ref(false)
+provide(drawerSpalteKey, useTemplateRef<HTMLElement>('drawerSpalte'))
 const globalSearch = ref()
 
 // Auf kleinen Bildschirmen schließt sich das Menü, sobald eine Seite gewählt wurde
@@ -59,11 +61,11 @@ function getSearchCommand() {
     >
       <div class="relative flex min-h-0 grow print:block">
         <div
-          class="hidden shrink-0 lg:block lg:w-64 2xl:w-72 3xl:w-80 print:hidden"
+          class="hidden shrink-0 lg:block lg:w-[257px] print:hidden"
           :class="{ 'md:block md:w-[72px]': !teilnehmend }"
         >
           <Sidebar
-            class="absolute inset-y-0 left-0 w-full bg-gray-50 dark:bg-dark-secondary lg:w-64 2xl:w-72 3xl:w-80"
+            class="absolute inset-y-0 left-0 w-full bg-gray-50 dark:bg-dark-secondary lg:w-[257px]"
             :class="menueOffen ? 'z-50 md:w-64 md:shadow-hover' : 'md:w-[72px]'"
             :schmal="istTablet && !menueOffen"
             @umschalten="menueOffen = !menueOffen"
@@ -107,8 +109,9 @@ function getSearchCommand() {
               <DarkModeSwitch />
             </div>
           </div>
+          <div class="flex min-h-0 grow print:block">
           <main
-            class="grow overflow-y-auto bg-white p-5 dark:bg-dark-primary lg:p-7 lg:rounded-tl-3xl lg:shadow-hover print:overflow-visible print:p-0 print:shadow-none"
+            class="min-w-0 grow overflow-y-auto bg-white p-5 dark:bg-dark-primary lg:p-7 lg:rounded-tl-3xl lg:shadow-hover print:overflow-visible print:p-0 print:shadow-none"
             :class="
               teilnehmend
                 ? 'max-lg:pt-[max(20px,env(safe-area-inset-top))]'
@@ -153,6 +156,13 @@ function getSearchCommand() {
             <NichtGefunden v-if="seitenfehler" />
             <router-view v-else />
           </main>
+            <!-- Drawer neben Tabellen und Plänen, siehe Sheet.vue -->
+            <div
+              id="drawer-spalte"
+              ref="drawerSpalte"
+              class="flex shrink-0 print:hidden"
+            />
+          </div>
         </div>
       </div>
       <UntereLeiste

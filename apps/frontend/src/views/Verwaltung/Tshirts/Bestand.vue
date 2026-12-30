@@ -43,7 +43,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
       { text: 'noch da', wert: zusammen('da'), farbe: 'gut' },
     ]"
   />
-  <div class="grid items-start gap-5 xl:grid-cols-detail">
+  <div class="grid items-start gap-5 xl:grid-cols-seitenspalte">
     <MengenTabelle label="Bestand je Größe">
       <thead>
         <tr>

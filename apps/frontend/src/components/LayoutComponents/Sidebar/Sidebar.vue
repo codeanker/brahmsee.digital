@@ -343,14 +343,14 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
   </div>
   <div
     v-else
-    class="menue flex h-full flex-col p-5 font-medium text-primary-900 max-md:pt-[max(20px,env(safe-area-inset-top))] dark:text-gray-200"
+    class="flex h-full flex-col p-5 font-medium text-primary-900 max-md:pt-[max(20px,env(safe-area-inset-top))] dark:text-gray-200"
   >
     <!-- Sidebar Header -->
-    <div class="shrink-0 mb-3 px-4 py-[9px] 2xl:py-2.5 3xl:py-3 relative text-white bg-primary-700 w-full rounded-lg text-right text-[15px] 2xl:text-[16px] 3xl:text-[18px]">
+    <div class="shrink-0 mb-3 px-4 py-[9px] relative text-white bg-primary-700 w-full rounded-lg text-right text-[15px]">
       <img
         :src="logoSmall"
         alt="Dilly"
-        class="absolute left-3 bottom-0 h-7 2xl:h-8 3xl:h-9"
+        class="absolute left-3 bottom-0 h-7"
       />
       brahmsee.digital
     </div>
@@ -363,7 +363,7 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
 
     <!-- User Management -->
     <div class="flex items-center space-x-3 pt-4 border-t border-gray-300 dark:border-gray-600">
-      <div class="size-10 shrink-0 2xl:size-11 3xl:size-12">
+      <div class="w-10 h-10">
         <UserLogo
           :name="loggedInAccount?.person.firstname + ' ' + loggedInAccount?.person.lastname"
           :photo-id="loggedInAccount?.person.photoId"
@@ -372,12 +372,12 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
       <div class="grow text-sm">Moin, {{ loggedInAccount?.person.firstname }}</div>
       <button
         type="button"
-        class="shrink-0 flex items-center justify-center h-8 3xl:h-9 aspect-square"
+        class="shrink-0 flex items-center justify-center h-8 aspect-square"
         aria-label="Abmelden"
         title="Abmelden"
         @click="() => logout()"
       >
-        <ArrowRightOnRectangleIcon class="h-5 3xl:h-[22px] aspect-square" />
+        <ArrowRightOnRectangleIcon class="h-5 aspect-square" />
       </button>
     </div>
 
@@ -385,7 +385,7 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
       <Badge
         :text="rolle.name"
         :color="rolle.farbe"
-        class="text-xs 3xl:h-7"
+        class="text-xs"
       />
       <DarkModeSwitch class="md:hidden" />
     </div>

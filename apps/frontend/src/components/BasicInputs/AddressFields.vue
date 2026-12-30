@@ -81,7 +81,7 @@ const laenderSuchen = (query: string) =>
 </script>
 
 <template>
-  <div class="felder flex flex-col gap-x-3.5 gap-y-5">
+  <div class="flex flex-col gap-5">
     <div>
       <BasicTypeahead
         v-model="treffer"
@@ -110,7 +110,7 @@ const laenderSuchen = (query: string) =>
       </p>
     </div>
     <template v-if="zeigtFelder">
-      <div class="kurzes-feld strasse-zeile grid grid-cols-[minmax(0,1fr)_120px] sm:grid-cols-[2fr_1fr] gap-3.5">
+      <div class="grid grid-cols-[minmax(0,1fr)_120px] sm:grid-cols-[2fr_1fr] gap-3.5">
         <BasicInput
           :model-value="address.street"
           label="Straße"
@@ -124,7 +124,7 @@ const laenderSuchen = (query: string) =>
           @update:model-value="setzen('streetNumber', $event)"
         />
       </div>
-      <div class="kurzes-feld ort-zeile grid grid-cols-[1fr_2fr] gap-3.5">
+      <div class="grid grid-cols-[1fr_2fr] gap-3.5">
         <BasicInput
           :model-value="address.zip"
           label="Postleitzahl"
@@ -140,7 +140,6 @@ const laenderSuchen = (query: string) =>
       </div>
       <BasicTypeahead
         :model-value="land"
-        class="kurzes-feld"
         name="land"
         label="Land"
         strict

@@ -22,7 +22,7 @@ const routesAccount: Route[] = [
         name: 'Verwaltung Accountdetails',
         path: ':accountId/detail',
         component: () => import('./AccountDetail.vue'),
-        meta: { recht: 'systemAdmin', breadcrumbs: [{ text: 'Accounts', to: { name: 'Verwaltung Alle Accounts' } }] },
+        meta: { detailseite: true, recht: 'systemAdmin', breadcrumbs: [{ text: 'Accounts', to: { name: 'Verwaltung Alle Accounts' } }] },
       },
     ],
   },

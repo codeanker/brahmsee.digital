@@ -63,7 +63,7 @@ const plaetze = (r: Raum) => [
 <template>
   <div
     v-if="plan"
-    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail"
+    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-seitenspalte"
   >
     <div class="min-w-0">
       <ul

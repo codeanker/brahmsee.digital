@@ -69,7 +69,7 @@ const veranstaltungRoutes: Route[] = [
         name: 'Verwaltung Veranstaltung Anmeldung',
         path: ':veranstaltungId/anmeldungen/:anmeldungId',
         component: () => import('@/views/Anmeldungen/AnmeldungDetail.vue'),
-        meta: {
+        meta: { detailseite: true,
           recht: 'anmeldungen.ansehen',
           breadcrumbs: [
             detailCrumb,
@@ -287,6 +287,7 @@ const veranstaltungRoutes: Route[] = [
             name: 'Verwaltung Veranstaltung T-Shirts Einstellungen',
             path: 't-shirts',
             component: () => import('./VeranstaltungTshirts.vue'),
+            meta: { detailseite: true },
           },
           {
             name: 'Verwaltung Veranstaltung Team',

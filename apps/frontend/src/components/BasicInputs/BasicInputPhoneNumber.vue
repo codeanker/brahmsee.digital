@@ -58,7 +58,6 @@ onUnmounted(() => {
 <template>
   <BasicFormGroup
     :id="feldId"
-    class="kurzes-feld"
     :name="name"
     :label="label"
     :required="required"

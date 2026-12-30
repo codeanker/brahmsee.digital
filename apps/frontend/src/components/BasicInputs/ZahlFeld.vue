@@ -52,7 +52,7 @@ function eingabe(event: Event) {
     :aria-label="label"
     :disabled="disabled"
     :class="breite"
-    class="zahlfeld !h-8 !rounded-md !border-slate-300 !bg-white !px-2.5 !py-0 !text-right !text-base tabular-nums dark:!border-gray-600 dark:!bg-transparent"
+    class="!h-8 !rounded-md !border-slate-300 !bg-white !px-2.5 !py-0 !text-right !text-base tabular-nums dark:!border-gray-600 dark:!bg-transparent"
     @input="eingabe"
     @change="melden"
     @keydown.enter.prevent="melden"

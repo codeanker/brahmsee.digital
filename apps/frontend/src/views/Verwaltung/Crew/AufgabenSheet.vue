@@ -46,6 +46,13 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
     @submit="speichern()"
     @close="emit('close')"
   >
+    <div
+      class="-mb-3 hidden grid-cols-[110px_minmax(0,1fr)] gap-2.5 pl-[45px] font-medium 2xl:grid"
+      aria-hidden="true"
+    >
+      <span>Kürzel <span class="text-danger-600">*</span></span>
+      <span>Beschreibung</span>
+    </div>
     <ul class="flex flex-col gap-3">
       <li
         v-for="(aufgabe, i) in aufgaben"
@@ -62,7 +69,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
           >
             <Bars2Icon class="size-5" />
           </button>
-          <div class="grid grow grid-cols-[110px_minmax(0,1fr)] gap-2.5">
+          <div class="2xl:[&_label]:sr-only grid grow grid-cols-[110px_minmax(0,1fr)] gap-2.5">
             <BasicInput
               v-model="aufgabe.name"
               label="Kürzel"

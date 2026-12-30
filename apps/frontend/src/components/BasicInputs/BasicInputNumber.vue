@@ -36,7 +36,7 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
 <template>
   <BasicFormGroup
     :id="feldId"
-    class="kurzes-feld"
+    class="feld-zahl"
     :name="name"
     :label="label"
     :required="required"

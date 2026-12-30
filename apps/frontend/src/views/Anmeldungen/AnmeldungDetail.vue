@@ -203,7 +203,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
     </PageHeader>
 
     <!-- Unterhalb von xl liegen alle Karten in einem Raster, auf dem Tablet zweispaltig -->
-    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-detail-breit">
+    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-detail">
       <div class="flex min-w-0 flex-col gap-5 max-xl:contents">
         <Card title="Anmeldung" class="max-xl:order-[1] md:max-xl:col-span-2">
           <div class="flex flex-wrap items-center gap-4">
@@ -403,7 +403,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           :edit-label="darf.bearbeiten ? 'Person bearbeiten' : undefined"
           @edit="bereich = 'person'"
         >
-          <ul class="flex flex-col gap-2.5">
+          <ul class="grid gap-x-4 gap-y-2.5 xl:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]">
             <li class="flex gap-3">
               <UserIcon class="size-5 shrink-0" />
               {{ name }}, {{ formatAge(anmeldung.person.birthday) }}
@@ -437,7 +437,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           <VerdeckteAngaben v-if="!anmeldung.sichtbar.kontakt" />
           <ul
             v-else
-            class="flex flex-col gap-2.5"
+            class="grid gap-x-4 gap-y-2.5 xl:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]"
           >
             <li class="flex gap-3">
               <EnvelopeIcon class="size-5 shrink-0" />
@@ -466,12 +466,12 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           <VerdeckteAngaben v-if="!anmeldung.sichtbar.gesundheit" />
           <ul
             v-else
-            class="flex flex-col gap-3"
+            class="grid gap-x-4 gap-y-3 xl:grid-cols-[repeat(auto-fit,minmax(165px,1fr))]"
           >
             <li
               v-for="kontakt in anmeldung.person.notfallkontakte"
               :key="kontakt.id"
-              class="flex items-start justify-between gap-3"
+              class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"
             >
               <span>
                 <span class="block font-medium">{{ kontakt.firstname }} {{ kontakt.lastname }}</span>

@@ -74,7 +74,7 @@ const { mutate: anlegen, isPending } = useMutation({
       label="Gilt für"
       :options="geltungen"
     />
-    <div class="kurzes-feld">
+    <div>
       <BasicSelect
         v-model="vorlageId"
         label="Rechte übernehmen von"

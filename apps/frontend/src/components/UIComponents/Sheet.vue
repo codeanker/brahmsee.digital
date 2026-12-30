@@ -9,6 +9,11 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui'
+import { computed, inject } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { drawerSpalteKey } from './drawerSpalte'
+import { useBildschirm } from '@/composables/useBildschirm'
 
 defineProps<{
   title: string
@@ -17,8 +22,15 @@ defineProps<{
 
 const open = defineModel<boolean>('open', { required: true })
 
+const { istBreit } = useBildschirm()
+const route = useRoute()
+const spalte = inject(drawerSpalteKey, undefined)
+/** Neben Tabellen und Plänen steht der Drawer als Spalte, der Inhalt daneben bleibt bedienbar */
+const alsSpalte = computed(() => istBreit.value && spalte !== undefined && !route.meta.detailseite)
+
 // Kalender und Auswahllisten hängen außerhalb der Blende. Ein Klick darin darf sie nicht schließen.
 function onInteractOutside(event: Event) {
+  if (alsSpalte.value) return event.preventDefault()
   const target = (event as CustomEvent<{ originalEvent: Event }>).detail.originalEvent.target
   if (target instanceof Element && target.closest('.dp__outer_menu_wrap, .dp__menu, [data-sonner-toaster]')) {
     event.preventDefault()
@@ -27,11 +39,21 @@ function onInteractOutside(event: Event) {
 </script>
 
 <template>
-  <DialogRoot v-model:open="open">
-    <DialogPortal>
+  <DialogRoot
+    v-if="!alsSpalte || spalte"
+    :key="String(alsSpalte)"
+    v-model:open="open"
+    :modal="!alsSpalte"
+  >
+    <DialogPortal :to="alsSpalte && spalte ? spalte : undefined">
       <DialogOverlay class="fixed inset-0 z-50 bg-primary-950/40" />
       <DialogContent
-        class="blende fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] flex-col bg-white text-primary-950 shadow-xl focus:outline-none dark:bg-dark-primary dark:text-gray-200 sm:rounded-l-3xl 2xl:max-w-[600px] 3xl:max-w-[720px]"
+        class="flex flex-col bg-white text-primary-950 focus:outline-none dark:bg-dark-primary dark:text-gray-200"
+        :class="
+          alsSpalte
+            ? 'w-[440px] border-l border-gray-200 dark:border-gray-700'
+            : 'fixed inset-y-0 right-0 z-50 w-full max-w-[520px] shadow-xl sm:rounded-l-3xl'
+        "
         @interact-outside="onInteractOutside"
       >
         <div class="flex shrink-0 items-start justify-between gap-3 px-7 pt-6 pb-4">

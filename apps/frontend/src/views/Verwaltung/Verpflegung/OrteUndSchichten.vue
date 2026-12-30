@@ -78,9 +78,18 @@ const { mutate: speichern, isPending } = useSpeichern(
     <section>
       <h3 class="mb-3 text-base font-semibold">Essensorte</h3>
       <div
+        v-if="form.orte.length > 0"
+        class="mb-1.5 hidden grid-cols-[minmax(0,1fr)_64px_minmax(0,1.2fr)_36px] gap-2 font-medium 2xl:grid"
+        aria-hidden="true"
+      >
+        <span>Essensort <span class="text-danger-600">*</span></span>
+        <span>Plätze <span class="text-danger-600">*</span></span>
+        <span>Verantwortlich</span>
+      </div>
+      <div
         v-for="(ort, i) in form.orte"
         :key="ort.key"
-        class="mb-3.5 grid grid-cols-[minmax(0,1fr)_76px_36px] items-end gap-2 sm:grid-cols-[minmax(0,1.1fr)_76px_minmax(0,1fr)_36px]"
+        class="2xl:[&_label]:sr-only mb-3.5 grid grid-cols-[minmax(0,1fr)_76px_36px] items-end gap-2 sm:grid-cols-[minmax(0,1.1fr)_76px_minmax(0,1fr)_36px] 2xl:mb-2 2xl:grid-cols-[minmax(0,1fr)_64px_minmax(0,1.2fr)_36px]"
       >
         <BasicInput
           v-model="ort.name"

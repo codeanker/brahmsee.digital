@@ -112,7 +112,7 @@ async function hochladen(event: Event) {
           </p>
           <div
             v-if="form.aktiv"
-            class="mt-4 grid gap-3.5 sm:grid-cols-[4fr_3fr]"
+            class="felder-zeile mt-4 grid gap-3.5 sm:grid-cols-[4fr_3fr]"
           >
             <BasicInput
               v-model="form.bezeichnung"
@@ -127,7 +127,7 @@ async function hochladen(event: Event) {
             />
             <BasicTextArea
               v-model="form.text"
-              class="sm:col-span-2"
+              class="ganze-zeile sm:col-span-2"
               label="Text im Anmeldeformular"
               :rows="2"
               :maxlength="1000"
@@ -191,7 +191,7 @@ async function hochladen(event: Event) {
           title="Preise"
           description="Vorbestellte T-Shirts gehen in den Abrechnungslauf ein."
         >
-          <div class="flex flex-col gap-4">
+          <div class="felder-zeile flex flex-col gap-4">
             <GeldFeld
               v-model="form.preisVorbestellt"
               label="Mit der Anmeldung"
@@ -203,10 +203,12 @@ async function hochladen(event: Event) {
             />
             <BasicSwitch
               v-model="form.crewKostenlos"
+              class="ganze-zeile"
               label="Für die Crew kostenlos"
             />
             <BasicSwitch
               v-model="form.imBeitragEnthalten"
+              class="ganze-zeile"
               label="Im Teilnahmebeitrag enthalten"
             />
           </div>

@@ -113,7 +113,7 @@ function absenden() {
 <template>
   <div
     v-if="plan"
-    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail"
+    class="grid grid-cols-1 items-start gap-5 xl:grid-cols-seitenspalte"
   >
     <p
       v-if="plan.unterkuenfte.length === 0"

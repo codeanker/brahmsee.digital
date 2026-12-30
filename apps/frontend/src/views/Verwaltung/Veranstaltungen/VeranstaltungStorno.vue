@@ -303,11 +303,13 @@ function uebernehmen() {
 
       <div class="flex min-w-0 flex-col gap-5">
         <Card title="Ausprobieren">
-          <BasicDatepicker
-            v-model="abgemeldetAm"
-            label="Abgemeldet am"
-            :enable-time-picker="false"
-          />
+          <div class="felder-zeile">
+            <BasicDatepicker
+              v-model="abgemeldetAm"
+              label="Abgemeldet am"
+              :enable-time-picker="false"
+            />
+          </div>
           <div
             class="mt-3.5 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3.5 dark:border-primary-800 dark:bg-primary-950"
             aria-live="polite"
