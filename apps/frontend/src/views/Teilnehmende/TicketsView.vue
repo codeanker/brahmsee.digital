@@ -19,6 +19,8 @@ import DokumentKnopf from '@/components/ticket/DokumentKnopf.vue'
 import InfoZeile from '@/components/ticket/InfoZeile.vue'
 import TicketGross from '@/components/ticket/TicketGross.vue'
 import VeranstaltungWahl from '@/components/ticket/VeranstaltungWahl.vue'
+import GroesseSheet from '@/components/tshirt/GroesseSheet.vue'
+import { tshirtAenderbar, tshirtText } from '@/components/tshirt/groesse'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
@@ -104,6 +106,8 @@ const { mutate: bemerkungSpeichern, isPending: speichert } = useMutation({
   },
   onError: (error) => toast.error(errorMessage(error, 'Die Bemerkung konnte nicht gespeichert werden.')),
 })
+
+const tshirtOffen = ref(false)
 
 const abmeldenOffen = ref(false)
 const abmeldenText = computed(() => {
@@ -300,6 +304,13 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
               ticket.comment || 'Keine Bemerkung'
             }}</span>
           </p>
+          <p
+            v-if="ticket.tshirtAngebot || ticket.tshirtBestellt"
+            class="mb-3.5"
+          >
+            <span class="block font-medium">T-Shirt</span>
+            <span :class="{ 'text-slate-600 dark:text-gray-400': !ticket.tshirtBestellt }">{{ tshirtText(ticket) }}</span>
+          </p>
           <div class="flex flex-wrap gap-2">
             <Button
               v-if="istAktiv(ticket)"
@@ -310,6 +321,12 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
               <PencilSquareIcon class="size-[18px]" />
               <span>Bemerkung ändern</span>
             </Button>
+            <Button
+              v-if="istAktiv(ticket) && tshirtAenderbar(ticket)"
+              color="outline"
+              @click="tshirtOffen = true"
+              >T-Shirt ändern</Button
+            >
             <Button
               color="outline"
               :to="{ name: 'Meine Anmeldung', params: { anmeldungId: ticket.id } }"
@@ -356,6 +373,14 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
         placeholder="zum Beispiel eine spätere Ankunft"
       />
     </FormSheet>
+    <GroesseSheet
+      v-if="ticket && tshirtOffen"
+      :key="ticket.id"
+      :anmeldung="ticket"
+      eigene
+      @close="tshirtOffen = false"
+      @gespeichert="refresh()"
+    />
     <ConfirmDialog
       v-model:open="abmeldenOffen"
       :title="`${ticket?.person.firstname} abmelden?`"

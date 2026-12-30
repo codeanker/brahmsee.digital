@@ -18,6 +18,7 @@ export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure
       select: {
         ...veranstaltungSelect,
         publicReadToken: true,
+        tshirts: { select: { aktiv: true } },
         stornoBezug: true,
         stornoEinheit: true,
         stornoStufen: { select: { tage: true, wert: true }, orderBy: { tage: 'desc' } },

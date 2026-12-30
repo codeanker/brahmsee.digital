@@ -82,7 +82,7 @@ const { mutate: speichern, isPending } = useMutation({
         anmeldungId: id,
         data: Object.entries(felderWerte.value)
           .filter(([, value]) => value !== undefined && value !== null)
-          .map(([fieldId, value]) => ({ id: fieldId, value: String(value) })),
+          .map(([fieldId, value]) => ({ id: fieldId, value: Array.isArray(value) ? value.map(String) : String(value) })),
       })
     }
   },

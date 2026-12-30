@@ -15,21 +15,25 @@ import Loading from '@/components/UIComponents/Loading.vue'
 import { useAusschreibung } from '@/composables/useAusschreibung'
 import { useAusschreibungFelder } from '@/composables/useAusschreibungFelder'
 import { CustomFieldTypeMapping } from '@codeanker/api'
+import CrewFelder from './CrewFelder.vue'
 import EigeneFelderDialoge from './EigeneFelderDialoge.vue'
 
 const { ausschreibung } = useAusschreibung()
-const { felder: data, eigeneFelder } = useAusschreibungFelder()
+const { felder: data, eigeneFelder, feste } = useAusschreibungFelder()
 const dialoge = useTemplateRef('dialoge')
 
 const felder = computed(() =>
-  data.value?.map(({ id: fieldId, name, type, required, unterveranstaltungId }) => ({
+  data.value && [
+    ...feste.value.map(({ name, typ, pflicht }) => ({ id: name, name, typ, pflicht, eigenes: false, herkunft: 'Landesverband' })),
+    ...data.value.map(({ id: fieldId, name, type, required, unterveranstaltungId }) => ({
     id: fieldId,
     name,
     typ: CustomFieldTypeMapping[type].human,
     pflicht: required ? 'Ja' : 'Nein',
     eigenes: unterveranstaltungId !== null,
     herkunft: unterveranstaltungId === null ? 'Landesverband' : (ausschreibung.value?.gliederung.name ?? ''),
-  }))
+    })),
+  ]
 )
 
 const spalten = [
@@ -57,6 +61,8 @@ const sortierteFelder = computed(() => {
 </script>
 
 <template>
+  <CrewFelder v-if="ausschreibung?.type === 'CREW'" />
+  <template v-else>
   <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
     <p class="text-gray-500 dark:text-gray-400 max-w-2xl mb-0">
       Felder vom Landesverband gelten für alle Gliederungen und werden in den Einstellungen der Veranstaltung geändert.
@@ -164,4 +170,5 @@ const sortierteFelder = computed(() => {
   </div>
 
   <EigeneFelderDialoge ref="dialoge" />
+  </template>
 </template>

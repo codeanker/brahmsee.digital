@@ -18,6 +18,8 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import steg from '@/assets/images/steg.webp'
+import GroesseSheet from '@/components/tshirt/GroesseSheet.vue'
+import { tshirtAenderbar, tshirtText } from '@/components/tshirt/groesse'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Alert from '@/components/UIComponents/Alert.vue'
 import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
@@ -36,6 +38,7 @@ import { htmlToText } from '@/helpers/htmlToText'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
 import {
   AnmeldungStatusMapping,
+  antwortText,
   EssgewohnheitMapping,
   NahrungsmittelIntoleranzMapping,
   type AnmeldungStatus,
@@ -73,15 +76,21 @@ const verpflegung = computed(() => {
 const felder = computed(() =>
   [...(anmeldung.value?.customFieldValues ?? [])]
     .sort((a, b) => (a.field.order ?? 0) - (b.field.order ?? 0))
-    .map(({ field, value }) => ({ name: field.name, value: fieldText(value) }))
+    // Der Texteditor liefert HTML, hier steht nur der Text
+    .map(({ field, value }) => ({ name: field.name, value: htmlToText(antwortText(field.type, value)) || '-' }))
 )
-
-function fieldText(value: unknown): string {
-  if (value === true || value === 'true') return 'Ja'
-  if (value === false || value === 'false') return 'Nein'
-  // Der Texteditor liefert HTML, hier steht nur der Text
-  return htmlToText(String(value ?? '')) || '-'
-}
+const angaben = computed(() => [
+  ...(anmeldung.value && (anmeldung.value.tshirtAngebot || anmeldung.value.tshirtBestellt)
+    ? [{ name: 'T-Shirt-Größe', value: tshirtText(anmeldung.value) }]
+    : []),
+  ...felder.value,
+])
+const tshirtOffen = ref(false)
+const tshirtPreis = computed(() => {
+  if (!anmeldung.value?.tshirtBestellt) return undefined
+  const preis = anmeldung.value.tshirtAngebot?.preis ?? 0
+  return preis > 0 ? formatCurrency(preis / 100) : 'kostenlos'
+})
 
 const bereich = ref<Bereich>()
 
@@ -273,11 +282,11 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           @edit="bereich = 'felder'"
         >
           <dl
-            v-if="felder.length > 0"
+            v-if="angaben.length > 0"
             class="mb-0"
           >
             <div
-              v-for="feld in felder"
+              v-for="feld in angaben"
               :key="feld.name"
               class="grid grid-cols-2 gap-3 rounded-lg px-3 py-2.5 odd:bg-gray-50 dark:odd:bg-gray-900"
             >
@@ -315,11 +324,23 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           </p>
         </Card>
 
-        <Card title="Beitrag und Abrechnung" class="max-xl:order-[8]">
+        <Card
+          title="Beitrag und Abrechnung"
+          class="max-xl:order-[8]"
+          :edit-label="darf.bearbeiten && tshirtAenderbar(anmeldung) ? 'T-Shirt ändern' : undefined"
+          @edit="tshirtOffen = true"
+        >
           <dl class="mb-0">
             <div class="flex justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-900">
               <dt class="font-medium">Teilnahmebeitrag</dt>
               <dd class="mb-0">{{ formatCurrency(anmeldung.unterveranstaltung.teilnahmegebuehr) }}</dd>
+            </div>
+            <div
+              v-if="tshirtPreis"
+              class="flex justify-between gap-3 px-3 py-2.5"
+            >
+              <dt class="font-medium">T-Shirt</dt>
+              <dd class="mb-0">{{ tshirtPreis }}</dd>
             </div>
           </dl>
           <Button
@@ -483,6 +504,12 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       :bereich="bereich"
       @close="bereich = undefined"
       @saved="refresh"
+    />
+    <GroesseSheet
+      v-if="tshirtOffen"
+      :anmeldung="anmeldung"
+      @close="tshirtOffen = false"
+      @gespeichert="refresh()"
     />
     <AvatarEditModal
       ref="fotoModal"

@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { CustomFieldPosition } from '@prisma/client'
 import prisma from '../../prisma.js'
+import { fragenWhere } from '../../util/accessScope.js'
 import { definePublicQueryProcedure } from '../../types/defineProcedure.js'
 
 const baseFilter = z.strictObject({
@@ -44,20 +45,7 @@ export const customFieldsTable = definePublicQueryProcedure({
               : {
                   has: position,
                 },
-          OR: [
-            {
-              unterveranstaltungId: entityId,
-            },
-            {
-              veranstaltung: {
-                unterveranstaltungen: {
-                  some: {
-                    id: entityId,
-                  },
-                },
-              },
-            },
-          ],
+          ...fragenWhere(entityId),
         },
       })
     }

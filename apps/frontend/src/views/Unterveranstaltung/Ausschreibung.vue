@@ -2,6 +2,7 @@
 import {
   ArrowDownTrayIcon,
   DocumentTextIcon,
+  EyeIcon,
   InformationCircleIcon,
   LinkIcon,
   MegaphoneIcon,
@@ -11,6 +12,8 @@ import {
 } from '@heroicons/vue/24/outline'
 import { computed, watch } from 'vue'
 
+import { mehrzahl } from '@/helpers/mehrzahl'
+import { festeFelder } from '@/components/CustomFields/festeFelder'
 import { getJwt } from '@/helpers/session'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
@@ -28,9 +31,11 @@ const { id, verwaltend, darfHier, ausschreibung, summary, error } = useAusschrei
 // Gliederungen finden die Bereiche im Menü, jede Seite hat dort ihren eigenen Kopf
 watch(ausschreibung, () => verwaltend.value && setTitle('Ausschreibung'), { immediate: true })
 
+const istCrew = computed(() => ausschreibung.value?.type === 'CREW')
 const beschreibung = computed(() => {
   if (!ausschreibung.value || !summary.value) return ''
   const { BESTAETIGT, OFFEN } = summary.value.anmeldungen
+  if (istCrew.value) return `${mehrzahl(BESTAETIGT, 'Person', 'Personen')} bestätigt`
   const offen = OFFEN === 1 ? '1 Anmeldung' : `${OFFEN} Anmeldungen`
   return `${BESTAETIGT} von ${ausschreibung.value.maxTeilnehmende} Plätzen bestätigt, ${offen} offen`
 })
@@ -44,7 +49,17 @@ const alleTabs = computed<(Reiter & { recht?: Recht })[]>(() => [
     recht: 'anmeldungen.ansehen',
     count: summary.value?.anmeldungen.total,
   },
-  { name: 'Marketingseite', icon: MegaphoneIcon, to: { name: 'Ausschreibung Marketingseite' }, recht: 'ausschreibungen.ansehen' },
+  // Die Crew kommt über den Link zum Formular, eine Marketingseite braucht sie nicht
+  ...(istCrew.value
+    ? []
+    : [
+        {
+          name: 'Marketingseite',
+          icon: MegaphoneIcon,
+          to: { name: 'Ausschreibung Marketingseite' },
+          recht: 'ausschreibungen.ansehen' as const,
+        },
+      ]),
   {
     name: 'Dokumente',
     icon: DocumentTextIcon,
@@ -52,7 +67,13 @@ const alleTabs = computed<(Reiter & { recht?: Recht })[]>(() => [
     recht: 'ausschreibungen.ansehen',
     count: summary.value?.dokumente,
   },
-  { name: 'Felder', icon: SquaresPlusIcon, to: { name: 'Ausschreibung Felder' }, count: summary.value?.felder, recht: 'einstellungen.ansehen' },
+  {
+    name: 'Felder',
+    icon: SquaresPlusIcon,
+    to: { name: 'Ausschreibung Felder' },
+    count: summary.value && ausschreibung.value && summary.value.felder + festeFelder(ausschreibung.value).length,
+    recht: 'einstellungen.ansehen',
+  },
   {
     name: 'Anmeldelinks',
     icon: LinkIcon,
@@ -98,17 +119,26 @@ const exporte = computed(() => [
   <RouterView v-else-if="!verwaltend" />
   <template v-else>
     <PageHeader
-      :title="ausschreibung.gliederung.name"
+      :title="istCrew ? 'CREW' : ausschreibung.gliederung.name"
       :description="beschreibung"
     >
       <template #badge>
         <Badge
-          :color="ausschreibung.type === 'CREW' ? 'warning' : 'muted'"
-          :text="ausschreibung.type === 'CREW' ? 'Crew' : 'Gliederung'"
+          :color="istCrew ? 'warning' : 'muted'"
+          :text="istCrew ? 'CREW' : 'Gliederung'"
         />
       </template>
+      <Button
+        v-if="istCrew"
+        color="secondary"
+        class="flex items-center"
+        :to="{ name: 'Public Anmeldung', params: { unterveranstaltungId: ausschreibung.id } }"
+      >
+        <EyeIcon class="size-5" />
+        <span>Anmeldeformular ansehen</span>
+      </Button>
       <ActionMenu
-        v-if="darfHier('exporte.ansehen')"
+        v-else-if="darfHier('exporte.ansehen')"
         :items="exporte"
       >
         <Button

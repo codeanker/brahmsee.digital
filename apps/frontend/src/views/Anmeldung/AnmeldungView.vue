@@ -16,11 +16,14 @@ import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAussc
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
 import { ValidateForm } from '@codeanker/validation'
-import { antwortAuf, bereiteWeiteresKindVor, useEntwurf } from './schritte/entwurf'
+import { alsGroesseId } from '@/components/tshirt/groesse'
+import { antwortAuf, bereiteWeiteresKindVor, useEntwurf, vorgeschlagenerZeitraum, type Schritt } from './schritte/entwurf'
+import SchrittEinsatz from './schritte/SchrittEinsatz.vue'
 import SchrittKind from './schritte/SchrittKind.vue'
 import SchrittKontakte from './schritte/SchrittKontakte.vue'
 import SchrittPruefen from './schritte/SchrittPruefen.vue'
 import SchrittVerpflegung from './schritte/SchrittVerpflegung.vue'
+import SchrittZeitraum from './schritte/SchrittZeitraum.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -52,10 +55,47 @@ const { data: fragen } = useQuery({
 })
 
 const entwurf = useEntwurf(id.value)
-const schritte = computed(() => {
+const crew = computed(() => ausschreibung.value?.type === 'CREW')
+type Angaben = { art: Schritt; name: string; titel: string; text?: string; weiter: string }
+const pruefen: Angaben = { art: 'pruefen', name: 'Prüfen und abschicken', titel: 'Stimmt alles?', weiter: 'Verbindlich anmelden' }
+/** Die Crew meldet sich selbst an, nennt ihren Zeitraum und was sie mitbringt */
+const schritteCrew: Angaben[] = [
+  {
+    art: 'person',
+    name: 'Du',
+    titel: 'Wer bist du?',
+    text: 'Du brauchst etwa fünf Minuten.',
+    weiter: 'Weiter zum Zeitraum',
+  },
+  {
+    art: 'zeitraum',
+    name: 'Zeitraum',
+    titel: 'Von wann bis wann bist du dabei?',
+    text: 'Danach planen wir dein Bett und das Essen.',
+    weiter: 'Weiter zur Verpflegung',
+  },
+  {
+    art: 'verpflegung',
+    name: 'Verpflegung',
+    titel: 'Was isst du?',
+    text: 'Die Küche plant mit deinen Angaben.',
+    weiter: 'Weiter zum Einsatz',
+  },
+  {
+    art: 'einsatz',
+    name: 'Einsatz',
+    titel: 'Was bringst du mit?',
+    text: 'Diese Angaben sieht nur das Organisationsteam.',
+    weiter: 'Weiter zum Prüfen',
+  },
+  pruefen,
+]
+const schritte = computed<Angaben[]>(() => {
+  if (crew.value) return schritteCrew
   const vorname = entwurf.value.stammdaten.firstname
   return [
     {
+      art: 'person',
       name: 'Kind',
       titel: 'Wen meldest du an?',
       text: loggedInAccount.value
@@ -64,27 +104,30 @@ const schritte = computed(() => {
       weiter: 'Weiter zur Verpflegung',
     },
     {
+      art: 'verpflegung',
       name: 'Verpflegung',
       titel: `Was isst ${vorname}?`,
       text: 'Die Küche plant mit deinen Angaben.',
       weiter: 'Weiter zu Notfallkontakten',
     },
     {
+      art: 'kontakte',
       name: 'Notfallkontakte',
       titel: 'Wen rufen wir im Notfall an?',
       text: `Mindestens eine Person, die wir erreichen, solange ${vorname} unterwegs ist.`,
       weiter: 'Weiter zum Prüfen',
     },
-    { name: 'Prüfen und abschicken', titel: 'Stimmt alles?', text: undefined, weiter: 'Verbindlich anmelden' },
+    pruefen,
   ]
 })
 
 // Der Schritt steht in der Adresse, damit die Zurück-Taste des Browsers einen Schritt zurückgeht
 const nummer = computed(() => {
   const gewuenscht = Number(route.query.schritt)
-  return Number.isInteger(gewuenscht) ? Math.min(Math.max(gewuenscht, 1), entwurf.value.erreicht) : 1
+  if (crew.value && !entwurf.value.zeitraum) return 1
+  return Number.isInteger(gewuenscht) ? Math.min(Math.max(gewuenscht, 1), entwurf.value.erreicht, schritte.value.length) : 1
 })
-const schritt = computed(() => schritte.value[nummer.value - 1])
+const schritt = computed(() => schritte.value[nummer.value - 1]!)
 const geheZu = (ziel: number) => router.push({ query: { ...route.query, schritt: ziel } })
 
 const ueberschrift = ref<HTMLElement>()
@@ -101,8 +144,9 @@ const {
   reset,
 } = useMutation({
   mutationFn: () => {
-    const { personId, bemerkung, antworten, ...form } = entwurf.value
-    // Alles Nötige haben die ersten drei Schritte abgefragt, der Server prüft es noch einmal
+    const { personId, bemerkung, antworten, zeitraum, ankunft, unterkunftWunsch, mahlzeitenIds, tshirt, ...form } =
+      entwurf.value
+    // Alles Nötige haben die Schritte abgefragt, der Server prüft es noch einmal
     const person = formToPatch({ ...form, gliederung: null }, ['person', 'kontakt', 'notfall', 'verpflegung'])
     const data = {
       ...person,
@@ -110,6 +154,16 @@ const {
       unterveranstaltungId: id.value,
       gliederungId: ausschreibung.value!.gliederung.id,
       comment: bemerkung.trim() || undefined,
+      ...(tshirt && ausschreibung.value!.tshirt?.offen && { tshirt: { groesseId: alsGroesseId(tshirt) } }),
+      ...(crew.value &&
+        zeitraum && {
+          anreise: zeitraum.anreise,
+          abreise: zeitraum.abreise,
+          uebernachtungsTage: zeitraum.naechte,
+          mahlzeitenIds,
+          ankunft: ankunft || undefined,
+          unterkunftWunsch: unterkunftWunsch.trim() || undefined,
+        }),
     } as RouterInput['anmeldung']['publicCreate']['data']
     return apiClient.anmeldung.publicCreate.mutate({
       token: token.value,
@@ -138,6 +192,7 @@ async function weiter() {
     if (!isPending.value) anmelden()
     return
   }
+  if (crew.value && !entwurf.value.zeitraum) Object.assign(entwurf.value, vorgeschlagenerZeitraum(ausschreibung.value!))
   const ziel = nummer.value + 1
   entwurf.value.erreicht = Math.max(entwurf.value.erreicht, ziel)
   await geheZu(ziel)
@@ -212,7 +267,7 @@ const zurueck = () => {
       </div>
       <ol
         aria-label="Schritte"
-        class="mb-0 grid grid-cols-4 gap-1.5 max-lg:mb-[18px] lg:gap-2.5"
+        class="mb-0 grid auto-cols-fr grid-flow-col gap-1.5 max-lg:mb-[18px] lg:gap-2.5"
       >
         <li
           v-for="({ name }, index) in schritte"
@@ -255,18 +310,33 @@ const zurueck = () => {
             @submit="weiter"
           >
             <SchrittKind
-              v-if="nummer === 1"
+              v-if="schritt.art === 'person'"
               v-model="entwurf"
+              :crew="crew"
               :veranstaltung-id="ausschreibung.veranstaltungId"
               :beginn="ausschreibung.veranstaltung.beginn"
             />
-            <SchrittVerpflegung
-              v-else-if="nummer === 2"
+            <SchrittZeitraum
+              v-else-if="schritt.art === 'zeitraum'"
               v-model="entwurf"
+              :ausschreibung="ausschreibung"
+            />
+            <SchrittEinsatz
+              v-else-if="schritt.art === 'einsatz'"
+              v-model="entwurf"
+              :fragen="fragen ?? []"
+              :tshirt="ausschreibung.tshirt"
+            />
+            <SchrittVerpflegung
+              v-else-if="schritt.art === 'verpflegung'"
+              v-model="entwurf"
+              :crew="crew"
+              :mahlzeiten="ausschreibung.mahlzeiten"
             />
             <SchrittKontakte
-              v-else-if="nummer === 3"
+              v-else-if="schritt.art === 'kontakte'"
               v-model="entwurf"
+              :tshirt="ausschreibung.tshirt"
               :fragen="fragen ?? []"
             />
             <SchrittPruefen
@@ -274,6 +344,7 @@ const zurueck = () => {
               v-model="entwurf"
               :ausschreibung="ausschreibung"
               :fragen="fragen ?? []"
+              :schritte="schritte.map(({ art }) => art)"
               @aendern="geheZu"
             />
 

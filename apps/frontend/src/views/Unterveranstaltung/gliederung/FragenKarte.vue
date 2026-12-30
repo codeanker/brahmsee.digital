@@ -10,7 +10,7 @@ import { useAusschreibungFelder } from '@/composables/useAusschreibungFelder'
 import { CustomFieldTypeMapping } from '@codeanker/api'
 import EigeneFelderDialoge from '../EigeneFelderDialoge.vue'
 
-const { felder, eigeneFelder } = useAusschreibungFelder()
+const { felder, eigeneFelder, feste } = useAusschreibungFelder()
 const dialoge = useTemplateRef('dialoge')
 
 const eigenes = (feld: Feld) => feld.unterveranstaltungId !== null
@@ -21,6 +21,20 @@ const text = (feld: Feld) =>
 <template>
   <Card title="Fragen im Formular">
     <ul class="mb-3.5">
+      <li
+        v-for="{ name, typ } in feste"
+        :key="name"
+        class="flex items-center justify-between gap-1.5 border-t border-gray-200 py-2.5 dark:border-gray-700"
+      >
+        <span class="min-w-0">
+          <b class="block hyphens-auto break-words font-semibold">{{ name }}</b>
+          <span class="text-sm text-slate-600 dark:text-gray-400">{{ typ }}</span>
+        </span>
+        <Badge
+          class="shrink-0"
+          text="Landesverband"
+        />
+      </li>
       <li
         v-for="feld in felder"
         :key="feld.id"

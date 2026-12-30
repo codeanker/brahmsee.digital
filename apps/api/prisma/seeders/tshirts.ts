@@ -49,8 +49,12 @@ const createTshirts: Seeder = async (prisma: PrismaClient) => {
   const idVon = (name: string | undefined) => angelegt.find((groesse) => groesse.name === name)?.id
 
   // Das frühere Feld bleibt mit seinen Antworten stehen, im Formular fragt jetzt der neue Bereich
-  const feld = { name: 'T-Shirt-Größe', veranstaltungId }
-  await prisma.customField.updateMany({ where: feld, data: { positions: ['INTERN_ANMELDUNG'], required: false } })
+  const name = 'Frühere T-Shirt-Größe'
+  await prisma.customField.updateMany({
+    where: { name: 'T-Shirt-Größe', veranstaltungId },
+    data: { name, positions: ['INTERN_ANMELDUNG'], required: false },
+  })
+  const feld = { name, veranstaltungId }
 
   const anmeldungen = await prisma.anmeldung.findMany({
     where: { unterveranstaltung: { veranstaltungId }, tshirtBestellt: false },

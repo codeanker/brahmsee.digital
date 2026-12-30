@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { BanknotesIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from '@heroicons/vue/24/outline'
+import { BanknotesIcon, CalendarDaysIcon, HomeModernIcon, MapPinIcon, UsersIcon, WrenchScrewdriverIcon } from '@heroicons/vue/24/outline'
+
+import { computed } from 'vue'
 
 import steg from '@/assets/images/steg.webp'
 import InfoZeile from '@/components/ticket/InfoZeile.vue'
 import type { OeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
-import { formatCurrency } from '@codeanker/helpers'
+import { dayjs, formatCurrency } from '@codeanker/helpers'
 import { plaetzeText } from './marketing'
 
-defineProps<{ ausschreibung: OeffentlicheAusschreibung }>()
+const { ausschreibung } = defineProps<{ ausschreibung: OeffentlicheAusschreibung }>()
+const crew = computed(() => ausschreibung.type === 'CREW')
 </script>
 
 <template>
@@ -23,21 +26,37 @@ defineProps<{ ausschreibung: OeffentlicheAusschreibung }>()
         class="h-[150px] w-full object-cover"
       />
       <div class="px-5 py-[18px]">
-        <h2 class="mb-3 text-[18px] font-[650] leading-6">{{ ausschreibung.veranstaltung.name }}</h2>
+        <h2 class="mb-3 text-[18px] font-[650] leading-6">{{ crew ? `Crew beim ${ausschreibung.veranstaltung.name}` : ausschreibung.veranstaltung.name }}</h2>
         <ul class="flex flex-col gap-3 text-[14px] leading-5">
           <InfoZeile :icon="CalendarDaysIcon">{{
             formatZeitraum(ausschreibung.veranstaltung.beginn, ausschreibung.veranstaltung.ende)
           }}</InfoZeile>
           <InfoZeile
+            v-if="crew && ausschreibung.veranstaltung.aufbauBeginn"
+            :icon="WrenchScrewdriverIcon"
+            >Aufbau ab {{ dayjs(ausschreibung.veranstaltung.aufbauBeginn).format('dddd, D. MMMM') }}</InfoZeile
+          >
+          <InfoZeile
             v-if="ausschreibung.veranstaltung.ort"
             :icon="MapPinIcon"
             >{{ ausschreibung.veranstaltung.ort.name }}</InfoZeile
           >
-          <InfoZeile :icon="BanknotesIcon">
+          <InfoZeile
+            v-if="crew && ausschreibung.teilnahmegebuehr === 0"
+            :icon="HomeModernIcon"
+            >{{ ausschreibung.mahlzeiten.length > 0 ? 'Unterkunft und Verpflegung frei' : 'Unterkunft frei' }}</InfoZeile
+          >
+          <InfoZeile
+            v-else
+            :icon="BanknotesIcon"
+          >
             {{ formatCurrency(ausschreibung.teilnahmegebuehr)
             }}{{ ausschreibung.veranstaltung._count.mahlzeiten > 0 ? ' mit Verpflegung' : '' }}
           </InfoZeile>
-          <InfoZeile :icon="UsersIcon">{{ plaetzeText(ausschreibung.freiePlaetze) }}</InfoZeile>
+          <InfoZeile
+            v-if="!crew"
+            :icon="UsersIcon"
+            >{{ plaetzeText(ausschreibung.freiePlaetze) }}</InfoZeile>
         </ul>
       </div>
     </section>

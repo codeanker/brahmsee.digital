@@ -25,6 +25,7 @@ export const getCustomFieldIcon = (fieldType: CustomFieldType) => {
     case 'BASIC_SELECT':
       return dropdown
     case 'BASIC_CHECKBOX':
+    case 'BASIC_MULTI_SELECT':
       return checkbox
     case 'BASIC_DROPDOWN':
       return dropdown

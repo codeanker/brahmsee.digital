@@ -154,6 +154,7 @@ function nimm(dateien?: FileList | null) {
       </Card>
       <div class="flex flex-wrap gap-2.5">
         <Button
+          v-if="anmeldung.unterveranstaltung.type !== 'CREW'"
           color="secondary"
           gross
           class="flex grow basis-[220px] items-center justify-center"

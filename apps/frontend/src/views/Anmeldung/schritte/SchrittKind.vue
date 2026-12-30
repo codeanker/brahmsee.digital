@@ -12,8 +12,14 @@ import { loggedInAccount } from '@/composables/useAuthentication'
 import { formatAge } from '@/helpers/formatAge'
 import { emailValid } from '@codeanker/validation/rules'
 import { entwurfAusFamilie, entwurfAusPerson, type Entwurf } from './entwurf'
+import Notfallkontakte from './Notfallkontakte.vue'
 
-const props = defineProps<{ veranstaltungId: string; beginn: Date }>()
+const props = defineProps<{
+  veranstaltungId: string
+  beginn: Date
+  /** Die Crew meldet sich selbst an und nennt den Notfallkontakt gleich mit */
+  crew?: boolean
+}>()
 const entwurf = defineModel<Entwurf>({ required: true })
 
 const { data: personen } = useQuery({
@@ -31,7 +37,7 @@ async function waehle(id?: string) {
 
 const alter = computed(() => {
   const { birthday } = entwurf.value.stammdaten
-  return birthday ? `${formatAge(birthday, props.beginn)} bei der Abfahrt` : undefined
+  return birthday ? `${formatAge(birthday, props.beginn)} ${props.crew ? 'bei der Veranstaltung' : 'bei der Abfahrt'}` : undefined
 })
 </script>
 
@@ -89,4 +95,12 @@ const alter = computed(() => {
       required
     />
   </div>
+
+  <template v-if="crew">
+    <h2 class="mb-0 mt-1.5 text-[16px] font-[650] leading-[23px]">Wen rufen wir im Notfall an?</h2>
+    <Notfallkontakte
+      v-model="entwurf"
+      ohne-sorgerecht
+    />
+  </template>
 </template>

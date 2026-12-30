@@ -15,6 +15,8 @@ const props = defineProps<{
   /** Vorhandenes Feld oder Vorlage, ohne Angabe ein leeres Feld */
   feld?: Partial<Feld>
   saving?: boolean
+  /** Felder der Crew stehen immer im Formular und auf Wunsch als Spalte bei den Angaben */
+  crew?: boolean
 }>()
 
 const emit = defineEmits<{ save: [form: FeldForm]; remove: [] }>()
@@ -127,10 +129,19 @@ function submit() {
           v-model="form.required"
           label="Pflichtfeld"
         />
-        <p class="mb-0 ml-[60px] text-gray-500 dark:text-gray-400">Ohne Angabe lässt sich das Formular nicht abschicken</p>
+        <p
+          v-if="!crew"
+          class="mb-0 ml-[60px] text-gray-500 dark:text-gray-400">Ohne Angabe lässt sich das Formular nicht abschicken</p>
       </div>
+      <BasicSwitch
+        v-if="crew"
+        v-model="form.crewSpalte"
+        label="Als Spalte in der Crew-Planung"
+      />
 
-      <fieldset class="flex flex-col gap-2.5">
+      <fieldset
+        v-else
+        class="flex flex-col gap-2.5">
         <legend class="mb-1.5 font-medium">Anzeigen</legend>
         <label class="flex items-center gap-2.5">
           <input

@@ -55,6 +55,7 @@ export const unterveranstaltungVerwaltungGetProcedure = defineProtectedQueryProc
             teilnahmeBedingungenPublic: true,
             datenschutz: true,
             hostname: true,
+            tshirts: { select: { aktiv: true } },
           },
         },
         documents: {

@@ -119,6 +119,14 @@ export async function requireManagedCustomField(actor: Actor, fieldId: string) {
   return field
 }
 
+/** Fragen im Formular einer Ausschreibung. Die Felder der Veranstaltung gelten für alle Gliederungen, die Crew hat eigene. */
+export const fragenWhere = (unterveranstaltungId: string): Prisma.CustomFieldWhereInput => ({
+  OR: [
+    { unterveranstaltungId },
+    { veranstaltung: { unterveranstaltungen: { some: { id: unterveranstaltungId, type: { not: 'CREW' } } } } },
+  ],
+})
+
 /**
  * Liefert die Felder und bricht ab, wenn eins davon weder zur Ausschreibung noch zu deren Veranstaltung gehört.
  */

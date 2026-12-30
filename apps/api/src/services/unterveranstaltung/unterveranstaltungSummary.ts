@@ -3,7 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { requireManagedUnterveranstaltung } from '../../util/accessScope.js'
+import { fragenWhere, requireManagedUnterveranstaltung } from '../../util/accessScope.js'
 
 /**
  * Zahlen und Verantwortliche einer Ausschreibung für den Kopf und die Übersicht.
@@ -15,12 +15,12 @@ export const unterveranstaltungSummaryProcedure = defineProtectedQueryProcedure(
     id: z.string().uuid(),
   }),
   async handler({ ctx, input }) {
-    const { id, veranstaltungId, gliederungId } = await requireManagedUnterveranstaltung(ctx, '*', input.id)
+    const { id, gliederungId } = await requireManagedUnterveranstaltung(ctx, '*', input.id)
 
     const [statusGroups, dokumente, felder, anmeldelinks, verantwortliche] = await Promise.all([
       prisma.anmeldung.groupBy({ by: ['status'], where: { unterveranstaltungId: id }, _count: true }),
       prisma.unterveranstaltungDocument.count({ where: { unterveranstaltungId: id } }),
-      prisma.customField.count({ where: { OR: [{ unterveranstaltungId: id }, { veranstaltungId }] } }),
+      prisma.customField.count({ where: fragenWhere(id) }),
       prisma.anmeldungLink.count({ where: { unterveranstaltungId: id } }),
       prisma.gliederungToAccount.findMany({
         where: {

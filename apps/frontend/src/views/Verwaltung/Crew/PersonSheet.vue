@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 
 import { apiClient } from '@/api'
+import MahlzeitenWahl from '@/components/BasicInputs/MahlzeitenWahl.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import { useRollenAenderung } from '@/components/rollen/useRollenAenderung'
 import Button from '@/components/UIComponents/Button.vue'
@@ -13,7 +14,6 @@ import { nachtName } from '@/helpers/naechte'
 import { aufzaehlung } from '@/helpers/aufzaehlung'
 import { mahlzeitenNachWechsel, vorOrt } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
-import { artNamen, arten, tage } from '../Verpflegung/rechnen'
 import { freieBetten, name, type Crew, type Person } from './rechnen'
 import { crewLaedt, useCrew } from './useCrew'
 import Zeitraum from './Zeitraum.vue'
@@ -38,19 +38,6 @@ const mahlzeitIds = ref(person.mahlzeitIds)
 watch(zeitraum, (nachher, vorher) => {
   mahlzeitIds.value = mahlzeitenNachWechsel(crew.mahlzeiten, { vorher, nachher, gewaehlt: mahlzeitIds.value })
 })
-const esstage = computed(() =>
-  tage(crew.mahlzeiten).filter(
-    ({ datum, mahlzeiten }) =>
-      (zeitraum.value.anreise <= datum && datum <= zeitraum.value.abreise) ||
-      mahlzeiten.some(({ id }) => mahlzeitIds.value.includes(id))
-  )
-)
-const essarten = computed(() => arten.filter((art) => crew.mahlzeiten.some(({ type }) => type === art)))
-function wechsle(id: string) {
-  mahlzeitIds.value = mahlzeitIds.value.includes(id)
-    ? mahlzeitIds.value.filter((m) => m !== id)
-    : [...mahlzeitIds.value, id]
-}
 
 // Aufgabe und Zimmer
 const aufgabeId = ref(person.aufgabeId ?? '')
@@ -198,61 +185,12 @@ const { mutate: speichern, isPending } = useSpeichern(
       </p>
     </div>
 
-    <section
-      v-if="esstage.length > 0"
-      aria-labelledby="crew-mahlzeiten"
-    >
-      <h3
-        id="crew-mahlzeiten"
-        class="mb-0 text-[15px] font-semibold"
-      >
-        Mahlzeiten
-      </h3>
-      <p class="mb-1 text-slate-600 dark:text-gray-400">Aus dem Zeitraum vorbelegt, einzeln änderbar.</p>
-      <table class="w-full">
-        <thead>
-          <tr class="text-[13px] text-slate-600 dark:text-gray-400">
-            <th><span class="sr-only">Tag</span></th>
-            <th
-              v-for="art in essarten"
-              :key="art"
-              scope="col"
-              class="pb-1 text-center font-medium"
-            >
-              {{ artNamen[art].replace('essen', '') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="tag in esstage"
-            :key="tag.wert"
-            class="border-t border-gray-200 dark:border-gray-700"
-          >
-            <th
-              scope="row"
-              class="py-2 text-left font-medium"
-            >
-              {{ dayjs(tag.datum).format('dd DD.MM.') }}
-            </th>
-            <td
-              v-for="art in essarten"
-              :key="art"
-              class="py-2 text-center"
-            >
-              <input
-                v-for="mahlzeit in tag.mahlzeiten.filter(({ type }) => type === art)"
-                :key="mahlzeit.id"
-                type="checkbox"
-                :aria-label="`${artNamen[art]} am ${dayjs(tag.datum).format('dddd')}`"
-                :checked="mahlzeitIds.includes(mahlzeit.id)"
-                @change="wechsle(mahlzeit.id)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+    <MahlzeitenWahl
+      v-model="mahlzeitIds"
+      :mahlzeiten="crew.mahlzeiten"
+      :von="zeitraum.anreise"
+      :bis="zeitraum.abreise"
+    />
 
     <div v-if="vergibtRollen">
       <BasicSelect

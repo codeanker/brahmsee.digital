@@ -8,6 +8,9 @@ export const nachtName = (nacht: Date) => `${kurz(nacht)} auf ${kurz(danach(nach
 export const tagMonat = (tag: Date) => dayjs(tag).format('DD.MM.')
 export const zeitraumName = (von: Date, bis: Date) => `${kurz(von)} bis ${kurz(bis)}`
 
+export const zeitraumText = (von: Date, bis: Date) =>
+  `${dayjs(von).format('dddd, D. MMMM')} bis ${dayjs(bis).format('dddd, D. MMMM')}`
+
 /** Alle Tage von der ersten Nacht bis zum Morgen nach der letzten */
 export const tageVon = (naechte: Date[]) => (naechte.length === 0 ? [] : [...naechte, danach(naechte.at(-1)!)])
 

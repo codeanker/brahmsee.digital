@@ -9,7 +9,7 @@ import { dayjs } from '@codeanker/helpers'
 type Veranstaltung = AnmeldungDetail['unterveranstaltung']['veranstaltung']
 
 const props = defineProps<{
-  veranstaltung: Pick<Veranstaltung, 'beginn' | 'ende' | 'mahlzeiten'>
+  veranstaltung: Pick<Veranstaltung, 'beginn' | 'ende' | 'aufbauBeginn' | 'mahlzeiten'>
   /** Zeigt Kästchen zum Ankreuzen statt Haken */
   editable?: boolean
 }>()
@@ -26,10 +26,12 @@ const typen: { type: MahlzeitType; name: string }[] = [
 const dayKey = (date: Date) => date.toISOString().slice(0, 10)
 
 const tage = computed(() => {
-  const count = dayjs(props.veranstaltung.ende).diff(props.veranstaltung.beginn, 'day') + 1
+  // Bei der Crew beginnt die Tabelle mit dem Aufbau
+  const beginn = props.veranstaltung.aufbauBeginn ?? props.veranstaltung.beginn
+  const count = dayjs(props.veranstaltung.ende).diff(beginn, 'day') + 1
   return Array.from({ length: count }, (_, index) => {
     // Die Tage stehen ohne Uhrzeit in der Datenbank, deshalb wird in UTC gezählt
-    const date = new Date(props.veranstaltung.beginn)
+    const date = new Date(beginn)
     date.setUTCDate(date.getUTCDate() + index)
     return { date, key: dayKey(date), letzter: index === count - 1 }
   })

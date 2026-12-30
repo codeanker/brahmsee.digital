@@ -10,7 +10,7 @@ import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
 import { kontoAusAnmeldung } from '../account/helpers/kontoAusAnmeldung.js'
 import { findAccountByEmail } from '../authentication/loginCode.js'
 import { requireVerpflegungOfVeranstaltung, volleTeilnahme } from './verpflegung.js'
-import { eigenePersonWhere, requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
+import { eigenePersonWhere, fragenWhere, requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
 import { sendMail } from '../../util/mail.js'
 import { getPersonCreateData, personSchema } from '../person/schema/person.schema.js'
@@ -52,10 +52,7 @@ async function requirePflichtfelder(
       required: true,
       positions: { has: 'PUBLIC_ANMELDUNG' },
       id: { notIn: beantwortet },
-      OR: [
-        { unterveranstaltungId },
-        { veranstaltung: { unterveranstaltungen: { some: { id: unterveranstaltungId } } } },
-      ],
+      ...fragenWhere(unterveranstaltungId),
     },
     select: { name: true },
   })
