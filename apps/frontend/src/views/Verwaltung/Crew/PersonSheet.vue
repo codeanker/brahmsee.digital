@@ -192,7 +192,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       :bis="zeitraum.abreise"
     />
 
-    <div v-if="vergibtRollen">
+    <div v-if="vergibtRollen" class="kurzes-feld">
       <BasicSelect
         v-model="rolleId"
         label="Rolle in der Plattform"

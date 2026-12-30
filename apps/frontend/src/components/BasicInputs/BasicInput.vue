@@ -46,8 +46,7 @@ const { model, errorMessage, feldId } = props.disableValidation
     :label="label"
     :required="required"
     :error-message="errorMessage"
-    class="dark:text-gray-200"
-    :class="{ 'kurzes-feld': type !== 'text' }"
+    class="kurzes-feld dark:text-gray-200"
   >
     <div class="align-items-center flex">
       <input

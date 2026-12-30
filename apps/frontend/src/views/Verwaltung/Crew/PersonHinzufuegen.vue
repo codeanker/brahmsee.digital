@@ -58,7 +58,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <div>
+    <div class="kurzes-feld">
       <BasicTypeahead
         v-model="person"
         label="Person"

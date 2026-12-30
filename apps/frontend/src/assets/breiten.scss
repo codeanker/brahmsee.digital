@@ -65,4 +65,13 @@
       grid-column: auto;
     }
   }
+
+  /* Straße mit Hausnummer und Postleitzahl mit Ort stehen zusammen in einer Zeile */
+  .blende .strasse-zeile {
+    grid-template-columns: minmax(0, 1fr) 125px !important;
+  }
+
+  .blende .ort-zeile {
+    grid-template-columns: 125px minmax(0, 1fr) !important;
+  }
 }

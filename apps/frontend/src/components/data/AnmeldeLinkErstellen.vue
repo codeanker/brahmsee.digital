@@ -103,7 +103,7 @@ const url = computed(
           :disabled="unterveranstaltungId !== undefined"
           required
         />
-        <div>
+        <div class="kurzes-feld">
           <BasicInput
             v-model="comment"
             label="Bemerkung"
