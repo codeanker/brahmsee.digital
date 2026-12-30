@@ -22,7 +22,7 @@ const routesAusschreibungen: Route[] = [
     ],
   },
   {
-    name: 'Ausschreibung',
+    name: 'Public Ausschreibung',
     path: '/ausschreibung/:unterveranstaltungId',
     component: () => import('@/layouts/AnmeldungLayout.vue'),
     children: [
