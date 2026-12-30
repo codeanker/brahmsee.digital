@@ -1,0 +1,136 @@
+import { Essgewohnheit, NahrungsmittelIntoleranz, Role, type Prisma } from '@prisma/client'
+import z from 'zod'
+
+import prisma from '../../prisma.js'
+import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
+import { managedAnmeldungWhere, managedGliederungWhere, managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { getSubjectNames } from '../activity/subjectNames.js'
+import { fotoErinnerungText } from '../anmeldung/anmeldungFotoErinnerung.js'
+import { landingDefaults } from '../unterveranstaltung/landingDefaults.js'
+import { visibleVeranstaltungWhere } from './veranstaltung.schema.js'
+
+/**
+ * Zahlen und Aufgaben für die Startseite einer Veranstaltung, begrenzt auf das, was der Account verwaltet.
+ */
+export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
+  key: 'uebersicht',
+  roleIds: [Role.ADMIN, Role.GLIEDERUNG_ADMIN],
+  inputSchema: z.strictObject({
+    veranstaltungId: z.string().uuid(),
+  }),
+  async handler({ ctx, input: { veranstaltungId } }) {
+    await prisma.veranstaltung.findFirstOrThrow({
+      where: { AND: [{ id: veranstaltungId }, visibleVeranstaltungWhere(ctx)] },
+      select: { id: true },
+    })
+    const isAdmin = ctx.account.role === Role.ADMIN
+
+    const [ausschreibungen, anmeldungen, anfragen] = await Promise.all([
+      prisma.unterveranstaltung.findMany({
+        where: { AND: [{ veranstaltungId }, managedUnterveranstaltungWhere(ctx)] },
+        select: {
+          id: true,
+          type: true,
+          beschreibung: true,
+          maxTeilnehmende: true,
+          gliederung: { select: { name: true } },
+          landingSettings: { select: { eventDetailsContent: true } },
+        },
+      }),
+      prisma.anmeldung.findMany({
+        where: { AND: [{ unterveranstaltung: { veranstaltungId } }, managedAnmeldungWhere(ctx)] },
+        select: {
+          id: true,
+          status: true,
+          createdAt: true,
+          unterveranstaltungId: true,
+          person: {
+            select: { id: true, photoId: true, essgewohnheit: true, nahrungsmittelIntoleranzen: true },
+          },
+        },
+      }),
+      prisma.gliederungToAccount.findMany({
+        where: {
+          confirmedByGliederung: false,
+          gliederung: isAdmin ? undefined : managedGliederungWhere(ctx.accountId),
+        },
+        select: { gliederung: { select: { name: true } } },
+      }),
+    ])
+
+    const aktiv = anmeldungen.filter(({ status }) => status === 'OFFEN' || status === 'BESTAETIGT')
+    const offen = aktiv.filter(({ status }) => status === 'OFFEN')
+    const bestaetigt = aktiv.filter(({ status }) => status === 'BESTAETIGT')
+    const anmeldungIds = anmeldungen.map(({ id }) => id)
+
+    const subjects: Prisma.ActivityWhereInput[] = [
+      { subjectType: 'anmeldung', subjectId: { in: anmeldungIds } },
+      { subjectType: 'person', subjectId: { in: anmeldungen.map(({ person }) => person.id) } },
+      { subjectType: 'unterveranstaltung', subjectId: { in: ausschreibungen.map(({ id }) => id) } },
+    ]
+    if (isAdmin) subjects.push({ subjectType: 'veranstaltung', subjectId: veranstaltungId })
+
+    const [letzteErinnerung, zuletzt] = await Promise.all([
+      prisma.activity.findFirst({
+        where: { subjectType: 'anmeldung', subjectId: { in: anmeldungIds }, description: fotoErinnerungText },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      }),
+      prisma.activity.findMany({
+        where: { OR: subjects },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          createdAt: true,
+          description: true,
+          subjectType: true,
+          subjectId: true,
+          causer: { select: { person: { select: { firstname: true, lastname: true, photoId: true } } } },
+        },
+      }),
+    ])
+    const names = await getSubjectNames(zuletzt)
+
+    return {
+      plaetze: {
+        bestaetigt: bestaetigt.length,
+        offen: offen.length,
+        aktiv: aktiv.length,
+        fotosFehlen: aktiv.filter(({ person }) => person.photoId === null).length,
+        aeltesteOffene: offen.map(({ createdAt }) => createdAt).sort((a, b) => a.getTime() - b.getTime())[0] ?? null,
+        letzteFotoErinnerung: letzteErinnerung?.createdAt ?? null,
+      },
+      ausschreibungen: ausschreibungen
+        .map(({ landingSettings, gliederung, ...ausschreibung }) => ({
+          ...ausschreibung,
+          name: gliederung.name,
+          bestaetigt: bestaetigt.filter((a) => a.unterveranstaltungId === ausschreibung.id).length,
+          offen: offen.filter((a) => a.unterveranstaltungId === ausschreibung.id).length,
+          ohneText: ['', landingDefaults.eventDetailsContent].includes(landingSettings?.eventDetailsContent ?? ''),
+        }))
+        .sort((a, b) => b.bestaetigt - a.bestaetigt || a.name.localeCompare(b.name, 'de')),
+      zugriffsanfragen: {
+        anzahl: anfragen.length,
+        gliederungen: Array.from(new Set(anfragen.map(({ gliederung }) => gliederung.name))),
+      },
+      verpflegung: {
+        essgewohnheiten: Object.values(Essgewohnheit).map((art) => ({
+          art,
+          anzahl: bestaetigt.filter(({ person }) => person.essgewohnheit === art).length,
+        })),
+        intoleranzen: Object.values(NahrungsmittelIntoleranz).map((art) => ({
+          art,
+          anzahl: bestaetigt.filter(({ person }) => person.nahrungsmittelIntoleranzen.includes(art)).length,
+        })),
+      },
+      zuletzt: zuletzt.map(({ id, createdAt, description, subjectId, causer }) => ({
+        id,
+        createdAt,
+        description,
+        person: causer?.person ?? null,
+        subjectName: (subjectId === null ? undefined : names.get(subjectId)?.name) ?? null,
+      })),
+    }
+  },
+})

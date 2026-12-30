@@ -5,6 +5,8 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { getGliederungRequireAdmin } from '../../util/getGliederungRequireAdmin.js'
+import { visibleVeranstaltungWhere } from '../veranstaltung/veranstaltung.schema.js'
+import { landingDefaults } from './landingDefaults.js'
 import { unterveranstaltungCreateSchema } from './schema/unterveranstaltung.schema.js'
 
 export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutateProcedure({
@@ -26,19 +28,20 @@ export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutate
     if (existing !== null) {
       throw new TRPCError({
         code: 'BAD_REQUEST',
-        message: `Für die angegebene Veranstaltung`,
+        message: 'Zu dieser Veranstaltung gibt es schon eine Ausschreibung der Gliederung.',
       })
     }
 
-    const veranstaltung = await prisma.veranstaltung.findUniqueOrThrow({
-      where: {
-        id: input.data.veranstaltungId,
-      },
+    const veranstaltung = await prisma.veranstaltung.findFirst({
+      where: { AND: [{ id: input.data.veranstaltungId }, visibleVeranstaltungWhere(ctx)] },
       select: {
         meldebeginn: true,
         meldeschluss: true,
       },
     })
+    if (veranstaltung === null) {
+      throw new TRPCError({ code: 'NOT_FOUND' })
+    }
     // check meldebegin is after parent meldebeginn
     if (new Date(input.data.meldebeginn) < veranstaltung.meldebeginn) {
       throw new TRPCError({
@@ -73,16 +76,7 @@ export const unterveranstaltungGliederungCreateProcedure = defineProtectedMutate
             id: gliederung.id,
           },
         },
-        landingSettings: {
-          create: {
-            heroTitle: 'Es ist die Veranstaltung des Jahres',
-            heroSubtitle: 'Pflege hier einen kurzen beschreibenden Untertitel ein.',
-            eventDetailsTitle: 'Alle Details auf einen Blick',
-            eventDetailsContent: 'Hier kannst du alle wichtigen Informationen zur Veranstaltung einsehen.',
-            miscellaneousVisible: false,
-            faqVisible: false,
-          },
-        },
+        landingSettings: { create: landingDefaults },
       },
       select: {
         id: true,

@@ -21,11 +21,11 @@ const { model, errorMessage } = useValidationModel(props, emit)
       :name="id || name || label"
       :disabled="disabled"
       :class="[
-        model ? 'bg-primary-600' : 'bg-gray-200',
+        model ? 'bg-primary-700' : 'bg-gray-200 dark:bg-gray-700',
         'focus:ring-primary-600 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2',
       ]"
     >
-      <span class="sr-only">Use setting</span>
+      <span class="sr-only">{{ label }}</span>
       <span
         aria-hidden="true"
         :class="[
@@ -36,7 +36,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
     </Switch>
     <label
       v-if="label"
-      class="ml-2 select-none"
+      class="ml-2 select-none font-medium"
       :for="id || name || label"
     >
       <span>{{ label }}</span>

@@ -33,6 +33,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
   <div :id="id || name || label">
     <label
       v-if="label"
+      class="mb-1.5 block font-medium"
       :for="id || name || label"
     >
       <span>{{ label }}</span>

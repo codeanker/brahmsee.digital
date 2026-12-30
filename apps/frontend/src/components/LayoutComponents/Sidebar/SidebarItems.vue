@@ -56,7 +56,7 @@ function isItemActive(item: SidebarItem) {
     >
       <div
         v-if="item.type === 'DividerItem'"
-        class="pt-[22px] pb-1.5 px-2 text-sm font-bold"
+        class="pt-[22px] pb-1.5 px-2 text-sm font-[650]"
       >
         {{ item.name }}
       </div>
@@ -75,7 +75,7 @@ function isItemActive(item: SidebarItem) {
         </RouterLink>
 
         <div v-if="item.children?.length">
-          <div class="pl-10 pr-2 py-1 text-sm font-bold">
+          <div class="pl-10 pr-2 py-1 text-sm font-[650]">
             {{ item.childrenTitle }}
           </div>
           <ul class="relative">

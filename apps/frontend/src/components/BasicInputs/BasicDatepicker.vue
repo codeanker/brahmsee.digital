@@ -67,6 +67,9 @@ const emit = defineEmits<{
   'update:modelValue': [boolean | undefined]
 }>()
 
+/** Die Bibliothek hängt die Kennung hinter `dp-input-`, nur so trifft die Beschriftung das Feld */
+const feldId = computed(() => props.id || props.name || props.label)
+
 const minTime = computed<PartialTimeObj | undefined>(() => {
   if (!props.disabledDates?.to) {
     return
@@ -84,15 +87,16 @@ const { model, errorMessage } = useValidationModel(props, emit)
 <template>
   <div>
     <BasicFormGroup
-      :id="id"
+      :id="`dp-input-${feldId}`"
       :name="name"
       :label="label"
       :required="required"
       :error-message="errorMessage"
     >
       <VueDatePicker
-        :id="id || name || label"
         v-model="model"
+        :uid="feldId"
+        :aria-labels="{ input: label || name || placeholder }"
         :name="id || name || label"
         :placeholder="placeholder || label || name"
         :ui="{ input: 'input-style' }"
@@ -114,6 +118,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
         :preset-ranges="presetRanges"
         :close-on-scroll="closeOnScroll"
         :auto-apply="autoApply"
+        :clearable="!required"
         :markers="markers"
         :enable-time-picker="timePicker || enableTimePicker"
         :time-picker-inline="timePicker || enableTimePicker"
@@ -183,7 +188,7 @@ const { model, errorMessage } = useValidationModel(props, emit)
   --dp-cell-padding: 5px; /*Padding in the cell*/
   --dp-common-padding: 10px; /*Common padding used*/
   --dp-input-icon-padding: 35px; /*Padding on the left side of the input if icon is present*/
-  --dp-input-padding: 6px 30px 6px 12px; /*Padding in the input*/
+  --dp-input-padding: 9px 30px 9px 12px; /*Padding in the input*/
   --dp-menu-min-width: 260px; /*Adjust the min width of the menu*/
   --dp-action-buttons-padding: 2px 5px; /*Adjust padding for the action buttons in action row*/
   --dp-row-margin: 5px 0; /*Adjust the spacing between rows in the calendar*/

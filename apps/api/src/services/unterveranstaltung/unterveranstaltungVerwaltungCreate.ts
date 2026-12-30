@@ -3,6 +3,7 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import { landingDefaults } from './landingDefaults.js'
 import { unterveranstaltungCreateSchema } from './schema/unterveranstaltung.schema.js'
 import { TRPCError } from '@trpc/server'
 
@@ -28,7 +29,7 @@ export const unterveranstaltungVerwaltungCreateProcedure = defineProtectedMutate
       if (existing !== null) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: `Für die angegebene Veranstaltung`,
+          message: 'Zu dieser Veranstaltung gibt es schon eine Ausschreibung der Gliederung.',
         })
       }
     }
@@ -52,16 +53,7 @@ export const unterveranstaltungVerwaltungCreateProcedure = defineProtectedMutate
             id: input.data.gliederungId,
           },
         },
-        landingSettings: {
-          create: {
-            heroTitle: 'Es ist die Veranstaltung des Jahres',
-            heroSubtitle: 'Pflege hier einen kurzen beschreibenden Untertitel ein.',
-            eventDetailsTitle: 'Alle Details auf einen Blick',
-            eventDetailsContent: 'Hier kannst du alle wichtigen Informationen zur Veranstaltung einsehen.',
-            miscellaneousVisible: false,
-            faqVisible: false,
-          },
-        },
+        landingSettings: { create: landingDefaults },
       },
       select: {
         id: true,

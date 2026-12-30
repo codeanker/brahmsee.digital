@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CheckIcon } from '@heroicons/vue/24/outline'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { createColumnHelper } from '@tanstack/vue-table'
+import { createColumnHelper, type ColumnFiltersState } from '@tanstack/vue-table'
 import { computed, h, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -26,6 +26,7 @@ import UserLogo from '../UIComponents/UserLogo.vue'
 const props = defineProps<{
   filter: AnmeldungScope
   showStats?: boolean
+  initialFilters?: ColumnFiltersState
 }>()
 
 const router = useRouter()
@@ -231,6 +232,7 @@ const { mutate: entscheiden, isPending } = useMutation({
     ref="data-table"
     :query="query"
     :columns="columns"
+    :initial-filters="initialFilters"
     :initial-sort="[{ id: 'createdAt', desc: true }]"
     :select-id="kannEntscheiden ? ({ id }) => id : undefined"
     @click="({ id }) => router.push(anmeldungRoute(filter, id))"

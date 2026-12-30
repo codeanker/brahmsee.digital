@@ -4,6 +4,8 @@ import { belegungInProzent } from '@/helpers/belegung'
 defineProps<{
   belegt: number
   plaetze: number
+  /** Lässt die Zahlen hinter dem Balken weg */
+  ohneText?: boolean
 }>()
 </script>
 
@@ -22,6 +24,9 @@ defineProps<{
         :style="{ width: `${Math.min(belegungInProzent(belegt, plaetze), 100)}%` }"
       />
     </div>
-    <span class="whitespace-nowrap">{{ belegt }} / {{ plaetze }}</span>
+    <span
+      v-if="!ohneText"
+      class="whitespace-nowrap"
+      >{{ belegt }} / {{ plaetze }}</span>
   </div>
 </template>

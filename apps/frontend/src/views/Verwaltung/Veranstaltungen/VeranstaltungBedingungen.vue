@@ -1,63 +1,35 @@
 <script setup lang="ts">
-import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
-import { computed } from 'vue'
-
-import Button from '@/components/UIComponents/Button.vue'
+import BedingungenFields from '@/components/forms/veranstaltung/BedingungenFields.vue'
+import { toVeranstaltungForm } from '@/components/forms/veranstaltung/veranstaltungForm'
+import SaveBar from '@/components/UIComponents/SaveBar.vue'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
+import { useFormDraft } from '@/composables/useFormDraft'
+import { useVeranstaltungPatch } from '@/composables/useVeranstaltungPatch'
+import { ValidateForm } from '@codeanker/validation'
 
 const { veranstaltung } = useAktiveVeranstaltung()
+const { form, dirty, reset } = useFormDraft(veranstaltung, toVeranstaltungForm)
+const { mutate: patch, isPending } = useVeranstaltungPatch()
 
-const texte = computed(() => [
-  {
-    title: 'Öffentliche Teilnahmebedingungen',
-    description: 'Stehen im Anmeldeformular. Teilnehmende müssen zustimmen.',
-    content: veranstaltung.value?.teilnahmeBedingungenPublic,
-  },
-  {
-    title: 'Interne Teilnahmebedingungen',
-    description: 'Sehen nur die Gliederungen.',
-    content: veranstaltung.value?.teilnahmeBedingungen,
-  },
-  {
-    title: 'Datenschutz',
-    description: 'Verlinkt auf der öffentlichen Seite und im Anmeldeformular.',
-    content: veranstaltung.value?.datenschutz,
-  },
-])
+function save() {
+  if (!form.value || !veranstaltung.value) return
+  const { teilnahmeBedingungen, teilnahmeBedingungenPublic, datenschutz } = form.value
+  patch({ id: veranstaltung.value.id, data: { teilnahmeBedingungen, teilnahmeBedingungenPublic, datenschutz } })
+}
 </script>
 
 <template>
-  <div
-    v-if="veranstaltung"
-    class="flex flex-col gap-4 max-w-4xl"
+  <ValidateForm
+    v-if="form"
+    @submit="save"
   >
-    <section
-      v-for="text in texte"
-      :key="text.title"
-      class="rounded-xl border border-gray-200 dark:border-gray-700 p-6"
-    >
-      <h2 class="text-lg font-semibold mb-0">{{ text.title }}</h2>
-      <p class="text-gray-500 dark:text-gray-400 mb-4">{{ text.description }}</p>
-      <SanitizedHtml
-        v-if="text.content"
-        class="prose dark:prose-invert"
-        :html="text.content"
-      />
-      <p
-        v-else
-        class="mb-0"
-      >
-        Noch kein Text hinterlegt
-      </p>
-    </section>
-    <div>
-      <Button
-        color="secondary"
-        class="inline-block"
-        :to="{ name: 'VerwaltungVeranstaltungEdit' }"
-      >
-        Texte bearbeiten
-      </Button>
+    <div class="flex max-w-[860px] flex-col gap-5">
+      <BedingungenFields v-model="form" />
     </div>
-  </div>
+    <SaveBar
+      :dirty="dirty"
+      :saving="isPending"
+      @discard="reset"
+    />
+  </ValidateForm>
 </template>

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { visibleVeranstaltungWhere } from './veranstaltung.schema.js'
 import { calculatePagination, defineQueryResponse, defineTableInput } from '../../types/defineTableProcedure.js'
 
 export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
@@ -19,6 +20,7 @@ export const veranstaltungTableProcedure = defineProtectedQueryProcedure({
   }),
   async handler({ ctx, input: { pagination, filter, orderBy } }) {
     const where: Prisma.VeranstaltungWhereInput = {
+      ...visibleVeranstaltungWhere(ctx),
       name: {
         contains: filter?.name,
         mode: 'insensitive',

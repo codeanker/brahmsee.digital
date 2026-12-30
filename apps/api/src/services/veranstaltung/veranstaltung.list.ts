@@ -2,11 +2,14 @@ import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
-import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { managedAnmeldungWhere, managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { visibleVeranstaltungWhere } from './veranstaltung.schema.js'
 
 export const veranstaltungSelect: Prisma.VeranstaltungSelect = {
   id: true,
   name: true,
+  art: true,
+  entwurf: true,
   beginn: true,
   ende: true,
   ort: {
@@ -60,6 +63,7 @@ export const veranstaltungListProcedure = defineProtectedQueryProcedure({
   inputSchema: z.void(),
   async handler({ ctx }) {
     const data = await prisma.veranstaltung.findMany({
+      where: visibleVeranstaltungWhere(ctx),
       select: {
         ...veranstaltungSelect,
         unterveranstaltungen: {
@@ -69,9 +73,17 @@ export const veranstaltungListProcedure = defineProtectedQueryProcedure({
       },
     })
 
+    const offen = await prisma.anmeldung.groupBy({
+      by: ['unterveranstaltungId'],
+      where: { AND: [managedAnmeldungWhere(ctx), { status: 'OFFEN' }] },
+      _count: true,
+    })
+    const offenJeAusschreibung = new Map(offen.map((o) => [o.unterveranstaltungId, o._count]))
+
     const mapped = data.map((v) => {
       return {
         ...v,
+        anzahlOffen: v.unterveranstaltungen.reduce((sum, { id }) => sum + (offenJeAusschreibung.get(id) ?? 0), 0),
         anzahlAnmeldungen: v.unterveranstaltungen.reduce((a, b) => a + b._count.Anmeldung, 0),
       }
     })

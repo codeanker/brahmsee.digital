@@ -50,13 +50,6 @@ const veranstaltungRoutes: Route[] = [
         name: 'Verwaltung Veranstaltung erstellen',
         path: 'erstellen',
         component: () => import('./VeranstaltungCreate.vue'),
-        meta: {
-          breadcrumbs: [
-            {
-              text: 'Erstellen',
-            },
-          ],
-        },
       },
       {
         name: 'Verwaltung Veranstaltungsdetails',
@@ -138,6 +131,11 @@ const veranstaltungRoutes: Route[] = [
             name: 'Verwaltung Veranstaltung Bedingungen',
             path: 'bedingungen',
             component: () => import('./VeranstaltungBedingungen.vue'),
+          },
+          {
+            name: 'Verwaltung Veranstaltung Storno',
+            path: 'storno',
+            component: () => import('./VeranstaltungStorno.vue'),
           },
           {
             name: 'Verwaltung Veranstaltung Felder',

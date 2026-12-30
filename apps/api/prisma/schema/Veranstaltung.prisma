@@ -1,3 +1,24 @@
+enum VeranstaltungArt {
+  KINDER_FAMILIEN
+  JUGEND
+  CREW
+  LEHRGANG
+  VERBAND
+  SONSTIGE
+}
+
+/// Tag, ab dem die Staffel für Abmeldungen rückwärts zählt
+enum StornoBezug {
+  BEGINN
+  MELDESCHLUSS
+}
+
+enum StornoEinheit {
+  PROZENT
+  /// Fester Betrag in Cent
+  BETRAG
+}
+
 model Veranstaltung {
   id                         String               @id @default(uuid(7))
   name                       String
@@ -21,4 +42,28 @@ model Veranstaltung {
   customFields               CustomField[]
   programmPunkte             ProgrammPunkt[]
   publicReadToken            String?              @unique @default(cuid())
+  art                        VeranstaltungArt     @default(SONSTIGE)
+  /// Entwürfe sehen nur Admins
+  entwurf                    Boolean              @default(false)
+
+  stornoBezug            StornoBezug   @default(BEGINN)
+  stornoEinheit          StornoEinheit @default(PROZENT)
+  stornoStufen           StornoStufe[]
+  /// Prozent oder Cent, je nach Einheit. Gilt ab dem Bezugstag.
+  stornoNachBeginn       Int           @default(0)
+  stornoErsatzpersonFrei Boolean       @default(true)
+  stornoTshirtVoll       Boolean       @default(true)
+  stornoBegruendung      Boolean       @default(true)
+}
+
+/// Wer mindestens so viele Tage vorher absagt, zahlt diesen Wert, sofern keine höhere Stufe passt
+model StornoStufe {
+  id              String        @id @default(uuid(7))
+  tage            Int
+  /// Prozent oder Cent, je nach Einheit der Veranstaltung
+  wert            Int
+  veranstaltungId String
+  veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+
+  @@unique([veranstaltungId, tage])
 }

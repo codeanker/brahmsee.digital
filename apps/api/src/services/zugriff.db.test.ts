@@ -755,3 +755,132 @@ describe('Fotos und Dokumente', () => {
     expect(await ohneLogin.file.fileGetUrl({ id: fileId })).toContain(fileId)
   })
 })
+
+describe('Veranstaltung verwalten', () => {
+  const angaben = () => ({
+    name: 'Herbstlager',
+    beginn: new Date('2028-10-06'),
+    ende: new Date('2028-10-09'),
+    meldebeginn: new Date('2028-05-01'),
+    meldeschluss: new Date('2028-09-01'),
+    maxTeilnehmende: 80,
+    teilnahmegebuehr: 40,
+    ortId: '',
+  })
+  const ort = () => prisma.ort.create({ data: { name: 'Testgelände' } })
+  const storno = {
+    stornoBezug: 'BEGINN' as const,
+    stornoEinheit: 'PROZENT' as const,
+    stornoStufen: [
+      { tage: 31, wert: 0 },
+      { tage: 8, wert: 50 },
+    ],
+    stornoNachBeginn: 100,
+    stornoErsatzpersonFrei: true,
+    stornoTshirtVoll: true,
+    stornoBegruendung: false,
+  }
+
+  it('Nur Admins legen an, ändern und löschen', async () => {
+    const data = { ...angaben(), ortId: (await ort()).id }
+    const { id } = world.veranstaltung
+    for (const caller of [leitung, teilnehmer, ohneLogin]) {
+      await expect(caller.veranstaltung.verwaltungCreate({ data })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+      await expect(caller.veranstaltung.verwaltungPatch({ id, data: { name: 'x' } })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+      await expect(caller.veranstaltung.stornoPatch({ id, data: storno })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+      await expect(caller.veranstaltung.verwaltungRemove({ id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    }
+  })
+
+  it('Übernimmt aus der Vorlage Felder, Programm und Storno, aber keine Anmeldungen', async () => {
+    const { veranstaltung } = world
+    await admin.veranstaltung.stornoPatch({ id: veranstaltung.id, data: storno })
+    await prisma.programmPunkt.create({
+      data: {
+        veranstaltungId: veranstaltung.id,
+        name: 'Begrüßung',
+        location: 'Festplatz',
+        responsible: 'Crew',
+        startingAt: new Date(veranstaltung.beginn.getTime() + day / 2),
+        endingAt: new Date(veranstaltung.beginn.getTime() + day),
+      },
+    })
+    const data = { ...angaben(), ortId: (await ort()).id }
+    const { id } = await admin.veranstaltung.verwaltungCreate({
+      data,
+      vorlage: { veranstaltungId: veranstaltung.id, feldIds: veranstaltung.customFields.map((f) => f.id) },
+    })
+
+    const neu = await prisma.veranstaltung.findUniqueOrThrow({
+      where: { id },
+      include: {
+        customFields: true,
+        programmPunkte: true,
+        stornoStufen: true,
+        mahlzeiten: true,
+        unterveranstaltungen: true,
+      },
+    })
+    expect(neu.customFields.map(({ name }) => name)).toEqual(['Feld der Veranstaltung'])
+    expect(neu.programmPunkte[0]?.startingAt.toISOString().slice(0, 10)).toMatch(/^2028-10-0[67]$/)
+    expect(neu.stornoStufen).toHaveLength(2)
+    expect(neu.mahlzeiten).toHaveLength(9)
+    expect(neu.unterveranstaltungen).toEqual([])
+  })
+
+  it('Entwürfe sehen nur Admins', async () => {
+    const { id } = world.veranstaltung
+    await admin.veranstaltung.verwaltungPatch({ id, data: { entwurf: true } })
+
+    expect(ids(await admin.veranstaltung.list())).toContain(id)
+    expect(ids(await leitung.veranstaltung.list())).not.toContain(id)
+    await expect(leitung.veranstaltung.verwaltungGet({ id })).rejects.toThrow()
+    await expect(leitung.veranstaltung.uebersicht({ veranstaltungId: id })).rejects.toThrow()
+    await expect(ohneLogin.unterveranstaltung.publicGet({ id: world.eigene.ausschreibung.id })).rejects.toThrow()
+  })
+
+  it('Neuer Zeitraum behält vorhandene Mahlzeiten und ergänzt fehlende', async () => {
+    const data = { ...angaben(), ortId: (await ort()).id }
+    const { id } = await admin.veranstaltung.verwaltungCreate({ data, mahlzeiten: ['ABENDESSEN'] })
+    const vorher = await prisma.mahlzeit.findMany({ where: { veranstaltungId: id }, orderBy: { date: 'asc' } })
+    const ausschreibung = await createUnterveranstaltung(id, world.eigene.gliederungId)
+    const anmeldung = await createAnmeldung(ausschreibung.id, world.eigene.gliederungId)
+
+    await admin.veranstaltung.verwaltungPatch({ id, data: { ende: new Date('2028-10-10') } })
+    const nachher = await prisma.mahlzeit.findMany({
+      where: { veranstaltungId: id },
+      orderBy: { date: 'asc' },
+      include: { anmeldung: { select: { id: true } } },
+    })
+    expect(nachher).toHaveLength(4)
+    expect(nachher.slice(0, 3).map((m) => m.id)).toEqual(vorher.map((m) => m.id))
+    expect(nachher[3]?.anmeldung).toEqual([{ id: anmeldung.id }])
+  })
+
+  it('Löschen geht nur ohne bestätigte Anmeldungen', async () => {
+    const { id } = world.veranstaltung
+    await prisma.anmeldung.update({ where: { id: world.eigene.anmeldung.id }, data: { status: 'BESTAETIGT' } })
+    await expect(admin.veranstaltung.verwaltungRemove({ id })).rejects.toThrow('bestätigte Anmeldungen')
+
+    await prisma.anmeldung.update({ where: { id: world.eigene.anmeldung.id }, data: { status: 'ABGELEHNT' } })
+    await admin.veranstaltung.verwaltungRemove({ id })
+    expect(await prisma.veranstaltung.count({ where: { id } })).toBe(0)
+  })
+
+  it('Lehnt vertauschte Tage und unmögliche Staffeln ab', async () => {
+    const { id } = world.veranstaltung
+    await expect(
+      admin.veranstaltung.verwaltungPatch({ id, data: { ende: new Date('2000-01-01') } })
+    ).rejects.toThrow('Das Ende liegt vor dem Beginn')
+    await expect(admin.veranstaltung.stornoPatch({ id, data: { ...storno, stornoNachBeginn: 101 } })).rejects.toThrow()
+  })
+
+  it('Übersicht zählt nur verwaltete Anmeldungen', async () => {
+    const input = { veranstaltungId: world.veranstaltung.id }
+    expect((await admin.veranstaltung.uebersicht(input)).plaetze.offen).toBe(2)
+    const eigene = await leitung.veranstaltung.uebersicht(input)
+    expect(eigene.plaetze.offen).toBe(1)
+    expect(eigene.ausschreibungen.map(({ id }) => id)).toEqual([world.eigene.ausschreibung.id])
+    await expect(teilnehmer.veranstaltung.uebersicht(input)).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+})

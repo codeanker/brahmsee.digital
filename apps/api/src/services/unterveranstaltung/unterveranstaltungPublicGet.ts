@@ -14,6 +14,7 @@ export const unterveranstaltungPublicGetProcedure = definePublicQueryProcedure({
     const unterveranstaltung = await prisma.unterveranstaltung.findUniqueOrThrow({
       where: {
         id: input.id,
+        veranstaltung: { entwurf: false },
       },
       select: {
         id: true,

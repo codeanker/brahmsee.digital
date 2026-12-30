@@ -3,34 +3,90 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import logActivity from '../../util/activity.js'
+import { getMahlzeiten } from './mahlzeiten.js'
+import { mahlzeitTypenSchema, requireZeitraum, veranstaltungDataSchema } from './veranstaltung.schema.js'
 
 export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungCreate',
   roleIds: [Role.ADMIN],
   inputSchema: z.strictObject({
-    data: z.strictObject({
-      name: z.string(),
-      beginn: z.date(),
-      ende: z.date(),
-      ortId: z.string().uuid(),
-      meldebeginn: z.date(),
-      meldeschluss: z.date(),
-      maxTeilnehmende: z.number().int(),
-      teilnahmegebuehr: z.number().int(),
-      beschreibung: z.string().optional(),
-      datenschutz: z.string().optional(),
-      teilnahmeBedingungen: z.string().optional(),
-      teilnahmeBedingungenPublic: z.string().optional(),
-      zielgruppe: z.string().optional(),
-      hostnameId: z.string().uuid().optional(),
-    }),
+    data: veranstaltungDataSchema,
+    mahlzeiten: mahlzeitTypenSchema.default(['FRUEHSTUECK', 'MITTAGESSEN', 'ABENDESSEN']),
+    /** Kopiert Programm, Storno-Regeln und die gewählten Felder aus einer anderen Veranstaltung */
+    vorlage: z
+      .strictObject({
+        veranstaltungId: z.string().uuid(),
+        feldIds: z.array(z.string().uuid()),
+      })
+      .optional(),
   }),
-  async handler(options) {
-    return prisma.veranstaltung.create({
-      data: options.input.data,
+  async handler({ ctx, input: { data, mahlzeiten, vorlage } }) {
+    requireZeitraum(data)
+
+    const quelle =
+      vorlage &&
+      (await prisma.veranstaltung.findUniqueOrThrow({
+        where: { id: vorlage.veranstaltungId },
+        include: {
+          customFields: { where: { id: { in: vorlage.feldIds } } },
+          programmPunkte: true,
+          stornoStufen: true,
+        },
+      }))
+    const versatz = quelle ? data.beginn.getTime() - quelle.beginn.getTime() : 0
+    const verschoben = (date: Date) => new Date(date.getTime() + versatz)
+
+    const veranstaltung = await prisma.veranstaltung.create({
+      data: {
+        ...data,
+        mahlzeiten: { create: getMahlzeiten(data.beginn, data.ende, mahlzeiten) },
+        ...(quelle && {
+          stornoBezug: quelle.stornoBezug,
+          stornoEinheit: quelle.stornoEinheit,
+          stornoNachBeginn: quelle.stornoNachBeginn,
+          stornoErsatzpersonFrei: quelle.stornoErsatzpersonFrei,
+          stornoTshirtVoll: quelle.stornoTshirtVoll,
+          stornoBegruendung: quelle.stornoBegruendung,
+          stornoStufen: { create: quelle.stornoStufen.map(({ tage, wert }) => ({ tage, wert })) },
+          customFields: {
+            create: quelle.customFields.map(
+              ({ name, description, order, type, required, options, role, positions }) => ({
+                name,
+                description,
+                order,
+                type,
+                required,
+                options,
+                role,
+                positions,
+              })
+            ),
+          },
+          programmPunkte: {
+            create: quelle.programmPunkte.map(({ name, description, location, responsible, startingAt, endingAt }) => ({
+              name,
+              description,
+              location,
+              responsible,
+              startingAt: verschoben(startingAt),
+              endingAt: verschoben(endingAt),
+            })),
+          },
+        }),
+      },
       select: {
         id: true,
       },
     })
+
+    await logActivity({
+      type: 'CREATE',
+      description: data.entwurf ? 'Veranstaltung als Entwurf angelegt' : 'Veranstaltung angelegt',
+      subjectType: 'veranstaltung',
+      subjectId: veranstaltung.id,
+      causerId: ctx.accountId,
+    })
+    return veranstaltung
   },
 })

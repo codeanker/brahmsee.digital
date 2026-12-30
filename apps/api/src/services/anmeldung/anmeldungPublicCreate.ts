@@ -33,6 +33,7 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
     const unterveranstaltung = await prisma.unterveranstaltung.findUniqueOrThrow({
       where: {
         id: input.data.unterveranstaltungId,
+        veranstaltung: { entwurf: false },
       },
       select: {
         id: true,

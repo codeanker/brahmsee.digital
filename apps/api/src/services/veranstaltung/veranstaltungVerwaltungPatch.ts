@@ -3,53 +3,54 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
+import logActivity from '../../util/activity.js'
+import { syncMahlzeiten } from './mahlzeiten.js'
+import { mahlzeitTypenSchema, requireZeitraum, veranstaltungDataSchema } from './veranstaltung.schema.js'
 
 export const veranstaltungVerwaltungPatchProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungPatch',
   roleIds: [Role.ADMIN],
   inputSchema: z.strictObject({
     id: z.string().uuid(),
-    data: z.strictObject({
-      name: z.string().optional(),
-      beginn: z.date().optional(),
-      ende: z.date().optional(),
-      ortId: z.string().uuid().optional(),
-      meldebeginn: z.date().optional(),
-      meldeschluss: z.date().optional(),
-      maxTeilnehmende: z.number().int().optional(),
-      teilnahmegebuehr: z.number().int().optional(),
-      beschreibung: z.string().optional(),
-      datenschutz: z.string().optional(),
-      teilnahmeBedingungen: z.string().optional(),
-      teilnahmeBedingungenPublic: z.string().optional(),
-      zielgruppe: z.string().optional(),
-      hostnameId: z.string().uuid().optional(),
-    }),
+    data: veranstaltungDataSchema.partial(),
+    /** Ohne Angabe bleiben die Arten, die es schon gibt */
+    mahlzeiten: mahlzeitTypenSchema.optional(),
   }),
-  async handler(options) {
-    return prisma.veranstaltung.update({
-      where: {
-        id: options.input.id,
-      },
-      data: {
-        name: options.input.data.name,
-        beginn: options.input.data.beginn,
-        ende: options.input.data.ende,
-        meldebeginn: options.input.data.meldebeginn,
-        meldeschluss: options.input.data.meldeschluss,
-        maxTeilnehmende: options.input.data.maxTeilnehmende,
-        teilnahmegebuehr: options.input.data.teilnahmegebuehr,
-        beschreibung: options.input.data.beschreibung,
-        datenschutz: options.input.data.datenschutz,
-        teilnahmeBedingungen: options.input.data.teilnahmeBedingungen,
-        teilnahmeBedingungenPublic: options.input.data.teilnahmeBedingungenPublic,
-        zielgruppe: options.input.data.zielgruppe,
-        ortId: options.input.data.ortId,
-        hostnameId: options.input.data.hostnameId,
-      },
-      select: {
-        id: true,
-      },
+  async handler({ ctx, input: { id, data, mahlzeiten } }) {
+    const veranstaltung = await prisma.$transaction(async (tx) => {
+      const vorher = await tx.veranstaltung.findUniqueOrThrow({
+        where: { id },
+        select: {
+          beginn: true,
+          ende: true,
+          meldebeginn: true,
+          meldeschluss: true,
+          mahlzeiten: { distinct: ['type'], select: { type: true } },
+        },
+      })
+      const aktualisiert = await tx.veranstaltung.update({
+        where: { id },
+        data,
+        select: { id: true, beginn: true, ende: true, meldebeginn: true, meldeschluss: true },
+      })
+      requireZeitraum(aktualisiert)
+
+      const neuerZeitraum =
+        vorher.beginn.getTime() !== aktualisiert.beginn.getTime() ||
+        vorher.ende.getTime() !== aktualisiert.ende.getTime()
+      if (mahlzeiten !== undefined || neuerZeitraum) {
+        await syncMahlzeiten(tx, aktualisiert, mahlzeiten ?? vorher.mahlzeiten.map(({ type }) => type))
+      }
+      return aktualisiert
     })
+
+    await logActivity({
+      type: 'UPDATE',
+      description: 'Einstellungen der Veranstaltung geändert',
+      subjectType: 'veranstaltung',
+      subjectId: id,
+      causerId: ctx.accountId,
+    })
+    return { id: veranstaltung.id }
   },
 })

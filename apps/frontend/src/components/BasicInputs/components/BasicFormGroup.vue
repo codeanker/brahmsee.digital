@@ -24,6 +24,7 @@ withDefaults(
   <div>
     <label
       v-if="label"
+      class="mb-1.5 block font-medium"
       :for="id || name || label"
       >{{ label }}
       <span

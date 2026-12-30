@@ -10,6 +10,7 @@ export const veranstaltungPublicGetProcedure = definePublicQueryProcedure({
     prisma.veranstaltung.findUniqueOrThrow({
       where: {
         publicReadToken: input,
+        entwurf: false,
       },
       select: {
         id: true,

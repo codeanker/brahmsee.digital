@@ -30,6 +30,7 @@ import { anmeldungRoute, useAnmeldung } from '@/composables/useAnmeldung'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { formatAge } from '@/helpers/formatAge'
 import type { StatusColors } from '@/helpers/getAnmeldungStatusColors'
+import { htmlToText } from '@/helpers/htmlToText'
 import { formatZeitraum } from '@/helpers/formatZeitraum'
 import {
   AnmeldungStatusMapping,
@@ -75,8 +76,7 @@ function fieldText(value: unknown): string {
   if (value === true || value === 'true') return 'Ja'
   if (value === false || value === 'false') return 'Nein'
   // Der Texteditor liefert HTML, hier steht nur der Text
-  const text = new DOMParser().parseFromString(String(value ?? ''), 'text/html').body.textContent?.trim()
-  return text || '-'
+  return htmlToText(String(value ?? '')) || '-'
 }
 
 const bereich = ref<Bereich>()

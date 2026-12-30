@@ -10,6 +10,8 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import VeranstaltungCard from '@/components/UIComponents/VeranstaltungCard.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
 import { useRouteTitle } from '@/composables/useRouteTitle'
+import { mappingOptions } from '@/components/Table/filterOptions'
+import { VeranstaltungArtMapping } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
 
 const { setTitle } = useRouteTitle()
@@ -22,25 +24,37 @@ const { data: veranstaltungen, isPending } = useQuery({
 
 const search = ref('')
 const year = ref('')
-const showPast = ref(false)
+const art = ref('')
+const tab = ref<'aktuell' | 'vergangen' | 'entwuerfe'>('aktuell')
 
 const sorted = computed(() =>
   [...(veranstaltungen.value ?? [])].sort((a, b) => dayjs(a.beginn).valueOf() - dayjs(b.beginn).valueOf())
 )
-const current = computed(() => sorted.value.filter((v) => !dayjs().isAfter(v.ende)))
-const past = computed(() => sorted.value.filter((v) => dayjs().isAfter(v.ende)).reverse())
-
+const veroeffentlicht = computed(() => sorted.value.filter((v) => !v.entwurf))
 const tabs = computed(() => [
-  { name: 'Laufend und geplant', past: false, count: current.value.length },
-  { name: 'Vergangen', past: true, count: past.value.length },
+  {
+    id: 'aktuell' as const,
+    name: 'Laufend und geplant',
+    items: veroeffentlicht.value.filter((v) => !dayjs().isAfter(v.ende, 'day')),
+  },
+  {
+    id: 'vergangen' as const,
+    name: 'Vergangen',
+    items: veroeffentlicht.value.filter((v) => dayjs().isAfter(v.ende, 'day')).reverse(),
+  },
+  // Entwürfe liefert der Server nur an Admins
+  ...(loggedInAccount.value?.role === 'ADMIN'
+    ? [{ id: 'entwuerfe' as const, name: 'Entwürfe', items: sorted.value.filter((v) => v.entwurf) }]
+    : []),
 ])
 
 const years = computed(() => [...new Set(sorted.value.map((v) => dayjs(v.beginn).format('YYYY')))])
 
 const filtered = computed(() =>
-  (showPast.value ? past.value : current.value).filter(
+  (tabs.value.find(({ id }) => id === tab.value)?.items ?? []).filter(
     (v) =>
       v.name.toLowerCase().includes(search.value.trim().toLowerCase()) &&
+      (art.value === '' || v.art === art.value) &&
       (year.value === '' || dayjs(v.beginn).format('YYYY') === year.value)
   )
 )
@@ -49,7 +63,7 @@ const filtered = computed(() =>
 <template>
   <PageHeader
     title="Veranstaltungen"
-    description="Wähle eine Veranstaltung, um sie zu verwalten."
+    description="Wähle eine Veranstaltung, um sie zu verwalten"
   >
     <Button
       v-if="loggedInAccount?.role === 'ADMIN'"
@@ -57,51 +71,75 @@ const filtered = computed(() =>
       :to="{ name: 'Verwaltung Veranstaltung erstellen' }"
     >
       <PlusIcon class="size-5" />
-      <span>Veranstaltung anlegen</span>
+      <span>Hauptveranstaltung anlegen</span>
     </Button>
   </PageHeader>
 
-  <div class="flex gap-x-5 border-b border-gray-300 dark:border-gray-700 mb-5">
+  <div class="flex gap-x-7 overflow-x-auto border-b border-gray-300 dark:border-gray-700 mb-5">
     <button
-      v-for="tab in tabs"
-      :key="tab.name"
+      v-for="{ id, name, items } in tabs"
+      :key="id"
       type="button"
-      :aria-pressed="showPast === tab.past"
-      class="-mb-px flex items-center gap-x-2 border-b-2 px-1 py-2"
+      :aria-pressed="tab === id"
+      class="-mb-px flex items-center gap-x-2 whitespace-nowrap border-b-2 px-0.5 pb-3.5 pt-2"
       :class="
-        showPast === tab.past
-          ? 'border-primary-700 font-semibold text-primary-700 dark:text-primary-400'
+        tab === id
+          ? 'border-primary-700 font-semibold text-primary-700 dark:border-primary-400 dark:text-primary-400'
           : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-primary-700'
       "
-      @click="showPast = tab.past"
+      @click="tab = id"
     >
-      {{ tab.name }}
-      <span class="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs font-medium">{{ tab.count }}</span>
+      {{ name }}
+      <span
+        class="rounded-full px-2 py-0.5 text-sm font-medium"
+        :class="tab === id ? 'bg-primary-100 dark:bg-primary-950' : 'bg-gray-100 dark:bg-gray-800'"
+        >{{ items.length }}</span
+      >
     </button>
   </div>
 
-  <div class="flex flex-col sm:flex-row gap-3 mb-5">
-    <input
-      v-model="search"
-      type="search"
-      class="sm:max-w-sm"
-      placeholder="Veranstaltung suchen"
-      aria-label="Veranstaltung suchen"
-    />
-    <select
-      v-model="year"
-      class="sm:w-40"
-      aria-label="Jahr"
-    >
-      <option value="">Alle Jahre</option>
-      <option
-        v-for="option in years"
-        :key="option"
-        :value="option"
+  <div class="mb-5 grid grid-cols-1 gap-3.5 sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+    <label class="font-medium">
+      Veranstaltung
+      <input
+        v-model="search"
+        type="search"
+        class="mt-1.5 font-normal"
+        placeholder="Name suchen"
+      />
+    </label>
+    <label class="font-medium">
+      Art
+      <select
+        v-model="art"
+        class="mt-1.5 font-normal"
       >
-        {{ option }}
-      </option>
-    </select>
+        <option value="">Alle Arten</option>
+        <option
+          v-for="{ value, label } in mappingOptions(VeranstaltungArtMapping)"
+          :key="value"
+          :value="value"
+        >
+          {{ label }}
+        </option>
+      </select>
+    </label>
+    <label class="font-medium">
+      Jahr
+      <select
+        v-model="year"
+        class="mt-1.5 font-normal"
+      >
+        <option value="">Alle Jahre</option>
+        <option
+          v-for="option in years"
+          :key="option"
+          :value="option"
+        >
+          {{ option }}
+        </option>
+      </select>
+    </label>
   </div>
 
   <Loading
@@ -110,7 +148,7 @@ const filtered = computed(() =>
   />
   <div
     v-else-if="filtered.length > 0"
-    class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4"
+    class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
   >
     <VeranstaltungCard
       v-for="veranstaltung in filtered"

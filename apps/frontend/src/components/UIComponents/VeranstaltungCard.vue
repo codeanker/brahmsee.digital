@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RouterOutput } from '@codeanker/api'
+import { VeranstaltungArtMapping, type RouterOutput } from '@codeanker/api'
 import { dayjs, formatDateWith } from '@codeanker/helpers'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
@@ -16,6 +16,7 @@ const { veranstaltung } = defineProps<{
   veranstaltung: Veranstaltung
 }>()
 
+const eintaegig = computed(() => dayjs(veranstaltung.beginn).isSame(veranstaltung.ende, 'day'))
 const dateFormat = 'dd, DD.MM.YYYY'
 
 const isAdmin = computed(() => loggedInAccount.value?.role === 'ADMIN')
@@ -29,8 +30,10 @@ const plaetze = computed(() =>
 
 const status = computed<{ text: string; color: StatusColors }>(() => {
   const now = dayjs()
+  if (veranstaltung.entwurf) return { text: 'Entwurf', color: 'muted' }
   if (!isAdmin.value && !ausschreibung.value) return { text: 'Ausschreibung anlegen', color: 'warning' }
-  if (now.isAfter(veranstaltung.ende)) return { text: 'Vorbei', color: 'muted' }
+  if (now.isAfter(veranstaltung.ende, 'day')) return { text: 'Vorbei', color: 'muted' }
+  if (veranstaltung.anzahlOffen > 0) return { text: `${veranstaltung.anzahlOffen} offen`, color: 'warning' }
   if (now.isBefore(veranstaltung.meldebeginn)) return { text: 'Geplant', color: 'muted' }
   if (now.isAfter(veranstaltung.meldeschluss)) return { text: 'Meldeschluss vorbei', color: 'muted' }
   if (veranstaltung.anzahlAnmeldungen >= plaetze.value) return { text: 'Ausgebucht', color: 'muted' }
@@ -55,12 +58,17 @@ const target = computed<RouteLocationRaw>(() => {
   >
     <div class="flex items-start justify-between gap-4 grow">
       <div>
-        <h2 class="text-lg font-semibold mb-1">{{ veranstaltung.name }}</h2>
-        <p class="mb-0">
-          {{ formatDateWith(veranstaltung.beginn, dateFormat) }} bis
-          {{ formatDateWith(veranstaltung.ende, dateFormat) }}
+        <p class="mb-0 text-sm text-gray-500 dark:text-gray-400">
+          {{ VeranstaltungArtMapping[veranstaltung.art].human }}
         </p>
-        <p class="text-gray-500 dark:text-gray-400 mb-0">{{ veranstaltung.ort?.name }}</p>
+        <h2 class="mb-1.5 text-lg font-semibold leading-snug">{{ veranstaltung.name }}</h2>
+        <p class="mb-0">
+          <template v-if="eintaegig">am {{ formatDateWith(veranstaltung.beginn, dateFormat) }}</template>
+          <template v-else>
+            von {{ formatDateWith(veranstaltung.beginn, dateFormat) }} bis
+            {{ formatDateWith(veranstaltung.ende, dateFormat) }}
+          </template>
+        </p>
       </div>
       <CircularProgress
         class="shrink-0"
