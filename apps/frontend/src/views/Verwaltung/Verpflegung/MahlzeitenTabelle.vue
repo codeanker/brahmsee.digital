@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 import EssSymbol from './EssSymbol.vue'
-import MengenTabelle from './MengenTabelle.vue'
+import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import { artNamen, tage, type Mahlzeit, type Mengen } from './rechnen'
 
 /** Alle Mahlzeiten der Veranstaltung, nach Tagen getrennt */

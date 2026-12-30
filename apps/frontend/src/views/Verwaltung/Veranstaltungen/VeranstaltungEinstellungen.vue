@@ -4,6 +4,7 @@ import {
   Cog6ToothIcon,
   LinkIcon,
   ReceiptRefundIcon,
+  ShoppingBagIcon,
   SquaresPlusIcon,
   UserGroupIcon,
 } from '@heroicons/vue/24/outline'
@@ -24,6 +25,7 @@ const tabs = [
   { name: 'Storno', icon: ReceiptRefundIcon, to: { name: 'Verwaltung Veranstaltung Storno' } },
   { name: 'Felder', icon: SquaresPlusIcon, to: { name: 'Verwaltung Veranstaltung Felder' } },
   { name: 'Anmeldelinks', icon: LinkIcon, to: { name: 'Verwaltung Veranstaltung Anmeldelinks' } },
+  { name: 'T-Shirts', icon: ShoppingBagIcon, to: { name: 'Verwaltung Veranstaltung T-Shirts Einstellungen' } },
   { name: 'Team', icon: UserGroupIcon, to: { name: 'Verwaltung Veranstaltung Team' } },
 ]
 

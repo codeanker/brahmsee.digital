@@ -200,6 +200,33 @@ const veranstaltungRoutes: Route[] = [
         },
       },
       {
+        name: 'Verwaltung Veranstaltung T-Shirts',
+        path: ':veranstaltungId/t-shirts',
+        component: () => import('../Tshirts/VeranstaltungTshirts.vue'),
+        redirect: { name: 'T-Shirts Bestellung' },
+        meta: {
+          recht: 'tshirts.ansehen',
+          breadcrumbs: [detailCrumb],
+        },
+        children: [
+          {
+            name: 'T-Shirts Bestellung',
+            path: 'bestellung',
+            component: () => import('../Tshirts/Bestellung.vue'),
+          },
+          {
+            name: 'T-Shirts Ausgabe',
+            path: 'ausgabe',
+            component: () => import('../Tshirts/Ausgabe.vue'),
+          },
+          {
+            name: 'T-Shirts Bestand',
+            path: 'bestand',
+            component: () => import('../Tshirts/Bestand.vue'),
+          },
+        ],
+      },
+      {
         name: 'Verwaltung Veranstaltung Anwesenheit',
         path: ':veranstaltungId/anwesenheit',
         component: () => import('../Anwesenheit/VeranstaltungAnwesenheit.vue'),
@@ -255,6 +282,11 @@ const veranstaltungRoutes: Route[] = [
             name: 'Verwaltung Veranstaltung Anmeldelinks',
             path: 'anmeldelinks',
             component: () => import('./VeranstaltungAnmeldelinks.vue'),
+          },
+          {
+            name: 'Verwaltung Veranstaltung T-Shirts Einstellungen',
+            path: 't-shirts',
+            component: () => import('./VeranstaltungTshirts.vue'),
           },
           {
             name: 'Verwaltung Veranstaltung Team',

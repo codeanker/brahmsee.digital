@@ -18,6 +18,7 @@ import {
   MapPinIcon,
   MegaphoneIcon,
   QueueListIcon,
+  ShoppingBagIcon,
   TicketIcon,
   UsersIcon,
   LockOpenIcon,
@@ -173,6 +174,16 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       route: { name: 'Verwaltung Veranstaltung Verpflegung', params },
       activeFor: ['Verpflegung Mahlzeit'],
     },
+    ...(veranstaltung.value?.tshirts?.aktiv
+      ? [
+          {
+            name: 'T-Shirts',
+            recht: 'tshirts.ansehen' as const,
+            icon: ShoppingBagIcon,
+            route: { name: 'Verwaltung Veranstaltung T-Shirts', params },
+          },
+        ]
+      : []),
     {
       name: 'Anwesenheit',
       recht: 'anwesenheit.ansehen',

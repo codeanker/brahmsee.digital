@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { rechneBedarf, rechneBestand, tshirtPreis } from './rechnen.js'
+import { rechneAusgabe, rechneBedarf, rechneBestand, tshirtPreis } from './rechnen.js'
 
 const groessen = [
   { id: 's', reserve: 5 },
@@ -39,6 +39,15 @@ describe('rechneBestand', () => {
       // Fehlt etwas, ist nichts frei, auch wenn die Vorbestellungen nicht mehr reichen
       { da: 1, vorbestellt: 4, frei: 0 },
     ])
+  })
+})
+
+describe('rechneAusgabe', () => {
+  it('zeigt nach der Ausgabe die mitgenommene Menge', () => {
+    const ausgabe = { art: 'AUSGABE' as const, gruppeId: 'kiel', mengen: { s: 1 } }
+    const zeilen = rechneAusgabe(gruppen, [ausgabe])
+    expect(zeilen.filter(({ ausgegeben }) => ausgegeben)).toMatchObject([{ gruppe: { id: 'kiel' }, mengen: { s: 1 } }])
+    for (const { gruppe, mengen } of zeilen.filter(({ ausgegeben }) => !ausgegeben)) expect(mengen).toBe(gruppe.mengen)
   })
 })
 

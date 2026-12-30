@@ -8,6 +8,8 @@ defineProps<{
   ohneText?: boolean
   /** Mehr Personen als Plätze, auch wenn das nur einen einzelnen Raum betrifft */
   zuViel?: boolean
+  /** Was der Balken zählt, für Screenreader */
+  label?: string
 }>()
 </script>
 
@@ -16,7 +18,7 @@ defineProps<{
     <div
       class="h-2 min-w-20 grow rounded-full bg-gray-200 dark:bg-gray-700"
       role="progressbar"
-      aria-label="Belegung"
+      :aria-label="label ?? 'Belegung'"
       :aria-valuenow="belegt"
       aria-valuemin="0"
       :aria-valuemax="plaetze"

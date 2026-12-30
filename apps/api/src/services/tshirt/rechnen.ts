@@ -50,6 +50,14 @@ export function rechneBestand<T extends Groesse>(
   })
 }
 
+/** Was jede Gruppe bekommt. Nach der Ausgabe zählt, was sie mitgenommen hat, auch wenn sich danach eine Größe ändert. */
+export function rechneAusgabe<T extends Gruppe>(gruppen: readonly T[], buchungen: readonly Buchung[]) {
+  return gruppen.map((gruppe) => {
+    const ausgabe = buchungen.find(({ art, gruppeId }) => art === 'AUSGABE' && gruppeId === gruppe.id)
+    return { gruppe, ausgegeben: ausgabe !== undefined, mengen: ausgabe?.mengen ?? gruppe.mengen }
+  })
+}
+
 type Preise = { preisVorbestellt: number; crewKostenlos: boolean; imBeitragEnthalten: boolean }
 
 /** Was ein vorbestelltes T-Shirt zusätzlich zum Beitrag kostet, in Cent */

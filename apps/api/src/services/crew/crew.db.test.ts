@@ -188,3 +188,15 @@ it('zeigt und ändert die Crew nur mit einer Rolle in der Veranstaltung', async 
   ]
   for (const aufruf of aufrufe) await expect(aufruf).rejects.toMatchObject(verboten)
 })
+
+describe('Fragen im Formular', () => {
+  const namen = async (entityId: string) => {
+    const felder = await admin.customFields.list({ entity: 'unterveranstaltung', entityId })
+    return felder.map(({ name }) => name).sort()
+  }
+
+  it('stellt der Crew nur ihre eigenen, Gliederungen auch die der Veranstaltung', async () => {
+    expect(await namen(ausschreibungId)).toEqual(['Feld der Ausschreibung'])
+    expect(await namen(world.eigene.ausschreibung.id)).toEqual(['Feld der Ausschreibung', 'Feld der Veranstaltung'])
+  })
+})
