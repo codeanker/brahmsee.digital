@@ -17,6 +17,8 @@ declare module 'vue-router' {
     breadcrumbs?: BreadcrumbDefinition[]
     /** Der Drawer liegt auch auf breiten Bildschirmen über der Seite, statt daneben zu stehen */
     detailseite?: boolean
+    /** Auf dem Smartphone stehen unten die Knöpfe der Seite statt der Leiste */
+    ohneLeiste?: boolean
   }
 }
 

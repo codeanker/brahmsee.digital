@@ -10,6 +10,7 @@ import {
   ClipboardDocumentCheckIcon,
   Cog6ToothIcon,
   CubeIcon,
+  DocumentCurrencyEuroIcon,
   KeyIcon,
   GlobeEuropeAfricaIcon,
   HandThumbUpIcon,
@@ -46,6 +47,7 @@ import {
   darfPlattform,
   istSystemAdmin,
   istTeilnehmend,
+  verwaltetVeranstaltung,
   type RechtOderIrgendeins,
 } from '@/composables/useRechte'
 
@@ -68,6 +70,12 @@ const rolle = computed<{ name: string; farbe: StatusColors }>(() => {
 })
 
 const { tickets } = useTickets()
+/** Belege gibt ab, wer zur Crew gehört oder eine Rolle in einer Veranstaltung hat */
+const legtAus = computed(
+  () =>
+    verwaltetVeranstaltung(undefined) ||
+    tickets.value.some(({ ausschreibung, status }) => ausschreibung.type === 'CREW' && status === 'BESTAETIGT')
+)
 
 const { veranstaltungId, veranstaltung, verwaltend, darfHier } = useAktiveVeranstaltung()
 const { data: anmeldungen } = useAnmeldungenCount(() =>
@@ -289,14 +297,21 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
 
   ...stammdatenNavigation.value,
 
-  // Wer die Verwaltung nutzt, kann trotzdem eigene Kinder angemeldet haben
-  { type: 'DividerItem', name: 'Meine Familie', visible: !teilnehmend.value && tickets.value.length > 0 },
+  // Wer die Verwaltung nutzt, kann trotzdem eigene Kinder angemeldet oder etwas ausgelegt haben
+  { type: 'DividerItem', name: 'Für mich', visible: !teilnehmend.value && (tickets.value.length > 0 || legtAus.value) },
   {
     type: 'SidebarItem',
     name: 'Tickets',
     route: { name: 'Tickets' },
     icon: TicketIcon,
     visible: !teilnehmend.value && tickets.value.length > 0,
+  },
+  {
+    type: 'SidebarItem',
+    name: 'Meine Belege',
+    route: { name: 'Meine Belege' },
+    icon: DocumentCurrencyEuroIcon,
+    visible: !teilnehmend.value && legtAus.value,
   },
 
   { type: 'DividerItem', name: 'Entwicklung', visible: !teilnehmend.value },

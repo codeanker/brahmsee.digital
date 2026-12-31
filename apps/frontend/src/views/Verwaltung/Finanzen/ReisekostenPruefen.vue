@@ -29,7 +29,7 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { useSpeichern } from '@/composables/useSpeichern'
-import BelegBild from './BelegBild.vue'
+import BelegBild from '@/components/Belege/BelegBild.vue'
 import PostenBalken from './PostenBalken.vue'
 import { postenOptionen, useFinanzen } from './useFinanzen'
 

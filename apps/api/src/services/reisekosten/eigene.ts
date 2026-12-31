@@ -231,8 +231,9 @@ export const reisekostenSpeichernProcedure = defineProtectedMutateProcedure({
     if (!alte && !freigabe.weitereFahrten && vorhandene.some((abrechnung) => abrechnung.art === art && abrechnung.stand !== 'ABGELEHNT')) {
       throw fehlt('Diese Fahrten hast du schon abgerechnet.')
     }
-    const erlaubteFahrten = 1 + freigabe.termine.length
-    if (art === 'AUTO' && !freigabe.weitereFahrten && fahrten.length > erlaubteFahrten) {
+    // Hin und zurück können verschiedene Strecken sein, deshalb zählen die Richtungen und nicht die Einträge
+    const richtungen = fahrten.reduce((n, { hinAm, rueckAm }) => n + (hinAm && rueckAm ? 2 : 1), 0)
+    if (art === 'AUTO' && !freigabe.weitereFahrten && richtungen > 2 * (1 + freigabe.termine.length)) {
       throw fehlt('Weitere Fahrten sind für dich nicht freigegeben.')
     }
     if (einreichen && alte?.stand !== 'ZURUECKGEGEBEN' && istAbgelaufen(freigabe.abgabeBis)) {

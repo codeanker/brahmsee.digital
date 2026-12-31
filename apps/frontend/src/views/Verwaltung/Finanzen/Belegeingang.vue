@@ -11,8 +11,8 @@ import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { ladeBelegHoch } from '@/helpers/handleUpload'
-import BelegAblage from './BelegAblage.vue'
-import BelegBild from './BelegBild.vue'
+import BelegAblage from '@/components/Belege/BelegAblage.vue'
+import BelegBild from '@/components/Belege/BelegBild.vue'
 import { useFinanzen, useFinanzrechte } from './useFinanzen'
 
 const { veranstaltungId, bearbeitbar } = useFinanzrechte()

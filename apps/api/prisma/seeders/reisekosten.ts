@@ -62,7 +62,9 @@ const createReisekosten: Seeder = async (prisma: PrismaClient) => {
     select: { id: true },
   })
   const crew = { veranstaltungId, type: 'CREW' } as const
-  if ((await prisma.reisekostenfreigabe.count({ where: { anmeldung: { unterveranstaltung: crew } } })) > 0) return
+  if ((await prisma.reisekostenfreigabe.count({ where: { anmeldung: { unterveranstaltung: crew } } })) > 0) {
+    return legeEigeneBelegeAn(prisma, veranstaltungId)
+  }
 
   const [admin, anmeldungen, saetze] = await Promise.all([
     prisma.account.findUniqueOrThrow({ where: { email: testLogins.admin.email } }),
@@ -215,6 +217,54 @@ const createReisekosten: Seeder = async (prisma: PrismaClient) => {
             belegId: beleg?.id,
           },
         },
+      },
+    })
+  }
+  await legeEigeneBelegeAn(prisma, veranstaltungId)
+}
+
+/** Was das Testkonto der Crew selbst fotografiert und eingereicht hat */
+async function legeEigeneBelegeAn(prisma: PrismaClient, veranstaltungId: string) {
+  const konto = await prisma.account.findUnique({
+    where: { email: testLogins.crew.email },
+    select: { id: true, person: { select: { id: true, firstname: true, lastname: true } }, _count: { select: { belege: true } } },
+  })
+  if (!konto || konto._count.belege > 0) return
+  const belege = [
+    { notiz: 'Bahnfahrt Vorbereitungstreffen', betrag: 48_40, tage: 9, stand: 'ZU_PRUEFEN' },
+    { notiz: 'Bastelmaterial', betrag: 23_15, tage: 16, stand: 'GEBUCHT' },
+    { notiz: 'Moderationskarten und Stifte', betrag: 34_40, tage: 20, stand: undefined },
+    { notiz: 'Besichtigung am Brahmsee', betrag: 7_50, tage: 27, stand: undefined },
+  ] as const
+  for (const [i, { notiz, betrag, tage, stand }] of belege.entries()) {
+    const tag = dayjs().subtract(tage, 'day')
+    const buchung =
+      stand &&
+      (await prisma.finanzbuchung.create({
+        data: {
+          veranstaltungId,
+          datum: alsDatum(tag),
+          betreff: notiz,
+          gegenueber: personName(konto.person),
+          richtung: 'AUSGABE',
+          betrag,
+          zahlweg: 'AUSGELEGT',
+          stand,
+          personId: konto.person.id,
+          iban: 'DE89370400440532013000',
+          kontoinhaber: personName(konto.person),
+          createdById: konto.id,
+        },
+      }))
+    await prisma.beleg.create({
+      data: {
+        notiz,
+        betrag,
+        createdAt: tag.toDate(),
+        von: { connect: { id: konto.id } },
+        veranstaltung: stand ? { connect: { id: veranstaltungId } } : undefined,
+        buchung: buchung ? { connect: { id: buchung.id } } : undefined,
+        datei: { create: await belegDatei(80 + i, konto.id, `foto-${i + 1}.png`) },
       },
     })
   }

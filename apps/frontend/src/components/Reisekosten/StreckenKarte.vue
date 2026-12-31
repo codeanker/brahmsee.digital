@@ -18,7 +18,7 @@ const enden = computed(() =>
     if (x === undefined || y === undefined) return []
     // Der Name steht auf der Seite, von der die Linie wegführt
     const oben = y < 40 ? false : y > karte.hoehe - 40 || y <= (anderer?.[1] ?? y)
-    return [{ name, x, y, start, textY: oben ? y - 18 : y + 30 }]
+    return [{ name, x, y, start, oben }]
   })
 )
 </script>
@@ -54,7 +54,7 @@ const enden = computed(() =>
         stroke-linecap="round"
       />
       <g
-        v-for="{ name, x, y, start, textY } in enden"
+        v-for="{ name, x, y, start, oben } in enden"
         :key="String(start)"
       >
         <circle
@@ -66,10 +66,11 @@ const enden = computed(() =>
           :stroke-width="start ? 6 : 3"
         />
         <text
-          :x="Math.min(Math.max(x, 60), karte.breite - 60)"
-          :y="textY"
+          :x="Math.min(Math.max(x, 90), karte.breite - 90)"
+          :y="oben ? y - 18 : y + 16"
+          :dy="oben ? 0 : '0.8em'"
+          class="text-[16px] max-md:text-[30px]"
           text-anchor="middle"
-          font-size="16"
           font-weight="600"
           fill="#052e16"
           stroke="#fff"

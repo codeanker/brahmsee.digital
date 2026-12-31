@@ -12,3 +12,6 @@ export function rollenzeitraum({ von, bis }: Zeitraum, unbefristet = 'unbefriste
 
 /** Der Server speichert ganze Tage. Gemeint ist der Tag, der im Kalender gewählt wurde. */
 export const alsTag = (datum: Date | null | undefined) => (datum ? new Date(dayjs(datum).format('YYYY-MM-DD')) : null)
+
+/** Gegenstück zu `alsTag` für Datumsfelder, mittags, damit die Zeitzone den Tag nicht verschiebt */
+export const mittags = (tag: Date | null | undefined) => (tag ? new Date(`${tag.toISOString().slice(0, 10)}T12:00`) : undefined)

@@ -14,7 +14,7 @@ import FormSheet from '@/components/UIComponents/FormSheet.vue'
 import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import RadioKarten from '@/components/UIComponents/RadioKarten.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
-import { alsTag } from '@/helpers/rollenzeitraum'
+import { alsTag, mittags } from '@/helpers/rollenzeitraum'
 import { sendeErgebnis } from './reisekostenText'
 import type { Freigaben } from './useFinanzen'
 
@@ -24,7 +24,6 @@ const emit = defineEmits<{ close: [] }>()
 
 const { freigabe, vorschlag } = person
 const name = `${person.person.firstname} ${person.person.lastname}`
-const mittags = (datum: Date | null | undefined) => (datum ? new Date(`${dayjs(datum).format('YYYY-MM-DD')}T12:00`) : undefined)
 
 const form = ref({
   erlaubt: freigabe?.erlaubt ?? true,

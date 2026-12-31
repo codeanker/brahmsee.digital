@@ -90,6 +90,11 @@ hr {
   @apply border-t border-gray-200 dark:border-gray-700 my-4;
 }
 
+/* Seite mit `SchrittFuss`: füllt das Smartphone, damit die Knöpfe auch bei wenig Inhalt unten stehen */
+.schritt-seite {
+  @apply max-md:flex max-md:-mb-5 max-md:min-h-[calc(100dvh-20px)] max-md:flex-col;
+}
+
 /* Karte ab Desktop, auf dem Smartphone steht der Inhalt ohne Rahmen */
 .karte-breit {
   @apply lg:rounded-xl lg:border lg:border-gray-200 lg:p-5 dark:lg:border-gray-700;

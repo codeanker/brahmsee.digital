@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ArrowUpTrayIcon, PlusIcon } from '@heroicons/vue/24/outline'
 import { ref, useTemplateRef } from 'vue'
-import { toast } from 'vue-sonner'
 
 import Button from '@/components/UIComponents/Button.vue'
+import { waehlbareBelege } from '@/helpers/belegdateien'
 
 /** Fläche, auf die Fotos und PDF gezogen werden können, mit Knopf für die Auswahl */
 const { mehrere } = defineProps<{ titel: string; text: string; knopf: string; mehrere?: boolean; disabled?: boolean }>()
@@ -11,12 +11,9 @@ const emit = defineEmits<{ dateien: [File[]] }>()
 
 const feld = useTemplateRef('feld')
 const darueber = ref(false)
-const hoechstens = 20_000_000
 
 function nimm(liste: FileList | null | undefined) {
-  const alle = Array.from(liste ?? []).slice(0, mehrere ? undefined : 1)
-  const passend = alle.filter((datei) => datei.size <= hoechstens && (/^image\/|\/pdf$/.test(datei.type) || /\.hei[cf]$/i.test(datei.name)))
-  if (passend.length < alle.length) toast.error('Belege gehen als Foto oder PDF mit höchstens 20 MB.')
+  const passend = waehlbareBelege(liste, mehrere ? Infinity : 1)
   if (passend.length > 0) emit('dateien', passend)
 }
 function gewaehlt(event: Event) {

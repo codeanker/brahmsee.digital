@@ -168,12 +168,14 @@ function getSearchCommand() {
       <UntereLeiste
         v-if="teilnehmend"
         class="lg:hidden print:hidden"
+        :class="{ 'max-md:hidden': route.meta.ohneLeiste }"
         :punkte="leistenPunkte"
       />
       <VerwaltungLeiste
         v-else
         v-model:menue-offen="menueOffen"
         class="md:hidden print:hidden"
+        :class="{ hidden: route.meta.ohneLeiste }"
       />
     </div>
   </div>

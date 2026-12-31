@@ -3,14 +3,18 @@ import {
   ArrowUpTrayIcon,
   ChevronRightIcon,
   ClockIcon,
+  DocumentCurrencyEuroIcon,
   EnvelopeIcon,
   MapIcon,
   PlusIcon,
+  TruckIcon,
   UserIcon,
 } from '@heroicons/vue/24/outline'
+import { useQuery } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 
+import { apiClient } from '@/api'
 import DokumentKnopf from '@/components/ticket/DokumentKnopf.vue'
 import InfoZeile from '@/components/ticket/InfoZeile.vue'
 import TicketKlein from '@/components/ticket/TicketKlein.vue'
@@ -30,6 +34,19 @@ setTitle('Start')
 
 const { logo } = useAssets()
 const { veranstaltungen, weitere, isPending } = useTickets()
+
+// Belege und Reisekosten gibt es nur für die Crew
+const { data: belege } = useQuery({
+  queryKey: ['finanzen', 'eigene'],
+  queryFn: () => apiClient.finanzen.eigeneBelege.query(),
+})
+const inCrew = computed(() => !!belege.value && belege.value.veranstaltungen.length > 0)
+const crewLinks = computed(() => [
+  ...(belege.value?.formularId
+    ? [{ text: 'Reisekosten abrechnen', icon: TruckIcon, to: { name: 'Reisekosten Formular', params: { freigabeId: belege.value.formularId } } }]
+    : []),
+  { text: 'Meine Belege', icon: DocumentCurrencyEuroIcon, to: { name: 'Meine Belege' } },
+])
 
 const naechste = computed(() => veranstaltungen.value.at(0))
 const ausschreibung = computed(() => naechste.value?.tickets[0].ausschreibung)
@@ -217,6 +234,28 @@ function anmeldungHinweis(meldebeginn: Date) {
           <PlusIcon class="size-5" />
           <span>Weiteres Kind anmelden</span>
         </Button>
+
+        <section
+          v-if="inCrew"
+          class="karte-breit"
+          aria-label="Für die Crew"
+        >
+          <h2 class="mb-1 text-lg font-semibold lg:mb-3.5">Für die Crew</h2>
+          <RouterLink
+            v-for="{ text, icon, to } in crewLinks"
+            :key="text"
+            :to="to"
+            class="flex min-h-[52px] items-center gap-3.5 border-b border-gray-200 py-1.5 text-[15px] dark:border-gray-700 lg:border-b-0 lg:border-t"
+          >
+            <component
+              :is="icon"
+              class="size-6 shrink-0 text-primary-700 dark:text-primary-400"
+              aria-hidden="true"
+            />
+            <span class="grow">{{ text }}</span>
+            <ChevronRightIcon class="size-5 shrink-0" />
+          </RouterLink>
+        </section>
 
         <section
           v-if="weitere.length > 0"

@@ -36,6 +36,30 @@ const routesTeilnehmende: Route[] = [
     component: () => import('./AnmeldungZuordnen.vue'),
     meta: { breadcrumbs: [{ text: 'Tickets', to: { name: 'Tickets' } }] },
   },
+  {
+    name: 'Reisekosten Formular',
+    path: '/reisekosten/:freigabeId',
+    component: () => import('./Reisekosten/ReisekostenView.vue'),
+    meta: { detailseite: true, ohneLeiste: true, breadcrumbs: [{ text: 'Start', to: { name: 'Start' } }] },
+  },
+  {
+    name: 'Meine Belege',
+    path: '/belege',
+    component: () => import('./Belege/MeineBelege.vue'),
+    meta: { breadcrumbs: [{ text: 'Meine Belege' }] },
+  },
+  {
+    name: 'Neuer Beleg',
+    path: '/belege/neu',
+    component: () => import('./Belege/BelegNeu.vue'),
+    meta: { detailseite: true, ohneLeiste: true, breadcrumbs: [{ text: 'Meine Belege', to: { name: 'Meine Belege' } }] },
+  },
+  {
+    name: 'Auslage einreichen',
+    path: '/belege/:belegId',
+    component: () => import('./Belege/AuslageEinreichen.vue'),
+    meta: { detailseite: true, ohneLeiste: true, breadcrumbs: [{ text: 'Meine Belege', to: { name: 'Meine Belege' } }] },
+  },
   // Adressen aus älteren E-Mails und Lesezeichen
   { path: '/my/anmeldungen', redirect: { name: 'Tickets' } },
   { path: '/my/persons', redirect: { name: 'Profil' } },
