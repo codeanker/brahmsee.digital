@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CalendarDaysIcon, MinusIcon, PlusIcon } from '@heroicons/vue/24/outline'
 import { createReusableTemplate } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 
 import dilly from '@/assets/images/dilly_logo.webp'
 import GliederungLogo from '@/components/UIComponents/GliederungLogo.vue'
@@ -15,6 +15,8 @@ import SeitenFuss from './SeitenFuss.vue'
 import SeitenZeichnung from './SeitenZeichnung.vue'
 
 const { seite } = defineProps<{ seite: Marketing }>()
+
+const MarketingSeiteSchlicht = defineAsyncComponent(() => import('./MarketingSeiteSchlicht.vue'))
 
 const inhalt = useMarketingInhalt(() => seite)
 const { texte, gesperrt, zurAnmeldung, zeitraum, fakten, beschreibung, gruende, fragen, kontakt, sprungmarken } = inhalt
@@ -74,7 +76,15 @@ const breiteKleinerBilder = computed(() => ({ 2: 'col-span-6', 3: 'col-span-3' }
     class="marketingseite hell"
     :class="farbklasse(seite.gestaltung.farbwelt)"
   >
+    <MarketingSeiteSchlicht
+      v-if="seite.gestaltung.seitenstil === 'SCHLICHT'"
+      :seite="seite"
+      :inhalt="inhalt"
+    >
+      <template #fragen><FragenListe /></template>
+    </MarketingSeiteSchlicht>
     <div
+      v-else
       class="overflow-hidden bg-white text-[16px] leading-[26px] text-gray-900 seite-mobil:leading-[25px]"
     >
       <!-- Kopfbereich. Unter dem Text bleibt Platz für die Zeichnung, ein langer Titel macht ihn höher. -->

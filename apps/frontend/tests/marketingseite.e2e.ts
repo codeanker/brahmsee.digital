@@ -218,3 +218,28 @@ test('Sprungmarken und Fragen gehen mit der Tastatur, der Fokus ist zu sehen', a
   await expect(page.getByText('Etwas Warmes')).toBeVisible()
   await expect(frage).toHaveAttribute('aria-expanded', 'true')
 })
+
+test('Schlichte Fassung zeigt denselben Inhalt ohne Zeichnungen', async ({ page }) => {
+  const zeichnungenGeladen: string[] = []
+  page.on('request', (request) => {
+    if (/(zeltlager|wasser|haus|fest|wolken|streifen)-(breit|schmal)|rund-/.test(request.url())) {
+      zeichnungenGeladen.push(request.url())
+    }
+  })
+  const { id } = await marketingseite('schlicht', { seitenstil: 'SCHLICHT', farbwelt: 'HERBST' })
+  await page.goto(`/ausschreibung/${id}`)
+  const titel = page.getByRole('heading', { level: 1, name: 'Ein Wochenende auf dem Wasser' })
+  await expect(titel).toBeVisible()
+  await expect(page.getByText('Baden und zelten')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Grund 3' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Jetzt anmelden' }).first()).toHaveCSS('background-color', 'rgb(154, 52, 18)')
+  await expect(page.locator('[data-motiv]')).toHaveCount(0)
+  expect(zeichnungenGeladen).toEqual([])
+
+  // Ohne Foto nimmt der Text die ganze Breite ein
+  expect((await titel.boundingBox())!.width).toBeGreaterThan(1000)
+  for (const width of [390, 768, 1024, 2560]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  }
+})
