@@ -42,7 +42,7 @@ export async function alleRouten(page: Page) {
 async function parameter(rolle: Rolle): Promise<Record<string, string>> {
   const gliederung = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.gliederung } })
   const veranstaltung = await prisma.veranstaltung.findFirstOrThrow({ where: { name: testNamen.veranstaltung } })
-  const [ausschreibung, anmeldung, ort, account, standardrolle, mahlzeit, zelt] = await Promise.all([
+  const [ausschreibung, anmeldung, ort, account, standardrolle, mahlzeit, zelt, beleg, lauf, reisekosten] = await Promise.all([
     prisma.unterveranstaltung.findFirstOrThrow({
       where: { gliederungId: gliederung.id, veranstaltungId: veranstaltung.id },
     }),
@@ -54,6 +54,11 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     prisma.rolle.findFirstOrThrow({ where: { name: 'Finanzen' } }),
     prisma.mahlzeit.findFirstOrThrow({ where: { veranstaltungId: veranstaltung.id } }),
     prisma.zeltbestand.findFirstOrThrow({ where: { zelttyp: { name: testNamen.zelttyp } } }),
+    prisma.beleg.findFirstOrThrow({ where: { notiz: 'Bastelmaterial' } }),
+    prisma.abrechnungslauf.findFirstOrThrow({ where: { veranstaltung: { name: testNamen.vergangeneVeranstaltung } } }),
+    prisma.reisekostenabrechnung.findFirstOrThrow({
+      where: { freigabe: { anmeldung: { person: { account: { email: testAccounts.crew.email } } } } },
+    }),
   ])
   return {
     veranstaltungId: veranstaltung.id,
@@ -65,7 +70,11 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     rolleId: standardrolle.id,
     mahlzeitId: mahlzeit.id,
     zeltId: zelt.id,
-    personId: rolle === 'teilnehmer' ? account.personId : anmeldung.personId,
+    belegId: beleg.id,
+    laufId: lauf.id,
+    reisekostenId: reisekosten.id,
+    freigabeId: reisekosten.freigabeId,
+    personId: rolle === 'teilnehmer' || rolle === 'crew' ? account.personId : anmeldung.personId,
     publicReadToken: veranstaltung.publicReadToken ?? '',
     abschnitt: 'kopfbereich',
     // Abgelaufene Links zeigen einen Hinweis, das ist hier der geprüfte Fall

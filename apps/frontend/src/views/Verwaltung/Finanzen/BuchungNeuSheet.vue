@@ -82,7 +82,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     />
     <BuchungFelder
       v-model="form"
-      :bereiche="finanzen?.bereiche ?? []"
+      :bereiche="finanzen?.bereiche"
       :einnahme="einnahme"
     />
     <AuslagePerson

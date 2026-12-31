@@ -21,7 +21,6 @@ import steg from '@/assets/images/steg.webp'
 import GroesseSheet from '@/components/tshirt/GroesseSheet.vue'
 import { tshirtAenderbar, tshirtText } from '@/components/tshirt/groesse'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
-import Alert from '@/components/UIComponents/Alert.vue'
 import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
@@ -53,7 +52,7 @@ import MahlzeitenTabelle from './MahlzeitenTabelle.vue'
 const { setTitle } = useRouteTitle()
 setTitle('Anmeldung')
 
-const { scope, anmeldung, error, refresh } = useAnmeldung()
+const { scope, anmeldung, refresh } = useAnmeldung()
 
 const statusColors: Record<AnmeldungStatus, StatusColors> = {
   OFFEN: 'warning',
@@ -159,15 +158,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 </script>
 
 <template>
-  <Alert
-    v-if="error"
-    type="danger"
-    title="Diese Anmeldung gibt es nicht"
-  >
-    Sie wurde gelöscht oder du hast keinen Zugriff darauf.
-  </Alert>
-
-  <template v-else-if="anmeldung && veranstaltung">
+  <template v-if="anmeldung && veranstaltung">
     <PageHeader
       :title="name"
       :description="`Angemeldet am ${dayjs(anmeldung.createdAt).format('D. MMMM YYYY [um] HH:mm')} Uhr über ${anmeldung.unterveranstaltung.gliederung.name}`"

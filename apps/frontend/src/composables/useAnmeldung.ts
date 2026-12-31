@@ -43,11 +43,12 @@ export function useAnmeldung() {
     return veranstaltungId ? { type: 'veranstaltung', veranstaltungId: veranstaltungId as string } : { type: 'own' }
   })
 
-  const { data: anmeldung, error } = useQuery({
+  const { data: anmeldung } = useQuery({
     queryKey: ['anmeldung', 'detail', id, scope],
     queryFn: () => apiClient.anmeldung.detail.query({ anmeldungId: id.value, scope: scope.value }),
     enabled: computed(() => !!id.value),
     placeholderData: keepPreviousData,
+    meta: { seite: true },
   })
 
   const refresh = () =>
@@ -56,5 +57,5 @@ export function useAnmeldung() {
       queryClient.invalidateQueries({ queryKey: [anmeldungenCountKey] }),
     ])
 
-  return { id, scope, anmeldung, error, refresh }
+  return { id, scope, anmeldung, refresh }
 }

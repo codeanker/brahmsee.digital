@@ -123,7 +123,7 @@ const daten = computed(() =>
       >
       <BuchungFelder
         v-model="form"
-        :bereiche="finanzen?.bereiche ?? []"
+        :bereiche="finanzen?.bereiche"
       />
       <div
         v-if="buchung.person"

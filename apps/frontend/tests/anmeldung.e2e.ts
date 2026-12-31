@@ -118,6 +118,6 @@ test.describe('Anmeldung als Teilnehmende', () => {
   test('Fremde Anmeldung bleibt verborgen', async ({ page }) => {
     const { id } = await prisma.anmeldung.findFirstOrThrow({ where: { person: { firstname: 'Ylvi' } } })
     await page.goto(`/my/anmeldungen/${id}`)
-    await expect(page.getByText('Diese Anmeldung gibt es nicht')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Diese Seite gibt es hier nicht' })).toBeVisible()
   })
 })

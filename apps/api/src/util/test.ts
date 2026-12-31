@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { AccountStatus, GliederungAccountRole, Role } from '@prisma/client'
 
 import { hashPassword } from '@codeanker/authentication'
@@ -85,12 +87,13 @@ export async function seedTestData() {
 
   const account = (name: TestAccount, role: Role, gliederungId?: string, verwaltung?: boolean) =>
     createTestAccount({ ...testAccounts[name], role, gliederungId, verwaltung })
-  const [admin, gliederungAdmin, fremderAdmin, teilnehmer, anmeldebuero] = await Promise.all([
+  const [admin, gliederungAdmin, fremderAdmin, teilnehmer, anmeldebuero, crew] = await Promise.all([
     account('admin', Role.ADMIN),
     account('gliederung', Role.GLIEDERUNG_ADMIN, gliederung.id),
     account('fremdeGliederung', Role.GLIEDERUNG_ADMIN, fremdeGliederung.id),
     account('teilnehmer', Role.USER, gliederung.id),
     account('anmeldebuero', Role.USER, undefined, true),
+    account('crew', Role.USER, gliederung.id),
   ])
 
   const ort = await prisma.ort.create({
@@ -138,7 +141,7 @@ export async function seedTestData() {
     },
   })
   const vergangenerBeginn = dayjs().subtract(10, 'month').startOf('day')
-  await prisma.veranstaltung.create({
+  const { id: vergangeneId } = await prisma.veranstaltung.create({
     data: {
       name: testNamen.vergangeneVeranstaltung,
       beginn: vergangenerBeginn.toDate(),
@@ -213,6 +216,8 @@ export async function seedTestData() {
     },
   })
 
+  await seedAbrechnungen(vergangeneId, gliederung.id, crew)
+
   // Noch nicht angemeldet, damit sich das Anmelden durch die Verwaltung prüfen lässt
   await prisma.person.create({
     data: {
@@ -227,7 +232,7 @@ export async function seedTestData() {
   })
 
   return {
-    accounts: { admin, gliederung: gliederungAdmin, fremdeGliederung: fremderAdmin, teilnehmer, anmeldebuero },
+    accounts: { admin, gliederung: gliederungAdmin, fremdeGliederung: fremderAdmin, teilnehmer, anmeldebuero, crew },
     gliederung,
     fremdeGliederung,
     ort,
@@ -238,4 +243,51 @@ export async function seedTestData() {
     offeneAnmeldung,
     fremdeAnmeldung,
   }
+}
+
+/** Ein Crewmitglied mit Freigabe, eingereichten Reisekosten und einem Beleg, dazu ein Abrechnungslauf */
+async function seedAbrechnungen(veranstaltungId: string, gliederungId: string, crew: { id: string; personId: string }) {
+  const { beginn, ende, meldebeginn, meldeschluss } = await prisma.veranstaltung.findUniqueOrThrow({ where: { id: veranstaltungId } })
+  const beleg = (filename: string) =>
+    ({
+      von: { connect: { id: crew.id } },
+      datei: { create: { provider: 'LOCAL', key: randomUUID(), uploaded: false, mimetype: 'application/pdf', filename } },
+    }) as const
+  const anmeldung = await prisma.anmeldung.create({
+    data: {
+      status: 'BESTAETIGT',
+      person: { connect: { id: crew.personId } },
+      unterveranstaltung: {
+        create: { type: 'CREW', maxTeilnehmende: 20, teilnahmegebuehr: 0, meldebeginn, meldeschluss, veranstaltungId, gliederungId },
+      },
+    },
+  })
+  await prisma.reisekostenfreigabe.create({
+    data: {
+      anmeldungId: anmeldung.id,
+      hinfahrtAm: beginn,
+      rueckfahrtAm: ende,
+      weitereFahrten: true,
+      gesendetAm: ende,
+      abrechnungen: {
+        create: {
+          art: 'BAHN',
+          stand: 'EINGEREICHT',
+          betrag: 46_80,
+          eingereichtAm: ende,
+          fahrten: {
+            create: {
+              hinAm: beginn,
+              orte: ['Musterstadt', 'Testdorf'].map((ort) => ({ text: ort, ort, lat: null, lon: null })),
+              rechnung: [],
+              betrag: 46_80,
+              beleg: { create: beleg('fahrkarte.pdf') },
+            },
+          },
+        },
+      },
+    },
+  })
+  await prisma.beleg.create({ data: { ...beleg('quittung.pdf'), notiz: 'Bastelmaterial' } })
+  await prisma.abrechnungslauf.create({ data: { nummer: 1, rechnungsdatum: ende, veranstaltungId } })
 }

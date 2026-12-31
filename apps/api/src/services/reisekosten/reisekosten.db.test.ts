@@ -188,6 +188,14 @@ describe('Einreichen', () => {
     expect(await prisma.reisekostenabrechnung.count({ where: { freigabeId } })).toBe(0)
   })
 
+  it('Hin- und Rückfahrt dürfen verschiedene Strecken sein, eine dritte Richtung nicht', async () => {
+    const hin = { ...fahrt(), rueckAm: null }
+    const rueck = { ...fahrt(), hinAm: null, km: 120 }
+    await expect(reicheEin({ fahrten: [hin, rueck, rueck] })).rejects.toMatchObject(ungueltig)
+    await reicheEin({ fahrten: [hin, rueck] })
+    expect(await lade(await einzige())).toMatchObject({ stand: 'EINGEREICHT', fahrten: [{ km: 100 }, { km: 120 }] })
+  })
+
   it('geht nicht ohne Freigabe, nach der Frist und ohne Konto', async () => {
     await prisma.reisekostenfreigabe.update({ where: { id: freigabeId }, data: { erlaubt: false } })
     await expect(reicheEin()).rejects.toMatchObject({ code: 'FORBIDDEN' })

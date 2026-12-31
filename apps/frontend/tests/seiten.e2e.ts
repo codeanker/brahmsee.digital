@@ -12,7 +12,7 @@ test('Kein Routenname kommt doppelt vor', async ({ page }) => {
   expect(namen.filter((name, index) => namen.indexOf(name) !== index)).toEqual([])
 })
 
-const rollen: Rolle[] = ['admin', 'gliederung', 'anmeldebuero', 'teilnehmer', 'ohne Login']
+const rollen: Rolle[] = ['admin', 'gliederung', 'anmeldebuero', 'teilnehmer', 'crew', 'ohne Login']
 for (const rolle of rollen) {
   test(`Jede Adresse lässt sich öffnen: ${rolle}`, async ({ page, browser }) => {
     test.setTimeout(150_000)

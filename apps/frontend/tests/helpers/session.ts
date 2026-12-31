@@ -41,7 +41,7 @@ export async function codeEingeben(page: Page, code: string) {
 
 export async function loginAs(page: Page, account: TestAccount) {
   const { email } = testAccounts[account]
-  if (account === 'teilnehmer') await codeEingeben(page, await codeAnfordern(page, email))
+  if (account === 'teilnehmer' || account === 'crew') await codeEingeben(page, await codeAnfordern(page, email))
   else await loginMitPasswort(page, email)
   await page.waitForURL((url) => !url.pathname.startsWith('/login'))
 }

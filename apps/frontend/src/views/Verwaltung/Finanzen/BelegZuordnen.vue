@@ -286,7 +286,7 @@ const daten = computed(() => {
             <template v-else>
               <BuchungFelder
                 v-model="form"
-                :bereiche="finanzen?.bereiche ?? []"
+                :bereiche="finanzen?.bereiche"
               />
               <AuslagePerson
                 v-if="form.zahlweg === 'AUSGELEGT'"

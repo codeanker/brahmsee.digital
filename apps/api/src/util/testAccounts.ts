@@ -10,6 +10,8 @@ export const testAccounts = {
   // Hat keine Gliederung, nur die Rolle „Anmeldebüro“ in der Veranstaltung der Tests
   anmeldebuero: { email: 'buero@e2e.example.org', firstname: 'Bruno', lastname: 'Bürovogt' },
   teilnehmer: { email: 'teilnehmer@e2e.example.org', firstname: 'Tilda', lastname: 'Teilnehmer' },
+  // Gehörte bei der vergangenen Veranstaltung zur Crew und darf Reisekosten abrechnen
+  crew: { email: 'crew@e2e.example.org', firstname: 'Cleo', lastname: 'Crewmann' },
 } as const
 
 export type TestAccount = keyof typeof testAccounts
