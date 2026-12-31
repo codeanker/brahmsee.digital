@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '@heroicons/vue/24/outline'
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ClockIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { apiClient } from '@/api'
 import { formToPatch } from '@/components/forms/person/personForm'
+import AnmeldeRahmen from '@/components/oeffentlich/AnmeldeRahmen.vue'
 import AusschreibungKarte from '@/components/oeffentlich/AusschreibungKarte.vue'
 import { anmeldungGesperrt } from '@/components/oeffentlich/marketing'
-import OeffentlicheSeite from '@/components/oeffentlich/OeffentlicheSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
+import { useHelleSeite } from '@/composables/useHelleSeite'
 import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
@@ -29,6 +30,7 @@ const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const { id, ausschreibung, isError } = useOeffentlicheAusschreibung()
+useHelleSeite(() => ausschreibung.value?.gestaltung.farbwelt)
 
 const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : undefined))
 const { data: tokenGilt, isLoading: prueftToken } = useQuery({
@@ -57,7 +59,7 @@ const { data: fragen } = useQuery({
 const entwurf = useEntwurf(id.value)
 const crew = computed(() => ausschreibung.value?.type === 'CREW')
 type Angaben = { art: Schritt; name: string; titel: string; text?: string; weiter: string }
-const pruefen: Angaben = { art: 'pruefen', name: 'Prüfen und abschicken', titel: 'Stimmt alles?', weiter: 'Verbindlich anmelden' }
+const pruefen: Angaben = { art: 'pruefen', name: 'Prüfen', titel: 'Stimmt alles?', weiter: 'Verbindlich anmelden' }
 /** Die Crew meldet sich selbst an, nennt ihren Zeitraum und was sie mitbringt */
 const schritteCrew: Angaben[] = [
   {
@@ -198,216 +200,214 @@ async function weiter() {
   await geheZu(ziel)
 }
 
+const zurVeranstaltung = () => router.push({ name: 'Public Landing', params: { unterveranstaltungId: id.value } })
 const zurueck = () => {
   reset()
-  return nummer.value > 1
-    ? geheZu(nummer.value - 1)
-    : router.push({ name: 'Public Landing', params: { unterveranstaltungId: id.value } })
+  return nummer.value > 1 ? geheZu(nummer.value - 1) : zurVeranstaltung()
 }
 </script>
 
 <template>
-  <OeffentlicheSeite
+  <AnmeldeRahmen
+    :gestaltung="ausschreibung?.gestaltung"
     :gliederung="ausschreibung?.gliederung.name"
-    :mobil-ohne-kopf="!!ausschreibung && !gesperrt"
   >
     <template #aktion>
       <RouterLink
         v-if="!loggedInAccount"
         :to="{ name: 'Login', query: { redirect: route.fullPath } }"
-        class="font-semibold hover:underline"
+        class="shrink-0 font-semibold hover:underline"
         >Ich habe schon ein Konto <span aria-hidden="true">→</span></RouterLink
       >
       <RouterLink
         v-else
         :to="{ name: 'Tickets' }"
-        class="font-semibold hover:underline"
+        class="shrink-0 font-semibold hover:underline"
         >Meine Tickets <span aria-hidden="true">→</span></RouterLink
       >
     </template>
+    <template
+      v-if="ausschreibung"
+      #kopf
+    >
+      <button
+        type="button"
+        class="flex size-11 items-center justify-center rounded-full bg-white"
+        aria-label="Zurück"
+        @click="gesperrt ? zurVeranstaltung() : zurueck()"
+      >
+        <ArrowLeftIcon class="size-[22px]" />
+      </button>
+      <span
+        v-if="!gesperrt"
+        class="flex h-[34px] items-center rounded-full bg-white px-3.5 text-[15px] font-semibold"
+        >Schritt {{ nummer }} von {{ schritte.length }}</span
+      >
+    </template>
+    <template
+      v-if="ausschreibung"
+      #seite
+    >
+      <AusschreibungKarte :ausschreibung="ausschreibung" />
+    </template>
 
-    <p v-if="isError">Diese Ausschreibung gibt es nicht oder nicht mehr.</p>
+    <p
+      v-if="isError"
+      class="mb-0"
+    >
+      Diese Ausschreibung gibt es nicht oder nicht mehr.
+    </p>
     <Loading
       v-else-if="!ausschreibung || prueftToken"
       color="primary"
     />
     <div
       v-else-if="gesperrt"
-      class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_300px]"
+      class="flex flex-wrap gap-[18px] pb-5 md:rounded-[14px] md:border md:border-gray-200 md:p-[22px]"
     >
-      <main class="kasten">
-        <h1 class="mb-0 text-[27px] font-[650] leading-[34px] tracking-[-0.02em]">Gerade keine Anmeldung möglich</h1>
-        <p class="mb-0">{{ gesperrt }}</p>
+      <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-primary-700">
+        <ClockIcon class="size-6" />
+      </span>
+      <div class="flex min-w-0 grow basis-[260px] flex-col gap-2">
+        <h1 class="mb-0 text-[22px] font-[650] leading-[29px] tracking-[-0.015em]">Gerade keine Anmeldung möglich</h1>
+        <p class="mb-0 text-[15px] leading-[23px]">{{ gesperrt }}</p>
         <Button
           color="outline"
-          class="self-start"
+          class="mt-1.5 self-start"
           :to="{ name: 'Public Landing', params: { unterveranstaltungId: id } }"
           >Zur Veranstaltung</Button
         >
-      </main>
-      <AusschreibungKarte :ausschreibung="ausschreibung" />
+      </div>
     </div>
     <template v-else>
-      <div class="mb-2 flex items-center justify-between lg:hidden">
-        <button
-          type="button"
-          class="-ml-2.5 p-2.5"
-          aria-label="Zurück"
-          @click="zurueck"
-        >
-          <ArrowLeftIcon class="size-6" />
-        </button>
-        <RouterLink
-          v-if="nummer === 1 && !loggedInAccount"
-          :to="{ name: 'Login', query: { redirect: route.fullPath } }"
-          class="link"
-          >Ich habe schon ein Konto</RouterLink
-        >
-        <span class="text-gray-600 dark:text-gray-400">Schritt {{ nummer }} von {{ schritte.length }}</span>
-      </div>
       <ol
         aria-label="Schritte"
-        class="mb-0 grid auto-cols-fr grid-flow-col gap-1.5 max-lg:mb-[18px] lg:gap-2.5"
+        class="mb-0 grid auto-cols-fr grid-flow-col gap-1.5 max-md:order-first md:mb-1.5 md:gap-2.5"
       >
         <li
           v-for="({ name }, index) in schritte"
           :key="name"
-          class="text-[14px]"
-          :class="[
-            index + 1 === nummer ? 'font-[650]' : 'font-medium',
-            { 'text-gray-600 dark:text-gray-400': index >= nummer },
-          ]"
+          class="min-w-0 text-[14px]"
+          :class="[index + 1 === nummer ? 'font-[650]' : 'font-medium', { 'text-gray-600': index >= nummer }]"
           :aria-current="index + 1 === nummer ? 'step' : undefined"
         >
           <span
-            class="block h-[5px] rounded-[3px] lg:mb-[7px]"
-            :class="index < nummer ? 'bg-primary-700 dark:bg-primary-600' : 'bg-gray-200 dark:bg-gray-700'"
+            class="block h-[5px] rounded-[3px] md:mb-[7px]"
+            :class="index < nummer ? 'bg-primary-700' : 'bg-gray-200'"
           />
-          <span class="max-lg:sr-only">{{ name }}</span>
+          <span class="max-md:sr-only md:block md:truncate">{{ name }}</span>
         </li>
       </ol>
 
-      <div class="flex grow items-start gap-7">
-        <main class="kasten min-w-0 grow max-lg:self-stretch">
-          <div>
-            <h1
-              ref="ueberschrift"
-              tabindex="-1"
-              class="mb-0 text-[27px] font-[650] leading-[34px] tracking-[-0.02em] focus:outline-none"
-            >
-              {{ schritt.titel }}
-            </h1>
-            <p
-              v-if="schritt.text"
-              class="mb-0 text-gray-600 dark:text-gray-400 max-lg:text-[16px]"
-            >
-              {{ schritt.text }}
-            </p>
-          </div>
-          <ValidateForm
-            :key="nummer"
-            class="flex grow flex-col gap-5"
-            @submit="weiter"
-          >
-            <SchrittKind
-              v-if="schritt.art === 'person'"
-              v-model="entwurf"
-              :crew="crew"
-              :veranstaltung-id="ausschreibung.veranstaltungId"
-              :beginn="ausschreibung.veranstaltung.beginn"
-            />
-            <SchrittZeitraum
-              v-else-if="schritt.art === 'zeitraum'"
-              v-model="entwurf"
-              :ausschreibung="ausschreibung"
-            />
-            <SchrittEinsatz
-              v-else-if="schritt.art === 'einsatz'"
-              v-model="entwurf"
-              :fragen="fragen ?? []"
-              :tshirt="ausschreibung.tshirt"
-            />
-            <SchrittVerpflegung
-              v-else-if="schritt.art === 'verpflegung'"
-              v-model="entwurf"
-              :crew="crew"
-              :mahlzeiten="ausschreibung.mahlzeiten"
-            />
-            <SchrittKontakte
-              v-else-if="schritt.art === 'kontakte'"
-              v-model="entwurf"
-              :tshirt="ausschreibung.tshirt"
-              :fragen="fragen ?? []"
-            />
-            <SchrittPruefen
-              v-else
-              v-model="entwurf"
-              :ausschreibung="ausschreibung"
-              :fragen="fragen ?? []"
-              :schritte="schritte.map(({ art }) => art)"
-              @aendern="geheZu"
-            />
-
-            <p
-              v-if="error"
-              role="alert"
-              class="mb-0 rounded-lg bg-red-50 px-4 py-3 text-red-800 dark:bg-red-950 dark:text-red-200"
-            >
-              {{ errorMessage(error, 'Die Anmeldung hat nicht geklappt. Versuche es bitte noch einmal.') }}
-            </p>
-
-            <div
-              class="flex items-center justify-between gap-3 border-t border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-primary max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-5 max-lg:mt-auto max-lg:flex-col-reverse max-lg:gap-2.5 max-lg:px-5 max-lg:pb-[max(16px,env(safe-area-inset-bottom))] max-lg:pt-3.5 lg:pt-[18px]"
-            >
-              <Button
-                v-if="nummer > 1"
-                color="outline"
-                gross
-                class="hidden items-center lg:flex"
-                @click="zurueck"
-              >
-                <ArrowLeftIcon class="size-5" />
-                <span>Zurück</span>
-              </Button>
-              <span
-                v-if="nummer < schritte.length"
-                class="text-gray-600 dark:text-gray-400 lg:mr-auto"
-                >Zwischenstand gespeichert</span
-              >
-              <Button
-                type="submit"
-                gross
-                class="flex items-center justify-center max-lg:w-full"
-                :disabled="isPending"
-              >
-                <CheckIcon
-                  v-if="nummer === schritte.length"
-                  class="size-5"
-                />
-                <span>{{ schritt.weiter }}</span>
-                <ArrowRightIcon
-                  v-if="nummer < schritte.length"
-                  class="size-5"
-                />
-              </Button>
-            </div>
-          </ValidateForm>
-        </main>
-        <AusschreibungKarte
-          :ausschreibung="ausschreibung"
-          class="w-[300px] shrink-0 max-lg:hidden"
-        />
+      <div>
+        <h1
+          ref="ueberschrift"
+          tabindex="-1"
+          class="mb-0 break-words text-[27px] font-[650] leading-[34px] tracking-[-0.02em] focus:outline-none"
+        >
+          {{ schritt.titel }}
+        </h1>
+        <p
+          v-if="schritt.text"
+          class="mb-0 text-[15px] text-gray-600 max-md:text-[16px] max-md:leading-[24px]"
+        >
+          {{ schritt.text }}
+        </p>
+        <RouterLink
+          v-if="nummer === 1 && !loggedInAccount"
+          :to="{ name: 'Login', query: { redirect: route.fullPath } }"
+          class="link mt-1 inline-block py-1 md:hidden"
+          >Ich habe schon ein Konto</RouterLink
+        >
       </div>
+      <ValidateForm
+        :key="nummer"
+        class="flex grow flex-col gap-5"
+        @submit="weiter"
+      >
+        <SchrittKind
+          v-if="schritt.art === 'person'"
+          v-model="entwurf"
+          :crew="crew"
+          :veranstaltung-id="ausschreibung.veranstaltungId"
+          :beginn="ausschreibung.veranstaltung.beginn"
+        />
+        <SchrittZeitraum
+          v-else-if="schritt.art === 'zeitraum'"
+          v-model="entwurf"
+          :ausschreibung="ausschreibung"
+        />
+        <SchrittEinsatz
+          v-else-if="schritt.art === 'einsatz'"
+          v-model="entwurf"
+          :fragen="fragen ?? []"
+          :tshirt="ausschreibung.tshirt"
+        />
+        <SchrittVerpflegung
+          v-else-if="schritt.art === 'verpflegung'"
+          v-model="entwurf"
+          :crew="crew"
+          :mahlzeiten="ausschreibung.mahlzeiten"
+        />
+        <SchrittKontakte
+          v-else-if="schritt.art === 'kontakte'"
+          v-model="entwurf"
+          :tshirt="ausschreibung.tshirt"
+          :fragen="fragen ?? []"
+        />
+        <SchrittPruefen
+          v-else
+          v-model="entwurf"
+          :ausschreibung="ausschreibung"
+          :fragen="fragen ?? []"
+          :schritte="schritte.map(({ art }) => art)"
+          @aendern="geheZu"
+        />
+
+        <p
+          v-if="error"
+          role="alert"
+          class="mb-0 rounded-lg bg-red-50 px-4 py-3 text-red-800"
+        >
+          {{ errorMessage(error, 'Die Anmeldung hat nicht geklappt. Versuche es bitte noch einmal.') }}
+        </p>
+
+        <div
+          class="flex items-center justify-between gap-3 border-t border-gray-200 bg-white max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:mt-auto max-md:flex-col-reverse max-md:gap-2.5 max-md:px-5 max-md:pb-[max(16px,env(safe-area-inset-bottom))] max-md:pt-3.5 md:pt-[18px]"
+        >
+          <Button
+            v-if="nummer > 1"
+            color="outline"
+            gross
+            class="hidden items-center md:flex"
+            @click="zurueck"
+          >
+            <ArrowLeftIcon class="size-5" />
+            <span>Zurück</span>
+          </Button>
+          <span
+            v-if="nummer < schritte.length"
+            class="text-gray-600 md:mr-auto"
+            >Zwischenstand gespeichert</span
+          >
+          <Button
+            type="submit"
+            gross
+            class="flex items-center justify-center max-md:w-full md:ml-auto"
+            :disabled="isPending"
+          >
+            <CheckIcon
+              v-if="nummer === schritte.length"
+              class="size-5"
+            />
+            <span>{{ schritt.weiter }}</span>
+            <ArrowRightIcon
+              v-if="nummer < schritte.length"
+              class="size-5"
+            />
+          </Button>
+        </div>
+      </ValidateForm>
     </template>
-  </OeffentlicheSeite>
+  </AnmeldeRahmen>
 </template>
-
-<style scoped lang="scss">
-.kasten {
-  @apply flex flex-col gap-5;
-
-  @media (min-width: 1024px) {
-    @apply rounded-2xl border border-gray-200 bg-white p-[30px] shadow-[0_0_12px_rgba(0,0,0,0.05)] dark:border-gray-700 dark:bg-dark-primary;
-  }
-}
-</style>

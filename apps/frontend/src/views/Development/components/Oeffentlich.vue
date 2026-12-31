@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AnmeldeRahmen from '@/components/oeffentlich/AnmeldeRahmen.vue'
 import { farbklasse } from '@/components/oeffentlich/gestaltung'
 import RundeZeichnung from '@/components/oeffentlich/RundeZeichnung.vue'
 import SeitenZeichnung from '@/components/oeffentlich/SeitenZeichnung.vue'
@@ -36,6 +37,23 @@ import ComponentPreview from './ComponentPreview.vue'
         :zeichnung="zeichnung"
         class="size-24"
       />
+    </div>
+  </ComponentPreview>
+  <ComponentPreview
+    name="AnmeldeRahmen"
+    description="Rahmen der öffentlichen Formulare mit Leiste, Karte und einem Platz rechts. Die Farbwelt setzt die Seite mit useHelleSeite."
+    props=':gestaltung="{ seitenstil, farbwelt, zeichnung }" gliederung="…" schmal #aktion #kopf #seite'
+  >
+    <div
+      class="h-[480px] w-full overflow-y-auto"
+      :class="farbklasse('WALD')"
+    >
+      <AnmeldeRahmen
+        :gestaltung="{ seitenstil: 'GEZEICHNET', farbwelt: 'WALD', zeichnung: 'ZELTLAGER' }"
+        gliederung="Musterort"
+      >
+        <p>Hier steht das Formular.</p>
+      </AnmeldeRahmen>
     </div>
   </ComponentPreview>
 </template>

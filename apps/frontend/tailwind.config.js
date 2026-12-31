@@ -7,6 +7,14 @@ const spacingInPx = Object.fromEntries(
   Object.entries(spacing).map(([name, value]) => [name, value.endsWith('rem') ? `${parseFloat(value) * 16}px` : value])
 )
 
+// Öffentliche Seiten setzen `--primary-…` nach ihrer Farbwelt, siehe `assets/farbwelten-formular.css`. Sonst bleibt es grün.
+const grundfarbe = Object.fromEntries(
+  Object.entries(colors.green).map(([stufe, hex]) => {
+    const kanaele = [1, 3, 5].map((stelle) => parseInt(hex.slice(stelle, stelle + 2), 16)).join(' ')
+    return [stufe, `rgb(var(--primary-${stufe}, ${kanaele}) / <alpha-value>)`]
+  })
+)
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   // Die öffentlichen Seiten haben keine dunkle Ansicht, dort steht die Klasse `hell`
@@ -59,8 +67,8 @@ module.exports = {
         success: colors.lime,
         warning: colors.yellow,
         danger: colors.red,
-        primary: colors.green,
-        secondary: colors.green,
+        primary: grundfarbe,
+        secondary: grundfarbe,
         muted: colors.gray,
         gray: colors.slate,
         // Farben der Farbwelt, siehe `assets/farbwelten.css`

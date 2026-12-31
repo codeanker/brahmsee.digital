@@ -4,8 +4,8 @@ import MarketingSeite from '@/components/oeffentlich/MarketingSeite.vue'
 import { useHelleSeite } from '@/composables/useHelleSeite'
 import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 
-useHelleSeite()
 const { ausschreibung, isError } = useOeffentlicheAusschreibung()
+useHelleSeite(() => ausschreibung.value?.gestaltung.farbwelt)
 </script>
 
 <template>

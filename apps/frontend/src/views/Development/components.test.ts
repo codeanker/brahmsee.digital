@@ -17,6 +17,6 @@ test.each(['UIComponents', 'BasicInputs', 'Table'])('Die Seite „Komponenten“
   expect(fehlend).toEqual([])
 })
 
-test.each(['SeitenZeichnung', 'RundeZeichnung'])('Die Seite „Komponenten“ zeigt %s', (komponente) => {
+test.each(['SeitenZeichnung', 'RundeZeichnung', 'AnmeldeRahmen'])('Die Seite „Komponenten“ zeigt %s', (komponente) => {
   expect(seite).toContain(`<${komponente}`)
 })

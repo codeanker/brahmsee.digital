@@ -56,3 +56,20 @@ describe.each(['wald', 'kueste', 'herbst', 'abend', 'winter'])('Farbwelt %s: Tex
     expect(kontrast(rgb(nacht.hs!), himmel(nacht, hoehe))).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+describe('Grundfarbe der Formulare', () => {
+  const formular = readFileSync(fileURLToPath(new URL('./farbwelten-formular.css', import.meta.url)), 'utf8')
+  test.each(['wald', 'kueste', 'herbst', 'abend', 'winter'])('passt in der Farbwelt %s zu Knopf und hellem Grund', (name) => {
+    const tag = farben(`.farbwelt-${name}`)
+    const block = formular.split(`.farbwelt-${name} {`)[1]!.split('}')[0]!
+    const stufen = Object.fromEntries(
+      [...block.matchAll(/--primary-(\d+): ([\d ]+);/g)].map(([, stufe, wert]) => [stufe!, wert!.split(' ').map(Number)])
+    )
+    expect(Object.keys(stufen)).toHaveLength(11)
+    expect(stufen[700]).toEqual(rgb(tag.btn!))
+    expect(stufen[100]).toEqual(rgb(tag.li!))
+    for (const stufe of [600, 700, 800, 900]) {
+      expect(kontrast(weiss, stufen[stufe]!)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})
