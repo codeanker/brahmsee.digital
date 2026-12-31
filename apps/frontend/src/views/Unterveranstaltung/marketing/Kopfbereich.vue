@@ -90,7 +90,7 @@ async function hochladen(event: Event) {
           </label>
         </div>
         <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
-          Bis zu {{ maximal }} Bilder. Ohne eigene zeigt die Seite Bilder vom Brahmsee.
+          Bis zu {{ maximal }} Bilder. Das erste ist das größte.
         </p>
         <div
           v-if="bilder.length > 0"

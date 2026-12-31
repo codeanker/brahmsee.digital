@@ -275,7 +275,7 @@ async function speichern(veroeffentlicht: boolean) {
         >
           {{ fuerAlle ? 'So sieht die Seite aus' : 'So sieht eure Seite aus' }}
         </h2>
-        <div class="max-h-80 overflow-hidden rounded-xl">
+        <div class="aspect-[10/11] overflow-hidden rounded-xl">
           <MarketingVorschau :seite="vorschau" />
         </div>
       </section>

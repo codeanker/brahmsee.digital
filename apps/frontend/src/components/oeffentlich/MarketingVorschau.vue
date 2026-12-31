@@ -25,8 +25,8 @@ const faktor = computed(() => width.value / breite.value)
   <!-- Nur zum Ansehen: Links und Knöpfe der Seite sind hier ohne Funktion -->
   <div
     ref="rahmen"
-    class="relative overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-primary"
-    :style="{ height: `${height * faktor}px` }"
+    class="relative mx-auto overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-primary"
+    :style="{ height: `${height * faktor}px`, maxWidth: breite === 390 ? '390px' : undefined }"
     inert
   >
     <div

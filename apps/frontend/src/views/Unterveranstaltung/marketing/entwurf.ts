@@ -39,7 +39,7 @@ export const toPatch = ({ gruende, ...entwurf }: Entwurf) => ({
 })
 
 /** Die eigene Auswahl aus dem Entwurf, leere Felder nehmen die Vorgabe der Hauptveranstaltung */
-function gestaltungVon({ gestaltungVorgabe }: Marketingseite, entwurf: Entwurf): Marketing['gestaltung'] {
+export function gestaltungVon({ gestaltungVorgabe }: Marketingseite, entwurf: Entwurf): Marketing['gestaltung'] {
   return {
     seitenstil: entwurf.seitenstil ?? gestaltungVorgabe.seitenstil,
     farbwelt: entwurf.farbwelt ?? gestaltungVorgabe.farbwelt,
@@ -56,6 +56,15 @@ function zeichnungVon(
 ) {
   const vorgaben = gruendeNachZeichnung[seite]
   return eigene ?? vorgaben[position % vorgaben.length] ?? vorgaben[0]
+}
+
+/** Zeichnungen der drei Gründe im Formular. Leere Gründe stehen nicht auf der Seite und zählen deshalb nicht mit. */
+export function zeichnungenVon(seite: Marketingseite, entwurf: Entwurf) {
+  const { zeichnung } = gestaltungVon(seite, entwurf)
+  return entwurf.gruende.map((grund, index) => {
+    const davor = entwurf.gruende.slice(0, index).filter(({ title }) => title.trim() !== '').length
+    return zeichnungVon(seite, grund.zeichnung, davor, zeichnung)
+  })
 }
 
 /** Die Seite, wie sie mit dem Entwurf aussehen würde. `urls` sind die Adressen der Bilder je Datei. */

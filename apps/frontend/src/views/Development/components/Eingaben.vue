@@ -19,6 +19,7 @@ import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
 import BetragFeld from '@/components/BasicInputs/BetragFeld.vue'
+import BildAuswahl from '@/components/BasicInputs/BildAuswahl.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import InputFileUploadArea from '@/components/BasicInputs/InputFileUploadArea.vue'
 import MahlzeitenWahl from '@/components/BasicInputs/MahlzeitenWahl.vue'
@@ -26,6 +27,7 @@ import NaechteWahl from '@/components/BasicInputs/NaechteWahl.vue'
 import ZahlFeld from '@/components/BasicInputs/ZahlFeld.vue'
 import Zeitfeld from '@/components/BasicInputs/Zeitfeld.vue'
 import Ziffernfeld from '@/components/BasicInputs/Ziffernfeld.vue'
+import { kachel, zeichnungNamen, werte } from '@/components/oeffentlich/gestaltung'
 import ComponentPreview from './ComponentPreview.vue'
 
 const orte = ['Haus am See', 'Wälderhaus', 'Zeltplatz 1', 'Zeltplatz 2']
@@ -60,6 +62,8 @@ const beschreibung = ref('<p>Vier Tage am See mit <strong>Spielen</strong> und L
 async function hochladen({ name }: File) {
   toast.info(`„${name}“ wird hier nicht gespeichert.`)
 }
+
+const motiv = ref<keyof typeof zeichnungNamen>('ZELTLAGER')
 </script>
 
 <template>
@@ -286,6 +290,20 @@ async function hochladen({ name }: File) {
       class="w-full"
       label="Kurzer Text"
       compact
+    />
+  </ComponentPreview>
+  <ComponentPreview
+    name="BildAuswahl"
+    description="Eine von mehreren Kacheln mit Bild. Mit `punkt` statt `bild` steht ein Farbpunkt vor dem Namen."
+    props="spalten: 2 | 3 | viele, #bild"
+    breit
+  >
+    <BildAuswahl
+      v-model="motiv"
+      class="w-full"
+      label="Zeichnung"
+      :spalten="3"
+      :optionen="werte(zeichnungNamen).map((wert) => ({ wert, text: zeichnungNamen[wert], bild: kachel({ farbwelt: 'WALD', zeichnung: wert }) }))"
     />
   </ComponentPreview>
 </template>

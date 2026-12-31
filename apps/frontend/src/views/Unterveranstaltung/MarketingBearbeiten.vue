@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DocumentDuplicateIcon, EyeIcon, PlusIcon } from '@heroicons/vue/24/outline'
+import { ComputerDesktopIcon, DevicePhoneMobileIcon, DocumentDuplicateIcon, EyeIcon, PlusIcon } from '@heroicons/vue/24/outline'
 import { useNow } from '@vueuse/core'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -16,6 +16,8 @@ import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import RouteTabs from '@/components/UIComponents/RouteTabs.vue'
 import SaveBar from '@/components/UIComponents/SaveBar.vue'
+import Umschalter from '@/components/UIComponents/Umschalter.vue'
+import { useBildschirm } from '@/composables/useBildschirm'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useFragen } from '@/composables/useFragen'
 import { useMarketing } from '@/composables/useMarketing'
@@ -27,6 +29,7 @@ import Beschreibung from './marketing/Beschreibung.vue'
 import { toEntwurf, toPatch, toVorschau } from './marketing/entwurf'
 import FrageFormular, { type Frage } from './marketing/FrageFormular.vue'
 import FragenGruppe from './marketing/FragenGruppe.vue'
+import Gestaltung from './marketing/Gestaltung.vue'
 import Gruende from './marketing/Gruende.vue'
 import Kontakt from './marketing/Kontakt.vue'
 import Kopfbereich from './marketing/Kopfbereich.vue'
@@ -53,6 +56,9 @@ const urls = computed(() => ({
 const vorschau = computed(() =>
   seite.value && entwurf.value ? toVorschau(seite.value, entwurf.value, urls.value) : undefined
 )
+
+const { istSmartphone } = useBildschirm()
+const ansicht = ref<'desktop' | 'smartphone'>(istSmartphone.value ? 'smartphone' : 'desktop')
 
 const jetzt = useNow({ interval: 1000 })
 const geaendertUm = ref('')
@@ -208,8 +214,21 @@ function sortieren(kategorie: string, ids: string[]) {
       ref="formular"
       @submit="entwurfSpeichern"
     >
-      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,14fr)_minmax(0,13fr)]">
+      <Gruende
+        v-if="abschnitt === 'gruende'"
+        v-model="entwurf"
+        :seite="seite"
+      />
+      <div
+        v-else
+        class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,14fr)_minmax(0,13fr)]"
+      >
         <div class="flex min-w-0 flex-col gap-5">
+          <Gestaltung
+            v-if="abschnitt === 'gestaltung'"
+            v-model="entwurf"
+            :seite="seite"
+          />
           <Kopfbereich
             v-if="abschnitt === 'kopfbereich'"
             v-model="entwurf"
@@ -220,31 +239,46 @@ function sortieren(kategorie: string, ids: string[]) {
             v-if="abschnitt === 'kopfbereich' || abschnitt === 'beschreibung'"
             v-model="entwurf"
           />
-          <Gruende
-            v-if="abschnitt === 'gruende'"
-            v-model="entwurf"
-          />
           <Kontakt
             v-if="abschnitt === 'kontakt'"
             v-model="entwurf"
           />
         </div>
         <section
-          class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-[18px] dark:border-gray-700 dark:bg-gray-900"
+          class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-[18px] xl:sticky xl:top-5 dark:border-gray-700 dark:bg-gray-900"
           aria-labelledby="vorschau-titel"
         >
-          <div class="mb-3.5 flex items-baseline justify-between gap-3">
+          <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
             <h2
               id="vorschau-titel"
               class="mb-0 text-lg font-semibold"
             >
               Vorschau
             </h2>
-            <span class="text-gray-600 dark:text-gray-400">{{
+            <span class="grow text-gray-600 dark:text-gray-400">{{
               dirty ? `Entwurf, ${geaendertUm} Uhr` : 'Gespeicherter Stand'
             }}</span>
+            <Umschalter
+              v-model="ansicht"
+              label="Ansicht der Vorschau"
+              :optionen="[
+                { wert: 'desktop', text: 'Desktop', symbol: ComputerDesktopIcon },
+                { wert: 'smartphone', text: 'Smartphone', symbol: DevicePhoneMobileIcon },
+              ]"
+            />
           </div>
-          <MarketingVorschau :seite="vorschau" />
+          <!-- Bleibt beim Auswählen im Blick und scrollt für sich, auch mit der Tastatur -->
+          <div
+            class="max-h-[min(662px,calc(100svh-200px))] overflow-y-auto rounded-xl"
+            role="region"
+            aria-label="Seite in der Vorschau"
+            tabindex="0"
+          >
+            <MarketingVorschau
+              :seite="vorschau"
+              :ansicht="ansicht"
+            />
+          </div>
         </section>
       </div>
       <SaveBar

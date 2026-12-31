@@ -1,6 +1,8 @@
+import { farbweltNamen, stilNamen, zeichnungNamen, type Gestaltung } from '@/components/oeffentlich/gestaltung'
 import type { Marketingseite } from '@/composables/useMarketing'
 
 export const abschnitte = [
+  { id: 'gestaltung', name: 'Gestaltung' },
   { id: 'kopfbereich', name: 'Kopfbereich' },
   { id: 'beschreibung', name: 'Beschreibung' },
   { id: 'gruende', name: 'Drei Gründe' },
@@ -12,8 +14,16 @@ export type AbschnittId = (typeof abschnitte)[number]['id']
 
 type Stand = Pick<
   Marketingseite,
-  'landingSettings' | 'heroImages' | 'faqs' | 'kontaktName' | 'kontaktTelefon' | 'ohneText'
+  'gestaltung' | 'landingSettings' | 'heroImages' | 'faqs' | 'kontaktName' | 'kontaktTelefon' | 'ohneText'
 >
+
+/** In einer Zeile, zum Beispiel „Gezeichnet, Farbwelt Wald, Zeltlager“ */
+const gestaltungText = ({ seitenstil, farbwelt, zeichnung }: Gestaltung) =>
+  [
+    stilNamen[seitenstil],
+    `Farbwelt ${farbweltNamen[farbwelt]}`,
+    ...(seitenstil === 'GEZEICHNET' ? [zeichnungNamen[zeichnung]] : []),
+  ].join(', ')
 
 const anzahl = (zahl: number, eine: string, viele: string) => `${zahl} ${zahl === 1 ? eine : viele}`
 
@@ -40,8 +50,9 @@ export function abschnittStand(seite: Stand): Record<AbschnittId, { text: string
     ['Telefonnummer', seite.kontaktTelefon],
   ])
   return {
+    gestaltung: { text: gestaltungText(seite.gestaltung), vollstaendig: true },
     kopfbereich: {
-      text: kopf ?? (seite.heroImages.length > 0 ? 'Titel, Untertitel und Bild' : 'Titel und Untertitel, mit Bildern vom Brahmsee'),
+      text: kopf ?? (seite.heroImages.length > 0 ? 'Titel, Untertitel und Bilder' : 'Titel und Untertitel, noch ohne Bilder'),
       vollstaendig: kopf === undefined,
     },
     beschreibung: { text: seite.ohneText ? 'Text fehlt' : 'Text zur Fahrt', vollstaendig: !seite.ohneText },
