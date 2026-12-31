@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import MarketingSeite from '@/components/oeffentlich/MarketingSeite.vue'
+import { useHelleSeite } from '@/composables/useHelleSeite'
 import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 
+useHelleSeite()
 const { ausschreibung, isError } = useOeffentlicheAusschreibung()
 </script>
 

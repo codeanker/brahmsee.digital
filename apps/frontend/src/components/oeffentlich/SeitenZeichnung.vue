@@ -35,7 +35,7 @@ useZeichnung(
   <div
     ref="flaeche"
     aria-hidden="true"
-    class="pointer-events-none absolute inset-x-0 [&>svg]:block [&>svg]:size-full"
+    class="pointer-events-none absolute inset-x-0 [&>svg]:block [&>svg]:size-full [&>svg]:overflow-visible"
     :data-motiv="motiv"
   />
 </template>

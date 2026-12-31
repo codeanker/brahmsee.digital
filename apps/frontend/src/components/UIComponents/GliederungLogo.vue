@@ -3,8 +3,8 @@ import { computed } from 'vue'
 
 const props = defineProps<{
   name: string
-  /** Im Kopf der Marketingseite */
-  gross?: boolean
+  /** Größe aus der Schriftgröße, für Seiten mit eigenen Breiten */
+  frei?: boolean
 }>()
 
 const formattedName = computed(() => {
@@ -18,7 +18,7 @@ const formattedName = computed(() => {
 <template>
   <div
 class="flex items-center space-x-3"
-    :class="gross ? 'h-[42px] lg:h-14' : 'h-[42px] lg:h-12'">
+    :class="frei ? 'h-[2.6em]' : 'h-[42px] lg:h-12'">
     <img
       src="@/assets/images/dlrg-jugend-vollfarbe.svg"
       class="h-full"
@@ -27,9 +27,9 @@ class="flex items-center space-x-3"
     <div class="h-3/4 border-r-2 border-black dark:border-gray-200 rounded-full" />
     <div
 class="text-black dark:text-gray-200 flex flex-col whitespace-nowrap mulish"
-      :class="gross ? 'text-[16px] leading-5 lg:text-[21px] lg:leading-[26px]' : 'text-[16px] leading-5 lg:text-[19px] lg:leading-[22px]'">
+      :class="frei ? 'min-w-0 leading-[1.25]' : 'text-[16px] leading-5 lg:text-[19px] lg:leading-[22px]'">
       <div>DLRG-Jugend</div>
-      <div>{{ formattedName }}</div>
+      <div class="truncate">{{ formattedName }}</div>
     </div>
   </div>
 </template>

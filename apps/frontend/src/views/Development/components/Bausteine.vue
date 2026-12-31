@@ -376,7 +376,7 @@ function drucken() {
   <ComponentPreview
     name="UserLogo, PersonFoto, GliederungLogo"
     description="Foto oder Anfangsbuchstaben einer Person, Foto in einer Anmeldung und Logo der Gliederung."
-    props='UserLogo: size="sm | xl", edit · GliederungLogo: gross'
+    props='UserLogo: size="sm | xl", edit · GliederungLogo: frei'
   >
     <div class="flex flex-wrap items-center gap-5">
       <UserLogo
@@ -390,7 +390,8 @@ function drucken() {
       <GliederungLogo name="Eckernförde" />
       <GliederungLogo
         name="Eckernförde"
-        gross
+        frei
+        class="text-[21px]"
       />
     </div>
   </ComponentPreview>
