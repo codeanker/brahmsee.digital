@@ -3,22 +3,31 @@ import type { Query } from '@/components/Table/DataTable.vue'
 import initialData from '@/components/Table/initialData'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { createColumnHelper } from '@tanstack/vue-table'
-import { faker } from '@faker-js/faker'
+import { fakerDE as faker } from '@faker-js/faker'
+import { h } from 'vue'
+
 import DataTable from '@/components/Table/DataTable.vue'
+import Badge from '@/components/UIComponents/Badge.vue'
 import { dayjs } from '@codeanker/helpers'
 
 type Row = {
   name: string
   birthday: Date
+  status: string
 }
+
+const status = ['Offen', 'Bestätigt']
 
 const column = createColumnHelper<Row>()
 const columns = [
   column.accessor('name', {
     header: 'Name',
+    enableColumnFilter: true,
+    enableSorting: true,
   }),
   column.accessor('birthday', {
     header: 'Geburtstag',
+    enableColumnFilter: true,
     meta: {
       filter: {
         type: 'date',
@@ -29,12 +38,19 @@ const columns = [
       return dayjs(birthday).format('dddd, DD. MMMM YYYY')
     },
   }),
+  column.accessor('status', {
+    header: 'Status',
+    enableColumnFilter: true,
+    meta: { filter: { type: 'select', options: status.map((value) => ({ value, label: value })) } },
+    cell: ({ getValue }) => h(Badge, { color: getValue() === 'Offen' ? 'warning' : 'secondary', text: getValue() }),
+  }),
 ]
 
 function createRandomRow(): Row {
   return {
     name: faker.person.fullName(),
-    birthday: faker.date.past(),
+    birthday: faker.date.birthdate(),
+    status: faker.helpers.arrayElement(status),
   }
 }
 
@@ -58,7 +74,9 @@ const query: Query<Row> = (pagination, filter) =>
             return false
           }
           if (filters.birthday && !dayjs(r.birthday).isSame(filters.birthday, 'day')) {
-            console.log(r.birthday, filters.birthday, dayjs(r.birthday).isSame(filters.birthday, 'day'))
+            return false
+          }
+          if (filters.status && r.status !== filters.status) {
             return false
           }
           return true

@@ -147,6 +147,7 @@ const laenderSuchen = (query: string) =>
       <BasicTypeahead
         :model-value="land"
         name="land"
+        placeholder="Land auswählen"
         label="Land"
         strict
         :required="pflicht"

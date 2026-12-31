@@ -40,7 +40,7 @@ const open = defineModel<boolean>('open', { default: false })
     <AlertDialogPortal>
       <AlertDialogOverlay class="fixed inset-0 z-modal bg-primary-950/40" />
       <AlertDialogContent
-        class="fenster fixed left-1/2 top-1/2 z-modal flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl bg-white px-5 py-6 text-primary-950 shadow-xl focus:outline-none sm:px-7 dark:bg-dark-primary dark:text-gray-200"
+        class="fenster fixed left-1/2 top-1/2 z-modal flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[448px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl bg-white px-5 py-6 text-primary-950 shadow-xl focus:outline-none sm:px-7 dark:bg-dark-primary dark:text-gray-200"
       >
         <AlertDialogTitle class="mb-2 text-xl font-bold">{{ title }}</AlertDialogTitle>
         <AlertDialogDescription class="mb-0">{{ description }}</AlertDialogDescription>
