@@ -47,7 +47,7 @@
     "dayjs": "^1.11.19",
     "dot-prop": "^9.0.0",
     "fast-csv": "^5.0.1",
-    "handlebars": "^4.7.8",
+    "handlebars": "^4.7.9",
     "hono": "^4.12.4",
     "meilisearch": "^0.37.0",
     "mime": "^4.0.6",
