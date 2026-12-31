@@ -40,7 +40,7 @@ const setze = (wert: number, anzahl: number) => (stueck.value = { ...stueck.valu
           sofort
           @update:model-value="(anzahl) => setze(wert, anzahl)"
         />
-        <span class="text-right text-sm tabular-nums text-slate-600 dark:text-gray-400 max-sm:hidden">{{
+        <span class="text-right text-sm tabular-nums text-gray-600 dark:text-gray-400 max-sm:hidden">{{
           formatCent(wert * (stueck[wert] ?? 0))
         }}</span>
       </div>

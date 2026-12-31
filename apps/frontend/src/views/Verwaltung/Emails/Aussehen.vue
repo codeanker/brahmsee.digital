@@ -183,7 +183,7 @@ const { vorschau, fehler } = useMailVorschau(
                 hinweis="z.B. weil Mila Petersen angemeldet ist"
                 :disabled="gesperrt"
               />
-              <p class="mb-0 text-slate-600 dark:text-gray-400">Impressum und Datenschutz stehen immer in der Fußzeile.</p>
+              <p class="mb-0 text-gray-600 dark:text-gray-400">Impressum und Datenschutz stehen immer in der Fußzeile.</p>
             </div>
           </Card>
           <Card title="Gliederungen">

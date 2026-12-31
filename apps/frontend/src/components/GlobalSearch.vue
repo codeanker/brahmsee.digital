@@ -154,19 +154,19 @@ function oeffnen(eintrag: Eintrag | null) {
           :model-value="null"
           @update:model-value="oeffnen"
         >
-          <div class="flex h-[60px] items-center gap-3 border-b border-slate-200 px-[22px] dark:border-gray-700">
-            <MagnifyingGlassIcon class="size-[22px] shrink-0 text-slate-600 dark:text-gray-400" />
+          <div class="flex h-[60px] items-center gap-3 border-b border-gray-200 px-[22px] dark:border-gray-700">
+            <MagnifyingGlassIcon class="size-[22px] shrink-0 text-gray-600 dark:text-gray-400" />
             <ComboboxInput
               auto-focus
               autocomplete="off"
               aria-label="Suchen"
               placeholder="Name oder Veranstaltung"
-              class="h-full min-w-0 grow border-0 bg-transparent p-0 text-lg placeholder:text-slate-500 focus:outline-none focus:ring-0"
+              class="h-full min-w-0 grow border-0 bg-transparent p-0 text-lg placeholder:text-gray-500 focus:outline-none focus:ring-0"
               @change="eingabe = $event.target.value"
             />
             <button
               type="button"
-              class="rounded-md border border-slate-200 px-1.5 py-0.5 text-xs text-slate-600 dark:border-gray-700 dark:text-gray-400"
+              class="rounded-md border border-gray-200 px-1.5 py-0.5 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
               aria-label="Suche schließen"
               @click="showSearch = false"
             >
@@ -185,9 +185,9 @@ function oeffnen(eintrag: Eintrag | null) {
               role="group"
               :aria-label="titel"
               class="px-2.5 py-2"
-              :class="{ 'border-t border-slate-200 dark:border-gray-700': titel === 'Direkt zu' && index > 0 }"
+              :class="{ 'border-t border-gray-200 dark:border-gray-700': titel === 'Direkt zu' && index > 0 }"
             >
-              <span class="block px-3 pb-1.5 pt-1 text-sm font-semibold text-slate-600 dark:text-gray-400">
+              <span class="block px-3 pb-1.5 pt-1 text-sm font-semibold text-gray-600 dark:text-gray-400">
                 {{ titel }}
               </span>
               <ComboboxOption
@@ -218,7 +218,7 @@ function oeffnen(eintrag: Eintrag | null) {
                         ><template v-else>{{ text }}</template>
                       </template>
                     </span>
-                    <span class="block truncate text-sm text-slate-600 dark:text-gray-400">{{ eintrag.text }}</span>
+                    <span class="block truncate text-sm text-gray-600 dark:text-gray-400">{{ eintrag.text }}</span>
                   </span>
                   <span
                     v-if="active"

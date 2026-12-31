@@ -70,7 +70,7 @@ const { data: offene, error } = useQuery({
           />
           <span class="min-w-0 grow">
             <span class="block font-medium">{{ betreff }}</span>
-            <span class="block text-sm text-slate-600 dark:text-gray-400"
+            <span class="block text-sm text-gray-600 dark:text-gray-400"
               >Vom Landesverband am {{ zeitpunkt(gesendetAm!, 'DD.MM.YYYY') }} an eure Teilnehmenden gesendet</span
             >
           </span>

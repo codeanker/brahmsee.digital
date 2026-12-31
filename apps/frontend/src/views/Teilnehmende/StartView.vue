@@ -86,7 +86,7 @@ function anmeldungHinweis(meldebeginn: Date) {
       <div>
         <p
           v-if="naechste"
-          class="mb-0 text-[15px] leading-6 text-slate-600 dark:text-gray-400"
+          class="mb-0 text-base leading-6 text-gray-600 dark:text-gray-400"
         >
           {{ countdown.text }}<template v-if="tageBis > 0">{{ ' ' + countdown.dazu }}</template>
         </p>
@@ -127,7 +127,7 @@ function anmeldungHinweis(meldebeginn: Date) {
           <div class="mb-3 flex items-start justify-between gap-3 lg:mb-3.5">
             <div>
               <h2 class="mb-0 text-lg font-semibold lg:mb-1">{{ veranstaltung.name }}</h2>
-              <p class="mb-0 text-slate-600 dark:text-gray-400">
+              <p class="mb-0 text-gray-600 dark:text-gray-400">
                 {{ formatZeitraum(veranstaltung.beginn, veranstaltung.ende, false)
                 }}<template v-if="veranstaltung.ort">, {{ veranstaltung.ort.name }}</template>
               </p>
@@ -149,7 +149,7 @@ function anmeldungHinweis(meldebeginn: Date) {
         </section>
         <p
           v-if="!naechste"
-          class="mb-0 text-slate-600 dark:text-gray-400 lg:hidden"
+          class="mb-0 text-gray-600 dark:text-gray-400 lg:hidden"
         >
           Du hast gerade keine Anmeldung für eine Veranstaltung.
         </p>
@@ -160,7 +160,7 @@ function anmeldungHinweis(meldebeginn: Date) {
           aria-label="Vor der Abfahrt"
         >
           <h2 class="mb-1 text-lg font-semibold lg:mb-3.5">Vor der Abfahrt</h2>
-          <ul class="[&>li]:flex [&>li]:min-h-[52px] [&>li]:items-center [&>li]:gap-3.5 [&>li]:py-1.5 [&>li]:border-b [&>li]:border-gray-200 [&>li]:text-[15px] dark:[&>li]:border-gray-700 lg:[&>li]:border-b-0 lg:[&>li]:border-t">
+          <ul class="[&>li]:flex [&>li]:min-h-[52px] [&>li]:items-center [&>li]:gap-3.5 [&>li]:py-1.5 [&>li]:border-b [&>li]:border-gray-200 [&>li]:text-base dark:[&>li]:border-gray-700 lg:[&>li]:border-b-0 lg:[&>li]:border-t">
             <li
               v-for="{ person } in naechste.tickets"
               :key="person.id"
@@ -218,7 +218,7 @@ function anmeldungHinweis(meldebeginn: Date) {
 
         <div
           v-if="ausschreibung?.anreise"
-          class="flex items-center gap-3.5 rounded-[14px] border border-gray-200 px-4 py-3.5 text-[15px] dark:border-gray-700 lg:hidden"
+          class="flex items-center gap-3.5 rounded-[14px] border border-gray-200 px-4 py-3.5 text-base dark:border-gray-700 lg:hidden"
         >
           <MapIcon class="size-6 shrink-0 text-primary-700 dark:text-primary-400" />
           <span class="whitespace-pre-line">{{ ausschreibung.anreise }}</span>
@@ -245,7 +245,7 @@ function anmeldungHinweis(meldebeginn: Date) {
             v-for="{ text, icon, to } in crewLinks"
             :key="text"
             :to="to"
-            class="flex min-h-[52px] items-center gap-3.5 border-b border-gray-200 py-1.5 text-[15px] dark:border-gray-700 lg:border-b-0 lg:border-t"
+            class="flex min-h-[52px] items-center gap-3.5 border-b border-gray-200 py-1.5 text-base dark:border-gray-700 lg:border-b-0 lg:border-t"
           >
             <component
               :is="icon"
@@ -272,7 +272,7 @@ function anmeldungHinweis(meldebeginn: Date) {
             <span class="h-[52px] w-16 shrink-0 rounded-lg bg-public bg-cover bg-center" />
             <span class="min-w-0 grow">
               <b class="block font-semibold">{{ veranstaltung.name }}</b>
-              <span class="text-slate-600 dark:text-gray-400">
+              <span class="text-gray-600 dark:text-gray-400">
                 {{ formatZeitraum(veranstaltung.beginn, veranstaltung.ende, false) }}, {{ gliederung.name }},
                 {{ anmeldungHinweis(meldebeginn) }}
               </span>

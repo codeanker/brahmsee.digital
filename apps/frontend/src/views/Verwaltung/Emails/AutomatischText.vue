@@ -100,7 +100,7 @@ const { vorschau, fehler } = useMailVorschau(
               :disabled="!data.darfAendern"
               required
             />
-            <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+            <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
               Platzhalter stehen im Betreff in geschweiften Klammern, z.B. {veranstaltung} oder {gliederung}.
             </p>
           </div>

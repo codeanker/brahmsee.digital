@@ -59,13 +59,13 @@ const columns = [
       // Weitere Rollen derselben Person stehen blass darunter
       const vorige = table.getRowModel().rows[row.index - 1]?.original
       if (vorige?.account.id === vergabe.account.id) {
-        return h('span', { class: 'text-slate-600 dark:text-gray-400 md:pl-[45px]' }, name(vergabe))
+        return h('span', { class: 'text-gray-600 dark:text-gray-400 md:pl-[45px]' }, name(vergabe))
       }
       return h('span', { class: 'flex items-center gap-[11px]' }, [
         foto(vergabe, 'size-[34px] shrink-0 max-md:hidden'),
         h('span', { class: 'min-w-0' }, [
           h('span', { class: 'block font-semibold' }, name(vergabe)),
-          h('span', { class: 'block break-all text-sm font-normal text-slate-600 dark:text-gray-400' }, vergabe.account.email),
+          h('span', { class: 'block break-all text-sm font-normal text-gray-600 dark:text-gray-400' }, vergabe.account.email),
         ]),
       ])
     },
@@ -103,7 +103,7 @@ const columns = [
     header: ansicht === 'team' ? 'Zugriff' : 'Zeitraum',
     enableSorting: true,
     cell: ({ getValue, row: { original } }) =>
-      h('span', { class: { 'text-slate-600 dark:text-gray-400': ansicht === 'alle' && !original.von && !original.bis } }, getValue()),
+      h('span', { class: { 'text-gray-600 dark:text-gray-400': ansicht === 'alle' && !original.von && !original.bis } }, getValue()),
     meta: { hidden: ansicht === 'gliederung', mobil: ansicht === 'gliederung' ? false : 'text' },
   }),
   column.accessor('seit', {

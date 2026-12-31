@@ -109,7 +109,7 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
           <td class="text-right">{{ teilnehmende }}</td>
           <td
             class="text-right"
-            :class="{ 'text-slate-600 dark:text-gray-400': crew === 0 }"
+            :class="{ 'text-gray-600 dark:text-gray-400': crew === 0 }"
           >
             {{ crew }}
           </td>

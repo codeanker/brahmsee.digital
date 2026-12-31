@@ -51,7 +51,7 @@ const zeilen = ({ text: adresse }: Halt) => {
 <template>
   <button
     type="button"
-    class="flex w-full items-center gap-3 rounded-lg bg-slate-100 px-3.5 py-3 text-left hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+    class="flex w-full items-center gap-3 rounded-lg bg-gray-100 px-3.5 py-3 text-left hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 dark:bg-gray-800 dark:hover:bg-gray-700"
     @click="oeffnen"
   >
     <span
@@ -59,10 +59,10 @@ const zeilen = ({ text: adresse }: Halt) => {
       :class="{ 'bg-primary-700 dark:bg-primary-500': art === 'Nach' }"
       aria-hidden="true"
     />
-    <span class="w-10 shrink-0 text-slate-600 dark:text-gray-400">{{ art }}</span>
+    <span class="w-10 shrink-0 text-gray-600 dark:text-gray-400">{{ art }}</span>
     <span
       class="min-w-0 break-words"
-      :class="{ 'text-slate-600 dark:text-gray-400': !model.text }"
+      :class="{ 'text-gray-600 dark:text-gray-400': !model.text }"
       >{{ model.text || 'Adresse suchen' }}</span
     >
   </button>
@@ -85,7 +85,7 @@ const zeilen = ({ text: adresse }: Halt) => {
         <DialogDescription class="sr-only">Straße und Ort eintippen und einen Vorschlag wählen</DialogDescription>
         <div class="relative mb-4 shrink-0">
           <MagnifyingGlassIcon
-            class="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-slate-600 dark:text-gray-400"
+            class="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-gray-600 dark:text-gray-400"
             aria-hidden="true"
           />
           <input
@@ -113,7 +113,7 @@ const zeilen = ({ text: adresse }: Halt) => {
             />
             <span class="min-w-0">
               <span class="block font-medium">{{ name }}</span>
-              <span class="block break-words text-sm text-slate-600 dark:text-gray-400">{{ halt.text }}</span>
+              <span class="block break-words text-sm text-gray-600 dark:text-gray-400">{{ halt.text }}</span>
             </span>
           </button>
           <ul
@@ -137,7 +137,7 @@ const zeilen = ({ text: adresse }: Halt) => {
                 />
                 <span class="min-w-0">
                   <span class="block font-medium">{{ zeilen(halt).erste }}</span>
-                  <span class="block text-sm text-slate-600 dark:text-gray-400">{{ zeilen(halt).zweite }}</span>
+                  <span class="block text-sm text-gray-600 dark:text-gray-400">{{ zeilen(halt).zweite }}</span>
                 </span>
               </button>
             </li>
@@ -148,12 +148,12 @@ const zeilen = ({ text: adresse }: Halt) => {
                 @click="waehle({ text: text.trim(), ort: ortAus(text), lat: null, lon: null })"
               >
                 <PencilIcon
-                  class="size-5 shrink-0 text-slate-600 dark:text-gray-400"
+                  class="size-5 shrink-0 text-gray-600 dark:text-gray-400"
                   aria-hidden="true"
                 />
                 <span class="min-w-0">
                   <span class="block break-words font-medium">„{{ text.trim() }}“ übernehmen</span>
-                  <span class="block text-sm text-slate-600 dark:text-gray-400">{{
+                  <span class="block text-sm text-gray-600 dark:text-gray-400">{{
                     sucht ? 'Vorschläge werden gesucht …' : 'Die Kilometer trägst du dann selbst ein.'
                   }}</span>
                 </span>
@@ -172,6 +172,6 @@ const zeilen = ({ text: adresse }: Halt) => {
 }
 
 .adress-zeile {
-  @apply flex w-full items-center gap-3 px-1 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800;
+  @apply flex w-full items-center gap-3 px-1 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800;
 }
 </style>

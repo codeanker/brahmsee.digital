@@ -29,7 +29,7 @@ const lang = ['BASIC_MULTI_SELECT', 'BASIC_RADIO', 'BASIC_TEXT_AREA', 'BASIC_EDI
         />
         <p
           v-if="frage.description"
-          class="mb-0 mt-1.5 text-[13px] leading-[18px] text-slate-600 dark:text-gray-400"
+          class="mb-0 mt-1.5 text-[13px] leading-[18px] text-gray-600 dark:text-gray-400"
         >
           {{ frage.description }}
         </p>

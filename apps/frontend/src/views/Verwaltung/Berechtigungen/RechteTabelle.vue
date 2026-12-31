@@ -40,7 +40,7 @@ function schalte(recht: string) {
 <template>
   <table class="w-full">
     <thead>
-      <tr class="border-b-2 border-slate-300 dark:border-gray-700 [&_th]:py-3 [&_th]:font-semibold">
+      <tr class="border-b-2 border-gray-300 dark:border-gray-700 [&_th]:py-3 [&_th]:font-semibold">
         <th
           scope="col"
           class="px-2 text-left"
@@ -66,7 +66,7 @@ function schalte(recht: string) {
         <th
           scope="colgroup"
           colspan="4"
-          class="px-2 pb-2 pt-4 text-left text-[15px] font-semibold"
+          class="px-2 pb-2 pt-4 text-left text-base font-semibold"
         >
           {{ gruppe.label }}
         </th>
@@ -74,7 +74,7 @@ function schalte(recht: string) {
       <tr
         v-for="bereich in gruppe.bereiche"
         :key="bereich.key"
-        class="align-top even:bg-slate-50 dark:even:bg-slate-800"
+        class="align-top even:bg-gray-50 dark:even:bg-gray-800"
       >
         <th
           :id="`bereich-${bereich.key}`"
@@ -85,7 +85,7 @@ function schalte(recht: string) {
             <span class="font-medium">{{ bereich.label }}</span>
             <span
               v-if="text(bereich)"
-              class="text-sm text-slate-600 dark:text-gray-400"
+              class="text-sm text-gray-600 dark:text-gray-400"
               >{{ text(bereich) }}</span
             >
           </span>
@@ -97,7 +97,7 @@ function schalte(recht: string) {
               v-for="recht in einzelrechte(bereich)"
               :key="recht.key"
               class="flex items-center gap-2.5"
-              :class="{ 'text-slate-500 dark:text-gray-500': stufeVon(rechte, bereich.key) === undefined }"
+              :class="{ 'text-gray-600 dark:text-gray-400': stufeVon(rechte, bereich.key) === undefined }"
             >
               <input
                 type="checkbox"
@@ -117,7 +117,7 @@ function schalte(recht: string) {
           <span class="flex h-[38px] items-center justify-center">
             <input
               type="radio"
-              class="radio disabled:checked:!border-slate-400 disabled:checked:!bg-slate-400 dark:disabled:checked:!border-gray-600 dark:disabled:checked:!bg-gray-600"
+              class="radio disabled:checked:!border-gray-400 disabled:checked:!bg-gray-400 dark:disabled:checked:!border-gray-600 dark:disabled:checked:!bg-gray-600"
               :name="`stufe-${bereich.key}`"
               :aria-label="`${bereich.label}: ${name}`"
               :checked="stufeVon(rechte, bereich.key) === value"

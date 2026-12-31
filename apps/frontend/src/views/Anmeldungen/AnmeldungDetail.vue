@@ -232,9 +232,9 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
               class="size-[84px] shrink-0 rounded-[10px] object-cover"
             />
             <div class="min-w-0 grow basis-44">
-              <p class="mb-0 text-gray-500 dark:text-gray-400">{{ anmeldung.unterveranstaltung.gliederung.name }}</p>
+              <p class="mb-0 text-gray-600 dark:text-gray-400">{{ anmeldung.unterveranstaltung.gliederung.name }}</p>
               <p class="mb-0 text-lg font-semibold">{{ veranstaltung.name }}</p>
-              <p class="mb-0 text-gray-500 dark:text-gray-400">
+              <p class="mb-0 text-gray-600 dark:text-gray-400">
                 {{ formatZeitraum(veranstaltung.beginn, veranstaltung.ende)
                 }}<template v-if="veranstaltung.ort">, {{ veranstaltung.ort.name }}</template>
               </p>
@@ -243,12 +243,12 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
               <span class="block text-lg font-semibold">{{
                 formatCent(anmeldung.unterveranstaltung.teilnahmegebuehr)
               }}</span>
-              <span class="text-sm text-gray-500 dark:text-gray-400">Teilnahmebeitrag</span>
+              <span class="text-sm text-gray-600 dark:text-gray-400">Teilnahmebeitrag</span>
             </p>
           </div>
           <div
             v-if="anmeldung.verwaltet && darf.entscheiden && anmeldung.status === 'OFFEN'"
-            class="-mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-gray-200 bg-slate-50 px-5 py-4 dark:border-gray-700 dark:bg-slate-900 sm:flex-nowrap"
+            class="-mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-gray-200 bg-gray-50 px-5 py-4 dark:border-gray-700 dark:bg-gray-900 sm:flex-nowrap"
           >
             <span class="min-w-0 text-gray-600 dark:text-gray-400">
               Die Familie bekommt eine E-Mail, sobald du entschieden hast.
@@ -315,7 +315,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           </dl>
           <p
             v-else
-            class="mb-0 text-gray-500 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Keine zusätzlichen Angaben.
           </p>
@@ -337,7 +337,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
         >
           <p
             class="mb-0 whitespace-pre-line break-words"
-            :class="{ 'text-gray-500 dark:text-gray-400': !anmeldung.comment }"
+            :class="{ 'text-gray-600 dark:text-gray-400': !anmeldung.comment }"
           >
             {{ anmeldung.comment || 'Keine Bemerkung' }}
           </p>
@@ -501,7 +501,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
                 <span class="block font-medium">{{ kontakt.firstname }} {{ kontakt.lastname }}</span>
                 <a
                   :href="`tel:${kontakt.telefon}`"
-                  class="text-gray-500 dark:text-gray-400"
+                  class="text-gray-600 dark:text-gray-400"
                   >{{ kontakt.telefon }}</a
                 >
               </span>
@@ -513,7 +513,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           </ul>
           <p
             v-if="anmeldung.sichtbar.gesundheit && anmeldung.person.notfallkontakte.length === 0"
-            class="mb-0 text-gray-500 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Niemand hinterlegt.
           </p>

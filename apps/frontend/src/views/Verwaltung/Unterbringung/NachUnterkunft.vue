@@ -31,9 +31,9 @@ const passend = computed(
 const farben: Record<Stand, string> = {
   voll: 'border-primary-200 bg-primary-200 font-semibold text-primary-900 dark:border-primary-800 dark:bg-primary-800 dark:text-white',
   teilweise: 'border-primary-300 bg-primary-50 font-semibold text-primary-900 dark:border-primary-700 dark:bg-primary-950 dark:text-primary-200',
-  frei: 'border-slate-300 text-slate-600 dark:border-gray-600 dark:text-gray-400',
+  frei: 'border-gray-300 text-gray-600 dark:border-gray-600 dark:text-gray-400',
   zuViele: 'border-red-700 bg-red-50 font-semibold text-red-700 dark:border-red-500 dark:bg-red-950 dark:text-red-300',
-  reserviert: 'border-slate-200 bg-slate-100 text-slate-600 dark:border-gray-700 dark:bg-slate-700 dark:text-gray-300',
+  reserviert: 'border-gray-200 bg-gray-100 text-gray-600 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300',
 }
 const beschreibung = (raum: Raum) =>
   `${raum.name}: ${belegt(raum)} von ${raum.plaetze} belegt${raum.reserviertFuer ? `, reserviert für ${raum.reserviertFuer}` : ''}`
@@ -60,7 +60,7 @@ function ablegen(unterkunftId: string) {
     class="w-full max-lg:block"
   >
     <thead class="max-lg:sr-only">
-      <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-semibold">
+      <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-semibold">
         <th
           scope="col"
           class="w-[14%]"
@@ -99,7 +99,7 @@ function ablegen(unterkunftId: string) {
       <tr
         v-for="{ id, name, zusatz, summe, gruppen, raeume, danach } in zeilen"
         :key="id"
-        class="even:bg-slate-50 dark:even:bg-slate-800 max-lg:grid max-lg:gap-2.5 max-lg:border-b max-lg:border-gray-200 max-lg:px-3 max-lg:py-4 dark:max-lg:border-gray-700 lg:[&>td]:px-2.5 lg:[&>td]:py-2.5 lg:[&>th]:px-2.5"
+        class="even:bg-gray-50 dark:even:bg-gray-800 max-lg:grid max-lg:gap-2.5 max-lg:border-b max-lg:border-gray-200 max-lg:px-3 max-lg:py-4 dark:max-lg:border-gray-700 lg:[&>td]:px-2.5 lg:[&>td]:py-2.5 lg:[&>th]:px-2.5"
         :class="{ 'outline outline-2 -outline-offset-2 outline-primary-700': ueber === id }"
         @dragover="auswahl > 0 && bearbeitbar && ($event.preventDefault(), (ueber = id))"
         @dragleave="ueber = undefined"
@@ -110,7 +110,7 @@ function ablegen(unterkunftId: string) {
           class="text-left font-normal"
         >
           <b class="block font-semibold">{{ name }}</b>
-          <span class="text-sm text-slate-600 dark:text-gray-400">{{ zusatz }}</span>
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{ zusatz }}</span>
         </th>
         <td>
           <span class="mb-1.5 block"
@@ -136,7 +136,7 @@ function ablegen(unterkunftId: string) {
               :key="gruppe.id"
               :type="bearbeitbar ? 'button' : undefined"
               :title="bearbeitbar ? `${gruppe.name} neu verteilen` : undefined"
-              class="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-left font-medium dark:border-gray-600 dark:bg-dark-primary"
+              class="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-left font-medium dark:border-gray-600 dark:bg-dark-primary"
               :class="{ 'hover:border-primary-700': bearbeitbar }"
               @click="bearbeitbar && emit('verlegen', gruppe.id, id)"
             >
@@ -145,7 +145,7 @@ function ablegen(unterkunftId: string) {
             </component>
             <span
               v-if="gruppen.length === 0"
-              class="text-slate-600 dark:text-gray-400"
+              class="text-gray-600 dark:text-gray-400"
               >noch niemand</span
             >
           </div>
@@ -164,7 +164,7 @@ function ablegen(unterkunftId: string) {
             </li>
           </ul>
         </td>
-        <td class="text-slate-600 dark:text-gray-400">
+        <td class="text-gray-600 dark:text-gray-400">
           <template v-if="auswahl > 0 && bearbeitbar">
             <template v-if="summe.zuViel > 0">zu voll</template>
             <template v-else-if="danach < 0">{{ mehrzahl(-danach, 'Platz', 'Plätze') }} zu wenig</template>

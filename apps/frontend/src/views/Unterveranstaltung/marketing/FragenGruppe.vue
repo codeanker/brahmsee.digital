@@ -55,7 +55,7 @@ const aktionen = (frage: Frage, index: number) => [
       >
         <button
           type="button"
-          class="cursor-grab rounded p-1 text-slate-600 dark:text-gray-400"
+          class="cursor-grab rounded p-1 text-gray-600 dark:text-gray-400"
           :aria-label="`${frage.question} verschieben, Platz ${index + 1} von ${liste.length}`"
           title="Ziehen oder mit den Pfeiltasten verschieben"
           v-bind="grip(index)"
@@ -69,12 +69,12 @@ const aktionen = (frage: Frage, index: number) => [
           @click="emit('open', frage)"
         >
           <span class="block break-words font-semibold">{{ frage.question }}</span>
-          <span class="line-clamp-2 text-slate-600 dark:text-gray-400">{{ htmlToText(frage.answer) }}</span>
+          <span class="line-clamp-2 text-gray-600 dark:text-gray-400">{{ htmlToText(frage.answer) }}</span>
         </button>
         <ActionMenu :items="aktionen(frage, index)">
           <button
             type="button"
-            class="-my-1 rounded-lg p-2 text-slate-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="-my-1 rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
             :aria-label="`Aktionen für ${frage.question}`"
           >
             <EllipsisHorizontalIcon class="size-5" />

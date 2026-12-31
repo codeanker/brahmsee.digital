@@ -47,7 +47,7 @@ useResizeObserver([leiste, inhalt], zentriere)
       v-for="tab in tabs"
       :key="tab.name"
       :to="tab.to"
-      class="whitespace-nowrap border-b-2 border-transparent h-[46px] px-0.5 flex items-center gap-x-2 font-medium text-slate-600 dark:text-gray-400 hover:text-primary-700 [&.router-link-active]:border-primary-700 [&.router-link-active]:font-semibold [&.router-link-active]:text-primary-700 dark:[&.router-link-active]:border-primary-400 dark:[&.router-link-active]:text-primary-400"
+      class="whitespace-nowrap border-b-2 border-transparent h-[46px] px-0.5 flex items-center gap-x-2 font-medium text-gray-600 dark:text-gray-400 hover:text-primary-700 [&.router-link-active]:border-primary-700 [&.router-link-active]:font-semibold [&.router-link-active]:text-primary-700 dark:[&.router-link-active]:border-primary-400 dark:[&.router-link-active]:text-primary-400"
     >
       <component
         :is="tab.icon"

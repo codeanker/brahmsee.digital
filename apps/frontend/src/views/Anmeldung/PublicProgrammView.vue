@@ -49,7 +49,7 @@ const drucken = () => window.print()
         <h1 class="mb-0 text-[34px] font-[450] leading-[42px] tracking-[-0.035em] lg:text-[46px] lg:leading-[54px]">
           Programm
         </h1>
-        <p class="mb-0 text-[16px] text-slate-600 dark:text-gray-400 lg:text-[18px] lg:leading-7">
+        <p class="mb-0 text-[16px] text-gray-600 dark:text-gray-400 lg:text-[18px] lg:leading-7">
           {{ veranstaltung.name }}, {{ formatZeitraum(veranstaltung.beginn, veranstaltung.ende, false) }}
         </p>
       </div>

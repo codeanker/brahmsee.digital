@@ -1,30 +1,29 @@
 <script setup lang="ts">
 import { EllipsisHorizontalIcon } from '@heroicons/vue/24/outline'
-import { ref, useTemplateRef } from 'vue'
+import { ref } from 'vue'
 
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import DownloadLink from '@/components/DownloadLink.vue'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
-import Button from '@/components/UIComponents/Button.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import Modal from '@/components/UIComponents/Modal.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useDokumente, type Dokument } from '@/composables/useDokumente'
 
 const { dokument } = defineProps<{ dokument: Dokument }>()
 
 const { umbenennen, loeschen } = useDokumente()
 
-const modal = useTemplateRef('modal')
+const umbenannt = ref(false)
 const name = ref('')
 const loeschenOffen = ref(false)
 
 function oeffnen() {
   name.value = dokument.name
-  modal.value?.show()
+  umbenannt.value = true
 }
 
 function speichern() {
-  umbenennen.mutate({ id: dokument.id, name: name.value.trim() }, { onSuccess: () => modal.value?.hide() })
+  umbenennen.mutate({ id: dokument.id, name: name.value.trim() }, { onSuccess: () => (umbenannt.value = false) })
 }
 </script>
 
@@ -49,33 +48,20 @@ function speichern() {
       </button>
     </ActionMenu>
 
-    <Modal ref="modal">
-      <template #content>
-        <form
-          class="space-y-5"
-          @submit.prevent="speichern"
-        >
-          <h2 class="mb-0 text-lg font-semibold">Dokument umbenennen</h2>
-          <BasicInput
-            v-model="name"
-            label="Name"
-            required
-          />
-          <div class="flex justify-end gap-3">
-            <Button
-              color="secondary"
-              @click="modal?.hide()"
-              >Abbrechen</Button
-            >
-            <Button
-              type="submit"
-              :disabled="umbenennen.isPending.value || name.trim() === ''"
-              >Speichern</Button
-            >
-          </div>
-        </form>
-      </template>
-    </Modal>
+    <FormDialog
+      v-if="umbenannt"
+      title="Dokument umbenennen"
+      :saving="umbenennen.isPending.value"
+      :disabled="name.trim() === ''"
+      @submit="speichern()"
+      @close="umbenannt = false"
+    >
+      <BasicInput
+        v-model="name"
+        label="Name"
+        required
+      />
+    </FormDialog>
     <ConfirmDialog
       v-model:open="loeschenOffen"
       title="Dokument löschen"

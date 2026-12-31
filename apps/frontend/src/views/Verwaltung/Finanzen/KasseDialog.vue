@@ -54,7 +54,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     </div>
     <p
       v-if="gebucht"
-      class="-mt-3 mb-0 text-sm text-slate-600 dark:text-gray-400"
+      class="-mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400"
     >
       Der Anfangsbestand steht fest, weil schon gebucht ist.
     </p>

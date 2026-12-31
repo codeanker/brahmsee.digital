@@ -46,7 +46,7 @@ const passt = (person: Person, feld: Feld, werte: string[]) => {
 
 const aufgabe = ({ aufgabeId }: Person) => plan.aufgaben.find(({ id }) => id === aufgabeId)?.name ?? ''
 const shirt = ({ tshirtGroesse, tshirtBestellt }: Person) => tshirtGroesse?.name ?? (tshirtBestellt ? '' : 'keins')
-const grau = (text: string) => h('span', { class: 'text-slate-600 dark:text-gray-400' }, text)
+const grau = (text: string) => h('span', { class: 'text-gray-600 dark:text-gray-400' }, text)
 
 const column = createColumnHelper<Person>()
 const kopf = { header: 'whitespace-normal hyphens-auto [&_button]:text-left [&_svg]:shrink-0', body: 'whitespace-nowrap' }

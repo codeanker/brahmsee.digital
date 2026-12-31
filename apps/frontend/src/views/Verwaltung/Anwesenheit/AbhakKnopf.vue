@@ -23,7 +23,7 @@ defineEmits<{ toggle: [] }>()
       gross ? 'size-11' : 'size-9',
       da
         ? 'border-primary-700 bg-primary-700 text-white'
-        : 'border-slate-400 bg-white enabled:hover:border-primary-700 dark:border-gray-500 dark:bg-transparent',
+        : 'border-gray-400 bg-white enabled:hover:border-primary-700 dark:border-gray-500 dark:bg-transparent',
     ]"
     @click.stop="$emit('toggle')"
   >

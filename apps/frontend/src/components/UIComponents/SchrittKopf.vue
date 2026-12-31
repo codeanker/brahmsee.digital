@@ -24,7 +24,7 @@ useSeitenkopf()
       <h1 class="mb-0 text-2xl font-bold tracking-tight">{{ titel }}</h1>
       <p
         v-if="text"
-        class="mb-0 text-slate-600 dark:text-gray-400"
+        class="mb-0 text-gray-600 dark:text-gray-400"
       >
         {{ text }}
       </p>

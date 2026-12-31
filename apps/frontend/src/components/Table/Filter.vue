@@ -105,7 +105,7 @@ function setValue(next: unknown) {
     v-if="type === 'text'"
     class="relative w-full sm:w-72"
   >
-    <MagnifyingGlassIcon class="size-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+    <MagnifyingGlassIcon class="size-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-400 pointer-events-none" />
     <input
       type="search"
       class="pl-10 bg-white dark:bg-dark-primary border-gray-300 dark:border-gray-700"
@@ -155,13 +155,13 @@ function setValue(next: unknown) {
         <span class="grow">{{ option.label }}</span>
         <span
           v-if="option.count !== undefined"
-          class="text-sm text-gray-500 dark:text-gray-400"
+          class="text-sm text-gray-600 dark:text-gray-400"
           >{{ option.count }}</span
         >
       </label>
       <p
         v-if="foundOptions.length === 0"
-        class="text-gray-500 mb-0"
+        class="text-gray-600 dark:text-gray-400 mb-0"
       >
         Nichts gefunden
       </p>
@@ -215,7 +215,7 @@ function setValue(next: unknown) {
       </button>
       <span
         v-if="isSelect"
-        class="text-sm text-gray-500 dark:text-gray-400"
+        class="text-sm text-gray-600 dark:text-gray-400"
         >{{ selectedValues.length }} von {{ options.length }}</span
       >
     </div>

@@ -42,7 +42,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       >
         <span class="min-w-0">
           {{ name }}
-          <span class="block text-sm text-slate-600 dark:text-gray-400">{{ gekauft }} gekauft</span>
+          <span class="block text-sm text-gray-600 dark:text-gray-400">{{ gekauft }} gekauft</span>
         </span>
         <input
           v-model="reste[id]"
@@ -51,7 +51,7 @@ const { mutate: speichern, isPending } = useSpeichern(
           :max="gekauft"
           step="1"
           inputmode="numeric"
-          class="!h-9 !w-24 shrink-0 !rounded-md !border-slate-300 !bg-white !px-2.5 !py-0 !text-right !text-base dark:!border-gray-600 dark:!bg-transparent"
+          class="!h-9 !w-24 shrink-0 !rounded-md !border-gray-300 !bg-white !px-2.5 !py-0 !text-right !text-base dark:!border-gray-600 dark:!bg-transparent"
         />
       </label>
     </div>

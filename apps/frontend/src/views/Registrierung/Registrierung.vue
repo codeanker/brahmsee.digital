@@ -48,7 +48,7 @@ const { mutate, isPending, isSuccess, isError } = useMutation({
       class="flex h-[50px] items-center justify-center rounded-lg bg-[#c8040f] font-medium text-white transition hover:bg-[#a8030c]"
       >Weiter mit DLRG ISC</a
     >
-    <div class="flex items-center gap-3 text-[14px] text-slate-600 dark:text-gray-400">
+    <div class="flex items-center gap-3 text-[14px] text-gray-600 dark:text-gray-400">
       <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
       oder mit E-Mail
       <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
@@ -114,7 +114,7 @@ const { mutate, isPending, isSuccess, isError } = useMutation({
         >Zugriff anfragen</Button
       >
     </ValidateForm>
-    <p class="mb-0 text-center text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-center text-gray-600 dark:text-gray-400">
       Du möchtest ein Kind anmelden? Dafür brauchst du kein Konto.
     </p>
   </KontoSeite>

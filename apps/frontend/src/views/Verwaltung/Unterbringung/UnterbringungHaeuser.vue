@@ -127,7 +127,7 @@ function absenden() {
     >
       <table class="w-full">
         <thead>
-          <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-semibold">
+          <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-semibold">
             <th
               scope="col"
               class="w-[28%] max-md:w-[45%]"
@@ -167,7 +167,7 @@ function absenden() {
               <span class="flex items-center justify-between gap-3">
                 <span class="min-w-0">
                   <b class="mr-3.5 text-base font-semibold">{{ unterkunft.name }}</b>
-                  <span class="font-normal text-slate-600 dark:text-gray-400">{{
+                  <span class="font-normal text-gray-600 dark:text-gray-400">{{
                     mehrzahl(summen(unterkunft).plaetze, 'Platz', 'Plätze')
                   }}</span>
                 </span>
@@ -189,7 +189,7 @@ function absenden() {
           <tr
             v-for="{ schluessel, namen, art, zelttyp, plaetze, gehoert } in raumgruppen(unterkunft)"
             :key="schluessel"
-            class="odd:bg-slate-50 dark:odd:bg-slate-800 [&>td]:px-2.5 [&>td]:py-1.5"
+            class="odd:bg-gray-50 dark:odd:bg-gray-800 [&>td]:px-2.5 [&>td]:py-1.5"
           >
             <td>{{ namen }}</td>
             <td>{{ zelttyp ?? RaumArtMapping[art].human }}</td>
@@ -199,7 +199,7 @@ function absenden() {
           <tr v-if="unterkunft.raeume.length === 0">
             <td
               colspan="4"
-              class="px-2.5 py-1.5 text-slate-600 dark:text-gray-400"
+              class="px-2.5 py-1.5 text-gray-600 dark:text-gray-400"
             >
               Noch keine Räume
             </td>

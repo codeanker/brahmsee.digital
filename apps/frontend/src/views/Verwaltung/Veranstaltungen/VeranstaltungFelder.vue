@@ -106,7 +106,7 @@ function entfernen() {
     />
     <p
       v-else
-      class="mb-0 text-gray-500 dark:text-gray-400"
+      class="mb-0 text-gray-600 dark:text-gray-400"
     >
       Noch keine Felder angelegt.
     </p>

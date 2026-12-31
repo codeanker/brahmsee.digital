@@ -14,7 +14,7 @@ const farben = { gut: 'text-primary-700 dark:text-primary-400', schlecht: 'text-
       :key="text"
       class="flex flex-col-reverse"
     >
-      <dt class="text-slate-600 dark:text-gray-400">{{ text }}</dt>
+      <dt class="text-gray-600 dark:text-gray-400">{{ text }}</dt>
       <dd
         class="mb-0 text-2xl font-semibold leading-7"
         :class="farbe && farben[farbe]"

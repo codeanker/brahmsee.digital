@@ -7,7 +7,7 @@ const jahr = new Date().getFullYear()
 
 <template>
   <footer
-    class="flex items-center justify-between gap-x-4 gap-y-3 text-[14px] leading-5 text-slate-600 dark:text-gray-400 max-lg:flex-col max-lg:items-start print:hidden"
+    class="flex items-center justify-between gap-x-4 gap-y-3 text-[14px] leading-5 text-gray-600 dark:text-gray-400 max-lg:flex-col max-lg:items-start print:hidden"
   >
     <span :title="`Version ${version}`">© {{ jahr }} DLRG Landesverband Schleswig-Holstein e.V.</span>
     <nav

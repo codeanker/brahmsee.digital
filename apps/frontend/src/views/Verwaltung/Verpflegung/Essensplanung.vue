@@ -138,7 +138,7 @@ const verschieben = (gruppe: Gruppe) => [
             label="Gilt für"
           />
         </div>
-        <ul class="flex gap-4 text-slate-600 dark:text-gray-400">
+        <ul class="flex gap-4 text-gray-600 dark:text-gray-400">
           <li
             v-for="{ art, name } in essarten"
             :key="art"
@@ -177,7 +177,7 @@ const verschieben = (gruppe: Gruppe) => [
                 {{ artNamen[art] }}
               </th>
             </tr>
-            <tr class="border-b-[3px] border-slate-300 dark:border-gray-700">
+            <tr class="border-b-[3px] border-gray-300 dark:border-gray-700">
               <th
                 scope="col"
                 class="!text-left"
@@ -209,7 +209,7 @@ const verschieben = (gruppe: Gruppe) => [
                   v-for="(schicht, i) in schichten"
                   :key="schicht.id"
                   scope="col"
-                  class="whitespace-nowrap !font-normal text-slate-600 dark:text-gray-400"
+                  class="whitespace-nowrap !font-normal text-gray-600 dark:text-gray-400"
                   :class="{ beginn: i === 0 }"
                 >
                   {{ schicht.von }}<br />bis {{ schicht.bis }}
@@ -221,7 +221,7 @@ const verschieben = (gruppe: Gruppe) => [
             v-for="{ ort, gruppen, summe: zahlen } in bloecke"
             :key="ort?.id ?? ''"
           >
-            <tr class="bg-slate-100 dark:bg-slate-800 [&>*]:py-3">
+            <tr class="bg-gray-100 dark:bg-gray-800 [&>*]:py-3">
               <th
                 scope="rowgroup"
                 class="!text-left"
@@ -229,7 +229,7 @@ const verschieben = (gruppe: Gruppe) => [
                 <b class="block text-[16px] font-semibold">{{ ort?.name ?? 'Ohne Essensort' }}</b>
                 <span
                   v-if="ort"
-                  class="text-sm font-normal text-slate-600 dark:text-gray-400"
+                  class="text-sm font-normal text-gray-600 dark:text-gray-400"
                   >{{ ort.plaetze }} Plätze{{ ort.verantwortlich ? `, ${ort.verantwortlich}` : '' }}</span
                 >
               </th>
@@ -273,7 +273,7 @@ const verschieben = (gruppe: Gruppe) => [
               :class="
                 fehlt(gruppe).length > 0
                   ? 'bg-yellow-50 dark:bg-yellow-950'
-                  : zeile % 2 === 1 && 'bg-slate-50 dark:bg-slate-900'
+                  : zeile % 2 === 1 && 'bg-gray-50 dark:bg-gray-900'
               "
             >
               <th
@@ -290,7 +290,7 @@ const verschieben = (gruppe: Gruppe) => [
                     >
                     <span
                       v-if="anders(gruppe).length > 0"
-                      class="block text-sm font-normal text-slate-600 dark:text-gray-400"
+                      class="block text-sm font-normal text-gray-600 dark:text-gray-400"
                       >anders am {{ anders(gruppe).join(', ') }}</span
                     >
                   </span>
@@ -300,7 +300,7 @@ const verschieben = (gruppe: Gruppe) => [
                   >
                     <button
                       type="button"
-                      class="rounded p-0.5 text-slate-500 hover:text-primary-700 dark:text-gray-400"
+                      class="rounded p-0.5 text-gray-600 hover:text-primary-700 dark:text-gray-400"
                       :aria-label="`Essensort von ${gruppe.name} ändern`"
                       title="Essensort ändern"
                     >
@@ -314,7 +314,7 @@ const verschieben = (gruppe: Gruppe) => [
                 v-for="{ feld } in essarten"
                 :key="feld"
                 class="zahl"
-                :class="{ 'text-slate-600 dark:text-gray-400': gruppe.gesamt[feld] === 0 }"
+                :class="{ 'text-gray-600 dark:text-gray-400': gruppe.gesamt[feld] === 0 }"
               >
                 {{ gruppe.gesamt[feld] }}
               </td>
@@ -372,12 +372,12 @@ const verschieben = (gruppe: Gruppe) => [
         class="mb-7 md:hidden"
       >
         <h2 class="mb-0 text-lg font-semibold">{{ ort?.name ?? 'Ohne Essensort' }}</h2>
-        <p class="mb-3 text-slate-600 dark:text-gray-400">
+        <p class="mb-3 text-gray-600 dark:text-gray-400">
           {{ zahlen.personen }} Personen{{ ort ? `, ${ort.plaetze} Plätze je Schicht` : '' }}
         </p>
         <ul
           v-if="ort"
-          class="mb-2 flex flex-col gap-2 rounded-xl bg-slate-100 p-3.5 dark:bg-slate-800"
+          class="mb-2 flex flex-col gap-2 rounded-xl bg-gray-100 p-3.5 dark:bg-gray-800"
         >
           <template
             v-for="{ art, schichten } in spalten"
@@ -463,7 +463,7 @@ const verschieben = (gruppe: Gruppe) => [
   @apply border-l border-gray-200 dark:border-gray-700;
 }
 .feld {
-  @apply flex h-[30px] w-full min-w-[68px] items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white font-semibold text-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 enabled:hover:border-primary-600 dark:border-gray-600 dark:bg-transparent dark:text-primary-200;
+  @apply flex h-[30px] w-full min-w-[68px] items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white font-semibold text-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 enabled:hover:border-primary-600 dark:border-gray-600 dark:bg-transparent dark:text-primary-200;
 }
 .feld.gewaehlt {
   @apply border-primary-200 bg-primary-200 dark:border-primary-800 dark:bg-primary-800;

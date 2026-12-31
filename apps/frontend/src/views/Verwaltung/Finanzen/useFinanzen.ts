@@ -25,7 +25,7 @@ export const ganz = (cent: number, vorzeichen = false) => (cent === 0 ? '–' : 
 export const genau = (cent: number) => (cent === 0 ? '–' : formatCent(cent))
 /** Unter einem halben Euro steht in der Tabelle „0 €“, das ist weder gut noch schlecht */
 export const farbe = (cent: number) => {
-  if (Math.abs(cent) < 50) return 'text-slate-600 dark:text-gray-400'
+  if (Math.abs(cent) < 50) return 'text-gray-600 dark:text-gray-400'
   return cent < 0 ? 'text-red-700 dark:text-red-400' : 'text-primary-700 dark:text-primary-400'
 }
 

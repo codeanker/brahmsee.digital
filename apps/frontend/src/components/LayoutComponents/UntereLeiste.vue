@@ -53,7 +53,7 @@ defineSlots<{ default?: () => unknown }>()
 
 <style lang="scss">
 .leisten-punkt {
-  @apply flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-xs font-medium text-slate-600 dark:text-gray-400;
+  @apply flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] text-xs font-medium text-gray-600 dark:text-gray-400;
 
   > span {
     @apply flex rounded-full px-4 py-[3px];

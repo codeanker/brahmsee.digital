@@ -153,7 +153,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     >
       <table class="w-full [&_td]:px-1.5 [&_td]:py-[7px] max-sm:[&_td]:px-1 [&_th]:px-1.5 max-sm:[&_th]:px-1">
         <thead>
-          <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700 [&>th]:py-2 [&>th]:font-semibold">
+          <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700 [&>th]:py-2 [&>th]:font-semibold">
             <th scope="col">Raum</th>
             <th scope="col">Plätze</th>
             <th
@@ -193,7 +193,7 @@ const { mutate: speichern, isPending } = useSpeichern(
               <span :title="raum.von">{{ personen(raum.vorhanden) || '' }}</span>
               <span
                 v-if="raum.von"
-                class="block max-w-28 truncate text-xs text-slate-600 dark:text-gray-400"
+                class="block max-w-28 truncate text-xs text-gray-600 dark:text-gray-400"
                 :title="raum.von"
                 >{{ raum.von }}</span
               >
@@ -201,7 +201,7 @@ const { mutate: speichern, isPending } = useSpeichern(
             <td
               v-if="raum.gesperrt"
               :colspan="arten.length"
-              class="text-slate-600 dark:text-gray-400"
+              class="text-gray-600 dark:text-gray-400"
             >
               Reserviert: {{ raum.reserviertFuer }}
             </td>
@@ -220,7 +220,7 @@ const { mutate: speichern, isPending } = useSpeichern(
             </template>
             <td
               class="whitespace-nowrap tabular-nums"
-              :class="rest(raum) < 0 ? 'font-semibold text-red-700 dark:text-red-400' : { 'text-slate-600 dark:text-gray-400': rest(raum) === 0 }"
+              :class="rest(raum) < 0 ? 'font-semibold text-red-700 dark:text-red-400' : { 'text-gray-600 dark:text-gray-400': rest(raum) === 0 }"
             >
               <template v-if="!raum.gesperrt">
                 {{ rest(raum) < 0 ? `${-rest(raum)} zu viel` : rest(raum) === 0 ? 'voll' : rest(raum) }}

@@ -132,7 +132,7 @@ const {
           >Anmelden</Button
         >
       </ValidateForm>
-      <div class="flex items-center gap-[13px] text-slate-600 dark:text-gray-400">
+      <div class="flex items-center gap-[13px] text-gray-600 dark:text-gray-400">
         <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
         oder anmelden mit
         <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
@@ -143,7 +143,7 @@ const {
         >DLRG ISC</a
       >
     </div>
-    <div class="mt-[13px] flex flex-col gap-[13px] text-center text-[13px] text-slate-600 dark:text-gray-400">
+    <div class="mt-[13px] flex flex-col gap-[13px] text-center text-[13px] text-gray-600 dark:text-gray-400">
       <span>
         Noch kein Konto?
         <RouterLink

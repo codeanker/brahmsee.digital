@@ -78,7 +78,7 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
           aria-hidden="true"
         />
         <span
-:class="cn('laengster-eintrag min-w-0 grow text-start', { 'text-gray-500': disabled })"
+:class="cn('laengster-eintrag min-w-0 grow text-start', { 'text-gray-600 dark:text-gray-400': disabled })"
           :data-laengster="laengster"
         >
           {{
@@ -89,7 +89,7 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
             'Bitte wählen...'
           }}
         </span>
-        <ChevronDownIcon class="h-5 shrink-0 text-gray-500 self-end" />
+        <ChevronDownIcon class="h-5 shrink-0 text-gray-600 dark:text-gray-400 self-end" />
       </ListboxButton>
       <div class="relative">
         <transition
@@ -139,7 +139,7 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
     </Listbox>
     <p
       v-if="hinweis"
-      class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+      class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
     >
       {{ hinweis }}
     </p>

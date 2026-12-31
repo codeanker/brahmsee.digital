@@ -128,7 +128,7 @@ function setDatum(feld: Datum, value: Date | null) {
             :enable-time-picker="false"
             @update:model-value="(value: any) => setDatum('aufbauBeginn', value)"
           />
-          <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
             Ab diesem Tag kann die Crew übernachten und mitessen. Ohne eigenen Aufbau bleibt das Feld leer.
           </p>
         </div>

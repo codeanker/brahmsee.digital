@@ -90,7 +90,7 @@ const abgehakt = (id: string, ausgegeben: boolean) =>
               />
               <span>
                 {{ gruppe.name }}
-                <span class="block text-sm font-normal text-slate-600 dark:text-gray-400 md:hidden">{{ summe(mengen) }} Stück</span>
+                <span class="block text-sm font-normal text-gray-600 dark:text-gray-400 md:hidden">{{ summe(mengen) }} Stück</span>
               </span>
             </label>
           </th>
@@ -98,7 +98,7 @@ const abgehakt = (id: string, ausgegeben: boolean) =>
             v-for="{ id } in tshirts.groessen"
             :key="id"
             class="text-right"
-            :class="{ 'text-slate-500 dark:text-gray-400': !mengen[id] }"
+            :class="{ 'text-gray-600 dark:text-gray-400': !mengen[id] }"
           >
             {{ mengen[id] ?? 0 }}
           </td>

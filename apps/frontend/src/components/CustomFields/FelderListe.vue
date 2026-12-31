@@ -58,7 +58,7 @@ const aktionen = (feld: Feld, index: number) => [
     >
       <button
         type="button"
-        class="cursor-grab rounded p-1 text-slate-600 dark:text-gray-400"
+        class="cursor-grab rounded p-1 text-gray-600 dark:text-gray-400"
         :aria-label="`${feld.name} verschieben, Platz ${index + 1} von ${liste.length}`"
         title="Ziehen oder mit den Pfeiltasten verschieben"
         v-bind="grip(index)"
@@ -79,7 +79,7 @@ const aktionen = (feld: Feld, index: number) => [
         <span class="flex min-w-0 grow flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <span class="min-w-0">
           <span class="block break-words font-semibold">{{ feld.name }}</span>
-          <span class="block text-slate-600 dark:text-gray-400">{{ CustomFieldTypeMapping[feld.type].human }}</span>
+          <span class="block text-gray-600 dark:text-gray-400">{{ CustomFieldTypeMapping[feld.type].human }}</span>
           </span>
       <span class="flex flex-wrap gap-2">
         <Badge
@@ -94,7 +94,7 @@ const aktionen = (feld: Feld, index: number) => [
       <ActionMenu :items="aktionen(feld, index)">
         <button
           type="button"
-          class="-my-1.5 rounded-lg p-2 text-slate-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+          class="-my-1.5 rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
           :aria-label="`Aktionen für ${feld.name}`"
         >
           <EllipsisHorizontalIcon class="size-5" />

@@ -105,7 +105,7 @@ const showCode = ref(false)
         </div>
         <div
           v-if="date"
-          class="flex justify-end mt-2 items-center text-sm text-slate-600"
+          class="flex justify-end mt-2 items-center text-sm text-gray-600 dark:text-gray-400"
         >
           Erstellt am: {{ date }}
         </div>

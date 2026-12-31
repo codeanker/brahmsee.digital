@@ -130,7 +130,7 @@ const beschreibung = computed(() => {
               :class="{ 'text-red-800 dark:text-red-400': !schicht }"
               >{{ schicht ? schichtText(schicht) : 'Ohne Schicht' }}</b
             >
-            <span class="text-sm text-slate-600 dark:text-gray-400">{{ gruppen.map(({ name }) => name).join(', ') }}</span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">{{ gruppen.map(({ name }) => name).join(', ') }}</span>
           </th>
           <MengenZellen :mengen="zahlen" />
         </tr>

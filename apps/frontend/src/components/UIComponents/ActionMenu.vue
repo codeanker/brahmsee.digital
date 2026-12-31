@@ -28,7 +28,7 @@ defineProps<{
       <DropdownMenuContent
         align="end"
         :side-offset="6"
-        class="z-popover min-w-48 rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+        class="z-popover max-h-[min(400px,var(--reka-dropdown-menu-content-available-height))] min-w-48 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
       >
         <DropdownMenuItem
           v-for="{ name, href, onSelect, danger } in items"

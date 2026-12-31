@@ -54,7 +54,7 @@ const aktionen = (feld: Feld, index: number) => [
   >
     <div class="min-w-0">
       <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row">
-        <p class="mb-0 max-w-md text-slate-600 dark:text-gray-400">
+        <p class="mb-0 max-w-md text-gray-600 dark:text-gray-400">
           So fragt das Formular der Crew. Felder mit „Nur Crew“ sehen Gliederungen nicht.
         </p>
         <Button
@@ -72,7 +72,7 @@ const aktionen = (feld: Feld, index: number) => [
       >
         <table class="w-full">
           <thead>
-            <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700">
+            <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700">
               <th
                 v-for="spalte in ['Feld', 'Feldtyp', 'Pflicht', 'Gilt für']"
                 :key="spalte"
@@ -87,7 +87,7 @@ const aktionen = (feld: Feld, index: number) => [
             <tr
               v-for="{ name, typ, pflicht, nurCrew } in feste"
               :key="name"
-              class="h-[52px] even:bg-slate-50 dark:even:bg-slate-800"
+              class="h-[52px] even:bg-gray-50 dark:even:bg-gray-800"
             >
               <th class="px-2.5 text-left font-semibold">{{ name }}</th>
               <td class="px-2.5">{{ typ }}</td>
@@ -100,7 +100,7 @@ const aktionen = (feld: Feld, index: number) => [
               </td>
               <td class="px-2 text-right">
                 <span
-                  class="inline-flex p-2 text-slate-600 dark:text-gray-400"
+                  class="inline-flex p-2 text-gray-600 dark:text-gray-400"
                   title="Dieses Feld lässt sich hier nicht ändern"
                 >
                   <LockClosedIcon
@@ -118,7 +118,7 @@ const aktionen = (feld: Feld, index: number) => [
               :class="
                 offen?.feld?.id === feld.id
                   ? 'bg-primary-100 dark:bg-primary-950'
-                  : (feste.length + index) % 2 === 1 && 'bg-slate-50 dark:bg-slate-800'
+                  : (feste.length + index) % 2 === 1 && 'bg-gray-50 dark:bg-gray-800'
               "
             >
               <th class="px-2.5 text-left font-semibold">

@@ -97,7 +97,7 @@ const zurueck = () => router.push({ name: 'Meine Belege' })
           />
         </div>
         <div class="flex min-w-0 flex-col gap-4">
-          <p class="mb-0 text-slate-600 dark:text-gray-400 md:hidden">Das Foto reicht. Alles Weitere kannst du später ergänzen.</p>
+          <p class="mb-0 text-gray-600 dark:text-gray-400 md:hidden">Das Foto reicht. Alles Weitere kannst du später ergänzen.</p>
           <BasicInput
             v-model="form.notiz"
             label="Notiz (freiwillig)"

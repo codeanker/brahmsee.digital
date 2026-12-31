@@ -3,7 +3,7 @@ import { PencilSquareIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 
 import CircularProgress from '@/components/UIComponents/CircularProgress.vue'
-import InfoList from '@/components/UIComponents/InfoList.vue'
+import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useAusschreibung } from '@/composables/useAusschreibung'
@@ -22,17 +22,17 @@ const infos = computed(() => {
   const { gliederung, veranstaltung, meldebeginn, meldeschluss, teilnahmegebuehr, maxTeilnehmende } =
     ausschreibung.value
   return [
-    { title: 'Gliederung', value: gliederung.name },
+    { name: 'Gliederung', wert: gliederung.name },
     {
-      title: 'Zeitraum',
-      value: `${formatDateWith(veranstaltung.beginn, dateFormat)} bis ${formatDateWith(veranstaltung.ende, dateFormat)}`,
+      name: 'Zeitraum',
+      wert: `${formatDateWith(veranstaltung.beginn, dateFormat)} bis ${formatDateWith(veranstaltung.ende, dateFormat)}`,
     },
-    { title: 'Meldebeginn', value: formatDateWith(meldebeginn, dateFormat) },
-    { title: 'Meldeschluss', value: formatDateWith(meldeschluss, dateFormat) },
-    { title: 'Ort', value: veranstaltung.ort?.name ?? '' },
-    { title: 'Teilnahmebeitrag', value: formatCent(teilnahmegebuehr) },
-    { title: 'Plätze', value: String(maxTeilnehmende) },
-    { title: 'Zielgruppe', value: veranstaltung.zielgruppe ?? '' },
+    { name: 'Meldebeginn', wert: formatDateWith(meldebeginn, dateFormat) },
+    { name: 'Meldeschluss', wert: formatDateWith(meldeschluss, dateFormat) },
+    { name: 'Ort', wert: veranstaltung.ort?.name ?? '' },
+    { name: 'Teilnahmebeitrag', wert: formatCent(teilnahmegebuehr) },
+    { name: 'Plätze', wert: String(maxTeilnehmende) },
+    { name: 'Zielgruppe', wert: veranstaltung.zielgruppe ?? '' },
   ]
 })
 
@@ -62,12 +62,12 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
             v-if="darfHier('ausschreibungen.bearbeiten')"
             :to="{ name: 'UnterveranstaltungEdit' }"
             aria-label="Angaben bearbeiten"
-            class="text-gray-500 hover:text-primary-700 dark:text-gray-400"
+            class="text-gray-600 hover:text-primary-700 dark:text-gray-400"
           >
             <PencilSquareIcon class="size-5" />
           </RouterLink>
         </div>
-        <div><InfoList :infos="infos" /></div>
+        <DatenListe :daten="infos" />
       </section>
 
       <section
@@ -81,7 +81,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
             v-if="editable"
             :to="{ name: 'UnterveranstaltungEdit' }"
             :aria-label="`${title} bearbeiten`"
-            class="text-gray-500 hover:text-primary-700 dark:text-gray-400"
+            class="text-gray-600 hover:text-primary-700 dark:text-gray-400"
           >
             <PencilSquareIcon class="size-5" />
           </RouterLink>
@@ -93,7 +93,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
         />
         <p
           v-else
-          class="text-gray-500 dark:text-gray-400 mb-0"
+          class="text-gray-600 dark:text-gray-400 mb-0"
         >
           Noch keine Bedingungen hinterlegt.
         </p>
@@ -124,7 +124,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
             <span class="block text-2xl font-bold"
               >{{ summary.anmeldungen.BESTAETIGT }} / {{ ausschreibung.maxTeilnehmende }}</span
             >
-            <span class="text-gray-500 dark:text-gray-400">Plätze belegt</span>
+            <span class="text-gray-600 dark:text-gray-400">Plätze belegt</span>
           </p>
         </div>
         <dl class="mb-0">
@@ -148,7 +148,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
         <h2 class="text-lg font-semibold mb-4">Verantwortlich</h2>
         <p
           v-if="summary.verantwortliche.length === 0"
-          class="text-gray-500 dark:text-gray-400 mb-0"
+          class="text-gray-600 dark:text-gray-400 mb-0"
         >
           Für diese Gliederung hat noch niemand Zugriff.
         </p>
@@ -166,7 +166,7 @@ const status = ['OFFEN', 'BESTAETIGT', 'STORNIERT', 'ABGELEHNT'] as const
               <span class="block font-medium">{{ person.name }}</span>
               <a
                 :href="`mailto:${person.email}`"
-                class="block text-sm text-gray-500 dark:text-gray-400 break-all"
+                class="block text-sm text-gray-600 dark:text-gray-400 break-all"
                 >{{ person.email }}</a
               >
             </span>

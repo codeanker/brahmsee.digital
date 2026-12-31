@@ -55,7 +55,7 @@ const istRaum = (id: string) => unterkuenfte.value.some(({ raeume }) => raeume.s
 
 /** Ein Kästchen je Platz, dahinter eins je Person zu viel */
 const plaetze = (r: Raum) => [
-  ...Array.from({ length: r.plaetze }, (_, i) => (i < belegt(r) ? 'bg-primary-600' : 'border border-slate-400')),
+  ...Array.from({ length: r.plaetze }, (_, i) => (i < belegt(r) ? 'bg-primary-600' : 'border border-gray-400')),
   ...Array.from({ length: zuViel(r) }, () => 'bg-red-600'),
 ]
 </script>
@@ -67,13 +67,13 @@ const plaetze = (r: Raum) => [
   >
     <div class="min-w-0">
       <ul
-        class="mb-5 flex flex-wrap gap-x-[18px] text-slate-600 dark:text-gray-400"
+        class="mb-5 flex flex-wrap gap-x-[18px] text-gray-600 dark:text-gray-400"
         aria-label="Farben der Plätze"
       >
         <li
           v-for="[text, farbe] in [
             ['belegt', 'bg-primary-600'],
-            ['frei', 'border border-slate-400'],
+            ['frei', 'border border-gray-400'],
             ['zu viel', 'bg-red-600'],
           ]"
           :key="text"
@@ -110,7 +110,7 @@ const plaetze = (r: Raum) => [
             <b class="text-[17px] font-semibold">{{ name }}</b>
             <span
               v-if="zusatz && istOffen(id)"
-              class="text-slate-600 dark:text-gray-400"
+              class="text-gray-600 dark:text-gray-400"
               >{{ zusatz }}</span
             >
             <Badge
@@ -152,7 +152,7 @@ const plaetze = (r: Raum) => [
               zuViel(r) > 0
                 ? 'border-red-700 bg-red-50 dark:border-red-500 dark:bg-red-950'
                 : r.reserviertFuer
-                  ? 'border-gray-200 bg-slate-100 dark:border-gray-700 dark:bg-slate-800'
+                  ? 'border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-800'
                   : 'border-gray-200 dark:border-gray-700',
               { 'hover:border-primary-700': bearbeitbar },
             ]"
@@ -162,7 +162,7 @@ const plaetze = (r: Raum) => [
               <b class="min-w-0 break-words text-base font-semibold">{{ r.name }}</b>
               <span
                 class="shrink-0 tabular-nums"
-                :class="zuViel(r) > 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'text-slate-600 dark:text-gray-400'"
+                :class="zuViel(r) > 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'"
                 >{{ belegt(r) }} / {{ r.plaetze }}</span
               >
             </span>
@@ -179,7 +179,7 @@ const plaetze = (r: Raum) => [
             </span>
             <span
               v-if="r.reserviertFuer"
-              class="text-slate-600 dark:text-gray-400"
+              class="text-gray-600 dark:text-gray-400"
               >Reserviert: {{ r.reserviertFuer }}</span
             >
             <span
@@ -188,17 +188,17 @@ const plaetze = (r: Raum) => [
               class="mb-1 block"
             >
               <b class="block break-words font-semibold">{{ namen.get(belegung.unterveranstaltungId) }}</b>
-              <span class="text-slate-600 dark:text-gray-400">{{ zahlenText(belegung) }}</span>
+              <span class="text-gray-600 dark:text-gray-400">{{ zahlenText(belegung) }}</span>
             </span>
             <span
               v-if="r.bemerkung"
-              class="break-words text-slate-600 dark:text-gray-400"
+              class="break-words text-gray-600 dark:text-gray-400"
               >{{ r.bemerkung }}</span
             >
           </component>
           <p
             v-if="raeume.length === 0"
-            class="col-span-full mb-0 text-slate-600 dark:text-gray-400"
+            class="col-span-full mb-0 text-gray-600 dark:text-gray-400"
           >
             Hier gibt es noch keine Räume.
           </p>
@@ -234,7 +234,7 @@ const plaetze = (r: Raum) => [
             <component
               :is="schwer ? ExclamationTriangleIcon : InformationCircleIcon"
               class="size-5 shrink-0"
-              :class="schwer ? 'text-red-700 dark:text-red-400' : 'text-slate-600 dark:text-gray-400'"
+              :class="schwer ? 'text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'"
               aria-hidden="true"
             />
             <span class="min-w-0">
@@ -251,13 +251,13 @@ const plaetze = (r: Raum) => [
                 class="block font-semibold"
                 >{{ titel }}</b
               >
-              <span class="text-slate-600 dark:text-gray-400">{{ text }}</span>
+              <span class="text-gray-600 dark:text-gray-400">{{ text }}</span>
             </span>
           </li>
         </ul>
         <p
           v-else
-          class="mb-0 text-slate-600 dark:text-gray-400"
+          class="mb-0 text-gray-600 dark:text-gray-400"
         >
           Kein Raum ist überbelegt oder gemischt belegt.
         </p>

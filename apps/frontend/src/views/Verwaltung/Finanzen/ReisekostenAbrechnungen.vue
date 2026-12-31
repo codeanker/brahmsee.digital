@@ -46,7 +46,7 @@ const saetze = { STAFFEL: 'Staffel', MATERIAL: 'Material', BELEG: 'Laut Beleg' }
 const satz = ({ art, material }: Abrechnung) => (art === 'BAHN' ? 'BELEG' : material ? 'MATERIAL' : 'STAFFEL')
 const zweizeilig = (oben: string, unten: string) => [
   h('span', { class: 'block' }, oben),
-  unten && h('span', { class: 'block text-sm text-slate-600 dark:text-gray-400' }, unten),
+  unten && h('span', { class: 'block text-sm text-gray-600 dark:text-gray-400' }, unten),
 ]
 const filter = useFilterInAdresse({ person: 'text', stand: 'liste', satz: 'liste' })
 
@@ -71,7 +71,7 @@ const columns = [
       original.eingereichtAm &&
         h(
           'span',
-          { class: 'block whitespace-nowrap text-sm font-normal text-slate-600 dark:text-gray-400' },
+          { class: 'block whitespace-nowrap text-sm font-normal text-gray-600 dark:text-gray-400' },
           `eingereicht am ${formatDate(original.eingereichtAm)}`
         ),
     ],

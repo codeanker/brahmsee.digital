@@ -63,7 +63,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
 </script>
 
 <template>
-  <div class="overflow-hidden bg-white text-[16px] leading-[26px] text-slate-900 dark:bg-dark-primary dark:text-gray-200">
+  <div class="overflow-hidden bg-white text-[16px] leading-[26px] text-gray-900 dark:bg-dark-primary dark:text-gray-200">
     <div class="raster relative">
       <div
         aria-hidden="true"
@@ -84,7 +84,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
         </header>
         <div class="flex gap-14 max-lg:flex-col max-lg:gap-5 lg:items-center lg:pb-[84px] lg:pt-11">
           <div class="flex min-w-0 flex-1 flex-col items-start gap-5 lg:gap-[26px]">
-            <div class="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 text-[15px]">
+            <div class="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 text-base">
               <span
                 class="inline-flex h-8 items-center rounded-full bg-primary-50 px-[13px] font-semibold text-primary-800 ring-1 ring-inset ring-primary-200 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-800"
                 >{{ dayjs(seite.veranstaltung.beginn).format('DD.MM.') }} bis
@@ -92,7 +92,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
               >
               <span
                 v-if="!gesperrt"
-                class="text-slate-600 dark:text-gray-400 max-lg:hidden"
+                class="text-gray-600 dark:text-gray-400 max-lg:hidden"
                 >Meldeschluss am {{ dayjs(seite.meldeschluss).format('DD.MM.YY') }}</span
               >
             </div>
@@ -102,7 +102,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
               {{ texte?.heroTitle }}
             </h1>
             <p
-              class="mb-0 max-w-[460px] text-[18px] font-medium leading-[27px] text-slate-600 dark:text-gray-400 lg:text-[20px] lg:leading-[31px]"
+              class="mb-0 max-w-[460px] text-[18px] font-medium leading-[27px] text-gray-600 dark:text-gray-400 lg:text-[20px] lg:leading-[31px]"
             >
               {{ texte?.heroSubtitle }}
             </p>
@@ -114,13 +114,13 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
             >
             <p
               v-else
-              class="mb-0 rounded-lg bg-slate-100 px-[18px] py-3 dark:bg-slate-800"
+              class="mb-0 rounded-lg bg-gray-100 px-[18px] py-3 dark:bg-gray-800"
             >
               {{ gesperrt }}
             </p>
             <p
               v-if="!gesperrt"
-              class="mb-0 self-center text-[15px] text-slate-600 dark:text-gray-400 lg:hidden"
+              class="mb-0 self-center text-base text-gray-600 dark:text-gray-400 lg:hidden"
             >
               {{ plaetzeText(seite.freiePlaetze).replace(' frei', '') }}, Meldeschluss
               {{ dayjs(seite.meldeschluss).format('D. MMMM') }}
@@ -146,14 +146,14 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
       </div>
     </div>
 
-    <div class="border-y border-gray-200 bg-slate-50 dark:border-gray-700 dark:bg-slate-900">
+    <div class="border-y border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900">
       <dl class="inhalt mb-0 grid gap-x-7 max-lg:divide-y max-lg:divide-gray-200 max-lg:py-2 max-lg:dark:divide-gray-700 lg:grid-cols-4 lg:py-[30px]">
         <div
           v-for="[name, wert] in fakten"
           :key="name"
           class="max-lg:flex max-lg:justify-between max-lg:gap-4 max-lg:py-[13px]"
         >
-          <dt class="font-normal text-slate-600 dark:text-gray-400 lg:text-[15px]">{{ name }}</dt>
+          <dt class="font-normal text-gray-600 dark:text-gray-400 lg:text-base">{{ name }}</dt>
           <dd class="mb-0 font-semibold max-lg:text-right lg:mt-0.5 lg:text-[19px] lg:leading-[27px]">{{ wert }}</dd>
         </div>
       </dl>
@@ -183,7 +183,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
           <CheckIcon class="mt-0.5 size-5 shrink-0 stroke-2 text-primary-700 dark:text-primary-400" />
           <div>
             <h3 class="mb-0 text-[17px] font-semibold leading-[26px]">{{ grund.title }}</h3>
-            <p class="mb-0 mt-0.5 text-slate-600 dark:text-gray-400">{{ grund.content }}</p>
+            <p class="mb-0 mt-0.5 text-gray-600 dark:text-gray-400">{{ grund.content }}</p>
           </div>
         </li>
       </ul>
@@ -222,7 +222,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
             :id="`antwort-${id}`"
           >
             <SanitizedHtml
-              class="fliesstext mr-10 mt-2 text-slate-600 dark:text-gray-400"
+              class="fliesstext mr-10 mt-2 text-gray-600 dark:text-gray-400"
               :html="answer"
             />
           </div>
@@ -235,7 +235,7 @@ const webadresse = (url?: string | null) => (url && /^https?:\/\//i.test(url) ? 
       class="inhalt pb-11 lg:pb-[88px]"
     >
       <h2 class="mb-1.5 text-[20px] font-semibold leading-7">{{ fragen.length > 0 ? 'Deine Frage fehlt?' : 'Noch Fragen?' }}</h2>
-      <p class="mb-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 text-gray-600 dark:text-gray-400">
         {{ seite.kontaktName ? `${seite.kontaktName} hilft dir weiter:` : 'Melde dich bei uns:' }}
         <template
           v-for="({ href, text }, index) in kontakt"

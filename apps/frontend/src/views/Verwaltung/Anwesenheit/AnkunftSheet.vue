@@ -41,7 +41,7 @@ watch(open, () => (zeit.value = props.person?.kommtGegen ?? ''), { immediate: tr
           />
           <p
             id="kommt-gegen-hinweis"
-            class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+            class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
           >
             Für Personen, die später anreisen. Leer lassen, wenn nichts angekündigt ist.
           </p>
@@ -69,7 +69,7 @@ watch(open, () => (zeit.value = props.person?.kommtGegen ?? ''), { immediate: tr
           </ul>
           <p
             v-else
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Kein Notfallkontakt hinterlegt.
           </p>

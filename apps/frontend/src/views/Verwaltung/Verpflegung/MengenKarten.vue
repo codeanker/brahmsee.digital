@@ -27,7 +27,7 @@ const essen = [
         />
       </span>
       <div class="flex flex-col-reverse">
-        <dt class="text-slate-600 dark:text-gray-400">{{ name }}</dt>
+        <dt class="text-gray-600 dark:text-gray-400">{{ name }}</dt>
         <dd class="mb-0 text-2xl font-semibold leading-7">{{ mengen[feld] }}</dd>
       </div>
     </div>
@@ -37,7 +37,7 @@ const essen = [
         :key="feld"
         class="flex flex-col-reverse"
       >
-        <dt class="whitespace-nowrap text-[12px] text-slate-600 dark:text-gray-400">{{ name.replace('Ohne', 'ohne') }}</dt>
+        <dt class="whitespace-nowrap text-[12px] text-gray-600 dark:text-gray-400">{{ name.replace('Ohne', 'ohne') }}</dt>
         <dd class="mb-0 text-lg font-semibold leading-6">
           <OhneZahl
             :anzahl="mengen[feld]"

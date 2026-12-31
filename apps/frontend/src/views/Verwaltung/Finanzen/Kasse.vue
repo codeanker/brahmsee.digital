@@ -99,7 +99,7 @@ function zaehlen(datum = heute) {
           :kasse="kasse"
           :buch="buch"
         />
-        <p class="mb-0 mt-4 text-slate-600 dark:text-gray-400">
+        <p class="mb-0 mt-4 text-gray-600 dark:text-gray-400">
           Gebuchte Zeilen lassen sich nicht ändern. Fehler werden mit einer Gegenbuchung berichtigt.
         </p>
       </div>
@@ -133,7 +133,7 @@ function zaehlen(datum = heute) {
             >
               <span class="min-w-0">
                 <span class="block font-medium">{{ dayjs(datum).format('dddd') }}</span>
-                <span class="block text-sm text-slate-600 dark:text-gray-400">
+                <span class="block text-sm text-gray-600 dark:text-gray-400">
                   <span class="sr-only">{{ formatDate(new Date(datum)) }},</span>
                   {{ zaehlung ? `gezählt ${formatCent(zaehlung.gezaehlt)}` : 'noch nicht gezählt' }}
                 </span>
@@ -186,8 +186,8 @@ function zaehlen(datum = heute) {
           :buch="buch"
         />
         <div class="mt-16 grid grid-cols-2 gap-12">
-          <span class="border-t border-slate-500 pt-1">Datum, Unterschrift Kasse</span>
-          <span class="border-t border-slate-500 pt-1">Datum, Unterschrift Leitung</span>
+          <span class="border-t border-gray-500 pt-1">Datum, Unterschrift Kasse</span>
+          <span class="border-t border-gray-500 pt-1">Datum, Unterschrift Leitung</span>
         </div>
       </DruckSeite>
     </template>

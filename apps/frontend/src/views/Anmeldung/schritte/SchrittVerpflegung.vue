@@ -30,7 +30,7 @@ const entwurf = defineModel<Entwurf>({ required: true })
         v-for="{ value, label } in getEnumOptions(NahrungsmittelIntoleranzMapping)"
         :key="value"
         :aktiv="entwurf.essen.intoleranzen[value]"
-        class="h-11 text-[15px]"
+        class="h-11 text-base"
         @click="entwurf.essen.intoleranzen[value] = !entwurf.essen.intoleranzen[value]"
         >{{ label }}</ChipKnopf
       >

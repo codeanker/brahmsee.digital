@@ -45,7 +45,7 @@ const { logo, appname } = useAssets()
         <h1 class="mb-0 text-[22px] font-semibold leading-[30px]">{{ title }}</h1>
         <p
           v-if="description || $slots.description"
-          class="mb-0 text-balance text-slate-600 dark:text-gray-400"
+          class="mb-0 text-balance text-gray-600 dark:text-gray-400"
         >
           <slot name="description">{{ description }}</slot>
         </p>

@@ -46,7 +46,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     @close="emit('close')"
   >
     <GeldZaehlen v-model="stueck" />
-    <div class="rounded-xl bg-slate-50 px-4 py-1.5 dark:bg-slate-800">
+    <div class="rounded-xl bg-gray-50 px-4 py-1.5 dark:bg-gray-800">
       <SummenListe
         :zeilen="[
           { name: 'Gezählt', wert: formatCent(gezaehlt), gross: true },

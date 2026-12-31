@@ -23,7 +23,7 @@ const schritte = ['Auswählen', 'Verbinden', 'Codes sichern']
         :key="name"
         class="flex flex-1 flex-col gap-2"
         :class="[
-          index < schritt ? '' : 'text-slate-600 dark:text-gray-400',
+          index < schritt ? '' : 'text-gray-600 dark:text-gray-400',
           index + 1 === schritt ? 'font-semibold' : 'font-medium',
         ]"
         :aria-current="index + 1 === schritt ? 'step' : undefined"

@@ -66,7 +66,7 @@ function getSearchCommand() {
         >
           <Sidebar
             class="absolute inset-y-0 left-0 w-full bg-gray-50 dark:bg-dark-secondary lg:w-[257px]"
-            :class="menueOffen ? 'z-50 md:w-64 md:shadow-hover' : 'md:w-[72px]'"
+            :class="menueOffen ? 'z-modal md:w-64 md:shadow-hover' : 'md:w-[72px]'"
             :schmal="istTablet && !menueOffen"
             @umschalten="menueOffen = !menueOffen"
           />
@@ -74,12 +74,12 @@ function getSearchCommand() {
         <Sidebar
           v-if="istSmartphone && !teilnehmend && menueOffen"
           id="menue"
-          class="absolute inset-0 z-50 bg-white dark:bg-dark-primary md:hidden print:hidden"
+          class="absolute inset-0 z-modal bg-white dark:bg-dark-primary md:hidden print:hidden"
         />
         <div class="relative z-40 flex min-w-0 grow flex-col print:block">
           <div
             v-if="menueOffen"
-            class="absolute inset-0 z-50 hidden bg-black/40 md:block lg:hidden"
+            class="absolute inset-0 z-modal hidden bg-black/40 md:block lg:hidden"
             @click="menueOffen = false"
           />
           <div
@@ -96,7 +96,7 @@ function getSearchCommand() {
               <button
                 v-if="!teilnehmend"
                 type="button"
-                class="flex space-x-2 items-center group text-gray-500 dark:text-gray-400"
+                class="flex space-x-2 items-center group text-gray-600 dark:text-gray-400"
                 @click="globalSearch.showSearch = true"
               >
                 <MagnifyingGlassIcon class="h-4" />

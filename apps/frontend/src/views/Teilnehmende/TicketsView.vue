@@ -144,18 +144,18 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
       <div class="mb-[18px] flex items-center justify-between gap-3.5 print:hidden lg:mb-5">
         <nav
           aria-label="Tickets"
-          class="flex min-w-0 gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-slate-800 lg:gap-6 lg:rounded-none lg:border-b lg:border-gray-200 lg:bg-transparent lg:p-0 dark:lg:border-gray-700 dark:lg:bg-transparent"
+          class="flex min-w-0 gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1 dark:bg-gray-800 lg:gap-6 lg:rounded-none lg:border-b lg:border-gray-200 lg:bg-transparent lg:p-0 dark:lg:border-gray-700 dark:lg:bg-transparent"
         >
           <RouterLink
             v-for="{ id, person } in geschwister"
             :key="id"
             :to="{ name: 'Tickets', params: { anmeldungId: id } }"
             :aria-current="id === ticket.id ? 'page' : undefined"
-            class="flex h-10 items-center gap-2 whitespace-nowrap rounded-[9px] px-5 text-lg lg:-mb-px lg:h-11 lg:rounded-none lg:border-b-2 lg:px-0.5 lg:text-[15px]"
+            class="flex h-10 items-center gap-2 whitespace-nowrap rounded-[9px] px-5 text-lg lg:-mb-px lg:h-11 lg:rounded-none lg:border-b-2 lg:px-0.5 lg:text-base"
             :class="
               id === ticket.id
-                ? 'bg-white font-[650] dark:bg-slate-950 lg:border-primary-700 lg:bg-transparent lg:text-primary-700 dark:lg:border-primary-400 dark:lg:bg-transparent dark:lg:text-primary-400'
-                : 'font-medium text-slate-600 dark:text-gray-400 lg:border-transparent'
+                ? 'bg-white font-[650] dark:bg-gray-950 lg:border-primary-700 lg:bg-transparent lg:text-primary-700 dark:lg:border-primary-400 dark:lg:bg-transparent dark:lg:text-primary-400'
+                : 'font-medium text-gray-600 dark:text-gray-400 lg:border-transparent'
             "
           >
             <TicketIcon
@@ -199,7 +199,7 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
       />
       <p
         v-if="offlineBereit"
-        class="mb-0 mt-4 flex items-center gap-2.5 text-slate-600 dark:text-gray-400 print:hidden"
+        class="mb-0 mt-4 flex items-center gap-2.5 text-gray-600 dark:text-gray-400 print:hidden"
       >
         <ArrowDownTrayIcon
           class="size-[18px] shrink-0"
@@ -231,7 +231,7 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
                 dayjs(punkt.startingAt).format('dd, HH:mm')
               }}</span>
               <span class="min-w-0 grow font-medium">{{ punkt.name }}</span>
-              <span class="text-right text-slate-600 dark:text-gray-400">{{ punkt.location }}</span>
+              <span class="text-right text-gray-600 dark:text-gray-400">{{ punkt.location }}</span>
             </li>
           </ul>
         </Card>
@@ -300,7 +300,7 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
         >
           <p class="mb-3.5 whitespace-pre-line break-words">
             <span class="block font-medium">Bemerkung</span>
-            <span :class="{ 'text-slate-600 dark:text-gray-400': !ticket.comment }">{{
+            <span :class="{ 'text-gray-600 dark:text-gray-400': !ticket.comment }">{{
               ticket.comment || 'Keine Bemerkung'
             }}</span>
           </p>
@@ -309,7 +309,7 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
             class="mb-3.5"
           >
             <span class="block font-medium">T-Shirt</span>
-            <span :class="{ 'text-slate-600 dark:text-gray-400': !ticket.tshirtBestellt }">{{ tshirtText(ticket) }}</span>
+            <span :class="{ 'text-gray-600 dark:text-gray-400': !ticket.tshirtBestellt }">{{ tshirtText(ticket) }}</span>
           </p>
           <div class="flex flex-wrap gap-2">
             <Button
@@ -345,12 +345,12 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
     </template>
     <p
       v-else
-      class="text-slate-600 dark:text-gray-400"
+      class="text-gray-600 dark:text-gray-400"
     >
       Sobald du jemanden angemeldet hast, findest du hier das Ticket.
     </p>
 
-    <p class="mb-0 mt-5 text-slate-600 dark:text-gray-400 print:hidden">
+    <p class="mb-0 mt-5 text-gray-600 dark:text-gray-400 print:hidden">
       Fehlt eine Anmeldung?
       <RouterLink
         :to="{ name: 'Anmeldung zuordnen' }"

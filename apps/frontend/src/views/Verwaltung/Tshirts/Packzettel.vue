@@ -26,7 +26,7 @@ const zettel = computed(() => {
       <section
         v-for="{ gruppe, mengen } in zettel"
         :key="gruppe.id"
-        class="mb-4 break-inside-avoid border border-dashed border-slate-400 p-3"
+        class="mb-4 break-inside-avoid border border-dashed border-gray-400 p-3"
       >
         <h2 class="mb-1.5 flex items-baseline justify-between gap-2 text-[13pt] font-semibold">
           {{ gruppe.name }}
@@ -37,7 +37,7 @@ const zettel = computed(() => {
             <tr
               v-for="{ id, name } in tshirts.groessen.filter((groesse) => mengen[groesse.id])"
               :key="id"
-              class="border-t border-slate-300"
+              class="border-t border-gray-300"
             >
               <td class="w-6 py-1"><span class="block size-3 border border-black" /></td>
               <th

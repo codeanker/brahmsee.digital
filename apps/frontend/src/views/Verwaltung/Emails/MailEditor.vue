@@ -177,12 +177,12 @@ const verlauf = [
   <div>
     <p class="mb-1.5 font-medium">{{ label }}</p>
     <div
-      class="maileditor rounded-lg border border-slate-300 focus-within:border-primary-700 dark:border-gray-700 dark:bg-dark-secondary"
+      class="maileditor rounded-lg border border-gray-300 focus-within:border-primary-700 dark:border-gray-700 dark:bg-dark-secondary"
       :style="{ '--mailfarbe': farbe }"
     >
       <div
         v-if="!disabled"
-        class="flex flex-wrap items-center gap-y-1 border-b border-slate-300 px-2.5 py-1.5 dark:border-gray-700"
+        class="flex flex-wrap items-center gap-y-1 border-b border-gray-300 px-2.5 py-1.5 dark:border-gray-700"
         role="toolbar"
         aria-label="Text gestalten"
       >
@@ -191,13 +191,13 @@ const verlauf = [
           v-bind="knopf"
           :key="knopf.icon"
         />
-        <span class="mx-1.5 h-5 w-px bg-slate-300 dark:bg-gray-700" />
+        <span class="mx-1.5 h-5 w-px bg-gray-300 dark:bg-gray-700" />
         <MenuItem
           v-for="teil in teile"
           v-bind="teil"
           :key="teil.icon"
         />
-        <span class="mx-1.5 h-5 w-px bg-slate-300 dark:bg-gray-700" />
+        <span class="mx-1.5 h-5 w-px bg-gray-300 dark:bg-gray-700" />
         <DropdownMenuRoot :modal="false">
           <DropdownMenuTrigger
             class="flex h-[34px] items-center gap-2 rounded-lg bg-primary-200 px-3.5 font-medium text-primary-800 hover:bg-primary-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
@@ -298,7 +298,7 @@ const verlauf = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
 
     > :first-child {
-      @apply text-slate-600 dark:text-gray-400;
+      @apply text-gray-600 dark:text-gray-400;
     }
 
     > :last-child {
@@ -307,7 +307,7 @@ const verlauf = [
   }
 
   [data-hinweis]::before {
-    @apply pointer-events-none float-left h-0 font-normal text-slate-500 dark:text-gray-500;
+    @apply pointer-events-none float-left h-0 font-normal text-gray-600 dark:text-gray-400;
     content: attr(data-hinweis);
   }
 
@@ -321,7 +321,7 @@ const verlauf = [
   }
 
   .baustein {
-    @apply rounded-lg border border-dashed border-slate-400 px-4 py-3 text-slate-600 dark:border-gray-600 dark:text-gray-400;
+    @apply rounded-lg border border-dashed border-gray-400 px-4 py-3 text-gray-600 dark:border-gray-600 dark:text-gray-400;
   }
 
   .ProseMirror-selectednode {

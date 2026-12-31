@@ -78,7 +78,7 @@ const { mutate: loeschen } = useSpeichern(() => speichereListe(alle.filter(({ id
         :min="0"
       />
     </div>
-    <p class="mb-0 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-gray-600 dark:text-gray-400">
       Je Stück bleiben {{ formatCent((form.preis ?? 0) - (form.einkauf ?? 0)) }}. Den Einkauf selbst buchst du mit seinem Beleg.
     </p>
     <template

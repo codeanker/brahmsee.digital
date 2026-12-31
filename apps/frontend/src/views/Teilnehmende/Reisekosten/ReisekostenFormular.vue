@@ -223,7 +223,7 @@ function weitereFahrt() {
               :class="[
                 art === wert
                   ? 'border-primary-700 bg-primary-50 dark:border-primary-600 dark:bg-primary-950'
-                  : 'border-slate-300 dark:border-gray-700',
+                  : 'border-gray-300 dark:border-gray-700',
                 arten.includes(wert) || art === wert ? 'cursor-pointer' : 'cursor-not-allowed opacity-50',
               ]"
             >
@@ -313,7 +313,7 @@ function weitereFahrt() {
         </Card>
         <p
           v-if="sperre ?? formular.abgabeBis"
-          class="mb-0 text-slate-600 dark:text-gray-400"
+          class="mb-0 text-gray-600 dark:text-gray-400"
         >
           {{ sperre ?? `Einreichen kannst du bis zum ${formatDate(formular.abgabeBis)}.` }}
         </p>
@@ -332,11 +332,11 @@ function weitereFahrt() {
           >
             <span class="min-w-0">
               <span class="block font-medium">{{ name }}</span>
-              <span class="block text-sm text-slate-600 dark:text-gray-400">{{ text }}</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">{{ text }}</span>
             </span>
             <span class="whitespace-nowrap font-semibold">{{ formatCent(teil) }}</span>
           </li>
-          <li class="flex justify-between gap-3 border-t border-slate-300 py-3.5 font-semibold dark:border-gray-600">
+          <li class="flex justify-between gap-3 border-t border-gray-300 py-3.5 font-semibold dark:border-gray-600">
             <span>Zusammen</span>
             <span>{{ formatCent(betrag) }}</span>
           </li>
@@ -354,7 +354,7 @@ function weitereFahrt() {
           />
           Die Fahrten haben so stattgefunden. Ich habe sie sonst nirgends abgerechnet.
         </label>
-        <p class="mb-5 mt-4 text-slate-600 dark:text-gray-400">
+        <p class="mb-5 mt-4 text-gray-600 dark:text-gray-400">
           {{ sperre ?? 'Du bekommst eine E-Mail, sobald die Abrechnung freigegeben ist.' }}
         </p>
       </div>
@@ -378,7 +378,7 @@ function weitereFahrt() {
     <SchrittFuss :class="{ '!mt-5': !pruefen }">
       <template v-if="!pruefen">
         <p class="mb-0 flex items-center justify-between gap-3">
-          <span class="text-slate-600 dark:text-gray-400">{{ kurz }}</span>
+          <span class="text-gray-600 dark:text-gray-400">{{ kurz }}</span>
           <span class="text-xl font-bold">{{ formatCent(betrag) }}</span>
         </p>
         <Button

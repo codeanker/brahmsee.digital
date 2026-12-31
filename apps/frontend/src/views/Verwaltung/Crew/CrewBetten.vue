@@ -20,7 +20,7 @@ const { mitVorschau, greifen, patch } = useCrewPlanung(naechte)
 
 const imAufbau = (nacht: Date) => nacht < plan.beginn
 const aufbau = naechte.filter(imAufbau).length
-const linie = (i: number) => (i === 0 || i === aufbau ? 'border-l-slate-300 dark:border-l-gray-600' : 'border-l-slate-200 dark:border-l-gray-700')
+const linie = (i: number) => (i === 0 || i === aufbau ? 'border-l-gray-300 dark:border-l-gray-600' : 'border-l-gray-200 dark:border-l-gray-700')
 
 const gewaehlt = ref<string | number>(plan.haeuser[0]?.id ?? '')
 const haus = computed(() => plan.haeuser.find(({ id }) => id === gewaehlt.value) ?? plan.haeuser[0])
@@ -115,7 +115,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
         label="Haus"
         :options="plan.haeuser.map(({ id, name: text, zusatz }) => ({ value: id, label: zusatz ? `${text} (${zusatz})` : text }))"
       />
-      <p class="mb-2.5 text-slate-600 dark:text-gray-400">
+      <p class="mb-2.5 text-gray-600 dark:text-gray-400">
         Weitere Häuser für die Crew legst du unter
         <RouterLink
           v-if="darfHier('unterbringung.ansehen')"
@@ -129,12 +129,12 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
 
     <section
       v-if="ohneZimmer.length > 0"
-      class="mb-5 flex flex-wrap items-center gap-x-[18px] gap-y-2.5 rounded-xl border border-gray-200 bg-slate-50 px-[18px] py-3.5 dark:border-gray-700 dark:bg-slate-800"
+      class="mb-5 flex flex-wrap items-center gap-x-[18px] gap-y-2.5 rounded-xl border border-gray-200 bg-gray-50 px-[18px] py-3.5 dark:border-gray-700 dark:bg-gray-800"
       aria-labelledby="ohne-bett"
     >
       <h3
         id="ohne-bett"
-        class="mb-0 text-[15px] font-semibold"
+        class="mb-0 text-base font-semibold"
       >
         Noch ohne Bett: {{ mehrzahl(ohneZimmer.length, 'Person', 'Personen') }}
       </h3>
@@ -144,7 +144,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
         :key="offen.id"
         :type="bearbeitbar ? 'button' : undefined"
         :draggable="bearbeitbar"
-        class="inline-flex min-h-10 items-center gap-2.5 rounded-lg border border-slate-300 bg-white px-3.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 dark:border-gray-600 dark:bg-gray-950"
+        class="inline-flex min-h-10 items-center gap-2.5 rounded-lg border border-gray-300 bg-white px-3.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 dark:border-gray-600 dark:bg-gray-950"
         :class="bearbeitbar && 'cursor-grab'"
         :aria-label="bearbeitbar ? `${name(offen)}, ${zeitText(offen)}, Bett auswählen` : undefined"
         @click="bearbeitbar && (geoeffnet = offen.id)"
@@ -153,15 +153,15 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
       >
         <Bars2Icon
           v-if="bearbeitbar"
-          class="size-[17px] text-slate-600 max-md:hidden dark:text-gray-400"
+          class="size-[17px] text-gray-600 max-md:hidden dark:text-gray-400"
           aria-hidden="true"
         />
         <b class="font-semibold">{{ name(offen) }}</b>
-        <span class="text-slate-600 dark:text-gray-400">{{ zeitText(offen) }}</span>
+        <span class="text-gray-600 dark:text-gray-400">{{ zeitText(offen) }}</span>
       </component>
       <span
         v-if="bearbeitbar"
-        class="text-slate-600 dark:text-gray-400"
+        class="text-gray-600 dark:text-gray-400"
         ><span class="max-md:hidden">Auf ein freies Bett ziehen.</span
         ><span class="md:hidden">Zum Einteilen antippen.</span></span
       >
@@ -179,7 +179,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
             <th
               rowspan="2"
               scope="col"
-              class="w-[13%] border-b-2 border-slate-300 px-2.5 py-2 text-left align-bottom font-semibold dark:border-gray-700"
+              class="w-[13%] border-b-2 border-gray-300 px-2.5 py-2 text-left align-bottom font-semibold dark:border-gray-700"
             >
               Bett
             </th>
@@ -187,7 +187,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
               v-if="aufbau > 0"
               scope="colgroup"
               :colspan="aufbau"
-              class="border-l px-1.5 pt-2 text-center text-[13px] font-medium text-slate-600 dark:text-gray-400"
+              class="border-l px-1.5 pt-2 text-center text-[13px] font-medium text-gray-600 dark:text-gray-400"
               :class="linie(0)"
             >
               Aufbau
@@ -195,7 +195,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
             <th
               scope="colgroup"
               :colspan="naechte.length - aufbau"
-              class="border-l px-1.5 pt-2 text-center text-[13px] font-medium text-slate-600 dark:text-gray-400"
+              class="border-l px-1.5 pt-2 text-center text-[13px] font-medium text-gray-600 dark:text-gray-400"
               :class="linie(aufbau)"
             >
               Veranstaltung
@@ -207,11 +207,11 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
               :key="i"
               data-nacht
               scope="col"
-              class="border-b-2 border-l border-b-slate-300 px-1.5 pb-2 pt-0.5 text-center font-semibold dark:border-b-gray-700"
+              class="border-b-2 border-l border-b-gray-300 px-1.5 pb-2 pt-0.5 text-center font-semibold dark:border-b-gray-700"
               :class="linie(i)"
             >
               {{ nachtName(nacht) }}
-              <span class="block text-[13px] font-normal text-slate-600 dark:text-gray-400">{{ tagMonat(nacht) }}</span>
+              <span class="block text-[13px] font-normal text-gray-600 dark:text-gray-400">{{ tagMonat(nacht) }}</span>
             </th>
           </tr>
         </thead>
@@ -227,7 +227,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
             >
               <span class="sticky left-2.5 inline-flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                 {{ raum.name }}
-                <span class="text-[14px] font-normal text-slate-600 dark:text-gray-400">{{ text }}</span>
+                <span class="text-[14px] font-normal text-gray-600 dark:text-gray-400">{{ text }}</span>
                 <Badge
                   v-for="fehlt in zuWenig"
                   :key="fehlt"
@@ -282,7 +282,7 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
               </div>
               <span
                 v-else-if="zeile.bett"
-                class="block text-center text-[13px] text-slate-600 dark:text-gray-400"
+                class="block text-center text-[13px] text-gray-600 dark:text-gray-400"
                 >frei</span
               >
             </td>
@@ -292,14 +292,14 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
           <tr class="fuss font-semibold">
             <th
               scope="row"
-              class="border-t border-slate-300 px-2.5 py-2.5 text-left dark:border-gray-600"
+              class="border-t border-gray-300 px-2.5 py-2.5 text-left dark:border-gray-600"
             >
               Belegt
             </th>
             <td
               v-for="({ personen, betten }, i) in belegt"
               :key="i"
-              class="border-l border-t border-t-slate-300 px-1 py-2.5 text-center dark:border-t-gray-600"
+              class="border-l border-t border-t-gray-300 px-1 py-2.5 text-center dark:border-t-gray-600"
               :class="[linie(i), personen > betten && 'text-red-700 dark:text-red-400']"
             >
               {{ personen }} von {{ betten }}
@@ -321,13 +321,13 @@ const person = computed(() => plan.personen.find(({ id }) => id === geoeffnet.va
 
 <style scoped>
 .hinterlegt > * {
-  @apply bg-slate-50 dark:bg-slate-800;
+  @apply bg-gray-50 dark:bg-gray-800;
 }
 .rot > * {
   @apply bg-red-50 dark:bg-red-950;
 }
 .fuss > * {
-  @apply bg-slate-100 dark:bg-slate-800;
+  @apply bg-gray-100 dark:bg-gray-800;
 }
 @media (max-width: 767px) {
   /* Beim Wischen bleibt stehen, um welches Bett es geht */

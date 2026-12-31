@@ -66,7 +66,7 @@ const ohneBeleg = computed(() => satzFuer(formular.saetze, undefined)?.belegPfli
   >
     <div class="mb-4 max-md:hidden">
       <h2 class="mb-0 text-lg font-semibold">{{ fahrten.length > 1 ? 'Deine Belege' : 'Dein Bahnbeleg' }}</h2>
-      <p class="mb-0 text-slate-600 dark:text-gray-400">Erstattet wird der Preis auf dem Beleg.</p>
+      <p class="mb-0 text-gray-600 dark:text-gray-400">Erstattet wird der Preis auf dem Beleg.</p>
     </div>
     <div class="flex flex-col gap-5">
       <div
@@ -83,7 +83,7 @@ const ohneBeleg = computed(() => satzFuer(formular.saetze, undefined)?.belegPfli
         />
         <p
           v-else
-          class="mb-0 flex items-center justify-center rounded-xl bg-slate-100 p-4 text-slate-600 dark:bg-slate-800 dark:text-gray-400"
+          class="mb-0 flex items-center justify-center rounded-xl bg-gray-100 p-4 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
         >
           Ohne Beleg
         </p>
@@ -97,7 +97,7 @@ const ohneBeleg = computed(() => satzFuer(formular.saetze, undefined)?.belegPfli
               <span class="block truncate font-medium">{{ fahrt.beleg?.datei.name ?? `${i + 1}. Fahrt` }}</span>
               <span
                 v-if="fahrt.beleg"
-                class="block text-sm text-slate-600 dark:text-gray-400"
+                class="block text-sm text-gray-600 dark:text-gray-400"
                 >{{ ['Hochgeladen', fahrt.beleg.datei.groesse && formatBytes(fahrt.beleg.datei.groesse, 0)].filter(Boolean).join(', ') }}</span
               >
             </span>

@@ -87,7 +87,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
             v-for="feld in ['bestellt', 'ausgegeben', 'verkauft'] as const"
             :key="feld"
             class="text-right"
-            :class="{ 'text-slate-500 dark:text-gray-400': zeile[feld] === 0 }"
+            :class="{ 'text-gray-600 dark:text-gray-400': zeile[feld] === 0 }"
           >
             {{ zeile[feld] }}
           </td>
@@ -99,7 +99,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
           </td>
           <td
             class="text-right"
-            :class="{ 'text-slate-500 dark:text-gray-400': zeile.vorbestellt === 0 }"
+            :class="{ 'text-gray-600 dark:text-gray-400': zeile.vorbestellt === 0 }"
           >
             {{ zeile.vorbestellt }}
           </td>
@@ -141,14 +141,14 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
           >
             <span class="min-w-0">
               {{ buchung.druckerei ?? 'Ohne Druckerei' }}
-              <span class="block text-sm text-slate-600 dark:text-gray-400">{{ wann(buchung) }}</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">{{ wann(buchung) }}</span>
             </span>
             <span class="flex shrink-0 items-center gap-2 font-semibold">
               {{ summe(buchung.mengen) }} Stück
               <button
                 v-if="bearbeitbar"
                 type="button"
-                class="text-gray-500 hover:text-primary-700 dark:text-gray-400"
+                class="text-gray-600 hover:text-primary-700 dark:text-gray-400"
                 :aria-label="`Bestellung vom ${formatDate(buchung.datum)} bearbeiten`"
                 title="Bearbeiten"
                 @click="emit('fenster', { art: 'bestellung', buchung })"
@@ -174,7 +174,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
           <div>
             <dt>
               Verkauft
-              <span class="block text-sm text-slate-600 dark:text-gray-400"
+              <span class="block text-sm text-gray-600 dark:text-gray-400"
                 >Infostand, {{ formatCent(tshirts.angebot.preisVorOrt) }} je Stück</span
               >
             </dt>
@@ -183,7 +183,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
           <div>
             <dt>
               Eingenommen
-              <span class="block text-sm text-slate-600 dark:text-gray-400">steht im Kassenbuch der Finanzen</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">steht im Kassenbuch der Finanzen</span>
             </dt>
             <dd class="mb-0 shrink-0 font-semibold">{{ formatCent(eingenommen) }}</dd>
           </div>

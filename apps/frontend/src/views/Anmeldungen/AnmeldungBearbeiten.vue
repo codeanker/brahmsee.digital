@@ -131,7 +131,7 @@ const { mutate: speichern, isPending } = useMutation({
             />
             <p
               v-if="feld.description"
-              class="mb-0 mt-1 text-sm text-gray-500 dark:text-gray-400"
+              class="mb-0 mt-1 text-sm text-gray-600 dark:text-gray-400"
             >
               {{ feld.description }}
             </p>

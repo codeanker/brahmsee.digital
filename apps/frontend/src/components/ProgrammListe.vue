@@ -38,7 +38,7 @@ const uhrzeit = (datum: Date) => dayjs(datum).format('HH:mm')
 <template>
   <p
     v-if="punkte.length === 0"
-    class="text-slate-600 dark:text-gray-400"
+    class="text-gray-600 dark:text-gray-400"
   >
     Das Programm steht noch nicht fest.
   </p>
@@ -70,7 +70,7 @@ const uhrzeit = (datum: Date) => dayjs(datum).format('HH:mm')
           :class="
             laeuft(punkt)
               ? 'rounded-xl bg-primary-100 px-3.5 text-primary-900 dark:bg-primary-950 dark:text-primary-300'
-              : 'border-b border-gray-200 text-slate-600 dark:border-gray-700 dark:text-gray-400'
+              : 'border-b border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-400'
           "
         >
           <span class="w-[52px] shrink-0 text-lg font-semibold tabular-nums">{{ uhrzeit(punkt.startingAt) }}</span>
@@ -98,7 +98,7 @@ const uhrzeit = (datum: Date) => dayjs(datum).format('HH:mm')
           :key="name"
           type="button"
           :aria-pressed="gewaehlt === id"
-          class="h-10 rounded-full border px-4 text-[15px]"
+          class="h-10 rounded-full border px-4 text-base"
           :class="
             gewaehlt === id
               ? 'border-primary-700 bg-primary-100 font-semibold text-primary-800 dark:bg-primary-950 dark:text-primary-300'
@@ -111,7 +111,7 @@ const uhrzeit = (datum: Date) => dayjs(datum).format('HH:mm')
       </div>
       <table class="w-full [&_td]:px-2.5 [&_td]:py-3.5">
         <thead>
-          <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-bold">
+          <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-bold">
             <th
               scope="col"
               class="w-1/5"
@@ -151,7 +151,7 @@ const uhrzeit = (datum: Date) => dayjs(datum).format('HH:mm')
             v-for="(punkt, index) in liste"
             :key="punkt.id"
             :class="
-              laeuft(punkt) ? 'bg-primary-100 dark:bg-primary-950' : index % 2 === 1 ? 'bg-slate-50 dark:bg-slate-800' : ''
+              laeuft(punkt) ? 'bg-primary-100 dark:bg-primary-950' : index % 2 === 1 ? 'bg-gray-50 dark:bg-gray-800' : ''
             "
           >
             <td class="tabular-nums">{{ uhrzeit(punkt.startingAt) }} bis {{ uhrzeit(punkt.endingAt) }}</td>
@@ -159,7 +159,7 @@ const uhrzeit = (datum: Date) => dayjs(datum).format('HH:mm')
               <b class="font-semibold">{{ punkt.name }}</b>
               <span
                 v-if="punkt.description"
-                class="block text-slate-600 dark:text-gray-400"
+                class="block text-gray-600 dark:text-gray-400"
                 >{{ punkt.description }}</span
               >
             </td>

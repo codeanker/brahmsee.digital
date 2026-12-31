@@ -58,10 +58,10 @@ const { mutate, isPending } = useMutation({
         :key="anfrage.id"
         class="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3.5 dark:bg-dark-secondary"
       >
-        <ClockIcon class="size-6 shrink-0 text-slate-600 dark:text-gray-400" />
+        <ClockIcon class="size-6 shrink-0 text-gray-600 dark:text-gray-400" />
         <span>
           <span class="block font-medium">{{ anfrage.gliederung.name }}</span>
-          <span class="block text-sm text-slate-600 dark:text-gray-400"
+          <span class="block text-sm text-gray-600 dark:text-gray-400"
             >Angefragt am {{ formatDate(anfrage.createdAt) }}, noch nicht bestätigt</span
           >
         </span>
@@ -81,7 +81,7 @@ const { mutate, isPending } = useMutation({
         >Zugriff anfragen</Button
       >
     </ValidateForm>
-    <p class="mb-0 text-center text-[14px] text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-center text-[14px] text-gray-600 dark:text-gray-400">
       <template v-if="wartetAufZugriff">
         Angemeldet als {{ loggedInAccount?.email }}.
         <button

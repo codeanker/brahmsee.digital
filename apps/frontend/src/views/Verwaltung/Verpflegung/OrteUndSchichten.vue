@@ -122,7 +122,7 @@ const { mutate: speichern, isPending } = useSpeichern(
         />
         <button
           type="button"
-          class="flex h-10 items-center justify-center rounded-md text-slate-600 hover:text-red-700 dark:text-gray-400"
+          class="flex h-10 items-center justify-center rounded-md text-gray-600 hover:text-red-700 dark:text-gray-400"
           :aria-label="`${ort.name || 'Essensort'} entfernen`"
           @click="entfernen(form.orte, ort.key)"
         >
@@ -180,7 +180,7 @@ const { mutate: speichern, isPending } = useSpeichern(
               />
               <button
                 type="button"
-                class="flex h-9 w-[18px] items-center justify-center rounded-md text-slate-600 hover:text-red-700 dark:text-gray-400"
+                class="flex h-9 w-[18px] items-center justify-center rounded-md text-gray-600 hover:text-red-700 dark:text-gray-400"
                 :aria-label="`${artNamen[art]} ${schicht.von} entfernen`"
                 @click="entfernen(form.schichten, schicht.key)"
               >

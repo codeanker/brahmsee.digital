@@ -12,7 +12,7 @@ import { lokaleQuery } from '@/components/Table/lokaleQuery'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Hinweis from '@/components/UIComponents/Hinweis.vue'
-import KleinerSchalter from '@/components/BasicInputs/KleinerSchalter.vue'
+import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
 import { useFilterInAdresse } from '@/composables/useFilterInAdresse'
 import { useSpeichern } from '@/composables/useSpeichern'
@@ -53,7 +53,7 @@ const saetze = computed(() => [
   { wert: 'staffel', text: 'Staffel' },
   { wert: 'material', text: `Material, ${formatCent(freigaben.value.materialJeKm)} je km` },
 ])
-const leer = () => h('span', { class: 'text-slate-500 dark:text-gray-400' }, '–')
+const leer = () => h('span', { class: 'text-gray-600 dark:text-gray-400' }, '–')
 const aufgaben = computed(() => Array.from(new Set(freigaben.value.crew.flatMap(({ aufgabe }) => aufgabe ?? []))).sort())
 
 const column = createColumnHelper<Mitglied>()
@@ -91,9 +91,9 @@ const columns = [
     enableSorting: true,
     enableColumnFilter: true,
     cell: ({ row: { original }, getValue }) =>
-      h(KleinerSchalter, {
+      h(BasicSwitch, {
         modelValue: getValue(),
-        label: `${name(original)} darf abrechnen`,
+        ariaLabel: `${name(original)} darf abrechnen`,
         disabled: !freigaben.value.bearbeitbar || aendert.value,
         'onUpdate:modelValue': (erlaubt: boolean) => erlaube({ anmeldungId: original.anmeldungId, erlaubt }),
       }),
@@ -151,7 +151,7 @@ const columns = [
     enableColumnFilter: true,
     cell: ({ getValue }) =>
       getValue() === 'NICHT_FREIGEGEBEN'
-        ? h('span', { class: 'text-slate-600 dark:text-gray-400' }, freigabeStaende.NICHT_FREIGEGEBEN.text)
+        ? h('span', { class: 'text-gray-600 dark:text-gray-400' }, freigabeStaende.NICHT_FREIGEGEBEN.text)
         : h(Badge, freigabeStaende[getValue()]),
     meta: {
       mobil: 'ende',

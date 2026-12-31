@@ -81,7 +81,7 @@ function eigeneKilometer() {
         <h2 class="mb-0 text-lg font-semibold">
           {{ nummer ? `${nummer}. Fahrt` : 'Deine Strecke' }}{{ fahrt.hinZweck ? `, ${fahrt.hinZweck}` : '' }}
         </h2>
-        <p class="mb-0 text-slate-600 dark:text-gray-400 max-md:hidden">
+        <p class="mb-0 text-gray-600 dark:text-gray-400 max-md:hidden">
           {{ formular.kartendienst ? 'Die Kilometer werden aus den Adressen berechnet.' : 'Trage die Kilometer für eine Richtung selbst ein.' }}
         </p>
       </div>
@@ -139,7 +139,7 @@ function eigeneKilometer() {
 
     <p
       v-if="isFetching"
-      class="mb-0 mt-4 text-slate-600 dark:text-gray-400"
+      class="mb-0 mt-4 text-gray-600 dark:text-gray-400"
       role="status"
     >
       Die Strecke wird berechnet …
@@ -150,7 +150,7 @@ function eigeneKilometer() {
     >
       <p class="mb-0">
         <span class="block font-semibold">{{ kilometer(fahrt) }} km{{ dauer && `, etwa ${dauer}` }}</span>
-        <span class="block text-sm text-slate-600 dark:text-gray-400"
+        <span class="block text-sm text-gray-600 dark:text-gray-400"
           >{{ satz?.strecke === 'KUERZESTE' ? 'Kürzeste' : 'Schnellste' }} Strecke, automatisch berechnet</span
         >
       </p>
@@ -187,7 +187,7 @@ function eigeneKilometer() {
           :maxlength="300"
           required
         />
-        <p class="ganze-zeile mb-0 text-slate-600 dark:text-gray-400">
+        <p class="ganze-zeile mb-0 text-gray-600 dark:text-gray-400">
           Berechnet sind {{ fahrt.kmBerechnet }} km.
           <button
             type="button"
@@ -200,7 +200,7 @@ function eigeneKilometer() {
       </template>
       <p
         v-else
-        class="mb-0 self-end pb-2.5 text-slate-600 dark:text-gray-400"
+        class="mb-0 self-end pb-2.5 text-gray-600 dark:text-gray-400"
       >
         {{
           formular.kartendienst && mitKoordinaten

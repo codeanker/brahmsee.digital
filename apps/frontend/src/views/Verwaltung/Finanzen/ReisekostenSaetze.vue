@@ -195,7 +195,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                 :key="i"
                 class="grid grid-cols-[1fr_1fr_1fr_38px] items-center gap-2 sm:gap-4"
               >
-                <span class="rounded-lg bg-slate-100 px-3 py-2.5 dark:bg-slate-800">{{ von(i) }} km</span>
+                <span class="rounded-lg bg-gray-100 px-3 py-2.5 dark:bg-gray-800">{{ von(i) }} km</span>
                 <BasicInputNumber
                   v-model="stufe.bis as number"
                   :label="`Ende der ${i + 1}. Stufe`"
@@ -213,7 +213,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                 <button
                   v-if="bearbeitbar"
                   type="button"
-                  class="rounded-lg border border-slate-300 p-2 hover:text-red-700 dark:border-gray-600"
+                  class="rounded-lg border border-gray-300 p-2 hover:text-red-700 dark:border-gray-600"
                   :aria-label="`${i + 1}. Stufe löschen`"
                   @click="form.stufen.splice(i, 1)"
                 >
@@ -221,8 +221,8 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                 </button>
               </div>
               <div class="grid grid-cols-[1fr_1fr_1fr_38px] items-center gap-2 sm:gap-4">
-                <span class="rounded-lg bg-slate-100 px-3 py-2.5 dark:bg-slate-800">{{ von(form.stufen.length) }} km</span>
-                <span class="rounded-lg bg-slate-100 px-3 py-2.5 text-slate-600 dark:bg-slate-800 dark:text-gray-400">ohne Ende</span>
+                <span class="rounded-lg bg-gray-100 px-3 py-2.5 dark:bg-gray-800">{{ von(form.stufen.length) }} km</span>
+                <span class="rounded-lg bg-gray-100 px-3 py-2.5 text-gray-600 dark:bg-gray-800 dark:text-gray-400">ohne Ende</span>
                 <GeldFeld
                   v-model="form.letzte"
                   label="Betrag der letzten Stufe"
@@ -232,7 +232,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                 <button
                   v-if="bearbeitbar && form.stufen.length > 0"
                   type="button"
-                  class="rounded-lg border border-slate-300 p-2 hover:text-red-700 dark:border-gray-600"
+                  class="rounded-lg border border-gray-300 p-2 hover:text-red-700 dark:border-gray-600"
                   aria-label="Letzte Stufe löschen"
                   @click="letzteLoeschen"
                 >
@@ -371,7 +371,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                     :class="{ 'text-primary-700 underline dark:text-primary-400': gewaehlt === NEU || fassung.id !== eintrag.id }"
                     >{{ zeitraum(i) }}</span
                   >
-                  <span class="block text-sm text-slate-600 dark:text-gray-400">{{
+                  <span class="block text-sm text-gray-600 dark:text-gray-400">{{
                     eintrag.beispiel ? 'Beispielwerte' : eintrag.geaendertVon ? `Geändert von ${eintrag.geaendertVon}` : 'Vorgabe'
                   }}</span>
                 </button>
@@ -389,7 +389,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
               <PlusIcon class="size-5" />
               <span>Neue Fassung anlegen</span>
             </Button>
-            <p class="mb-0 mt-4 text-slate-600 dark:text-gray-400">
+            <p class="mb-0 mt-4 text-gray-600 dark:text-gray-400">
               Eingereichte Abrechnungen behalten den Satz, der bei der Fahrt galt.
             </p>
           </Card>

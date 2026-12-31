@@ -27,7 +27,7 @@ const enden = computed(() =>
   <figure class="mb-0">
     <svg
       :viewBox="`0 0 ${karte.breite} ${karte.hoehe}`"
-      class="w-full rounded-xl bg-slate-100 dark:bg-slate-800"
+      class="w-full rounded-xl bg-gray-100 dark:bg-gray-800"
       role="img"
       :aria-label="`Karte der Strecke von ${von} nach ${nach}`"
     >
@@ -83,7 +83,7 @@ const enden = computed(() =>
     </svg>
     <figcaption
       v-if="karte.bild"
-      class="mt-1 text-right text-xs text-slate-600 dark:text-gray-400"
+      class="mt-1 text-right text-xs text-gray-600 dark:text-gray-400"
     >
       © TomTom
     </figcaption>

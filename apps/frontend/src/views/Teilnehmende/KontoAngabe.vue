@@ -21,10 +21,10 @@ const oeffnen = () => (form.value = { inhaber: konto?.inhaber ?? person, iban: '
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3.5 py-3 dark:bg-slate-800">
+  <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-100 px-3.5 py-3 dark:bg-gray-800">
     <span class="min-w-0">
       <span class="block font-medium">{{ titel }}</span>
-      <span class="block text-sm text-slate-600 dark:text-gray-400">{{ konto?.iban ?? 'Noch kein Konto eingetragen' }}</span>
+      <span class="block text-sm text-gray-600 dark:text-gray-400">{{ konto?.iban ?? 'Noch kein Konto eingetragen' }}</span>
     </span>
     <button
       type="button"

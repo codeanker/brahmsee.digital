@@ -71,7 +71,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       />
       <p
         class="mb-0 mt-1.5 text-sm"
-        :class="fehler ? 'text-red-700 dark:text-red-400' : 'text-slate-600 dark:text-gray-400'"
+        :class="fehler ? 'text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'"
         role="status"
       >
         {{ fehler ?? 'Gefunden werden Personen, die schon einmal angemeldet waren oder ein Konto haben.' }}

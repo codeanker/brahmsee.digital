@@ -5,7 +5,7 @@ import InputFileUploadArea from '../BasicInputs/InputFileUploadArea.vue'
 import Button from './Button.vue'
 import Loading from '../UIComponents/Loading.vue'
 
-import Modal from './Modal.vue'
+import Dialog from './Dialog.vue'
 import { apiClient } from '@/api'
 import { handleUpload } from '@/helpers/handleUpload'
 
@@ -19,19 +19,9 @@ const emit = defineEmits<{
   uploaded: [photoId: string]
 }>()
 
-const modal = ref<InstanceType<typeof Modal>>()
-
-const open = () => {
-  if (modal.value) {
-    modal.value.show()
-  }
-}
-
-const close = () => {
-  if (modal.value) {
-    modal.value.hide()
-  }
-}
+const offen = ref(false)
+const open = () => (offen.value = true)
+const close = () => (offen.value = false)
 
 const uploadPending = ref(false)
 async function upload(toUploadFile: File) {
@@ -61,6 +51,7 @@ async function remove() {
         photoId: null,
       },
     })
+    emit('deleted')
     close()
   } catch (error) {
     console.error(error)
@@ -72,48 +63,38 @@ defineExpose({ open, close })
 </script>
 
 <template>
-  <Teleport to="body">
-    <Modal ref="modal">
-      <template #content>
-        <div class="mb-6 flex justify-between">
-          <h4 class="mb-0">Bild auswählen</h4>
-          <button
-            type="button"
-            class="btn btn-link -mr-3 -mt-1 px-3 py-1"
-            @click="close"
-          >
-            <i class="fas fa-times" />
-          </button>
-        </div>
-        <div class="flex w-full justify-center">
-          <div
-            v-if="uploadPending"
-            class="flex flex-col text-justify-center items-center"
-          >
-            <Loading size="md" />
-            dein Bild wird hochgeladen
-          </div>
-          <InputFileUploadArea
-            v-else
-            accept="image/*"
-            :multiple="false"
-            upload-text="Bild hier hin ziehen oder klicken."
-            class="w-full"
-            :on-upload="upload"
-          />
-        </div>
-        <div class="mt-6 grid gap-4">
-          <Button
-            v-if="showRemove"
-            type="button"
-            color="danger"
-            class="w-full"
-            @click="remove"
-          >
-            Bild entfernen
-          </Button>
-        </div>
-      </template>
-    </Modal>
-  </Teleport>
+  <Dialog
+    v-if="offen"
+    title="Bild auswählen"
+    schmal
+    @close="close"
+  >
+    <div
+      v-if="uploadPending"
+      class="flex flex-col items-center"
+      role="status"
+    >
+      <Loading size="md" />
+      Dein Bild wird hochgeladen
+    </div>
+    <InputFileUploadArea
+      v-else
+      accept="image/*"
+      :multiple="false"
+      upload-text="Bild hier hin ziehen oder klicken."
+      class="w-full"
+      :on-upload="upload"
+    />
+    <template
+      v-if="showRemove"
+      #aktionen
+    >
+      <Button
+        color="danger-outline"
+        :disabled="uploadPending"
+        @click="remove"
+        >Bild entfernen</Button
+      >
+    </template>
+  </Dialog>
 </template>

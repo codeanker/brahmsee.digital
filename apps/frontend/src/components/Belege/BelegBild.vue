@@ -20,7 +20,7 @@ watch(
 </script>
 
 <template>
-  <div class="flex items-center justify-center overflow-auto bg-slate-100 p-4 dark:bg-slate-800">
+  <div class="flex items-center justify-center overflow-auto bg-gray-100 p-4 dark:bg-gray-800">
     <img
       v-if="datei.url && !datei.pdf && !fehlt"
       :src="datei.url"
@@ -33,7 +33,7 @@ watch(
     />
     <div
       v-else
-      class="flex flex-col items-center gap-2 text-center text-slate-600 dark:text-gray-400"
+      class="flex flex-col items-center gap-2 text-center text-gray-600 dark:text-gray-400"
     >
       <component
         :is="datei.pdf ? DocumentIcon : PhotoIcon"

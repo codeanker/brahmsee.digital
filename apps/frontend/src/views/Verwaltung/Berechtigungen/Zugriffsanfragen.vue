@@ -24,7 +24,7 @@ const { data: anfragen } = useZugriffsanfragen()
   </ul>
   <p
     v-else
-    class="mb-0 text-slate-600 dark:text-gray-400"
+    class="mb-0 text-gray-600 dark:text-gray-400"
   >
     Zurzeit gibt es keine offene Anfrage.
   </p>

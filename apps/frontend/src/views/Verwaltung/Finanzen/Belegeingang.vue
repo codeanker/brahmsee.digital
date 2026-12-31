@@ -84,14 +84,14 @@ defineExpose({ hochladen: () => ablage.value?.oeffnen() })
         <label class="relative w-full sm:w-[276px]">
           <span class="sr-only">Notiz oder Name suchen</span>
           <MagnifyingGlassIcon
-            class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-slate-500"
+            class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-600 dark:text-gray-400"
             aria-hidden="true"
           />
           <input
             v-model="suche"
             type="search"
             placeholder="Notiz oder Name suchen"
-            class="!h-9 w-full !rounded-lg !border-slate-300 !bg-white !py-0 !pl-10 !pr-3 !text-base dark:!border-gray-600 dark:!bg-transparent"
+            class="!h-9 w-full !rounded-lg !border-gray-300 !bg-white !py-0 !pl-10 !pr-3 !text-base dark:!border-gray-600 dark:!bg-transparent"
           />
         </label>
         <div class="w-full sm:w-52">
@@ -140,12 +140,12 @@ defineExpose({ hochladen: () => ablage.value?.oeffnen() })
             <div class="flex justify-between gap-3 font-semibold">
               <span
                 class="min-w-0 break-words"
-                :class="{ 'text-slate-600 dark:text-gray-400': !beleg.notiz }"
+                :class="{ 'text-gray-600 dark:text-gray-400': !beleg.notiz }"
                 >{{ beleg.notiz ?? 'Ohne Notiz' }}</span
               >
               <span class="whitespace-nowrap">{{ beleg.betrag === null ? '–' : formatCent(beleg.betrag) }}</span>
             </div>
-            <span class="text-slate-600 dark:text-gray-400">{{
+            <span class="text-gray-600 dark:text-gray-400">{{
               [beleg.von?.name, formatDate(beleg.createdAt)].filter(Boolean).join(', ')
             }}</span>
             <span
@@ -157,7 +157,7 @@ defineExpose({ hochladen: () => ablage.value?.oeffnen() })
             </span>
             <span
               v-else
-              class="text-slate-600 dark:text-gray-400"
+              class="text-gray-600 dark:text-gray-400"
               >{{ beleg.betrag === null ? 'Betrag fehlt noch' : 'Keine passende Buchung gefunden' }}</span
             >
             <div

@@ -75,7 +75,7 @@ function adresseAendern() {
         >Code senden</Button
       >
     </ValidateForm>
-    <p class="mb-0 mt-[13px] text-center text-[13px] text-slate-600 dark:text-gray-400">
+    <p class="mb-0 mt-[13px] text-center text-[13px] text-gray-600 dark:text-gray-400">
       Du verwaltest Veranstaltungen?
       <RouterLink
         :to="{ name: 'LoginVerwaltung', query: route.query }"
@@ -125,7 +125,7 @@ function adresseAendern() {
         >Anmelden</Button
       >
     </form>
-    <p class="mb-0 mt-[13px] text-center text-[13px] text-slate-600 dark:text-gray-400">
+    <p class="mb-0 mt-[13px] text-center text-[13px] text-gray-600 dark:text-gray-400">
       Nichts angekommen?
       <button
         type="button"

@@ -64,7 +64,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
         <div class="flex items-end gap-2">
           <button
             type="button"
-            class="mb-2.5 shrink-0 cursor-grab rounded-md p-0.5 text-slate-600 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
+            class="mb-2.5 shrink-0 cursor-grab rounded-md p-0.5 text-gray-600 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
             :aria-label="`${aufgabe.name || 'Neue Aufgabe'} verschieben, mit den Pfeiltasten nach oben oder unten`"
             v-bind="grip(i)"
           >
@@ -85,7 +85,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
           </div>
           <button
             type="button"
-            class="mb-2 shrink-0 rounded-md p-1.5 text-slate-600 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
+            class="mb-2 shrink-0 rounded-md p-1.5 text-gray-600 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
             :aria-label="`${aufgabe.name || 'Neue Aufgabe'} löschen`"
             title="Löschen"
             @click="aufgaben.splice(i, 1)"
@@ -95,7 +95,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
         </div>
         <p
           v-if="personen(aufgabe.id) > 0"
-          class="mb-0 ml-8 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+          class="mb-0 ml-8 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
         >
           {{ personen(aufgabe.id) }} {{ personen(aufgabe.id) === 1 ? 'Person' : 'Personen' }}. Beim Löschen haben sie keine Aufgabe mehr.
         </p>

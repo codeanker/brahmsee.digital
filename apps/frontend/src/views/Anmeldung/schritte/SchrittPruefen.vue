@@ -128,7 +128,7 @@ const offen = ref<'bedingungen' | 'datenschutz'>()
       <div
         v-for="([name, wert], index) in zeilen"
         :key="index"
-        class="grid min-h-[42px] grid-cols-2 items-center gap-3 rounded-lg px-3 py-1.5 odd:bg-slate-50 dark:odd:bg-slate-800"
+        class="grid min-h-[42px] grid-cols-2 items-center gap-3 rounded-lg px-3 py-1.5 odd:bg-gray-50 dark:odd:bg-gray-800"
       >
         <dt class="font-medium">{{ name }}</dt>
         <dd class="mb-0 break-words [overflow-wrap:anywhere]">{{ wert }}</dd>

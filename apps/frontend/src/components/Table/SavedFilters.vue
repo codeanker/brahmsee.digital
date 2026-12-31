@@ -94,7 +94,7 @@ function apply(next: ColumnFiltersState) {
       >
         Speichern
       </Button>
-      <p class="mt-2 mb-0 text-sm text-gray-500 dark:text-gray-400">Nur du siehst deine gespeicherten Filter.</p>
+      <p class="mt-2 mb-0 text-sm text-gray-600 dark:text-gray-400">Nur du siehst deine gespeicherten Filter.</p>
     </form>
 
     <ul
@@ -118,7 +118,7 @@ function apply(next: ColumnFiltersState) {
         </button>
         <button
           type="button"
-          class="rounded-lg p-2 text-gray-500 hover:text-red-700 dark:hover:text-red-400"
+          class="rounded-lg p-2 text-gray-600 hover:text-red-700 dark:hover:text-red-400"
           :aria-label="`Filter „${filter.name}“ löschen`"
           @click="remove(filter.id)"
         >

@@ -43,7 +43,7 @@ const staende = {
 const stand = (buchung: Buchung) =>
   buchung.aufgehoben ? h(Badge, { color: 'muted', text: 'Aufgehoben' }) : h(Badge, staende[buchung.stand])
 const seite = (richtung: Buchung['richtung']) => (buchung: Buchung) => (buchung.richtung === richtung ? buchung.betrag : 0)
-const betrag = (cent: number) => h('span', { class: cent === 0 ? 'text-slate-500 dark:text-gray-400' : 'whitespace-nowrap' }, genau(cent))
+const betrag = (cent: number) => h('span', { class: cent === 0 ? 'text-gray-600 dark:text-gray-400' : 'whitespace-nowrap' }, genau(cent))
 const rechts = { header: 'text-right', body: 'text-right tabular-nums' }
 
 const column = createColumnHelper<Buchung>()

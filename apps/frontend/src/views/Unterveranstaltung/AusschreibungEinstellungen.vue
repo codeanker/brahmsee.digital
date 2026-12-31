@@ -88,7 +88,7 @@ const { mutate: speichern, isPending } = useMutation({
               label="Bedingungen der Gliederung"
               compact
             />
-            <p class="mb-0 mt-1.5 text-slate-600 dark:text-gray-400">
+            <p class="mb-0 mt-1.5 text-gray-600 dark:text-gray-400">
               Stehen zusätzlich zu den Bedingungen des Landesverbands im Formular.
             </p>
           </section>

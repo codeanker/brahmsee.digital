@@ -18,7 +18,7 @@ const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.
       href="https://codeanker.de"
       target="_blank"
       rel="noopener noreferrer"
-      class="text-slate-600 dark:text-gray-400"
+      class="text-gray-600 dark:text-gray-400"
       :title="`Version ${version}`"
       >Supported by CODEANKER</a
     >

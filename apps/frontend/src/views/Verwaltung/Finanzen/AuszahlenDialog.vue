@@ -119,11 +119,11 @@ const { mutate: auszahlen, isPending } = useSpeichern(
           />
           <span class="min-w-0 grow">
             <span class="block font-medium">{{ gegenueber }}</span>
-            <span class="block text-sm text-slate-600 dark:text-gray-400">{{ betreff }}{{ iban ? '' : ', Konto fehlt noch' }}</span>
+            <span class="block text-sm text-gray-600 dark:text-gray-400">{{ betreff }}{{ iban ? '' : ', Konto fehlt noch' }}</span>
           </span>
           <span class="whitespace-nowrap font-semibold">{{ formatCent(betrag) }}</span>
         </label>
-        <p class="mb-0 flex justify-between gap-3 border-t-2 border-slate-300 pt-3 font-semibold dark:border-gray-600">
+        <p class="mb-0 flex justify-between gap-3 border-t-2 border-gray-300 pt-3 font-semibold dark:border-gray-600">
           <span>{{ mehrzahl(ueberweisungen, 'Überweisung', 'Überweisungen') }}</span>
           <span>{{ formatCent(summe) }}</span>
         </p>
@@ -160,10 +160,10 @@ const { mutate: auszahlen, isPending } = useSpeichern(
       </fieldset>
       <div
         v-else
-        class="flex items-center gap-3 rounded-lg bg-slate-100 px-3.5 py-2.5 dark:bg-slate-800"
+        class="flex items-center gap-3 rounded-lg bg-gray-100 px-3.5 py-2.5 dark:bg-gray-800"
       >
         <span class="min-w-0 grow">
-          <span class="block text-sm text-slate-600 dark:text-gray-400">Konto</span>
+          <span class="block text-sm text-gray-600 dark:text-gray-400">Konto</span>
           {{ auszahlung.konto.inhaber }}, {{ auszahlung.konto.iban }}
         </span>
         <button
@@ -194,7 +194,7 @@ const { mutate: auszahlen, isPending } = useSpeichern(
         Du bekommst eine SEPA-Datei für das Online-Banking. Überwiesen wird erst, wenn du sie dort freigibst.
       </Hinweis>
       <div v-if="auszahlung.frueher.length > 0">
-        <h3 class="mb-1.5 text-[15px] font-semibold">Frühere Auszahlungen</h3>
+        <h3 class="mb-1.5 text-base font-semibold">Frühere Auszahlungen</h3>
         <div
           v-for="{ id, ausfuehrenAm: am, betrag } in auszahlung.frueher"
           :key="id"

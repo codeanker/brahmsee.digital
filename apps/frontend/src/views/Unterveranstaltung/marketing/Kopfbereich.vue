@@ -89,7 +89,7 @@ async function hochladen(event: Event) {
             />
           </label>
         </div>
-        <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+        <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
           Bis zu {{ maximal }} Bilder. Ohne eigene zeigt die Seite Bilder vom Brahmsee.
         </p>
         <div

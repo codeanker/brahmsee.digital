@@ -6,7 +6,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import KleinerSchalter from '@/components/BasicInputs/KleinerSchalter.vue'
+import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -61,25 +61,19 @@ const { mutate: loeschen } = useMutation({
 
 <template>
   <Card title="Konto">
-    <dl class="mb-3.5 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800">
+    <dl class="mb-3.5 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-800">
       <dt class="font-medium">E-Mail</dt>
       <dd class="mb-0 break-words">{{ loggedInAccount?.email }}</dd>
     </dl>
-    <div
+    <BasicSwitch
       v-if="loggedInAccount?.zugang === 'TEILNEHMEND'"
-      class="mb-3.5 flex items-center gap-3.5"
-    >
-      <KleinerSchalter
-        :model-value="loggedInAccount.benachrichtigungen"
-        label="Benachrichtigungen"
-        :disabled="stelltUm"
-        @update:model-value="(aktiv) => benachrichtigen(aktiv)"
-      />
-      <span class="min-w-0">
-        <span class="block font-medium">Benachrichtigungen</span>
-        <span class="block text-sm text-slate-600 dark:text-gray-400">Bei Bestätigung und Änderungen am Programm</span>
-      </span>
-    </div>
+      class="mb-3.5"
+      :model-value="loggedInAccount.benachrichtigungen"
+      label="Benachrichtigungen"
+      hinweis="Bei Bestätigung und Änderungen am Programm"
+      :disabled="stelltUm"
+      @update:model-value="(aktiv) => benachrichtigen(aktiv)"
+    />
     <div class="mb-3.5 flex min-h-11 items-center gap-3.5 font-medium lg:hidden">
       <DarkModeSwitch />
       Dunkle Ansicht
@@ -124,7 +118,7 @@ const { mutate: loeschen } = useMutation({
     v-if="loggedInAccount?.zugang === 'TEILNEHMEND'"
     title="Ich organisiere mit"
   >
-    <p class="mb-3.5 text-slate-600 dark:text-gray-400">
+    <p class="mb-3.5 text-gray-600 dark:text-gray-400">
       Du hilfst in einer Gliederung? Frage hier den Zugriff an. Die Gliederung bestätigt ihn.
     </p>
     <Button

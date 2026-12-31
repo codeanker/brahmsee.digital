@@ -164,7 +164,7 @@ const columns = [
             'whitespace-nowrap',
             zuViel(original) > 0
               ? 'font-semibold text-red-700 dark:text-red-400'
-              : getValue() === 'voll' && 'text-slate-600 dark:text-gray-400',
+              : getValue() === 'voll' && 'text-gray-600 dark:text-gray-400',
           ],
         },
         getValue()

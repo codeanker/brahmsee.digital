@@ -161,7 +161,7 @@ function sortieren(kategorie: string, ids: string[]) {
         />
         <p
           v-if="gruppen.length === 0"
-          class="mb-0 text-slate-600 dark:text-gray-400"
+          class="mb-0 text-gray-600 dark:text-gray-400"
         >
           Noch keine Fragen. Häufig gefragt wird nach Gepäck, Anreise und Abmeldung.
         </p>
@@ -230,7 +230,7 @@ function sortieren(kategorie: string, ids: string[]) {
           />
         </div>
         <section
-          class="min-w-0 rounded-xl border border-gray-200 bg-slate-50 p-[18px] dark:border-gray-700 dark:bg-slate-900"
+          class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-[18px] dark:border-gray-700 dark:bg-gray-900"
           aria-labelledby="vorschau-titel"
         >
           <div class="mb-3.5 flex items-baseline justify-between gap-3">
@@ -240,7 +240,7 @@ function sortieren(kategorie: string, ids: string[]) {
             >
               Vorschau
             </h2>
-            <span class="text-slate-600 dark:text-gray-400">{{
+            <span class="text-gray-600 dark:text-gray-400">{{
               dirty ? `Entwurf, ${geaendertUm} Uhr` : 'Gespeicherter Stand'
             }}</span>
           </div>

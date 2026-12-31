@@ -8,10 +8,10 @@ defineProps<{
 <template>
   <div class="overflow-x-auto">
     <table
-      class="w-full min-w-[480px] [&_tbody_td]:px-2.5 [&_tbody_td]:py-3.5 [&_tbody_tr:nth-child(even)]:bg-slate-50 dark:[&_tbody_tr:nth-child(even)]:bg-slate-800"
+      class="w-full min-w-[480px] [&_tbody_td]:px-2.5 [&_tbody_td]:py-3.5 [&_tbody_tr:nth-child(even)]:bg-gray-50 dark:[&_tbody_tr:nth-child(even)]:bg-gray-800"
     >
       <thead>
-        <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700">
+        <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700">
           <th
             v-for="{ name, breite, versteckt } in spalten"
             :key="name"

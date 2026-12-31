@@ -84,7 +84,7 @@ const { mutate: zusammenfuehren, isPending } = useMutation({
         label="Welche Angaben gelten weiter?"
         :options="optionen"
       />
-      <p class="mb-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 text-gray-600 dark:text-gray-400">
         Alle Anmeldungen landen bei der verbleibenden Person. Foto, Notfallkontakte und Konto kommen nur dazu, wenn sie
         dort fehlen. Der andere Eintrag wird gelöscht, das lässt sich nicht rückgängig machen.
       </p>

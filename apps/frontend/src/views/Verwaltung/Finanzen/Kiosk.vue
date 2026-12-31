@@ -226,14 +226,14 @@ const spalten = [
                 >
                   <button
                     type="button"
-                    class="-mr-1 rounded p-1 text-slate-600 hover:text-primary-700 dark:text-gray-400"
+                    class="-mr-1 rounded p-1 text-gray-600 hover:text-primary-700 dark:text-gray-400"
                     :aria-label="`Aktionen für ${dayjs(abschluss.datum).format('dddd')}`"
                   >
                     <EllipsisVerticalIcon class="size-5" />
                   </button>
                 </ActionMenu>
               </li>
-              <li class="flex justify-between gap-3 border-t border-slate-300 pt-2.5 font-semibold dark:border-gray-600">
+              <li class="flex justify-between gap-3 border-t border-gray-300 pt-2.5 font-semibold dark:border-gray-600">
                 <span>Zusammen</span>
                 <span :class="{ 'pr-8': bearbeitbar }">{{ formatCent(eingenommen) }}</span>
               </li>
@@ -302,7 +302,7 @@ const spalten = [
             <tr
               v-for="{ id, name, preis } in artikel"
               :key="id"
-              class="border-b border-slate-300"
+              class="border-b border-gray-300"
             >
               <th
                 scope="row"

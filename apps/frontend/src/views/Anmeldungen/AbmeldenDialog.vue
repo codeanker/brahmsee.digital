@@ -167,7 +167,7 @@ const { mutate: speichern, isPending } = useSpeichern(
           <dd class="mb-0 font-semibold tabular-nums">{{ formatCent(zusammen(anspruch)) }}</dd>
         </div>
       </dl>
-      <p class="mb-0 mt-3 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-3 text-gray-600 dark:text-gray-400">
         <template v-if="lauf">
           Die Person steht schon im {{ lauf.nummer }}. Abrechnungslauf. Der Unterschied geht in den nächsten Lauf.
         </template>
@@ -175,13 +175,13 @@ const { mutate: speichern, isPending } = useSpeichern(
       </p>
       <p
         v-if="!frei"
-        class="mb-0 mt-3 text-slate-600 dark:text-gray-400"
+        class="mb-0 mt-3 text-gray-600 dark:text-gray-400"
       >
         {{ regelText }}. Einen anderen Tag oder Betrag trägt die Veranstaltungsleitung ein.
       </p>
       <p
         v-if="!abgemeldet"
-        class="mb-0 mt-3 text-slate-600 dark:text-gray-400"
+        class="mb-0 mt-3 text-gray-600 dark:text-gray-400"
       >
         {{ name }} bekommt eine E-Mail, der Platz wird frei.
       </p>

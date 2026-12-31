@@ -214,7 +214,7 @@ const spalten = [
           </KartenTabelle>
           <p
             v-else
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Noch hat sich niemand angemeldet.
           </p>
@@ -243,7 +243,7 @@ const spalten = [
               <span class="block text-2xl font-semibold"
                 >{{ summary.anmeldungen.BESTAETIGT }} / {{ ausschreibung.maxTeilnehmende }}</span
               >
-              <span class="text-slate-600 dark:text-gray-400">Plätze belegt</span>
+              <span class="text-gray-600 dark:text-gray-400">Plätze belegt</span>
             </p>
           </div>
         </Card>
@@ -283,7 +283,7 @@ const spalten = [
             <div
               v-for="{ art, anzahl } in uebersicht.verpflegung.essgewohnheiten"
               :key="art"
-              class="grid grid-cols-2 items-center gap-3 rounded-lg px-3 py-2.5 odd:bg-slate-50 dark:odd:bg-slate-800"
+              class="grid grid-cols-2 items-center gap-3 rounded-lg px-3 py-2.5 odd:bg-gray-50 dark:odd:bg-gray-800"
             >
               <dt class="flex items-center gap-2 font-medium">
                 <img

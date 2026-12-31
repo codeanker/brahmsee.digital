@@ -389,7 +389,7 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
     class="flex h-full flex-col p-5 font-medium text-primary-900 max-md:pt-[max(20px,env(safe-area-inset-top))] dark:text-gray-200"
   >
     <!-- Sidebar Header -->
-    <div class="shrink-0 mb-3 px-4 py-[9px] relative text-white bg-primary-700 w-full rounded-lg text-right text-[15px]">
+    <div class="shrink-0 mb-3 px-4 py-[9px] relative text-white bg-primary-700 w-full rounded-lg text-right text-base">
       <img
         :src="logoSmall"
         alt="Dilly"

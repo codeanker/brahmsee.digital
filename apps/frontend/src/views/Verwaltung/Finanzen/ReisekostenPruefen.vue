@@ -256,7 +256,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
               :nach="ort(fahrt, -1)"
               class="mt-3.5"
             />
-            <p class="mb-0 mt-3.5 text-slate-600 dark:text-gray-400">{{ streckentext(fahrt) }}</p>
+            <p class="mb-0 mt-3.5 text-gray-600 dark:text-gray-400">{{ streckentext(fahrt) }}</p>
           </Card>
           <Card title="Fahrten">
             <MengenTabelle label="Fahrten">
@@ -284,7 +284,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
                   <td class="nur-breit">{{ formatDate(weg.datum) }}</td>
                   <th scope="row">
                     <span class="font-medium">{{ weg.strecke }}</span>
-                    <span class="block text-sm text-slate-600 dark:text-gray-400"><span class="nur-schmal">{{ formatDate(weg.datum) }}, </span>{{ weg.zweck }}</span>
+                    <span class="block text-sm text-gray-600 dark:text-gray-400"><span class="nur-schmal">{{ formatDate(weg.datum) }}, </span>{{ weg.zweck }}</span>
                   </th>
                   <td class="whitespace-nowrap !text-right">{{ weg.km ?? '–' }} km</td>
                   <td class="nur-breit whitespace-nowrap !text-right">{{ weg.satz === null ? 'Staffel' : formatCent(weg.satz) }}</td>
@@ -318,7 +318,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
               />
               <span class="min-w-0">
                 <span class="block font-medium">{{ titel }}</span>
-                <span class="block text-sm text-slate-600 dark:text-gray-400">{{ text }}</span>
+                <span class="block text-sm text-gray-600 dark:text-gray-400">{{ text }}</span>
               </span>
             </li>
           </ul>
@@ -335,7 +335,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
             />
             <span>
               <span class="block font-medium">{{ name }}</span>
-              <span class="block text-sm text-slate-600 dark:text-gray-400">{{ abrechnung.person.aufgabe ?? 'Crew' }}</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">{{ abrechnung.person.aufgabe ?? 'Crew' }}</span>
             </span>
           </div>
           <GeldFeld
@@ -348,7 +348,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
           <dl class="mb-0 [&>div]:grid [&>div]:grid-cols-[2fr_3fr] [&>div]:gap-3 [&>div]:rounded-lg [&>div]:px-3 [&>div]:py-2.5 [&_dd]:mb-0 [&_dt]:font-medium">
             <div
               v-if="!(bahn && offen)"
-              class="bg-slate-50 dark:bg-slate-800"
+              class="bg-gray-50 dark:bg-gray-800"
             >
               <dt>Betrag</dt>
               <dd class="font-semibold">{{ formatCent(abrechnung.betrag) }}</dd>
@@ -371,7 +371,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
             </div>
             <div
               v-if="abrechnung.eingereichtAm"
-              class="bg-slate-50 dark:bg-slate-800"
+              class="bg-gray-50 dark:bg-gray-800"
             >
               <dt>Eingereicht</dt>
               <dd>{{ dayjs(abrechnung.eingereichtAm).format('D. MMMM YYYY') }}</dd>

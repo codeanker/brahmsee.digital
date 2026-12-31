@@ -14,7 +14,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
-import Alert from '@/components/UIComponents/Alert.vue'
+import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
@@ -130,13 +130,13 @@ async function zusammengefuehrt(bleibtId: string) {
 </script>
 
 <template>
-  <Alert
+  <Hinweis
     v-if="error"
-    type="danger"
-    title="Diese Person gibt es nicht"
+    art="warnung"
   >
+    <b class="block font-semibold">Diese Person gibt es nicht</b>
     Sie wurde gelöscht oder du hast keinen Zugriff darauf.
-  </Alert>
+  </Hinweis>
 
   <template v-else-if="person">
     <PageHeader
@@ -211,7 +211,7 @@ async function zusammengefuehrt(bleibtId: string) {
           </KartenTabelle>
           <p
             v-else-if="bezug"
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Noch keine Anmeldungen.
           </p>
@@ -253,7 +253,7 @@ async function zusammengefuehrt(bleibtId: string) {
           </KartenTabelle>
           <p
             v-else
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Niemand hinterlegt.
           </p>
@@ -378,7 +378,7 @@ async function zusammengefuehrt(bleibtId: string) {
           </p>
           <p
             v-else
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Kein Konto verknüpft.
           </p>

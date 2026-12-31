@@ -49,7 +49,7 @@ const hat = (inhalt: MailKnoten[], art: string) => inhalt.some(({ type }) => typ
       >
         <!-- Miniatur, für Screenreader stehen Name und Beschreibung darunter -->
         <div
-          class="flex h-48 justify-center overflow-hidden border-b border-gray-200 bg-slate-100 pt-4 dark:border-gray-700 dark:bg-slate-800"
+          class="flex h-48 justify-center overflow-hidden border-b border-gray-200 bg-gray-100 pt-4 dark:border-gray-700 dark:bg-gray-800"
           aria-hidden="true"
         >
           <div class="h-full w-[200px] overflow-hidden rounded-t-lg bg-white text-primary-950">
@@ -69,9 +69,9 @@ const hat = (inhalt: MailKnoten[], art: string) => inhalt.some(({ type }) => typ
                 class="mb-0.5 text-[13px] font-semibold leading-4"
                 >{{ vorlage.name }}</span
               >
-              <span class="h-1 w-full rounded bg-slate-300" />
-              <span class="h-1 w-11/12 rounded bg-slate-300" />
-              <span class="h-1 w-8/12 rounded bg-slate-300" />
+              <span class="h-1 w-full rounded bg-gray-300" />
+              <span class="h-1 w-11/12 rounded bg-gray-300" />
+              <span class="h-1 w-8/12 rounded bg-gray-300" />
               <span
                 v-if="hat(vorlage.inhalt.content, 'schaltflaeche')"
                 class="mt-1 h-4 w-16 rounded"
@@ -82,7 +82,7 @@ const hat = (inhalt: MailKnoten[], art: string) => inhalt.some(({ type }) => typ
         </div>
         <div class="flex grow flex-col p-4">
           <h2 class="mb-1.5 text-base font-semibold">{{ vorlage.name }}</h2>
-          <p class="mb-3 grow text-sm text-slate-600 dark:text-gray-400">{{ vorlage.beschreibung }}</p>
+          <p class="mb-3 grow text-sm text-gray-600 dark:text-gray-400">{{ vorlage.beschreibung }}</p>
           <div class="flex flex-wrap gap-2">
             <Button
               v-if="optionen?.darf.schreiben"

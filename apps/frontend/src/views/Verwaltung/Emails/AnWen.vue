@@ -111,10 +111,10 @@ const listeOffen = ref(false)
     <div class="flex flex-col gap-4">
       <p
         v-if="inGliederung"
-        class="mb-0 flex items-center gap-3 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3 dark:border-gray-700 dark:bg-slate-800"
+        class="mb-0 flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
       >
         <LockClosedIcon
-          class="size-5 shrink-0 text-slate-600 dark:text-gray-400"
+          class="size-5 shrink-0 text-gray-600 dark:text-gray-400"
           aria-hidden="true"
         />
         Du erreichst nur Personen, die über die {{ optionen?.gliederung?.name }} angemeldet sind.
@@ -224,7 +224,7 @@ const listeOffen = ref(false)
           </ActionMenu>
           <span
             v-if="gezeigte.length === 0"
-            class="text-slate-600 dark:text-gray-400"
+            class="text-gray-600 dark:text-gray-400"
             >z.B. Foto fehlt{{ optionen?.darf.verpflegung ? ', Alter oder Verpflegung' : ' oder Alter' }}</span
           >
         </div>
@@ -246,7 +246,7 @@ const listeOffen = ref(false)
           {{ mehrzahl(empfaenger.liste.length, 'E-Mail-Adresse', 'E-Mail-Adressen') }}
         </p>
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-          <span class="min-w-0 grow basis-60 text-sm text-slate-600 dark:text-gray-400">
+          <span class="min-w-0 grow basis-60 text-sm text-gray-600 dark:text-gray-400">
             <template v-if="auswahl.gruppe === 'TEILNEHMENDE'"
               >Geschwister bekommen eine gemeinsame E-Mail. Bei Kindern geht sie an die Eltern.</template
             >

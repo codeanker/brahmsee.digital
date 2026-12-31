@@ -297,7 +297,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                     <input
                       v-model="platz.name"
                       type="text"
-                      class="!h-8 md:min-w-36 !rounded-md !border-transparent !bg-transparent !px-1.5 !py-0 !-ml-1.5 !text-base hover:!border-slate-300 focus:!border-primary-700"
+                      class="!h-8 md:min-w-36 !rounded-md !border-transparent !bg-transparent !px-1.5 !py-0 !-ml-1.5 !text-base hover:!border-gray-300 focus:!border-primary-700"
                       :aria-label="`Name der ${i + 1}. Unterkunft`"
                       placeholder="Name der Unterkunft"
                       maxlength="100"
@@ -323,7 +323,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                   <td class="nur-breit !text-right">{{ ganz(kosten) }}</td>
                   <td
                     class="nur-breit !text-right"
-                    :class="{ 'whitespace-nowrap text-slate-600 dark:text-gray-400': !platz.zahlend }"
+                    :class="{ 'whitespace-nowrap text-gray-600 dark:text-gray-400': !platz.zahlend }"
                   >
                     {{ platz.zahlend ? ganz(beitraege) : 'kein Beitrag' }}
                   </td>
@@ -345,7 +345,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                     >
                       <button
                         type="button"
-                        class="rounded p-1 text-slate-600 hover:text-primary-700 dark:text-gray-400"
+                        class="rounded p-1 text-gray-600 hover:text-primary-700 dark:text-gray-400"
                         :aria-label="`Aktionen für ${platz.name || 'die neue Zeile'}`"
                       >
                         <EllipsisVerticalIcon class="size-5" />
@@ -472,7 +472,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
 
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Ergebnis">
-            <p class="mb-0 text-slate-600 dark:text-gray-400">
+            <p class="mb-0 text-gray-600 dark:text-gray-400">
               Mit {{ euro(grundlage.beitrag) }} Beitrag und {{ grundlage.zahlende }} Teilnehmenden
             </p>
             <p
@@ -528,7 +528,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
           >
             <table class="w-full text-sm tabular-nums">
               <thead>
-                <tr class="border-b-2 border-slate-300 dark:border-gray-700">
+                <tr class="border-b-2 border-gray-300 dark:border-gray-700">
                   <th
                     scope="col"
                     class="py-2 pr-1 text-left font-semibold"
@@ -576,7 +576,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                 </tr>
               </tbody>
             </table>
-            <p class="mb-0 mt-3 text-slate-600 dark:text-gray-400">Rot: Der Zuschuss reicht nicht.</p>
+            <p class="mb-0 mt-3 text-gray-600 dark:text-gray-400">Rot: Der Zuschuss reicht nicht.</p>
           </Card>
         </div>
       </div>

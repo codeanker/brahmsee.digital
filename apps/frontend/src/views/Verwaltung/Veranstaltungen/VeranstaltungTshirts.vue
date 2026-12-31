@@ -105,7 +105,7 @@ async function hochladen(event: Event) {
         <Card title="T-Shirts">
           <p
             v-if="!form.aktiv"
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Bei dieser Veranstaltung gibt es keine T-Shirts.
           </p>

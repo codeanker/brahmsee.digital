@@ -86,7 +86,7 @@ const { mutate: freigeben, isPending } = useSpeichern(
             :value="anmeldungId"
           />
           <span class="min-w-0 grow">{{ person.firstname }} {{ person.lastname }}</span>
-          <span class="text-right text-sm text-slate-600 dark:text-gray-400">{{
+          <span class="text-right text-sm text-gray-600 dark:text-gray-400">{{
             [aufgabe, !hatKonto && 'ohne Konto'].filter(Boolean).join(', ')
           }}</span>
         </label>

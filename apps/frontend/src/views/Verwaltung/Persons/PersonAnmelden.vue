@@ -84,7 +84,7 @@ const { mutate: anmelden, isPending } = useMutation({
           }))
         "
       />
-      <p class="mb-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 text-gray-600 dark:text-gray-400">
         Die Anmeldung ist danach offen, mit allen Mahlzeiten und Übernachtungen. Eine E-Mail geht erst raus, wenn du sie
         bestätigst.
       </p>

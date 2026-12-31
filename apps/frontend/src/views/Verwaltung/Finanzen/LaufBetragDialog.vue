@@ -75,7 +75,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       :maxlength="500"
       :required="lauf.begruendungNoetig"
     />
-    <p class="mb-0 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-gray-600 dark:text-gray-400">
       Der Betrag gilt für die Anmeldung und damit auch für spätere Läufe. Im Lauf steht der Unterschied zu dem, was schon abgerechnet ist.
     </p>
     <template

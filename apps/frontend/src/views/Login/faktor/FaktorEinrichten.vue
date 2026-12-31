@@ -106,7 +106,7 @@ const weiter = () => (weg.value === 'APP' ? (verbindetApp.value = true) : passke
         <ArrowRightIcon class="size-[18px]" />
       </Button>
     </form>
-    <p class="mb-0 mt-[13px] text-center text-[13px] text-slate-600 dark:text-gray-400">
+    <p class="mb-0 mt-[13px] text-center text-[13px] text-gray-600 dark:text-gray-400">
       Mit DLRG ISC brauchst du das nicht.
       <button
         type="button"

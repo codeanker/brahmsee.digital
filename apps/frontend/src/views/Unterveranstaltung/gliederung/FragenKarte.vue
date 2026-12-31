@@ -28,7 +28,7 @@ const text = (feld: Feld) =>
       >
         <span class="min-w-0">
           <b class="block hyphens-auto break-words font-semibold">{{ name }}</b>
-          <span class="text-sm text-slate-600 dark:text-gray-400">{{ typ }}</span>
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{ typ }}</span>
         </span>
         <Badge
           class="shrink-0"
@@ -42,7 +42,7 @@ const text = (feld: Feld) =>
       >
         <span class="min-w-0">
           <b class="block hyphens-auto break-words font-semibold">{{ feld.name }}</b>
-          <span class="text-sm text-slate-600 dark:text-gray-400">{{ text(feld) }}</span>
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{ text(feld) }}</span>
         </span>
         <button
           v-if="eigenes(feld)"

@@ -80,10 +80,10 @@ const tage = (anzahl: number) =>
           <span class="font-medium">{{ position.person }}</span>
           <span
             v-if="position.begruendung"
-            class="block text-sm text-slate-600 dark:text-gray-400"
+            class="block text-sm text-gray-600 dark:text-gray-400"
             >{{ position.begruendung }}</span
           >
-          <span class="nur-schmal"><span class="block text-sm text-slate-600 dark:text-gray-400">{{ laufAenderungNamen[position.art] }}, {{ formatDate(position.datum) }}, {{ position.regel }}</span></span>
+          <span class="nur-schmal"><span class="block text-sm text-gray-600 dark:text-gray-400">{{ laufAenderungNamen[position.art] }}, {{ formatDate(position.datum) }}, {{ position.regel }}</span></span>
         </th>
         <td class="nur-breit">
           <Badge
@@ -95,7 +95,7 @@ const tage = (anzahl: number) =>
           {{ formatDate(position.datum) }}
           <span
             v-if="position.aenderbar && position.aenderbar.tage !== null"
-            class="block text-sm text-slate-600 dark:text-gray-400"
+            class="block text-sm text-gray-600 dark:text-gray-400"
             >{{ tage(position.aenderbar.tage) }}</span
           >
         </td>
@@ -103,7 +103,7 @@ const tage = (anzahl: number) =>
           {{ position.regel }}{{ position.abweichend && position.aenderbar ? `, ${formatCent(position.aenderbar.nachRegel)}` : '' }}
           <span
             v-if="position.abweichend"
-            class="block text-sm text-slate-600 dark:text-gray-400"
+            class="block text-sm text-gray-600 dark:text-gray-400"
             >{{ position.aenderbar ? `geändert auf ${formatCent(position.aenderbar.betrag)}` : 'von Hand geändert' }}</span
           >
         </td>
@@ -122,7 +122,7 @@ const tage = (anzahl: number) =>
           {{ plus(zusammen(position)) }}
           <span
             v-if="position.tshirt !== 0"
-            class="block text-sm text-slate-600 dark:text-gray-400"
+            class="block text-sm text-gray-600 dark:text-gray-400"
             >davon T-Shirt {{ plus(position.tshirt) }}</span
           >
         </td>

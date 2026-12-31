@@ -62,7 +62,7 @@ const datum = 'dd, DD.MM.YYYY'
     </div>
     <p
       v-else
-      class="mb-0 text-slate-600 dark:text-gray-400"
+      class="mb-0 text-gray-600 dark:text-gray-400"
     >
       Ihr habt noch keine eigene Veranstaltung erstellt.
     </p>
@@ -78,7 +78,7 @@ const datum = 'dd, DD.MM.YYYY'
       >
         Vom Landesverband
       </h2>
-      <p class="mb-5 text-slate-600 dark:text-gray-400">
+      <p class="mb-5 text-gray-600 dark:text-gray-400">
         {{
           vomLandesverband.length > 0
             ? 'Zu diesen Hauptveranstaltungen könnt ihr eine eigene Veranstaltung mit Marketingseite erstellen'
@@ -92,7 +92,7 @@ const datum = 'dd, DD.MM.YYYY'
           class="card flex flex-col justify-between gap-4 md:flex-row md:items-center"
         >
           <div>
-            <p class="mb-0 text-sm text-slate-600 dark:text-gray-400">{{ VeranstaltungArtMapping[art].human }}</p>
+            <p class="mb-0 text-sm text-gray-600 dark:text-gray-400">{{ VeranstaltungArtMapping[art].human }}</p>
             <h3 class="mb-1 text-lg font-semibold leading-snug">{{ name }}</h3>
             <p class="mb-0">
               <template v-if="!dayjs(beginn).isSame(ende, 'day')">{{ formatDateWith(beginn, datum) }} bis </template

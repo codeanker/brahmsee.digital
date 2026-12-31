@@ -136,7 +136,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     />
     <p
       v-if="person.ankunft || person.unterkunftWunsch"
-      class="mb-0 text-slate-600 dark:text-gray-400"
+      class="mb-0 text-gray-600 dark:text-gray-400"
     >
       <template v-if="person.ankunft">Kommt ungefähr um {{ person.ankunft }} Uhr an. </template>
       <template v-if="person.unterkunftWunsch">Wunsch zur Unterkunft: {{ person.unterkunftWunsch }}</template>
@@ -198,7 +198,7 @@ const { mutate: speichern, isPending } = useSpeichern(
         :options="rollenOptionen"
         :disabled="!empfaenger"
       />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
         <template v-if="!empfaenger">Dafür fehlt eine E-Mail-Adresse bei der Person.</template>
         <template v-else-if="rolleId && rolleId !== bisher?.id">Die Person bekommt dazu eine E-Mail.</template>
         <template v-else>Nur nötig, wenn die Person hier selbst arbeitet, zum Beispiel Anwesenheit abhakt.</template>

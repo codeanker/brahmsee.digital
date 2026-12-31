@@ -27,7 +27,7 @@ const mengen = defineModel<Mengen>({ required: true })
         >
           <span>
             <span class="mr-2 font-medium">{{ groesse.name }}</span>
-            <span class="text-sm text-slate-600 dark:text-gray-400">{{ hinweis }}</span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">{{ hinweis }}</span>
           </span>
           <ZahlFeld
             :model-value="mengen[groesse.id] ?? 0"

@@ -11,7 +11,7 @@ import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import RolleAendern from '@/components/rollen/RolleAendern.vue'
 import RolleVergeben from '@/components/rollen/RolleVergeben.vue'
-import Alert from '@/components/UIComponents/Alert.vue'
+import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -149,13 +149,13 @@ const personText = computed(() =>
 </script>
 
 <template>
-  <Alert
+  <Hinweis
     v-if="error"
-    type="danger"
-    title="Diesen Account gibt es nicht"
+    art="warnung"
   >
+    <b class="block font-semibold">Diesen Account gibt es nicht</b>
     Er wurde gelöscht oder du hast keinen Zugriff darauf.
-  </Alert>
+  </Hinweis>
 
   <template v-else-if="account && form">
     <PageHeader
@@ -258,7 +258,7 @@ const personText = computed(() =>
             </KartenTabelle>
             <p
               v-else-if="vergaben"
-              class="mb-0 text-slate-600 dark:text-gray-400"
+              class="mb-0 text-gray-600 dark:text-gray-400"
             >
               Keine weitere Rolle. Die Person sieht ihre eigenen Anmeldungen und Tickets.
             </p>
@@ -344,7 +344,7 @@ const personText = computed(() =>
               />
               <div class="min-w-0">
                 <span class="block font-medium">{{ name }}</span>
-                <span class="block text-sm text-slate-600 dark:text-gray-400">{{ personText }}</span>
+                <span class="block text-sm text-gray-600 dark:text-gray-400">{{ personText }}</span>
               </div>
             </div>
             <Button
@@ -363,7 +363,7 @@ const personText = computed(() =>
             v-if="!eigener"
             title="Account löschen"
           >
-            <p class="mb-3 text-slate-600 dark:text-gray-400">
+            <p class="mb-3 text-gray-600 dark:text-gray-400">
               Die Person und ihre Anmeldungen bleiben erhalten. Anmelden kann sie sich danach nicht mehr.
             </p>
             <ConfirmDialog

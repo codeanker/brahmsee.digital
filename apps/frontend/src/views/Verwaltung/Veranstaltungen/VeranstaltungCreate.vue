@@ -117,7 +117,7 @@ function weiter() {
           class="flex items-center gap-3 text-left"
           :class="{
             'font-semibold': index === schritt,
-            'text-gray-500 dark:text-gray-400': index > schritt,
+            'text-gray-600 dark:text-gray-400': index > schritt,
           }"
           :disabled="index >= schritt"
           :aria-current="index === schritt ? 'step' : undefined"
@@ -200,7 +200,7 @@ function weiter() {
             />
             <span>
               {{ feld.name }}
-              <span class="block text-sm text-gray-500 dark:text-gray-400">{{
+              <span class="block text-sm text-gray-600 dark:text-gray-400">{{
                 CustomFieldTypeMapping[feld.type].human
               }}</span>
             </span>
@@ -208,14 +208,14 @@ function weiter() {
         </fieldset>
         <p
           v-else
-          class="mb-0 text-gray-500 dark:text-gray-400"
+          class="mb-0 text-gray-600 dark:text-gray-400"
         >
           Ohne Vorlage startet das Formular nur mit den festen Angaben: Person, Kontakt, Notfallkontakte und Verpflegung.
         </p>
       </Card>
 
       <div
-        class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 bg-slate-50 px-5 py-3.5 dark:border-gray-700 dark:bg-slate-900"
+        class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 bg-gray-50 px-5 py-3.5 dark:border-gray-700 dark:bg-gray-900"
         :class="schritt === 2 ? 'rounded-xl' : 'rounded-b-xl border-t-0'"
       >
         <Button
@@ -259,7 +259,7 @@ function weiter() {
         breite="lang"
         :options="vorlagen"
       />
-      <p class="mb-0 mt-3 text-gray-500 dark:text-gray-400">
+      <p class="mb-0 mt-3 text-gray-600 dark:text-gray-400">
         Bedingungen, Felder, Storno-Regeln und Programm werden kopiert. Anmeldungen nicht.
       </p>
     </Card>

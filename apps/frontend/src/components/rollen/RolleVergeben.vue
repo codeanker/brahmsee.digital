@@ -157,7 +157,7 @@ function absenden() {
         :input-formatter="personText"
         :result-formatter="(wert: Account) => `${personText(wert)}, ${wert.email}`"
       />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
         Ohne Account? Trage eine E-Mail-Adresse ein, dann geht eine Einladung raus.
       </p>
       <div

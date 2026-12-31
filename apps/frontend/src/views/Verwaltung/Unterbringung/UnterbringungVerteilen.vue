@@ -68,7 +68,7 @@ const ansichten = [
   <template v-if="plan">
     <section
       v-if="ansicht === 'unterkunft' && warten.length > 0"
-      class="mb-5 rounded-xl border border-gray-200 bg-slate-50 px-[18px] py-[17px] dark:border-gray-700 dark:bg-slate-800"
+      class="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-[18px] py-[17px] dark:border-gray-700 dark:bg-gray-800"
       aria-labelledby="noch-zu-verteilen"
     >
       <div class="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -81,7 +81,7 @@ const ansichten = [
         </h2>
         <p
           v-if="bearbeitbar"
-          class="mb-0 text-slate-600 dark:text-gray-400"
+          class="mb-0 text-gray-600 dark:text-gray-400"
         >
           Eine oder mehrere auswählen, dann unten die Unterkunft wählen.<span class="hidden lg:inline"> Ziehen geht auch.</span>
         </p>
@@ -94,7 +94,7 @@ const ansichten = [
           :class="[
             auswahl.includes(gruppe.id)
               ? 'border-primary-700 bg-primary-100 ring-1 ring-inset ring-primary-700 dark:bg-primary-950'
-              : 'border-slate-300 bg-white dark:border-gray-600 dark:bg-dark-primary',
+              : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-dark-primary',
             { 'cursor-grab': bearbeitbar },
           ]"
           :draggable="bearbeitbar"
@@ -109,7 +109,7 @@ const ansichten = [
           />
           <span class="min-w-0">
             <b class="block font-semibold">{{ gruppe.name }}</b>
-            <span class="text-sm text-slate-600 dark:text-gray-400"
+            <span class="text-sm text-gray-600 dark:text-gray-400"
               >{{ mehrzahl(personen(gruppe.offen), 'Person', 'Personen') }}: {{ zahlenText(gruppe.offen, true) }}</span
             >
           </span>
@@ -125,14 +125,14 @@ const ansichten = [
       />
       <ul
         v-if="ansicht === 'unterkunft'"
-        class="flex flex-wrap gap-x-[18px] gap-y-1 text-slate-600 dark:text-gray-400"
+        class="flex flex-wrap gap-x-[18px] gap-y-1 text-gray-600 dark:text-gray-400"
         aria-label="Farben der Räume"
       >
         <li
           v-for="[text, farbe] in [
             ['voll', 'border-primary-200 bg-primary-200 dark:border-primary-800 dark:bg-primary-800'],
             ['teilweise belegt', 'border-primary-300 bg-primary-50 dark:border-primary-700 dark:bg-primary-950'],
-            ['frei', 'border-slate-400'],
+            ['frei', 'border-gray-400'],
             ['zu viele', 'border-red-700 bg-red-50 dark:border-red-500 dark:bg-red-950'],
           ]"
           :key="text"

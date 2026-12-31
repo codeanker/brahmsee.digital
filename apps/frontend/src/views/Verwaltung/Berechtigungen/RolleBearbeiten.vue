@@ -9,7 +9,7 @@ import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import RolleVergeben from '@/components/rollen/RolleVergeben.vue'
-import Alert from '@/components/UIComponents/Alert.vue'
+import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
@@ -86,13 +86,13 @@ const blende = ref<'vergeben' | 'kopieren'>()
 </script>
 
 <template>
-  <Alert
+  <Hinweis
     v-if="error"
-    type="danger"
-    title="Diese Rolle gibt es nicht"
+    art="warnung"
   >
+    <b class="block font-semibold">Diese Rolle gibt es nicht</b>
     Sie wurde gelöscht.
-  </Alert>
+  </Hinweis>
   <Loading
     v-else-if="!rolle || !form"
     color="primary"
@@ -175,20 +175,20 @@ const blende = ref<'vergeben' | 'kopieren'>()
                   />
                   <span class="min-w-0">
                     <span class="block font-medium">{{ person.firstname }} {{ person.lastname }}</span>
-                    <span class="block text-sm text-slate-600 dark:text-gray-400">{{ giltFuer }}</span>
+                    <span class="block text-sm text-gray-600 dark:text-gray-400">{{ giltFuer }}</span>
                   </span>
                 </RouterLink>
               </li>
             </ul>
             <p
               v-else
-              class="mb-0 text-slate-600 dark:text-gray-400"
+              class="mb-0 text-gray-600 dark:text-gray-400"
             >
               Noch niemand.
             </p>
             <p
               v-if="rolle.personen > rolle.vergaben.length"
-              class="mb-0 mt-3 text-slate-600 dark:text-gray-400"
+              class="mb-0 mt-3 text-gray-600 dark:text-gray-400"
             >
               Insgesamt {{ rolle.personen }} Personen
             </p>
@@ -204,7 +204,7 @@ const blende = ref<'vergeben' | 'kopieren'>()
           </Card>
 
           <Card title="Rolle löschen">
-            <p class="mb-3 text-slate-600 dark:text-gray-400">
+            <p class="mb-3 text-gray-600 dark:text-gray-400">
               {{
                 rolle.fest
                   ? 'Diese Rolle bekommen neue Anfragen, sie bleibt bestehen.'

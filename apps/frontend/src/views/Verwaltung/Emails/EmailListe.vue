@@ -51,7 +51,7 @@ function aktionen(zeile: RundmailZeile) {
 
 const column = createColumnHelper<RundmailZeile>()
 const rechts = { header: '[&>*]:justify-end', body: 'text-right tabular-nums' }
-const klein = 'block text-sm text-slate-600 dark:text-gray-400'
+const klein = 'block text-sm text-gray-600 dark:text-gray-400'
 const columns = [
   column.accessor('betreff', {
     id: 'betreff',

@@ -148,8 +148,8 @@ const { mutate: nochmal, isPending: sendet } = useSpeichern(() => apiClient.emai
               class="border-t border-gray-200 py-3 dark:border-gray-700"
             >
               <span class="block font-medium">{{ eintrag.name }}</span>
-              <span class="block [overflow-wrap:anywhere] text-slate-600 dark:text-gray-400">{{ eintrag.email }}</span>
-              <span class="block text-slate-600 dark:text-gray-400">{{ eintrag.grund }}</span>
+              <span class="block [overflow-wrap:anywhere] text-gray-600 dark:text-gray-400">{{ eintrag.email }}</span>
+              <span class="block text-gray-600 dark:text-gray-400">{{ eintrag.grund }}</span>
               <Button
                 v-if="eintrag.aenderbar && optionen.darf.anmeldungen && optionen.darf.schreiben"
                 color="outline"

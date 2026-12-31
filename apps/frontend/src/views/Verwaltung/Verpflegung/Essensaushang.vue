@@ -51,7 +51,7 @@ const seiten = computed(() =>
           <tr
             v-for="{ schicht, namen } in schichten"
             :key="schicht.id"
-            class="border-t border-slate-300"
+            class="border-t border-gray-300"
           >
             <th class="w-[34%] text-left font-semibold">{{ schichtText(schicht) }} Uhr</th>
             <td>{{ namen.join(', ') || 'frei' }}</td>

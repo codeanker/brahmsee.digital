@@ -219,7 +219,7 @@ const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate
           </span>
           <span class="flex min-w-0 grow flex-col justify-center px-4 py-3.5">
             <b class="font-semibold">{{ name }}</b>
-            <span class="text-slate-600 dark:text-gray-400">{{ text }}</span>
+            <span class="text-gray-600 dark:text-gray-400">{{ text }}</span>
           </span>
           <span class="flex items-center gap-2.5 pr-3.5">
             <Badge :text="format" />
@@ -247,14 +247,14 @@ const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate
         >
           <span class="flex justify-between gap-3">
             <b class="min-w-0 font-semibold">{{ name }}</b>
-            <span class="shrink-0 text-slate-600 dark:text-gray-400">{{ wann(createdAt) }}</span>
+            <span class="shrink-0 text-gray-600 dark:text-gray-400">{{ wann(createdAt) }}</span>
           </span>
-          <span class="text-sm text-slate-600 dark:text-gray-400">{{ person ?? 'Gelöschter Account' }}</span>
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{ person ?? 'Gelöschter Account' }}</span>
         </li>
       </ul>
       <p
         v-else
-        class="mb-0 text-gray-500 dark:text-gray-400"
+        class="mb-0 text-gray-600 dark:text-gray-400"
       >
         Noch nichts heruntergeladen.
       </p>

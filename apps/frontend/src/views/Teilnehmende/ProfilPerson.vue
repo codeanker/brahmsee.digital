@@ -106,7 +106,7 @@ const { mutate: loeschen } = useMutation({
             :name="person.firstname"
           />
           <div class="flex flex-col items-start gap-2">
-            <p class="mb-0 text-slate-600 dark:text-gray-400">
+            <p class="mb-0 text-gray-600 dark:text-gray-400">
               Das Team erkennt {{ istSelbst ? 'dich' : person.firstname }} damit bei der Ankunft.
             </p>
             <Button

@@ -117,7 +117,7 @@ function nimm(dateien?: FileList | null) {
           v-else
           class="flex flex-col items-center gap-2.5 rounded-xl border-2 border-dashed px-5 py-[30px] text-center"
           :class="
-            darueber ? 'border-primary-700 bg-primary-50 dark:bg-primary-950' : 'border-slate-400 dark:border-gray-600'
+            darueber ? 'border-primary-700 bg-primary-50 dark:bg-primary-950' : 'border-gray-400 dark:border-gray-600'
           "
           @dragover.prevent="darueber = true"
           @dragleave="darueber = false"
@@ -128,7 +128,7 @@ function nimm(dateien?: FileList | null) {
             <template v-if="laedt">Das Foto wird hochgeladen …</template>
             <template v-else><b class="font-semibold">Foto hierher ziehen</b> oder auswählen</template>
           </span>
-          <span class="text-[14px] text-slate-600 dark:text-gray-400">JPG oder PNG, bis {{ maxMegabyte }} MB</span>
+          <span class="text-[14px] text-gray-600 dark:text-gray-400">JPG oder PNG, bis {{ maxMegabyte }} MB</span>
           <Button
             color="outline"
             :disabled="laedt"

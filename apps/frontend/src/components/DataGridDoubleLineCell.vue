@@ -10,7 +10,7 @@ defineProps<{
     <div class="text-base">
       {{ title }}
     </div>
-    <div class="text-sm text-gray-500">
+    <div class="text-sm text-gray-600 dark:text-gray-400">
       {{ message }}
     </div>
   </div>

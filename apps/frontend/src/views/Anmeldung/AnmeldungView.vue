@@ -263,7 +263,7 @@ const zurueck = () => {
           class="link"
           >Ich habe schon ein Konto</RouterLink
         >
-        <span class="text-slate-600 dark:text-gray-400">Schritt {{ nummer }} von {{ schritte.length }}</span>
+        <span class="text-gray-600 dark:text-gray-400">Schritt {{ nummer }} von {{ schritte.length }}</span>
       </div>
       <ol
         aria-label="Schritte"
@@ -275,13 +275,13 @@ const zurueck = () => {
           class="text-[14px]"
           :class="[
             index + 1 === nummer ? 'font-[650]' : 'font-medium',
-            { 'text-slate-600 dark:text-gray-400': index >= nummer },
+            { 'text-gray-600 dark:text-gray-400': index >= nummer },
           ]"
           :aria-current="index + 1 === nummer ? 'step' : undefined"
         >
           <span
             class="block h-[5px] rounded-[3px] lg:mb-[7px]"
-            :class="index < nummer ? 'bg-primary-700 dark:bg-primary-600' : 'bg-slate-200 dark:bg-slate-700'"
+            :class="index < nummer ? 'bg-primary-700 dark:bg-primary-600' : 'bg-gray-200 dark:bg-gray-700'"
           />
           <span class="max-lg:sr-only">{{ name }}</span>
         </li>
@@ -299,7 +299,7 @@ const zurueck = () => {
             </h1>
             <p
               v-if="schritt.text"
-              class="mb-0 text-slate-600 dark:text-gray-400 max-lg:text-[16px]"
+              class="mb-0 text-gray-600 dark:text-gray-400 max-lg:text-[16px]"
             >
               {{ schritt.text }}
             </p>
@@ -371,7 +371,7 @@ const zurueck = () => {
               </Button>
               <span
                 v-if="nummer < schritte.length"
-                class="text-slate-600 dark:text-gray-400 lg:mr-auto"
+                class="text-gray-600 dark:text-gray-400 lg:mr-auto"
                 >Zwischenstand gespeichert</span
               >
               <Button

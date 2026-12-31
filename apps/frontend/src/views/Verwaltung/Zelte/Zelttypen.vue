@@ -62,7 +62,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
         >
           <div class="grow">
             <b class="block font-semibold">{{ typ.name }}</b>
-            <span class="text-slate-600 dark:text-gray-400"
+            <span class="text-gray-600 dark:text-gray-400"
               >{{ typ.plaetze }} Plätze, {{ flaecheText(typ.flaeche) }}, {{ gewichtText(typ.gewicht) }}</span
             >
           </div>
@@ -129,7 +129,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
     </div>
     <p
       v-if="form.verwendet"
-      class="mb-0 text-slate-600 dark:text-gray-400"
+      class="mb-0 text-gray-600 dark:text-gray-400"
     >
       Eine neue Zahl der Schlafplätze gilt auch für Zelte, die bei künftigen Veranstaltungen schon aufgestellt sind.
     </p>

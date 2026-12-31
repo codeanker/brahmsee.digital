@@ -48,7 +48,7 @@ const angaben = computed(() => {
 <template>
   <article
     class="flex flex-col overflow-hidden rounded-[20px] print:break-inside-avoid lg:flex-row"
-    :class="gueltig ? 'bg-primary-100 dark:bg-primary-950' : 'bg-slate-100 dark:bg-slate-800'"
+    :class="gueltig ? 'bg-primary-100 dark:bg-primary-950' : 'bg-gray-100 dark:bg-gray-800'"
     :aria-label="`Ticket für ${ticket.person.firstname} ${ticket.person.lastname}`"
   >
     <div class="p-3 pb-4 lg:flex-[1_1_38%] lg:p-3.5">
@@ -58,7 +58,7 @@ const angaben = computed(() => {
           <h2 class="mb-0 text-[21px] font-[650] leading-[26px] tracking-tight lg:text-[26px] lg:leading-8">
             {{ ticket.veranstaltung.name }}
           </h2>
-          <p class="mb-0 text-base lg:text-[15px]">DLRG-Jugend Schleswig-Holstein</p>
+          <p class="mb-0 text-base lg:text-base">DLRG-Jugend Schleswig-Holstein</p>
         </div>
       </div>
     </div>
@@ -73,17 +73,17 @@ const angaben = computed(() => {
         <div
           v-if="ganzeZeile"
           class="order-1 col-span-full hidden h-px lg:order-none lg:block"
-          :class="gueltig ? 'bg-primary-300 dark:bg-primary-800' : 'bg-slate-300 dark:bg-slate-600'"
+          :class="gueltig ? 'bg-primary-300 dark:bg-primary-800' : 'bg-gray-300 dark:bg-gray-600'"
         />
         <!-- Mobil steht der Ort hinter dem Datum -->
         <div :class="{ 'order-2 col-span-full lg:order-none': ganzeZeile, 'hidden lg:block': nurBreit }">
           <dt
             class="text-[12.5px] font-semibold leading-[17px]"
-            :class="gueltig ? 'text-primary-900 dark:text-primary-300' : 'text-slate-600 dark:text-gray-400'"
+            :class="gueltig ? 'text-primary-900 dark:text-primary-300' : 'text-gray-600 dark:text-gray-400'"
           >
             {{ name }}
           </dt>
-          <dd class="mb-0 break-words text-[15px] leading-[21px]">{{ wert }}</dd>
+          <dd class="mb-0 break-words text-base leading-[21px]">{{ wert }}</dd>
         </div>
       </template>
     </dl>
@@ -98,7 +98,7 @@ const angaben = computed(() => {
       <div class="flex flex-col items-start gap-[7px] lg:items-center">
         <p
           class="mb-0 flex items-center gap-[7px] text-xl font-[650] leading-6"
-          :class="gueltig ? 'text-primary-900 dark:text-primary-300' : 'text-slate-700 dark:text-gray-300'"
+          :class="gueltig ? 'text-primary-900 dark:text-primary-300' : 'text-gray-700 dark:text-gray-300'"
         >
           <component
             :is="ticketStatus[ticket.status].icon"
@@ -109,7 +109,7 @@ const angaben = computed(() => {
         </p>
         <p
           v-if="gueltig && ticket.ausschreibung.anreise"
-          class="mb-0 whitespace-pre-line text-[15px] leading-[21px] text-primary-900 dark:text-primary-300 lg:hidden"
+          class="mb-0 whitespace-pre-line text-base leading-[21px] text-primary-900 dark:text-primary-300 lg:hidden"
         >
           {{ ticket.ausschreibung.anreise }}
         </p>

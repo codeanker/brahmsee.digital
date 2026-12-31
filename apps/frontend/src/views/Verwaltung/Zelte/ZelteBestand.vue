@@ -91,7 +91,7 @@ const columns = [
     cell({ getValue }) {
       const einsatz = getValue()
       if (einsatz) return `${einsatz.veranstaltung.name}: ${einsatz.anzahl}`
-      return h('span', { class: 'text-slate-600 dark:text-gray-400' }, 'nicht eingeplant')
+      return h('span', { class: 'text-gray-600 dark:text-gray-400' }, 'nicht eingeplant')
     },
     meta: {
       filter: {

@@ -40,7 +40,7 @@ const namen = computed(() => new Map(plan.gruppen.map(({ id, name }) => [id, nam
           <tr
             v-for="raum in unterkunft.raeume"
             :key="raum.id"
-            class="break-inside-avoid border-b border-slate-300 align-top"
+            class="break-inside-avoid border-b border-gray-300 align-top"
           >
             <td class="font-semibold">{{ raum.name }}</td>
             <td>{{ belegt(raum) }} von {{ raum.plaetze }}</td>

@@ -20,7 +20,7 @@ const gewaehlt = computed(() => rollen?.find(({ id }) => id === model.value))
     />
     <p
       v-if="gewaehlt?.beschreibung"
-      class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+      class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
     >
       {{ gewaehlt.beschreibung }}
     </p>
