@@ -8,6 +8,7 @@ import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
 import { listFaqs } from '../faqs/faqListProcedure.js'
 import { ladeAngebot } from '../tshirt/angebot.js'
 import { getFileUrl } from '../file/helpers/getFileUrl.js'
+import { gestaltungDerVeranstaltung, gestaltungSelect, loeseGestaltung, zeichnungDesGrundes } from './gestaltung.js'
 
 /**
  * Veröffentlichte Seiten sieht jeder, andere nur, wer sie verwaltet oder einen gültigen Anmeldelink hat.
@@ -47,6 +48,8 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
       type: true,
       veranstaltung: {
         select: {
+          ...gestaltungSelect,
+          art: true,
           name: true,
           beginn: true,
           ende: true,
@@ -72,6 +75,7 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
       },
       landingSettings: {
         select: {
+          ...gestaltungSelect,
           heroTitle: true,
           heroSubtitle: true,
           heroImages: {
@@ -92,6 +96,7 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
             select: {
               title: true,
               content: true,
+              zeichnung: true,
             },
           },
           faqVisible: true,
@@ -130,7 +135,9 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
     })) ?? []
   )
 
-  const { type, veranstaltungId } = unterveranstaltung
+  const { type, veranstaltungId, landingSettings } = unterveranstaltung
+  const gestaltungVorgabe = gestaltungDerVeranstaltung(unterveranstaltung.veranstaltung, type)
+  const gestaltung = loeseGestaltung(landingSettings, gestaltungVorgabe)
   const [tshirt, mahlzeiten, faqs, bestaetigtGesamt] = await Promise.all([
     ladeAngebot(veranstaltungId, type),
     // Nur die Crew wählt ihre Mahlzeiten einzeln
@@ -158,6 +165,15 @@ export async function ladeMarketingseite(where: Prisma.UnterveranstaltungWhereUn
       0,
       Math.min(maxTeilnehmende - _count.Anmeldung, veranstaltung.maxTeilnehmende - bestaetigtGesamt)
     ),
+    /** Aufgelöst, in `landingSettings` stehen die eigenen Werte der Seite */
+    gestaltung,
+    gestaltungVorgabe,
+    gruende:
+      landingSettings?.miscellaneousItems.map(({ title, content, zeichnung }, position) => ({
+        title,
+        content,
+        zeichnung: zeichnungDesGrundes(zeichnung, position, gestaltung.zeichnung),
+      })) ?? [],
     heroImages,
     faqs,
     tshirt,

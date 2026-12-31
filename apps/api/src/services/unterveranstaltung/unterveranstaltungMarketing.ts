@@ -1,8 +1,10 @@
+import { GrundZeichnung } from '@prisma/client'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { requireManagedUnterveranstaltung, requireOwnNewFiles } from '../../util/accessScope.js'
+import { gestaltungSchema, gruendeNachZeichnung } from './gestaltung.js'
 import { landingDefaults } from './landingDefaults.js'
 import { ladeMarketingseite } from './unterveranstaltungPublicGet.js'
 
@@ -17,6 +19,8 @@ export const unterveranstaltungMarketingGetProcedure = defineProtectedQueryProce
     const { eventDetailsContent } = seite.landingSettings ?? landingDefaults
     return {
       ...seite,
+      /** Für die Vorschau, solange die Auswahl noch nicht gespeichert ist */
+      gruendeNachZeichnung,
       /** Der Platzhalter einer neuen Ausschreibung zählt nicht als Text */
       ohneText: ['', '<p></p>', landingDefaults.eventDetailsContent].includes(eventDetailsContent),
     }
@@ -36,14 +40,28 @@ export const unterveranstaltungMarketingPatchProcedure = defineProtectedMutatePr
     data: z
       .strictObject({
         veroeffentlicht: z.boolean(),
+        ...gestaltungSchema,
         heroTitle: text(200).min(1),
         heroSubtitle: text(500),
         /** Ersetzt alle Bilder, in dieser Reihenfolge */
         bilder: z.array(z.strictObject({ fileId: z.string().uuid(), name: text(200) })).max(4),
         eventDetailsTitle: text(200),
         eventDetailsContent: text(20_000),
+        /** Leer steht dort „Drei Gründe“ */
+        miscellaneousTitle: text(200),
+        miscellaneousSubtitle: text(500),
+        miscellaneousVisible: z.boolean(),
         /** Ersetzt alle Gründe, in dieser Reihenfolge */
-        gruende: z.array(z.strictObject({ title: text(200).min(1), content: text(1000) })).max(10),
+        gruende: z
+          .array(
+            z.strictObject({
+              title: text(200).min(1),
+              content: text(1000),
+              /** `null` passt zur Zeichnung der Seite */
+              zeichnung: z.nativeEnum(GrundZeichnung).nullish(),
+            })
+          )
+          .max(10),
         faqVisible: z.boolean(),
         faqEmail: z.union([z.literal(''), z.string().trim().email()]),
         kontaktName: text(200),
@@ -67,7 +85,8 @@ export const unterveranstaltungMarketingPatchProcedure = defineProtectedMutatePr
       neue.map(({ fileId }) => fileId)
     )
 
-    const sichtbar = gruende ? { miscellaneousVisible: gruende.length > 0 } : {}
+    // Ohne eigene Angabe richtet sich die Sichtbarkeit danach, ob es Gründe gibt
+    const sichtbar = gruende ? { miscellaneousVisible: texte.miscellaneousVisible ?? gruende.length > 0 } : {}
 
     await prisma.$transaction(async (tx) => {
       await tx.unterveranstaltung.update({

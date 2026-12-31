@@ -90,6 +90,8 @@ const vorschau = computed<Marketing | undefined>(() => {
     freiePlaetze: form.value.maxTeilnehmende || 1,
     teilnahmegebuehr: form.value.teilnahmegebuehr ?? 0,
     faqs: {},
+    gestaltung: vorlage.value.gestaltung,
+    gruende: [],
     heroImages: [],
     landingSettings: {
       ...kopf.value,
@@ -98,7 +100,6 @@ const vorschau = computed<Marketing | undefined>(() => {
       miscellaneousVisible: false,
       miscellaneousTitle: null,
       miscellaneousSubtitle: null,
-      miscellaneousItems: [],
       faqVisible: false,
       faqEmail: null,
       instagramVisible: null,

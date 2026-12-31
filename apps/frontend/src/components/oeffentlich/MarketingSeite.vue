@@ -44,7 +44,7 @@ const fakten = computed(() => {
   ]
   return liste.filter(([, wert]) => !!wert)
 })
-const gruende = computed(() => (texte.value?.miscellaneousVisible ? texte.value.miscellaneousItems : []))
+const gruende = computed(() => (texte.value?.miscellaneousVisible ? props.seite.gruende : []))
 const fragen = computed(() => (texte.value?.faqVisible ? Object.values(props.seite.faqs).flat() : []))
 const kontakt = computed(() => {
   const { kontaktTelefon } = props.seite

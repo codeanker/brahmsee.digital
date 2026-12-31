@@ -3,6 +3,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { managedUnterveranstaltungWhere } from '../../util/accessScope.js'
+import { gestaltungNachArt, gestaltungSelect } from '../unterveranstaltung/gestaltung.js'
 import { visibleVeranstaltungWhere } from './veranstaltung.schema.js'
 import { unterveranstaltungSelect, veranstaltungSelect } from './veranstaltung.list.js'
 
@@ -17,6 +18,7 @@ export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure
       where: { AND: [{ id: input.id }, visibleVeranstaltungWhere(ctx)] },
       select: {
         ...veranstaltungSelect,
+        ...gestaltungSelect,
         publicReadToken: true,
         tshirts: { select: { aktiv: true } },
         stornoBezug: true,
@@ -38,6 +40,8 @@ export const veranstaltungVerwaltungGetProcedure = defineProtectedQueryProcedure
 
     const mapped = {
       ...v,
+      /** Benennt in den Einstellungen den Eintrag „Nach Art“ */
+      gestaltungNachArt,
       anzahlAnmeldungen: v.unterveranstaltungen.reduce((a, b) => a + b._count.Anmeldung, 0),
     }
 

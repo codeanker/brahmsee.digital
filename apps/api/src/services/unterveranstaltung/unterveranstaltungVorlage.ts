@@ -5,6 +5,7 @@ import z from 'zod'
 import prisma from '../../prisma.js'
 import { defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { visibleVeranstaltungWhere } from '../veranstaltung/veranstaltung.schema.js'
+import { gestaltungDerVeranstaltung, gestaltungSelect } from './gestaltung.js'
 import { landingDefaults } from './landingDefaults.js'
 import { hatRechtFuer, requireGliederungId } from '../../util/zugriff.js'
 
@@ -24,13 +25,15 @@ function letzteAusschreibung(gliederungId: string) {
           heroSubtitle: true,
           eventDetailsTitle: true,
           eventDetailsContent: true,
+          miscellaneousTitle: true,
+          miscellaneousSubtitle: true,
           faqVisible: true,
           faqEmail: true,
           instagramUrl: true,
           facebookUrl: true,
           miscellaneousItems: {
             orderBy: [{ position: 'asc' }, { id: 'asc' }],
-            select: { title: true, content: true, position: true },
+            select: { title: true, content: true, position: true, zeichnung: true },
           },
         },
       },
@@ -52,7 +55,10 @@ export const kopfSchema = z.strictObject({
   heroSubtitle: z.string().trim().max(500),
 })
 
-/** Text, Gründe und Fragen einer neuen Marketingseite, übernommen aus der letzten Ausschreibung der Gliederung */
+/**
+ * Text, Gründe und Fragen einer neuen Marketingseite, übernommen aus der letzten Ausschreibung der Gliederung.
+ * Stil, Farbwelt und Zeichnung der Seite kommen von der neuen Veranstaltung.
+ */
 export async function neueMarketingseite(
   gliederungId: string,
   veranstaltungId: string,
@@ -112,6 +118,8 @@ export const unterveranstaltungVorlageProcedure = defineProtectedQueryProcedure(
         where: { AND: [{ id: veranstaltungId }, visibleVeranstaltungWhere(ctx)] },
         select: {
           id: true,
+          ...gestaltungSelect,
+          art: true,
           name: true,
           beginn: true,
           ende: true,
@@ -135,6 +143,7 @@ export const unterveranstaltungVorlageProcedure = defineProtectedQueryProcedure(
 
     return {
       veranstaltung,
+      gestaltung: gestaltungDerVeranstaltung(veranstaltung),
       gliederung: gliederung && { id: gliederung.id, name: gliederung.name },
       freiePlaetze: Math.max(0, veranstaltung.maxTeilnehmende - belegt),
       kopf: kopfVorschlag(veranstaltung),

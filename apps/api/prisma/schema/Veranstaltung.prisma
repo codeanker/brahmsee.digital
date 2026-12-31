@@ -59,6 +59,10 @@ model Veranstaltung {
   entwurf                    Boolean              @default(false) @map("isDraft")
   /// Familien und Crew laden nach der Anmeldung ein Foto hoch, für Ticket und Anwesenheit
   fotoAbfragen               Boolean              @default(false) @map("requestPhoto")
+  /// Aussehen der öffentlichen Seiten. Leer gilt die Vorgabe nach Art, aufgelöst in `unterveranstaltung/gestaltung.ts`
+  seitenstil                 Seitenstil?          @map("pageStyle")
+  farbwelt                   Farbwelt?            @map("colorTheme")
+  zeichnung                  Zeichnung?           @map("illustration")
 
   stornoBezug            StornoBezug   @default(BEGINN) @map("cancellationReference")
   stornoEinheit          StornoEinheit @default(PROZENT) @map("cancellationUnit")

@@ -2,6 +2,7 @@ import { MahlzeitType, StornoBezug, StornoEinheit, VeranstaltungArt, type Prisma
 import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
+import { gestaltungSchema } from '../unterveranstaltung/gestaltung.js'
 import { geltungsbereich, type Actor } from '../../util/zugriff.js'
 
 /** Tag ohne Uhrzeit, so wie ihn die Datenbank speichert */
@@ -13,6 +14,10 @@ export const veranstaltungDataSchema = z.strictObject({
   entwurf: z.boolean().optional(),
   /** Ohne Angabe gilt beim Anlegen der Wert der Vorlage */
   fotoAbfragen: z.boolean().optional(),
+  /** Vorgabe für alle öffentlichen Seiten, `null` nimmt die nach Art */
+  seitenstil: gestaltungSchema.seitenstil.optional(),
+  farbwelt: gestaltungSchema.farbwelt.optional(),
+  zeichnung: gestaltungSchema.zeichnung.optional(),
   beginn: tagSchema,
   ende: tagSchema,
   /** Erster Tag der Crew vor Ort, `null` ohne eigenen Aufbau */
