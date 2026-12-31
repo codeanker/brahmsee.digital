@@ -11,10 +11,33 @@ import {
 import { z } from 'zod'
 
 import config from '../../config.js'
+import { logger } from '../../logger.js'
 import prisma from '../../prisma.js'
+
+const log = logger.child({ label: 'passkey' })
+
+/** Der Browser erfährt nur, dass es nicht geklappt hat, der Grund steht im Log */
+const abgelehnt = (fehler: unknown) => {
+  log.warn(`Passkey abgelehnt: ${fehler instanceof Error ? fehler.message : String(fehler)}`)
+  return undefined
+}
 
 /** Ein Passkey gehört zu genau einer Adresse, das ist die der Anwendung */
 const { hostname: rpID, origin } = new URL(config.clientUrl)
+
+/**
+ * Der Browser prüft bei Passkeys nur den Namen, nicht den Port. In der Entwicklung leitet VS Code oft auf einen
+ * anderen Port um, deshalb zählt bei localhost nur der Name. Überall sonst muss die ganze Adresse stimmen.
+ */
+export function erwarteteAdresse(clientDataJSON: string, adresse = origin) {
+  if (new URL(adresse).hostname !== 'localhost') return adresse
+  try {
+    const { origin: herkunft } = JSON.parse(Buffer.from(clientDataJSON, 'base64url').toString()) as { origin: string }
+    return new URL(herkunft).hostname === 'localhost' ? herkunft : adresse
+  } catch {
+    return adresse
+  }
+}
 
 const zText = z.string().max(20_000)
 const zAntwort = {
@@ -70,10 +93,10 @@ export async function pruefeNeuenPasskey(accountId: string, antwort: z.infer<typ
   const ergebnis = await verifyRegistrationResponse({
     response: antwort as RegistrationResponseJSON,
     expectedChallenge,
-    expectedOrigin: origin,
+    expectedOrigin: erwarteteAdresse(antwort.response.clientDataJSON),
     expectedRPID: rpID,
     requireUserVerification: false,
-  }).catch(() => undefined)
+  }).catch(abgelehnt)
   if (!ergebnis?.verified) return undefined
   const { id, publicKey, counter, transports } = ergebnis.registrationInfo.credential
   return {
@@ -110,7 +133,7 @@ export async function pruefePasskey(account: { id: string; faktoren: ZweiterFakt
   const ergebnis = await verifyAuthenticationResponse({
     response: antwort as AuthenticationResponseJSON,
     expectedChallenge,
-    expectedOrigin: origin,
+    expectedOrigin: erwarteteAdresse(antwort.response.clientDataJSON),
     expectedRPID: rpID,
     credential: {
       id: passkey.credentialId,
@@ -118,7 +141,7 @@ export async function pruefePasskey(account: { id: string; faktoren: ZweiterFakt
       counter: Number(passkey.zaehler),
     },
     requireUserVerification: false,
-  }).catch(() => undefined)
+  }).catch(abgelehnt)
   if (!ergebnis?.verified) return false
 
   await prisma.zweiterFaktor.update({
