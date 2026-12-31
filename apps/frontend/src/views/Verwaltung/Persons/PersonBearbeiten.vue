@@ -9,7 +9,7 @@ import { toast } from 'vue-sonner'
 
 import PersonFelder from '@/components/forms/person/PersonFelder.vue'
 import type { PersonBereich } from '@/components/forms/person/personForm'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterOutput } from '@codeanker/api'
 
@@ -36,7 +36,7 @@ const { mutate: speichern, isPending } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="bereiche[bereich].titel"
     :description="`${person.firstname} ${person.lastname}`"
     :saving="isPending"
@@ -48,5 +48,5 @@ const { mutate: speichern, isPending } = useMutation({
       :person="person"
       :bereiche="bereiche[bereich].zeigt"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

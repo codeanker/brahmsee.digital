@@ -22,7 +22,7 @@ import { useFormDraft } from '@/composables/useFormDraft'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { exportLink } from '@/helpers/exportLink'
 import FinanzenRahmen from './FinanzenRahmen.vue'
-import PostenSheet from './PostenSheet.vue'
+import PostenDialog from './PostenDialog.vue'
 import SummenListe from './SummenListe.vue'
 import { farbe, ganz, useFinanzen, useFinanzrechte, type Posten } from './useFinanzen'
 
@@ -586,7 +586,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
         @discard="reset"
       />
     </ValidateForm>
-    <PostenSheet
+    <PostenDialog
       v-if="blende && finanzen && veranstaltungId"
       :veranstaltung-id="veranstaltungId"
       :bereiche="finanzen.bereiche"

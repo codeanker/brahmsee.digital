@@ -19,12 +19,12 @@ import DokumentKnopf from '@/components/ticket/DokumentKnopf.vue'
 import InfoZeile from '@/components/ticket/InfoZeile.vue'
 import TicketGross from '@/components/ticket/TicketGross.vue'
 import VeranstaltungWahl from '@/components/ticket/VeranstaltungWahl.vue'
-import GroesseSheet from '@/components/tshirt/GroesseSheet.vue'
+import GroesseDialog from '@/components/tshirt/GroesseDialog.vue'
 import { tshirtAenderbar, tshirtText } from '@/components/tshirt/groesse'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { istAktiv, useTickets } from '@/composables/useTickets'
@@ -359,7 +359,7 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
       >
     </p>
 
-    <FormSheet
+    <FormDialog
       v-if="ticket && bemerkung !== undefined"
       title="Bemerkung ändern"
       :description="`Für ${ticket.person.firstname}. Die Gliederung liest sie bei der Anmeldung.`"
@@ -372,8 +372,8 @@ const { mutate: abmelden, isPending: meldetAb } = useMutation({
         label="Bemerkung"
         placeholder="zum Beispiel eine spätere Ankunft"
       />
-    </FormSheet>
-    <GroesseSheet
+    </FormDialog>
+    <GroesseDialog
       v-if="ticket && tshirtOffen"
       :key="ticket.id"
       :anmeldung="ticket"

@@ -4,7 +4,7 @@ import { ref } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 
 /** Konto für Erstattungen, gekürzt angezeigt. Es gilt für alles, was der Account danach einreicht. */
@@ -34,7 +34,7 @@ const oeffnen = () => (form.value = { inhaber: konto?.inhaber ?? person, iban: '
     >
       {{ konto ? 'Ändern' : 'Eintragen' }}
     </button>
-    <FormSheet
+    <FormDialog
       v-if="form"
       title="Konto für Erstattungen"
       description="Hierhin gehen Reisekosten und Auslagen, die du ab jetzt einreichst."
@@ -57,6 +57,6 @@ const oeffnen = () => (form.value = { inhaber: konto?.inhaber ?? person, iban: '
         :maxlength="42"
         required
       />
-    </FormSheet>
+    </FormDialog>
   </div>
 </template>

@@ -8,13 +8,13 @@ import BasicInputPhoneNumber from '@/components/BasicInputs/BasicInputPhoneNumbe
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import type { TKontaktSchema } from '@codeanker/api'
 
 const kontakte = defineModel<TKontaktSchema[]>({ required: true })
 
-/** Der Kontakt in der Blende. Ohne Index kommt er neu dazu. */
+/** Der Kontakt im Fenster. Ohne Index kommt er neu dazu. */
 const offen = ref<{ index?: number; kontakt: TKontaktSchema }>()
 
 function neu() {
@@ -82,7 +82,7 @@ function uebernehmen() {
       Wen sollen wir im Notfall anrufen? Trage mindestens eine Person ein.
     </p>
 
-    <FormSheet
+    <FormDialog
       v-if="offen"
       :title="offen.index === undefined ? 'Notfallkontakt hinzufügen' : 'Notfallkontakt bearbeiten'"
       action="Übernehmen"
@@ -108,6 +108,6 @@ function uebernehmen() {
         v-model="offen.kontakt.istErziehungsberechtigt"
         label="Sorgeberechtigt"
       />
-    </FormSheet>
+    </FormDialog>
   </Card>
 </template>

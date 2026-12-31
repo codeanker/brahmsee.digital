@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
-import Sheet from '@/components/UIComponents/Sheet.vue'
+import Dialog from '@/components/UIComponents/Dialog.vue'
 import type { OeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 import { htmlToText } from '@/helpers/htmlToText'
 import { nachtName, zeitraumText } from '@/helpers/naechte'
@@ -176,12 +176,13 @@ const offen = ref<'bedingungen' | 'datenschutz'>()
     </BasicCheckbox>
   </div>
 
-  <Sheet
-    :open="!!offen"
+  <Dialog
+    v-if="offen"
+    schmal
     :title="offen === 'bedingungen' ? 'Teilnahmebedingungen' : 'Hinweise zum Datenschutz'"
-    @update:open="offen = undefined"
+    @close="offen = undefined"
   >
-    <div class="overflow-y-auto px-7 pb-7">
+    <div>
       <template v-if="offen === 'bedingungen'">
         <SanitizedHtml
           class="prose dark:prose-invert"
@@ -201,5 +202,5 @@ const offen = ref<'bedingungen' | 'datenschutz'>()
         :html="ausschreibung.veranstaltung.datenschutz"
       />
     </div>
-  </Sheet>
+  </Dialog>
 </template>

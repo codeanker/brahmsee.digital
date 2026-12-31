@@ -2,8 +2,9 @@
 import { Listbox, ListboxButton, ListboxLabel, ListboxOptions, ListboxOption } from '@headlessui/vue'
 import { CheckIcon, ChevronDownIcon } from '@heroicons/vue/24/outline'
 
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
+import { useSchwebeliste } from '../../composables/useSchwebeliste'
 import useValidationModel from '../../composables/useValidationModel'
 
 import BasicValidationFeedback from './components/BasicValidationFeedback.vue'
@@ -37,6 +38,8 @@ const laengster = computed(() =>
   [props.placeholder ?? 'Bitte wählen...', ...props.options.map(({ label }) => label)].reduce((a, b) => (b.length > a.length ? b : a))
 )
 
+const lage = useSchwebeliste(useTemplateRef<HTMLElement>('knopf'), useTemplateRef<HTMLElement>('liste'), 320)
+
 const dotClass = computed(() => props.options.find(({ value }) => value === model.value)?.dotClass)
 </script>
 
@@ -65,7 +68,9 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
           *
         </span>
       </ListboxLabel>
-      <ListboxButton class="input-style !flex flex-row items-center gap-x-2 justify-between">
+      <ListboxButton
+        ref="knopf"
+        class="input-style !flex flex-row items-center gap-x-2 justify-between">
         <span
           v-if="dotClass"
           class="size-2.5 shrink-0 rounded-full"
@@ -93,7 +98,9 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
           leave-to-class="opacity-0"
         >
           <ListboxOptions
-            class="absolute z-20 mt-2 max-h-80 min-w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+            ref="liste"
+            :style="lage"
+            class="z-20 overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none dark:bg-gray-900 dark:ring-gray-700"
           >
             <ListboxOption
               v-for="option in options"
@@ -104,8 +111,8 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
             >
               <div
                 :class="[
-                  active ? 'bg-primary-600 text-white' : 'text-gray-900',
-                  selected ? 'bg-primary-200' : '',
+                  active ? 'bg-primary-600 text-white' : 'text-gray-900 dark:text-gray-200',
+                  selected && !active ? 'bg-primary-200 dark:bg-primary-900' : '',
                   'relative cursor-default select-none px-3 py-2 group',
                   'flex flex-row gap-x-4 items-center',
                 ]"

@@ -11,7 +11,7 @@ import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { loggedInAccount, logout, reAuthenticate } from '@/composables/useAuthentication'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { queryClient } from '@/queryClient'
@@ -137,7 +137,7 @@ const { mutate: loeschen } = useMutation({
     </Button>
   </Card>
 
-  <FormSheet
+  <FormDialog
     v-if="wechsel"
     title="E-Mail ändern"
     :description="
@@ -164,5 +164,5 @@ const { mutate: loeschen } = useMutation({
       placeholder="6 Ziffern"
       required
     />
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -8,7 +8,7 @@ import NachGliederung from './NachGliederung.vue'
 import NachUnterkunft from './NachUnterkunft.vue'
 import { addiere, nochZuVerteilen, offen, personen, zahlenText, type Gruppe } from './rechnen'
 import { useUnterbringung } from './useUnterbringung'
-import ZuordnenSheet from './ZuordnenSheet.vue'
+import ZuordnenDialog from './ZuordnenDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -163,7 +163,7 @@ const ansichten = [
       @verlegen="verlegen"
     />
 
-    <ZuordnenSheet
+    <ZuordnenDialog
       v-if="zuordnung && veranstaltungId"
       :plan="plan"
       :veranstaltung-id="veranstaltungId"

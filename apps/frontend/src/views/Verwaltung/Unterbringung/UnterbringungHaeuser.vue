@@ -18,7 +18,7 @@ import { mehrzahl } from '@/helpers/mehrzahl'
 import { RaumArtMapping, type RaumArt } from '@codeanker/api'
 import { ValidateForm } from '@codeanker/validation'
 import { raumgruppen, summen, type Unterkunft } from './rechnen'
-import UnterkunftSheet from './UnterkunftSheet.vue'
+import UnterkunftDialog from './UnterkunftDialog.vue'
 import { useUnterbringung } from './useUnterbringung'
 import { flaecheText, gewichtText, zelteSumme } from './zelte'
 import ZelteAuswahl from './ZelteAuswahl.vue'
@@ -291,7 +291,7 @@ function absenden() {
       </Card>
     </div>
 
-    <UnterkunftSheet
+    <UnterkunftDialog
       v-if="bearbeitet && veranstaltungId"
       :key="bearbeitet.id"
       :veranstaltung-id="veranstaltungId"

@@ -12,7 +12,7 @@ import BelegungsBalken from '@/components/UIComponents/BelegungsBalken.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import { mehrzahl } from '@/helpers/mehrzahl'
-import RaumSheet from './RaumSheet.vue'
+import RaumDialog from './RaumDialog.vue'
 import { belegt, gruppenIn, kennzahlen, personen, summen, zahlenText, zuPruefen, zuViel, type Raum } from './rechnen'
 import { useUnterbringung } from './useUnterbringung'
 
@@ -264,7 +264,7 @@ const plaetze = (r: Raum) => [
       </Card>
     </div>
 
-    <RaumSheet
+    <RaumDialog
       v-if="raum"
       :key="raum.id"
       :plan="plan"

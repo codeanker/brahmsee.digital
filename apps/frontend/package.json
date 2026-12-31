@@ -18,6 +18,7 @@
     "@codeanker/interfaces": "workspace:*",
     "@codeanker/validation": "workspace:*",
     "@faker-js/faker": "catalog:",
+    "@floating-ui/vue": "^1.1.6",
     "@headlessui/vue": "catalog:",
     "@heroicons/vue": "catalog:",
     "@simplewebauthn/browser": "^14.2.0",

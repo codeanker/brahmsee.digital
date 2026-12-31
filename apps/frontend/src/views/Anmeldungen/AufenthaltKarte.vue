@@ -5,7 +5,7 @@ import { apiClient } from '@/api'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import DatenListe from '@/components/UIComponents/DatenListe.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { MahlzeitTypeMapping, type RouterOutput } from '@codeanker/api'
 
@@ -78,7 +78,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     @edit="bearbeiten()"
   >
     <DatenListe :daten="daten" />
-    <FormSheet
+    <FormDialog
       v-if="bearbeitet"
       title="Schlafplatz"
       description="Zur Auswahl stehen die Räume, die für die Gliederung vorgesehen sind."
@@ -97,6 +97,6 @@ const { mutate: speichern, isPending } = useSpeichern(
       >
         Für die Gliederung ist noch kein Raum vorgesehen. Räume verteilst du unter „Unterbringung“.
       </p>
-    </FormSheet>
+    </FormDialog>
   </Card>
 </template>

@@ -8,7 +8,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import ZahlFeld from '@/components/BasicInputs/ZahlFeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { addiere, arten, niemand, offen, personen, vorschlag, type Plan, type Raum, type Zahlen } from './rechnen'
 
@@ -64,7 +64,8 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     :title="`${unterkunft?.name}, ${raum.name}`"
     :description="raum.zelt ? `${raum.zelt.typ}, gehört: ${raum.zelt.gehoert}` : undefined"
     :saving="isPending"
@@ -178,5 +179,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         >Raum leeren</Button
       >
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

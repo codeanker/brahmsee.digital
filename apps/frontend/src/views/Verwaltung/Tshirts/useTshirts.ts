@@ -8,7 +8,7 @@ import type { RouterOutput } from '@codeanker/api'
 export type Tshirts = NonNullable<RouterOutput['tshirt']['get']>
 export type Groesse = Tshirts['groessen'][number]
 export type Buchung = Tshirts['buchungen'][number]
-export type Blende = { art: 'bestellung'; buchung?: Buchung } | { art: 'verkauf' | 'zaehlung' | 'buchungen' | 'druckerei' }
+export type Fenster = { art: 'bestellung'; buchung?: Buchung } | { art: 'verkauf' | 'zaehlung' | 'buchungen' | 'druckerei' }
 
 /** Größen, Gruppen und Buchungen der geöffneten Veranstaltung. Alle Reiter rechnen damit. */
 export function useTshirts() {

@@ -6,7 +6,7 @@ import { toast } from 'vue-sonner'
 import { apiClient } from '@/api'
 import Button from '@/components/UIComponents/Button.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { alsTag } from '@/helpers/rollenzeitraum'
 import type { RouterOutput } from '@codeanker/api'
@@ -62,7 +62,7 @@ const { mutate: entziehen, isPending: entzieht } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Rolle ändern"
     :description="`${person.firstname} ${person.lastname}, ${vergabe.giltFuer.name}`"
     :saving="isPending || entzieht"
@@ -97,5 +97,5 @@ const { mutate: entziehen, isPending: entzieht } = useMutation({
         >
       </ConfirmDialog>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

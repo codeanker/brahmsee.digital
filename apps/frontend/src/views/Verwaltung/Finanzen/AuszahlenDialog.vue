@@ -8,7 +8,7 @@ import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
@@ -85,7 +85,7 @@ const { mutate: auszahlen, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Auszahlen"
     description="Freigegebene Reisekosten und Auslagen"
     action="SEPA-Datei herunterladen"
@@ -214,5 +214,5 @@ const { mutate: auszahlen, isPending } = useSpeichern(
         </div>
       </div>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

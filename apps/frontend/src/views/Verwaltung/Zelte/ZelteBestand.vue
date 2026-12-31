@@ -141,7 +141,7 @@ const query: Query<Zelt> = (pagination, filter, orderBy) =>
 
 const route = useRoute()
 const router = useRouter()
-/** Zelt, das in der Blende geöffnet ist, oder `neu` */
+/** Zelt, das im Drawer geöffnet ist, oder `neu` */
 const zeltId = computed(() => (route.params.zeltId as string | undefined) || undefined)
 const oeffnen = (id?: string) => router.push({ name: 'Zelte Bestand', params: { zeltId: id ?? '' } })
 </script>

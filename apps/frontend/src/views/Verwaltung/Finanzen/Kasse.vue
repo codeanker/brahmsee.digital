@@ -11,11 +11,11 @@ import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import DruckSeite from '@/components/UIComponents/DruckSeite.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useDrucken } from '@/composables/useDrucken'
-import BuchungNeuSheet from './BuchungNeuSheet.vue'
+import BuchungNeuDialog from './BuchungNeuDialog.vue'
 import FinanzenRahmen from './FinanzenRahmen.vue'
-import KasseSheet from './KasseSheet.vue'
+import KasseDialog from './KasseDialog.vue'
 import Kassenbuch from './Kassenbuch.vue'
-import KasseZaehlenSheet from './KasseZaehlenSheet.vue'
+import KasseZaehlenDialog from './KasseZaehlenDialog.vue'
 import { useFinanzen, useFinanzrechte } from './useFinanzen'
 
 const { veranstaltungId, bearbeitbar } = useFinanzrechte()
@@ -157,12 +157,12 @@ function zaehlen(datum = heute) {
     </div>
 
     <template v-if="kasse && veranstaltungId">
-      <BuchungNeuSheet
+      <BuchungNeuDialog
         v-if="blende === 'buchung'"
         zahlweg="KASSE"
         @close="blende = undefined"
       />
-      <KasseZaehlenSheet
+      <KasseZaehlenDialog
         v-if="blende === 'zaehlen'"
         :key="zaehltag.getTime()"
         :veranstaltung-id="veranstaltungId"
@@ -170,7 +170,7 @@ function zaehlen(datum = heute) {
         :datum="zaehltag"
         @close="blende = undefined"
       />
-      <KasseSheet
+      <KasseDialog
         v-if="blende === 'einrichten'"
         :veranstaltung-id="veranstaltungId"
         :kasse="kasse"

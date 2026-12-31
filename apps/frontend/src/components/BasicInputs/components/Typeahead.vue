@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+import { useSchwebeliste } from '@/composables/useSchwebeliste'
 import { debounce } from '@/helpers/debounce'
 
 type QueryResult = any[] | { data: any[] }
@@ -123,6 +124,8 @@ watch(
   }
 )
 
+const lage = useSchwebeliste(useTemplateRef<HTMLElement>('feld'), useTemplateRef<HTMLElement>('liste'), 240)
+
 /** Escaped die tags in dem text und verhindert so xss attacks */
 function sanitize(text) {
   return text.replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -159,6 +162,7 @@ const highlight = computed(() => {
       <div class="relative">
         <ComboboxInput
           :id="inputId"
+          ref="feld"
           class="input-style"
           :disabled="disabled"
           :placeholder="placeholder || label || name"
@@ -172,7 +176,9 @@ const highlight = computed(() => {
         >
           <ComboboxOptions
             v-if="items.length > 0"
-            class="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+            ref="liste"
+            :style="lage"
+            class="z-20 overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none dark:bg-gray-900 dark:ring-gray-700"
           >
             <ComboboxOption
               v-for="(item, index) of items"
@@ -184,7 +190,7 @@ const highlight = computed(() => {
                 <li
                   :class="[
                     'relative cursor-pointer select-none px-3 py-2',
-                    active ? 'bg-primary-600 text-white' : 'text-gray-900',
+                    active ? 'bg-primary-600 text-white' : 'text-gray-900 dark:text-gray-200',
                   ]"
                 >
                   <SanitizedHtml

@@ -9,10 +9,10 @@ import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import Kennzahlen from '@/components/UIComponents/Kennzahlen.vue'
 import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
-import { nachAlter, spalte, type Blende, type Buchung, type Tshirts } from './useTshirts'
+import { nachAlter, spalte, type Fenster, type Buchung, type Tshirts } from './useTshirts'
 
 const props = defineProps<{ tshirts: Tshirts; bearbeitbar: boolean }>()
-const emit = defineEmits<{ blende: [Blende] }>()
+const emit = defineEmits<{ fenster: [Fenster] }>()
 
 const bestand = computed(() => rechneBestand(props.tshirts.groessen, props.tshirts.gruppen, props.tshirts.buchungen))
 const spalten = [
@@ -151,7 +151,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
                 class="text-gray-500 hover:text-primary-700 dark:text-gray-400"
                 :aria-label="`Bestellung vom ${formatDate(buchung.datum)} bearbeiten`"
                 title="Bearbeiten"
-                @click="emit('blende', { art: 'bestellung', buchung })"
+                @click="emit('fenster', { art: 'bestellung', buchung })"
               >
                 <PencilSquareIcon class="size-5" />
               </button>
@@ -163,7 +163,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
           color="secondary"
           class="flex items-center"
           full
-          @click="emit('blende', { art: 'bestellung' })"
+          @click="emit('fenster', { art: 'bestellung' })"
         >
           <PlusIcon class="size-5" />
           <span>{{ bestellungen.length === 0 ? 'Bestellung eintragen' : 'Nachbestellung eintragen' }}</span>
@@ -194,7 +194,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
             color="secondary"
             class="flex items-center"
             full
-            @click="emit('blende', { art: 'verkauf' })"
+            @click="emit('fenster', { art: 'verkauf' })"
           >
             <PlusIcon class="size-5" />
             <span>Verkauf eintragen</span>
@@ -203,7 +203,7 @@ const wann = ({ datum, geliefertAm }: Buchung) =>
             v-if="eigene > 0"
             color="outline"
             full
-            @click="emit('blende', { art: 'buchungen' })"
+            @click="emit('fenster', { art: 'buchungen' })"
             >Buchungen ansehen</Button
           >
         </div>

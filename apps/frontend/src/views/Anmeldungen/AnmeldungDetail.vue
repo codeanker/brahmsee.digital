@@ -18,7 +18,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import steg from '@/assets/images/steg.webp'
-import GroesseSheet from '@/components/tshirt/GroesseSheet.vue'
+import GroesseDialog from '@/components/tshirt/GroesseDialog.vue'
 import { tshirtAenderbar, tshirtText } from '@/components/tshirt/groesse'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import AvatarEditModal from '@/components/UIComponents/AvatarEditModal.vue'
@@ -45,7 +45,7 @@ import {
 } from '@codeanker/api'
 import { dayjs, formatCent, formatDate } from '@codeanker/helpers'
 import AblehnenDialog from './AblehnenDialog.vue'
-import AbmeldenSheet from './AbmeldenSheet.vue'
+import AbmeldenDialog from './AbmeldenDialog.vue'
 import AnmeldungBearbeiten, { type Bereich } from './AnmeldungBearbeiten.vue'
 import AufenthaltKarte from './AufenthaltKarte.vue'
 import AnmeldungVerlauf from './AnmeldungVerlauf.vue'
@@ -529,7 +529,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       @close="bereich = undefined"
       @saved="refresh"
     />
-    <GroesseSheet
+    <GroesseDialog
       v-if="tshirtOffen"
       :anmeldung="anmeldung"
       @close="tshirtOffen = false"
@@ -549,7 +549,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       @ablehnen="(begruendung) => { ablehnenOffen = false; setStatus({ status: 'ABGELEHNT', begruendung }) }"
       @close="ablehnenOffen = false"
     />
-    <AbmeldenSheet
+    <AbmeldenDialog
       v-if="stornoOffen && mitStorno && anmeldung.abrechnung"
       :anmeldung="anmeldung"
       @close="stornoOffen = false"

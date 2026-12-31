@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { zaehleGeld } from '@codeanker/api'
 import { dayjs, formatCent } from '@codeanker/helpers'
-import { CheckCircleIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline'
 import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
+import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import { loggedInAccount } from '@/composables/useAuthentication'
 import { useSpeichern } from '@/composables/useSpeichern'
 import GeldZaehlen from './GeldZaehlen.vue'
@@ -36,7 +36,8 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     title="Kasse zählen"
     :description="dayjs(datum).format('dddd, D. MMMM')"
     action="Zählung abschließen"
@@ -48,23 +49,15 @@ const { mutate: speichern, isPending } = useSpeichern(
     <div class="rounded-xl bg-slate-50 px-4 py-1.5 dark:bg-slate-800">
       <SummenListe
         :zeilen="[
-          { name: 'Gezählt', wert: formatCent(gezaehlt) },
+          { name: 'Gezählt', wert: formatCent(gezaehlt), gross: true },
           { name: 'Soll laut Kassenbuch', wert: formatCent(soll) },
           { name: 'Differenz', wert: formatCent(differenz, { vorzeichen: true }), farbe: differenz === 0 ? 'gut' : 'schlecht' },
         ]"
       />
     </div>
-    <p
-      class="mb-0 flex items-start gap-2 font-medium"
-      :class="differenz === 0 ? 'text-primary-700 dark:text-primary-400' : 'text-orange-800 dark:text-yellow-300'"
-      role="status"
-    >
-      <component
-        :is="differenz === 0 ? CheckCircleIcon : ExclamationTriangleIcon"
-        class="size-5 shrink-0"
-      />
+    <Hinweis :art="differenz === 0 ? 'gut' : 'warnung'">
       {{ differenz === 0 ? 'Die Kasse stimmt' : 'Der Unterschied wird als Kassendifferenz gebucht.' }}
-    </p>
+    </Hinweis>
     <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
       <BasicInput
         v-model="gezaehltVon"
@@ -80,5 +73,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         required
       />
     </div>
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -7,9 +7,9 @@ import Button from '@/components/UIComponents/Button.vue'
 import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import Umschalter from '@/components/UIComponents/Umschalter.vue'
-import AuszahlenSheet from './AuszahlenSheet.vue'
+import AuszahlenDialog from './AuszahlenDialog.vue'
 import FinanzenRahmen from './FinanzenRahmen.vue'
-import PersonenFreigebenSheet from './PersonenFreigebenSheet.vue'
+import PersonenFreigebenDialog from './PersonenFreigebenDialog.vue'
 import ReisekostenAbrechnungen from './ReisekostenAbrechnungen.vue'
 import ReisekostenFormularSheet from './ReisekostenFormularSheet.vue'
 import ReisekostenFreigaben from './ReisekostenFreigaben.vue'
@@ -110,12 +110,12 @@ function oeffne(neu: 'freigeben' | 'auszahlen') {
       />
     </template>
 
-    <PersonenFreigebenSheet
+    <PersonenFreigebenDialog
       v-if="blende === 'freigeben' && crew"
       :freigaben="crew"
       @close="blende = undefined"
     />
-    <AuszahlenSheet
+    <AuszahlenDialog
       v-if="blende === 'auszahlen'"
       @close="blende = undefined"
     />

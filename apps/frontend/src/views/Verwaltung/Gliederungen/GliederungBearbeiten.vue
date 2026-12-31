@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterOutput } from '@codeanker/api'
 
@@ -36,7 +36,7 @@ const { mutate: speichern, isPending } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="gliederung ? 'Gliederung bearbeiten' : 'Gliederung anlegen'"
     :saving="isPending"
     @submit="speichern()"
@@ -59,5 +59,5 @@ const { mutate: speichern, isPending } = useMutation({
       label="Domain"
       placeholder="z.B. musterstadt.example.org"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

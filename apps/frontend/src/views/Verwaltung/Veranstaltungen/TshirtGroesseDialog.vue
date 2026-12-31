@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 
 const { vorhanden } = defineProps<{ vorhanden: string[] }>()
 const emit = defineEmits<{ close: []; neu: [{ name: string; kinder: boolean }] }>()
@@ -14,7 +14,7 @@ const doppelt = computed(() => vorhanden.some((andere) => andere.toLowerCase() =
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Größe hinzufügen"
     description="Sie gilt nach dem Speichern der Einstellungen."
     action="Hinzufügen"
@@ -44,5 +44,5 @@ const doppelt = computed(() => vorhanden.some((andere) => andere.toLowerCase() =
         { value: 'erwachsene', label: 'Erwachsene' },
       ]"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

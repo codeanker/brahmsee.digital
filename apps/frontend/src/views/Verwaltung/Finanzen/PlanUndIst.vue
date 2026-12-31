@@ -11,7 +11,7 @@ import Kennzahlen from '@/components/UIComponents/Kennzahlen.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import { exportLink } from '@/helpers/exportLink'
-import BuchungNeuSheet from './BuchungNeuSheet.vue'
+import BuchungNeuDialog from './BuchungNeuDialog.vue'
 import FinanzenRahmen from './FinanzenRahmen.vue'
 import { farbe, ganz, useFinanzen, useFinanzrechte, type Posten } from './useFinanzen'
 
@@ -217,7 +217,7 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
         Belege.
       </p>
     </template>
-    <BuchungNeuSheet
+    <BuchungNeuDialog
       v-if="erfasst"
       @close="erfasst = false"
     />

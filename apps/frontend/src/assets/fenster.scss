@@ -1,0 +1,34 @@
+/* Fenster auf dem Smartphone: unten am Rand, volle Breite, Knöpfe und Felder 48px hoch */
+@media (max-width: 639.98px) {
+  .fenster {
+    inset: auto 0 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 32px) !important;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 24px 24px 0 0 !important;
+    transform: none !important;
+
+    /* Kleine Felder in Tabellen sind Zeilen von 44px, siehe `ZahlFeld` und `BetragFeld` */
+    :is(.input-style, input:not([type='checkbox'], [type='radio'], [type='file'], .tabellenfeld)) {
+      min-height: 48px;
+    }
+
+    .tabellenfeld {
+      height: 44px !important;
+    }
+  }
+
+  .fenster-knoepfe {
+    > * {
+      flex: 1 1 40%;
+      min-height: 48px;
+      margin: 0 !important;
+      justify-content: center;
+    }
+
+    svg {
+      display: none !important;
+    }
+  }
+}

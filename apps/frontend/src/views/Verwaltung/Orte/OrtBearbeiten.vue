@@ -9,7 +9,7 @@ import AddressFields, { type IAddress } from '@/components/BasicInputs/AddressFi
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 
@@ -73,7 +73,7 @@ const { mutate: loeschen, isPending: loeschtGerade } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="ortId ? 'Ort bearbeiten' : 'Ort anlegen'"
     :description="beschreibung"
     :saving="isPending"
@@ -118,5 +118,5 @@ const { mutate: loeschen, isPending: loeschtGerade } = useMutation({
         </Button>
       </ConfirmDialog>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

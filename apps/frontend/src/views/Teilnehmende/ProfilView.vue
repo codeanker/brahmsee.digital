@@ -9,7 +9,7 @@ import { apiClient } from '@/api'
 import Stammdaten, { type IStammdaten } from '@/components/forms/anmeldung/Stammdaten.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
@@ -201,7 +201,7 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
       />
     </div>
 
-    <FormSheet
+    <FormDialog
       v-if="neu"
       title="Person hinzufügen"
       description="Alles Weitere kannst du danach im Profil ergänzen."
@@ -211,6 +211,6 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
       @close="neu = undefined"
     >
       <Stammdaten v-model="neu" />
-    </FormSheet>
+    </FormDialog>
   </template>
 </template>

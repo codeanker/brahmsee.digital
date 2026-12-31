@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import Ergebnis from './Ergebnis.vue'
 import MengenFelder from './MengenFelder.vue'
@@ -36,7 +36,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Verkauf eintragen"
     description="Trage ein, was am Infostand verkauft wurde. Vorbestellte T-Shirts bleiben zurückgelegt."
     :saving="isPending"
@@ -59,5 +59,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       :text="`${stueck} Stück zu ${formatCent(preis)}`"
       :wert="formatCent(stueck * preis)"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

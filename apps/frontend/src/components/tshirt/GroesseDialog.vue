@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 import { apiClient } from '@/api'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { AnmeldungDetail } from '@/composables/useAnmeldung'
 import { alsGroesseId, OHNE } from './groesse'
@@ -40,7 +40,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="T-Shirt"
     :description="`Für ${anmeldung.person.firstname}`"
     :saving="isPending"
@@ -52,5 +52,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       v-model="groesse"
       :angebot="anmeldung.tshirtAngebot"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -9,7 +9,7 @@ const zelteRoutes: Route[] = [
     meta: { recht: 'stammdaten.ansehen' },
     children: [
       {
-        // Die Blende mit einem Zelt liegt über der Liste, `neu` legt eins an
+        // Der Drawer mit einem Zelt liegt über der Liste, `neu` legt eins an
         name: 'Zelte Bestand',
         path: 'bestand/:zeltId?',
         component: () => import('./ZelteBestand.vue'),

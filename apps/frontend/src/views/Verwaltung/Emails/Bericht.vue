@@ -11,7 +11,7 @@ import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import ExportKnopf from '@/components/UIComponents/ExportKnopf.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import Kennzahlen from '@/components/UIComponents/Kennzahlen.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
@@ -209,7 +209,7 @@ const { mutate: nochmal, isPending: sendet } = useSpeichern(() => apiClient.emai
         :beschreibung="vorschau ? `So kommt die E-Mail bei ${vorschau.bei} an.` : undefined"
       />
     </div>
-    <FormSheet
+    <FormDialog
       v-if="aenderung"
       title="Adresse ändern"
       :description="`Gilt für die Anmeldung von ${aenderung.name} und für diese E-Mail.`"
@@ -223,6 +223,6 @@ const { mutate: nochmal, isPending: sendet } = useSpeichern(() => apiClient.emai
         label="E-Mail"
         required
       />
-    </FormSheet>
+    </FormDialog>
   </div>
 </template>

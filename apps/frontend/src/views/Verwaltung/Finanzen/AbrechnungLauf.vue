@@ -23,7 +23,7 @@ import { useSpeichern } from '@/composables/useSpeichern'
 import { exportLink } from '@/helpers/exportLink'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import LaufAngaben from './LaufAngaben.vue'
-import LaufBetragSheet from './LaufBetragSheet.vue'
+import LaufBetragDialog from './LaufBetragDialog.vue'
 import LaufTabelle from './LaufTabelle.vue'
 import SummenListe from './SummenListe.vue'
 import { useFinanzrechte, type Lauf } from './useFinanzen'
@@ -355,7 +355,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         />
       </template>
 
-      <LaufBetragSheet
+      <LaufBetragDialog
         v-if="blende"
         :lauf="lauf"
         :position="blende.position"

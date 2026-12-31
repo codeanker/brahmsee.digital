@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 import { apiClient } from '@/api'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Kiosk } from './useFinanzen'
 
@@ -27,7 +27,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Restbestand eintragen"
     description="Ein leeres Feld heißt: noch nicht gezählt."
     :saving="isPending"
@@ -55,5 +55,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         />
       </label>
     </div>
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicCheckbox from '@/components/BasicInputs/BasicCheckbox.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import { sendeErgebnis } from './reisekostenText'
@@ -41,7 +41,7 @@ const { mutate: freigeben, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Personen freigeben"
     description="Freigegebene rechnen mit der Staffel ab. Den Satz für Material stellst du danach je Person ein."
     :action="senden ? 'Freigeben und senden' : 'Freigeben'"
@@ -102,5 +102,5 @@ const { mutate: freigeben, isPending } = useSpeichern(
         label="Formular gleich per E-Mail senden"
       />
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

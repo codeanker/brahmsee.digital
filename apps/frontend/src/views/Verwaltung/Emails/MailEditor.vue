@@ -212,7 +212,7 @@ const verlauf = [
             <DropdownMenuContent
               align="start"
               :side-offset="6"
-              class="z-50 max-h-[min(400px,var(--reka-dropdown-menu-content-available-height))] min-w-56 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+              class="z-popover max-h-[min(400px,var(--reka-dropdown-menu-content-available-height))] min-w-56 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
               @close-auto-focus.prevent="editor?.commands.focus()"
             >
               <DropdownMenuItem

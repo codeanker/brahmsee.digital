@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSortable } from '@/composables/useSortable'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Crew } from './rechnen'
@@ -39,7 +39,8 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     title="Aufgaben"
     description="Nach ihnen ist die Crew in der Planung sortiert."
     :saving="isPending"
@@ -47,7 +48,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
     @close="emit('close')"
   >
     <div
-      class="-mb-3 hidden grid-cols-[110px_minmax(0,1fr)] gap-2.5 pl-[45px] font-medium 2xl:grid"
+      class="-mb-3 hidden grid-cols-[110px_minmax(0,1fr)] gap-2.5 pl-[45px] font-medium sm:grid"
       aria-hidden="true"
     >
       <span>Kürzel <span class="text-danger-600">*</span></span>
@@ -69,7 +70,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
           >
             <Bars2Icon class="size-5" />
           </button>
-          <div class="2xl:[&_label]:sr-only grid grow grid-cols-[110px_minmax(0,1fr)] gap-2.5">
+          <div class="sm:[&_label]:sr-only grid grow grid-cols-[110px_minmax(0,1fr)] gap-2.5">
             <BasicInput
               v-model="aufgabe.name"
               label="Kürzel"
@@ -108,5 +109,5 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
       <PlusIcon class="size-5" />
       <span>Aufgabe hinzufügen</span>
     </Button>
-  </FormSheet>
+  </FormDialog>
 </template>

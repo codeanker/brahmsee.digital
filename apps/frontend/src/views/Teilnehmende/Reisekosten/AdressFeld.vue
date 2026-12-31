@@ -69,9 +69,9 @@ const zeilen = ({ text: adresse }: Halt) => {
 
   <DialogRoot v-model:open="offen">
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 z-50 bg-primary-950/40" />
+      <DialogOverlay class="fixed inset-0 z-modal bg-primary-950/40" />
       <DialogContent
-        class="fixed z-50 flex flex-col bg-white p-5 text-primary-950 focus:outline-none dark:bg-dark-primary dark:text-gray-200 max-md:inset-0 max-md:pt-[max(20px,env(safe-area-inset-top))] md:left-1/2 md:top-[12vh] md:max-h-[76vh] md:w-[520px] md:-translate-x-1/2 md:rounded-3xl md:p-7 md:shadow-xl"
+        class="fixed z-modal flex flex-col bg-white p-5 text-primary-950 focus:outline-none dark:bg-dark-primary dark:text-gray-200 max-md:inset-0 max-md:pt-[max(20px,env(safe-area-inset-top))] md:left-1/2 md:top-[12vh] md:max-h-[76vh] md:w-[520px] md:-translate-x-1/2 md:rounded-3xl md:p-7 md:shadow-xl"
       >
         <div class="mb-4 flex items-center gap-3">
           <DialogClose

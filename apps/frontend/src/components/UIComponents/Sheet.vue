@@ -14,6 +14,7 @@ import { useRoute } from 'vue-router'
 
 import { drawerSpalteKey } from './drawerSpalte'
 import { useBildschirm } from '@/composables/useBildschirm'
+import { useFenster } from '@/composables/useFenster'
 
 defineProps<{
   title: string
@@ -22,29 +23,14 @@ defineProps<{
 
 const open = defineModel<boolean>('open', { required: true })
 
-const { istBreit, istSmartphone } = useBildschirm()
+const { istBreit } = useBildschirm()
 const route = useRoute()
 const spalte = inject(drawerSpalteKey, undefined)
 /** Neben Tabellen und Plänen steht der Drawer als Spalte, der Inhalt daneben bleibt bedienbar */
 const alsSpalte = computed(() => istBreit.value && spalte !== undefined && !route.meta.detailseite)
 
-// Kalender und Auswahllisten hängen außerhalb der Blende. Ein Klick darin darf sie nicht schließen.
-function onInteractOutside(event: Event) {
-  if (alsSpalte.value) return event.preventDefault()
-  const target = (event as CustomEvent<{ originalEvent: Event }>).detail.originalEvent.target
-  if (target instanceof Element && target.closest('.dp__outer_menu_wrap, .dp__menu, [data-sonner-toaster]')) {
-    event.preventDefault()
-  }
-}
-
-const feld = 'input:not([type="hidden"], [type="file"], :disabled), textarea:not(:disabled), select:not(:disabled)'
-/** Der Fokus beginnt im ersten Feld statt auf „Schließen“. Auf dem Smartphone würde sich sonst gleich die Tastatur öffnen. */
-function onOpenAutoFocus(event: Event) {
-  const erstes = istSmartphone.value ? null : (event.target as HTMLElement).querySelector<HTMLElement>(feld)
-  if (!erstes) return
-  event.preventDefault()
-  erstes.focus()
-}
+const { fokusInsErsteFeld, bleibOffen, escapeImDatum } = useFenster()
+const onInteractOutside = (event: Event) => (alsSpalte.value ? event.preventDefault() : bleibOffen(event))
 </script>
 
 <template>
@@ -55,22 +41,23 @@ function onOpenAutoFocus(event: Event) {
     :modal="!alsSpalte"
   >
     <DialogPortal :to="alsSpalte && spalte ? spalte : undefined">
-      <DialogOverlay class="fixed inset-0 z-50 bg-primary-950/40" />
+      <DialogOverlay class="fixed inset-0 z-modal bg-primary-950/40" />
       <DialogContent
         class="flex flex-col bg-white text-primary-950 focus:outline-none dark:bg-dark-primary dark:text-gray-200"
         :class="
           alsSpalte
             ? 'w-[440px] border-l border-gray-200 dark:border-gray-700'
-            : 'fixed inset-y-0 right-0 z-50 w-full max-w-[520px] shadow-xl sm:rounded-l-3xl'
+            : 'fenster fixed inset-y-0 right-0 z-modal w-full max-w-[520px] shadow-xl sm:rounded-l-3xl'
         "
-        @open-auto-focus="onOpenAutoFocus"
+        @open-auto-focus="fokusInsErsteFeld"
         @interact-outside="onInteractOutside"
+        @escape-key-down="(event) => escapeImDatum(event, () => (open = false))"
       >
-        <div class="flex shrink-0 items-start justify-between gap-3 px-7 pt-6 pb-4">
+        <div class="flex shrink-0 items-start justify-between gap-3 px-5 pb-4 pt-6 sm:px-7">
           <div>
             <DialogTitle class="mb-0 text-xl font-bold">{{ title }}</DialogTitle>
             <DialogDescription
-              class="mb-0 text-gray-500 dark:text-gray-400"
+              class="mb-0 text-gray-600 dark:text-gray-400"
               :class="{ 'sr-only': !description }"
             >
               {{ description ?? title }}

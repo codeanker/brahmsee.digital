@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 import { apiClient } from '@/api'
 import type { Zahlweg } from '@codeanker/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Umschalter from '@/components/UIComponents/Umschalter.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { ladeBelegHoch } from '@/helpers/handleUpload'
@@ -62,7 +62,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="zahlweg === 'KASSE' ? 'Buchung eintragen' : 'Beleg erfassen'"
     description="Der Betrag zählt sofort im Ist des Postens."
     action="Buchen"
@@ -104,5 +104,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       :disabled="isPending"
       @dateien="([neu]) => (datei = neu)"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

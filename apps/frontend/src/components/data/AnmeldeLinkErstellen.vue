@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { InformationCircleIcon, LinkIcon } from '@heroicons/vue/24/outline'
+import { LinkIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
@@ -9,9 +9,9 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import CopyField from '@/components/UIComponents/CopyField.vue'
-import Sheet from '@/components/UIComponents/Sheet.vue'
+import Dialog from '@/components/UIComponents/Dialog.vue'
+import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import { dayjs } from '@codeanker/helpers'
-import { ValidateForm } from '@codeanker/validation'
 
 const props = defineProps<{
   veranstaltungId: string
@@ -70,54 +70,49 @@ const url = computed(
 </script>
 
 <template>
-  <Sheet
-    v-model:open="open"
+  <Dialog
+    v-if="open"
     title="Anmeldelink erstellen"
     description="Der Link gilt für eine Anmeldung"
+    schmal
+    :formular="!token"
+    @submit="erstellen()"
+    @close="open = false"
   >
-    <div
-      v-if="token"
-      class="flex grow flex-col"
-    >
-      <div class="grow px-7">
-        <p>Der Link ist erstellt. Schicke ihn der Person, die sich anmelden soll.</p>
-        <CopyField
-          label="Anmeldelink"
-          :url="url"
-        />
-      </div>
-      <div class="flex justify-end border-t border-gray-200 px-7 py-4 dark:border-gray-700">
-        <Button @click="open = false">Fertig</Button>
-      </div>
-    </div>
-    <ValidateForm
-      v-else
-      class="flex min-h-0 grow flex-col"
-      @submit="erstellen"
-    >
-      <div class="flex min-h-0 grow flex-col gap-4 overflow-y-auto px-7 pb-5">
-        <BasicSelect
-          v-model="auswahl"
-          label="Ausschreibung"
-          :options="optionen"
-          :disabled="unterveranstaltungId !== undefined"
-          required
-        />
-        <BasicInput
-          v-model="comment"
-          label="Bemerkung"
-          placeholder="z.B. Geschwisterkind, nachträglich"
-          hinweis="Nur intern sichtbar"
-        />
-        <p
-          v-if="hinweis"
-          class="mb-0 flex gap-3 rounded-lg bg-yellow-50 px-3.5 py-3 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300"
-        >
-          <InformationCircleIcon class="size-5 shrink-0" />
-          {{ hinweis }}
-        </p>
-      </div>
-      <div class="flex justify-end gap-2 border-t border-gray-200 px-7 py-4 dark:border-gray-700">
+    <template v-if="token">
+      <p class="mb-0">Der Link ist erstellt. Schicke ihn der Person, die sich anmelden soll.</p>
+      <CopyField
+        label="Anmeldelink"
+        :url="url"
+      />
+    </template>
+    <template v-else>
+      <BasicSelect
+        v-model="auswahl"
+        label="Ausschreibung"
+        :options="optionen"
+        :disabled="unterveranstaltungId !== undefined"
+        required
+      />
+      <BasicInput
+        v-model="comment"
+        label="Bemerkung"
+        placeholder="z.B. Geschwisterkind, nachträglich"
+        hinweis="Nur intern sichtbar"
+      />
+      <Hinweis
+        v-if="hinweis"
+        art="warnung"
+        >{{ hinweis }}</Hinweis
+      >
+    </template>
+    <template #aktionen>
+      <Button
+        v-if="token"
+        @click="open = false"
+        >Fertig</Button
+      >
+      <template v-else>
         <Button
           color="outline"
           @click="open = false"
@@ -125,13 +120,13 @@ const url = computed(
         >
         <Button
           type="submit"
-          class="flex items-center"
+          class="flex items-center justify-center"
           :disabled="isPending"
         >
           <LinkIcon class="size-5" />
           <span>Link erstellen</span>
         </Button>
-      </div>
-    </ValidateForm>
-  </Sheet>
+      </template>
+    </template>
+  </Dialog>
 </template>

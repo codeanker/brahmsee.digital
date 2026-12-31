@@ -16,9 +16,9 @@ import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import { useDrucken } from '@/composables/useDrucken'
 import { useSpeichern } from '@/composables/useSpeichern'
 import FinanzenRahmen from './FinanzenRahmen.vue'
-import KioskArtikelSheet from './KioskArtikelSheet.vue'
-import KioskRestSheet from './KioskRestSheet.vue'
-import KioskTagSheet from './KioskTagSheet.vue'
+import KioskArtikelDialog from './KioskArtikelDialog.vue'
+import KioskRestDialog from './KioskRestDialog.vue'
+import KioskTagDialog from './KioskTagDialog.vue'
 import SummenListe from './SummenListe.vue'
 import { genau, useFinanzen, useFinanzrechte, type Kiosk } from './useFinanzen'
 
@@ -262,20 +262,20 @@ const spalten = [
       </div>
 
       <template v-if="veranstaltungId">
-        <KioskTagSheet
+        <KioskTagDialog
           v-if="blende?.art === 'tag'"
           :veranstaltung-id="veranstaltungId"
           :tage="offeneTage"
           :vorgabe="kiosk.wechselgeld"
           @close="blende = undefined"
         />
-        <KioskRestSheet
+        <KioskRestDialog
           v-if="blende?.art === 'rest'"
           :veranstaltung-id="veranstaltungId"
           :artikel="kiosk.artikel"
           @close="blende = undefined"
         />
-        <KioskArtikelSheet
+        <KioskArtikelDialog
           v-if="blende?.art === 'artikel'"
           :key="blende.artikel?.id"
           :veranstaltung-id="veranstaltungId"

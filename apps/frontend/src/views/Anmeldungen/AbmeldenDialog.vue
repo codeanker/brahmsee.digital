@@ -6,7 +6,7 @@ import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import RadioKarten from '@/components/UIComponents/RadioKarten.vue'
 import type { AnmeldungDetail } from '@/composables/useAnmeldung'
 import { useSpeichern } from '@/composables/useSpeichern'
@@ -101,7 +101,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="abgemeldet ? `Storno von ${name}` : `${name} abmelden`"
     :description="`${unterveranstaltung.gliederung.name}, ${unterveranstaltung.veranstaltung.name}`"
     :action="abgemeldet ? 'Speichern' : 'Abmelden'"
@@ -186,5 +186,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         {{ name }} bekommt eine E-Mail, der Platz wird frei.
       </p>
     </div>
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -16,7 +16,7 @@ import { useFilterInAdresse } from '@/composables/useFilterInAdresse'
 import { exportLink } from '@/helpers/exportLink'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import Belegeingang from './Belegeingang.vue'
-import BuchungNeuSheet from './BuchungNeuSheet.vue'
+import BuchungNeuDialog from './BuchungNeuDialog.vue'
 import BuchungSheet from './BuchungSheet.vue'
 import FinanzenRahmen from './FinanzenRahmen.vue'
 import { genau, postenOptionen, useFinanzen, useFinanzrechte, zahlwegNamen, zahlwegOptionen, type Buchung } from './useFinanzen'
@@ -265,7 +265,7 @@ const ablage = useTemplateRef('ablage')
         @click="oeffnen"
       />
     </template>
-    <BuchungNeuSheet
+    <BuchungNeuDialog
       v-if="erfasst"
       @close="erfasst = false"
     />

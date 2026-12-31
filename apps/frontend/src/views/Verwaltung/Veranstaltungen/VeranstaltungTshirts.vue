@@ -20,7 +20,7 @@ import { useAssets } from '@/composables/useAssets'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { handleUpload } from '@/helpers/handleUpload'
-import TshirtGroesseSheet from './TshirtGroesseSheet.vue'
+import TshirtGroesseDialog from './TshirtGroesseDialog.vue'
 
 const { veranstaltungId, darfHier } = useAktiveVeranstaltung()
 const { logo } = useAssets()
@@ -257,7 +257,7 @@ async function hochladen(event: Event) {
       @discard="reset"
     />
   </ValidateForm>
-  <TshirtGroesseSheet
+  <TshirtGroesseDialog
     v-if="fuegtHinzu && form"
     :vorhanden="form.groessen.map(({ name }) => name)"
     @close="fuegtHinzu = false"

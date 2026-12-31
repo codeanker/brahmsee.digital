@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 
 const props = defineProps<{ personId: string; name: string; gliederungId?: string }>()
@@ -50,7 +50,7 @@ const { mutate: anmelden, isPending } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Person anmelden"
     :description="name"
     action="Anmelden"
@@ -89,5 +89,5 @@ const { mutate: anmelden, isPending } = useMutation({
         bestätigst.
       </p>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

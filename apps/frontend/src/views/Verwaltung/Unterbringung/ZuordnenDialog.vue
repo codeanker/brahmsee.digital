@@ -6,7 +6,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import ZahlFeld from '@/components/BasicInputs/ZahlFeld.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { aufzaehlung } from '@/helpers/aufzaehlung'
@@ -58,7 +58,6 @@ const freiIn = (id: string) =>
 const ziel = ref<string | number>(unterkunftId)
 const optionen = computed(() => plan.unterkuenfte.map(({ id, name }) => ({ value: id, label: `${name}, ${freiIn(id)} frei` })))
 const raeume = computed(() => raeumeVon(String(ziel.value)))
-const spalten = computed(() => arten.filter(({ art }) => gesamt.value[art] > 0))
 
 const getrennt = ref(true)
 const zahlen = ref<Record<string, Zahlen>>({})
@@ -119,7 +118,8 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     :title="titel"
     :description="`${mehrzahl(personen(gesamt), 'Person', 'Personen')}: ${zahlenText(gesamt)}${ersetzen ? '. Die bisherigen Räume werden frei.' : ''}`"
     action="Unterbringen"
@@ -128,16 +128,18 @@ const { mutate: speichern, isPending } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <BasicSelect
-      v-model="ziel"
-      label="Unterkunft"
-      :options="optionen"
-    />
-    <BasicSwitch
-      v-model="getrennt"
-      label="Getrennt nach Geschlecht verteilen"
-      hinweis="Die Zahlen werden vorgeschlagen und lassen sich ändern."
-    />
+    <div class="grid grid-cols-1 items-center gap-x-7 gap-y-4 sm:grid-cols-2">
+      <BasicSelect
+        v-model="ziel"
+        label="Unterkunft"
+        :options="optionen"
+      />
+      <BasicSwitch
+        v-model="getrennt"
+        label="Getrennt nach Geschlecht verteilen"
+        hinweis="Die Zahlen werden vorgeschlagen und lassen sich ändern."
+      />
+    </div>
 
     <p
       v-if="raeume.length === 0"
@@ -161,10 +163,11 @@ const { mutate: speichern, isPending } = useSpeichern(
               Belegt
             </th>
             <th
-              v-for="{ art, name } in spalten"
+              v-for="{ art, name } in arten"
               :key="art"
               scope="col"
               class="first-letter:uppercase"
+              :class="{ 'max-sm:hidden': gesamt[art] === 0 }"
             >
               {{ name }}
             </th>
@@ -197,15 +200,16 @@ const { mutate: speichern, isPending } = useSpeichern(
             </td>
             <td
               v-if="raum.gesperrt"
-              :colspan="spalten.length"
+              :colspan="arten.length"
               class="text-slate-600 dark:text-gray-400"
             >
               Reserviert: {{ raum.reserviertFuer }}
             </td>
             <template v-else-if="zahlen[raum.id]">
               <td
-                v-for="{ art, name } in spalten"
+                v-for="{ art, name } in arten"
                 :key="art"
+                :class="{ 'max-sm:hidden': gesamt[art] === 0 }"
               >
                 <ZahlFeld
                   v-model="zahlen[raum.id]![art]"
@@ -237,5 +241,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       placeholder="z.B. Familienzimmer"
       :maxlength="200"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

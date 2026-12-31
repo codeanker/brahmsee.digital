@@ -52,7 +52,7 @@ defineEmits<{ waehlen: [wert: string] }>()
       <SelectContent
         position="popper"
         :side-offset="4"
-        class="z-[60] max-h-[min(320px,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-lg border border-gray-200 bg-white text-primary-950 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+        class="z-popover max-h-[min(320px,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-lg border border-gray-200 bg-white text-primary-950 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
       >
         <SelectViewport class="p-1">
           <SelectItem

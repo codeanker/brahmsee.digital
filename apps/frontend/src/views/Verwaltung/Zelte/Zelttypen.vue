@@ -8,7 +8,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import Sheet from '@/components/UIComponents/Sheet.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
@@ -46,7 +46,47 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <Sheet
+    :open="true"
+    title="Zelttypen"
+    description="Schlafplätze, Fläche und Gewicht gelten für jedes Zelt eines Typs."
+    @update:open="emit('close')"
+  >
+    <div class="min-h-0 grow overflow-y-auto px-7 py-2">
+      <Loading v-if="!typen" />
+      <ul v-else>
+        <li
+          v-for="typ in typen"
+          :key="typ.id"
+          class="flex items-center gap-3 border-b border-gray-200 py-3 dark:border-gray-700"
+        >
+          <div class="grow">
+            <b class="block font-semibold">{{ typ.name }}</b>
+            <span class="text-slate-600 dark:text-gray-400"
+              >{{ typ.plaetze }} Plätze, {{ flaecheText(typ.flaeche) }}, {{ gewichtText(typ.gewicht) }}</span
+            >
+          </div>
+          <button
+            type="button"
+            class="rounded-md p-2 text-primary-700 hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-gray-800"
+            :aria-label="`${typ.name} bearbeiten`"
+            @click="bearbeiten(typ)"
+          >
+            <PencilSquareIcon class="size-5" />
+          </button>
+        </li>
+      </ul>
+      <Button
+        color="secondary"
+        class="mt-5 flex items-center"
+        @click="bearbeiten()"
+      >
+        <PlusIcon class="size-5" />
+        <span>Zelttyp anlegen</span>
+      </Button>
+    </div>
+  </Sheet>
+  <FormDialog
     v-if="form"
     :title="titel"
     description="Die Werte gelten für jedes Zelt dieses Typs."
@@ -114,46 +154,5 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
         </Button>
       </ConfirmDialog>
     </template>
-  </FormSheet>
-  <Sheet
-    v-else
-    :open="true"
-    title="Zelttypen"
-    description="Schlafplätze, Fläche und Gewicht gelten für jedes Zelt eines Typs."
-    @update:open="emit('close')"
-  >
-    <div class="min-h-0 grow overflow-y-auto px-7 py-2">
-      <Loading v-if="!typen" />
-      <ul v-else>
-        <li
-          v-for="typ in typen"
-          :key="typ.id"
-          class="flex items-center gap-3 border-b border-gray-200 py-3 dark:border-gray-700"
-        >
-          <div class="grow">
-            <b class="block font-semibold">{{ typ.name }}</b>
-            <span class="text-slate-600 dark:text-gray-400"
-              >{{ typ.plaetze }} Plätze, {{ flaecheText(typ.flaeche) }}, {{ gewichtText(typ.gewicht) }}</span
-            >
-          </div>
-          <button
-            type="button"
-            class="rounded-md p-2 text-primary-700 hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-gray-800"
-            :aria-label="`${typ.name} bearbeiten`"
-            @click="bearbeiten(typ)"
-          >
-            <PencilSquareIcon class="size-5" />
-          </button>
-        </li>
-      </ul>
-      <Button
-        color="secondary"
-        class="mt-5 flex items-center"
-        @click="bearbeiten()"
-      >
-        <PlusIcon class="size-5" />
-        <span>Zelttyp anlegen</span>
-      </Button>
-    </div>
-  </Sheet>
+  </FormDialog>
 </template>

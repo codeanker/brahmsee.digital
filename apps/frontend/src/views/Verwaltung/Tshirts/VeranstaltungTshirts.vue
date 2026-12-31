@@ -10,13 +10,13 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import RouteTabs from '@/components/UIComponents/RouteTabs.vue'
 import { useDrucken } from '@/composables/useDrucken'
 import { useRouteTitle } from '@/composables/useRouteTitle'
-import BestellungSheet from './BestellungSheet.vue'
+import BestellungDialog from './BestellungDialog.vue'
 import BuchungenSheet from './BuchungenSheet.vue'
-import DruckereiSheet from './DruckereiSheet.vue'
+import DruckereiDialog from './DruckereiDialog.vue'
 import Packzettel from './Packzettel.vue'
-import { useTshirts, type Blende } from './useTshirts'
-import VerkaufSheet from './VerkaufSheet.vue'
-import ZaehlungSheet from './ZaehlungSheet.vue'
+import { useTshirts, type Fenster } from './useTshirts'
+import VerkaufDialog from './VerkaufDialog.vue'
+import ZaehlungDialog from './ZaehlungDialog.vue'
 
 const { setTitle } = useRouteTitle()
 setTitle('T-Shirts')
@@ -24,7 +24,7 @@ setTitle('T-Shirts')
 const route = useRoute()
 const { veranstaltungId, tshirts, stand, darfHier, bearbeitbar } = useTshirts()
 const { druckt, drucken } = useDrucken()
-const blende = ref<Blende>()
+const fenster = ref<Fenster>()
 
 const reiter = [
   { name: 'Bestellung', icon: ShoppingBagIcon, to: { name: 'T-Shirts Bestellung' } },
@@ -75,14 +75,14 @@ const einstellungen = computed(() => ({
         <Button
           color="secondary"
           class="flex items-center"
-          @click="blende = { art: 'zaehlung' }"
+          @click="fenster = { art: 'zaehlung' }"
         >
           <ClipboardDocumentCheckIcon class="size-5" />
           <span>Bestand zählen</span>
         </Button>
         <Button
           class="flex items-center"
-          @click="blende = { art: 'verkauf' }"
+          @click="fenster = { art: 'verkauf' }"
         >
           <PlusIcon class="size-5" />
           <span>Verkauf eintragen</span>
@@ -109,34 +109,34 @@ const einstellungen = computed(() => ({
     <RouterView
       :tshirts="tshirts"
       :bearbeitbar="bearbeitbar"
-      @blende="(neu: Blende) => (blende = neu)"
+      @fenster="(neu: Fenster) => (fenster = neu)"
     />
-    <BestellungSheet
-      v-if="blende?.art === 'bestellung'"
+    <BestellungDialog
+      v-if="fenster?.art === 'bestellung'"
       :tshirts="tshirts"
-      :buchung="blende.buchung"
-      @close="blende = undefined"
+      :buchung="fenster.buchung"
+      @close="fenster = undefined"
     />
-    <DruckereiSheet
-      v-if="blende?.art === 'druckerei'"
+    <DruckereiDialog
+      v-if="fenster?.art === 'druckerei'"
       :tshirts="tshirts"
-      @close="blende = undefined"
+      @close="fenster = undefined"
     />
-    <VerkaufSheet
-      v-if="blende?.art === 'verkauf'"
+    <VerkaufDialog
+      v-if="fenster?.art === 'verkauf'"
       :tshirts="tshirts"
-      @close="blende = undefined"
+      @close="fenster = undefined"
     />
-    <ZaehlungSheet
-      v-if="blende?.art === 'zaehlung'"
+    <ZaehlungDialog
+      v-if="fenster?.art === 'zaehlung'"
       :tshirts="tshirts"
-      @close="blende = undefined"
+      @close="fenster = undefined"
     />
     <BuchungenSheet
-      v-if="blende?.art === 'buchungen'"
+      v-if="fenster?.art === 'buchungen'"
       :tshirts="tshirts"
       :bearbeitbar="bearbeitbar"
-      @close="blende = undefined"
+      @close="fenster = undefined"
     />
     <Packzettel
       v-if="druckt"

@@ -6,7 +6,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Bereich, Posten } from './useFinanzen'
 
@@ -52,7 +52,7 @@ const { mutate: loeschen } = useSpeichern(() => apiClient.finanzen.postenRemove.
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="posten ? 'Posten bearbeiten' : 'Posten hinzufügen'"
     description="Die Beträge gelten für die ganze Veranstaltung."
     :saving="isPending"
@@ -100,5 +100,5 @@ const { mutate: loeschen } = useSpeichern(() => apiClient.finanzen.postenRemove.
         >Löschen</Button
       >
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -12,7 +12,7 @@ import { mehrzahl } from '@/helpers/mehrzahl'
 import { istIn, nachtName, tageVon, tagMonat, zeitraumName } from '@/helpers/naechte'
 import { vorOrt } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
-import AufgabenSheet from './AufgabenSheet.vue'
+import AufgabenDialog from './AufgabenDialog.vue'
 import Balken from './Balken.vue'
 import PersonSheet from './PersonSheet.vue'
 import { abschnitte, inNacht, name, type Crew, type Person } from './rechnen'
@@ -260,7 +260,7 @@ const aufgaben = ref(false)
     :person="person"
     @close="geoeffnet = undefined"
   />
-  <AufgabenSheet
+  <AufgabenDialog
     v-if="aufgaben"
     :crew="plan"
     @close="aufgaben = false"

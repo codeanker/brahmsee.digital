@@ -8,7 +8,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import ConfirmDialog from '@/components/UIComponents/ConfirmDialog.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import Ergebnis from './Ergebnis.vue'
 import MengenFelder from './MengenFelder.vue'
@@ -63,7 +63,8 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     :title="buchung ? 'Bestellung bearbeiten' : nachbestellung ? 'Nachbestellung eintragen' : 'Bestellte Menge eintragen'"
     :description="
       buchung
@@ -80,7 +81,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
     <div class="felder-zeile">
       <BasicInput
         v-model="form.druckerei"
-        class="ganze-zeile"
+        breite="kurz"
         label="Druckerei"
       />
       <GeldFeld
@@ -126,5 +127,5 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
         >
       </ConfirmDialog>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

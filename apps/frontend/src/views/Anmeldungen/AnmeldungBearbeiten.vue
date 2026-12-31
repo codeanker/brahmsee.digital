@@ -1,5 +1,5 @@
 <script lang="ts">
-/** Welche Angaben die Blende zeigt und speichert */
+/** Welche Angaben das Fenster zeigt und speichert */
 export type Bereich = 'alles' | 'person' | 'kontakt' | 'notfall' | 'verpflegung' | 'felder' | 'bemerkung'
 </script>
 
@@ -12,10 +12,8 @@ import { apiClient } from '@/api'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import CustomField from '@/components/CustomFields/CustomField.vue'
 import PersonFelder from '@/components/forms/person/PersonFelder.vue'
-import Button from '@/components/UIComponents/Button.vue'
-import Sheet from '@/components/UIComponents/Sheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import type { AnmeldungDetail } from '@/composables/useAnmeldung'
-import { ValidateForm } from '@codeanker/validation'
 import MahlzeitenTabelle from './MahlzeitenTabelle.vue'
 
 const props = defineProps<{
@@ -100,17 +98,13 @@ const { mutate: speichern, isPending } = useMutation({
 </script>
 
 <template>
-  <Sheet
-    :open="true"
+  <FormDialog
     :title="titel[bereich]"
     :description="`${person.firstname} ${person.lastname}`"
-    @update:open="emit('close')"
+    :saving="isPending"
+    @submit="speichern()"
+    @close="emit('close')"
   >
-    <ValidateForm
-      class="flex min-h-0 grow flex-col"
-      @submit="speichern()"
-    >
-      <div class="flex min-h-0 grow flex-col gap-6 overflow-y-auto px-7 py-2">
         <PersonFelder
           v-if="personBereiche.length > 0"
           ref="personFelder"
@@ -150,20 +144,5 @@ const { mutate: speichern, isPending } = useMutation({
           label="Bemerkung"
           :rows="4"
         />
-      </div>
-
-      <div class="mx-7 flex justify-end gap-2 border-t border-gray-200 py-5 dark:border-gray-700">
-        <Button
-          color="outline"
-          @click="emit('close')"
-          >Abbrechen</Button
-        >
-        <Button
-          type="submit"
-          :disabled="isPending"
-          >Speichern</Button
-        >
-      </div>
-    </ValidateForm>
-  </Sheet>
+  </FormDialog>
 </template>
