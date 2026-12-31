@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
+import KleinerSchalter from '@/components/BasicInputs/KleinerSchalter.vue'
 import DarkModeSwitch from '@/components/DarkModeSwitch.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -39,6 +40,15 @@ const { mutate: emailAendern, isPending } = useMutation({
   onError: (error) => toast.error(errorMessage(error, 'Das hat nicht geklappt. Prüfe bitte deine Eingabe.')),
 })
 
+const { mutate: benachrichtigen, isPending: stelltUm } = useMutation({
+  mutationFn: (aktiv: boolean) => apiClient.account.benachrichtigungen.mutate({ aktiv }),
+  onSuccess: async (_, aktiv) => {
+    await reAuthenticate()
+    toast.success(aktiv ? 'Du bekommst wieder alle E-Mails.' : 'Du bekommst nur noch E-Mails, die du brauchst, z.B. bei einer Absage.')
+  },
+  onError: (error) => toast.error(errorMessage(error, 'Die Einstellung konnte nicht gespeichert werden.')),
+})
+
 const { mutate: loeschen } = useMutation({
   mutationFn: () => apiClient.account.loeschen.mutate(),
   onSuccess: async () => {
@@ -55,6 +65,21 @@ const { mutate: loeschen } = useMutation({
       <dt class="font-medium">E-Mail</dt>
       <dd class="mb-0 break-words">{{ loggedInAccount?.email }}</dd>
     </dl>
+    <div
+      v-if="loggedInAccount?.zugang === 'TEILNEHMEND'"
+      class="mb-3.5 flex items-center gap-3.5"
+    >
+      <KleinerSchalter
+        :model-value="loggedInAccount.benachrichtigungen"
+        label="Benachrichtigungen"
+        :disabled="stelltUm"
+        @update:model-value="(aktiv) => benachrichtigen(aktiv)"
+      />
+      <span class="min-w-0">
+        <span class="block font-medium">Benachrichtigungen</span>
+        <span class="block text-sm text-slate-600 dark:text-gray-400">Bei Bestätigung und Änderungen am Programm</span>
+      </span>
+    </div>
     <div class="mb-3.5 flex min-h-11 items-center gap-3.5 font-medium lg:hidden">
       <DarkModeSwitch />
       Dunkle Ansicht

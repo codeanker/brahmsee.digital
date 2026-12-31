@@ -8,7 +8,18 @@ import { onBeforeRouteLeave } from 'vue-router'
 export function useFormDraft<TSource, TForm>(source: Ref<TSource | undefined>, toForm: (source: TSource) => TForm) {
   const saved = computed(() => (source.value === undefined ? undefined : JSON.stringify(toForm(source.value))))
   const form = ref<TForm>()
-  const dirty = computed(() => form.value !== undefined && JSON.stringify(form.value) !== saved.value)
+  /** Zuletzt gespeicherter Stand, bis der Server ihn zurückmeldet */
+  const gesichert = ref<string>()
+  const dirty = computed(() => {
+    if (form.value === undefined) return false
+    const stand = JSON.stringify(form.value)
+    return stand !== saved.value && stand !== gesichert.value
+  })
+
+  /** Nach dem Speichern, wenn die Seite gleich weitergeht und nicht auf neue Daten wartet */
+  function markiereGesichert(stand: TForm) {
+    gesichert.value = JSON.stringify(stand)
+  }
 
   function reset() {
     form.value = source.value === undefined ? undefined : toForm(source.value)
@@ -25,5 +36,5 @@ export function useFormDraft<TSource, TForm>(source: Ref<TSource | undefined>, t
 
   onBeforeRouteLeave(() => !dirty.value || window.confirm('Deine Änderungen sind noch nicht gespeichert. Seite verlassen?'))
 
-  return { form, dirty, reset }
+  return { form, dirty, reset, markiereGesichert }
 }

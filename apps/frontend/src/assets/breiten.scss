@@ -3,6 +3,7 @@
 @media (min-width: 1536px) {
   :root {
     --detailspalten: minmax(0, 2fr) minmax(0, 1fr);
+    --gestaltungsspalten: minmax(0, 1fr) minmax(0, 2fr);
   }
 
   /* Felder einer Einstellungsseite, so breit wie ihr Inhalt */

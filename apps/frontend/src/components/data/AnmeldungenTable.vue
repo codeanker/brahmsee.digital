@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { CheckIcon } from '@heroicons/vue/24/outline'
+import { CheckIcon, EnvelopeIcon } from '@heroicons/vue/24/outline'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { createColumnHelper, type ColumnFiltersState } from '@tanstack/vue-table'
-import { computed, h, useTemplateRef } from 'vue'
+import { computed, h, ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
@@ -12,7 +12,9 @@ import initialData from '@/components/Table/initialData'
 import { anmeldungRoute, type AnmeldungScope } from '@/composables/useAnmeldung'
 import { useAnmeldungenCount } from '@/composables/useAnmeldungenCount'
 import { useAktiveVeranstaltung } from '@/composables/useAktiveVeranstaltung'
+import { useNachrichtSenden } from '@/composables/useNachrichtSenden'
 import { formatAge } from '@/helpers/formatAge'
+import AblehnenDialog from '@/views/Anmeldungen/AblehnenDialog.vue'
 import { getAnmeldungStatusColor } from '@/helpers/getAnmeldungStatusColors'
 import { AnmeldungStatusMapping, EssgewohnheitMapping, type AnmeldungStatus, type RouterOutput } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
@@ -21,7 +23,6 @@ import { mappingOptions, toOption, vorhandenOptions } from '../Table/filterOptio
 import { toTableInput } from '../Table/tableInput'
 import Badge from '../UIComponents/Badge.vue'
 import Button from '../UIComponents/Button.vue'
-import ConfirmDialog from '../UIComponents/ConfirmDialog.vue'
 import UserLogo from '../UIComponents/UserLogo.vue'
 
 const props = defineProps<{
@@ -40,6 +41,7 @@ const dataTable = useTemplateRef('data-table')
 
 const { darfHier } = useAktiveVeranstaltung()
 const kannEntscheiden = computed(() => darfHier('anmeldungen.entscheiden'))
+const { darfSchreiben, nachrichtSenden } = useNachrichtSenden()
 
 // Zählung und Liste liegen beide unter Schlüsseln, die mit „anmeldung“ beginnen
 function refresh() {
@@ -203,14 +205,24 @@ const query: Query<Anmeldung> = (pagination, filter, orderBy) =>
     placeholderData: keepPreviousData,
   })
 
+type Entscheidung = { ids: string[]; status: 'BESTAETIGT' | 'ABGELEHNT'; begruendung?: string; clear: () => void }
+/** Auswahl, die gerade abgelehnt werden soll */
+const abzulehnen = ref<Pick<Entscheidung, 'ids' | 'clear'>>()
+function ablehnen(begruendung?: string) {
+  if (abzulehnen.value) entscheiden({ ...abzulehnen.value, status: 'ABGELEHNT', begruendung })
+  abzulehnen.value = undefined
+}
 const { mutate: entscheiden, isPending } = useMutation({
-  mutationFn: async ({ ids, status }: { ids: string[]; status: 'BESTAETIGT' | 'ABGELEHNT'; clear: () => void }) => {
+  mutationFn: async ({ ids, status, begruendung }: Entscheidung) => {
     const { verwaltungAnnehmen, verwaltungAblehnen } = apiClient.anmeldung
-    const procedure = status === 'BESTAETIGT' ? verwaltungAnnehmen : verwaltungAblehnen
     let fehler = 0
     // Nacheinander, damit auch bei vielen Anmeldungen jede E-Mail rausgeht
     for (const anmeldungId of ids) {
-      await procedure.mutate({ anmeldungId }).catch(() => fehler++)
+      const vorgang =
+        status === 'BESTAETIGT'
+          ? verwaltungAnnehmen.mutate({ anmeldungId })
+          : verwaltungAblehnen.mutate({ anmeldungId, begruendung })
+      await vorgang.catch(() => fehler++)
     }
     return fehler
   },
@@ -271,23 +283,28 @@ const { mutate: entscheiden, isPending } = useMutation({
     :columns="columns"
     :initial-filters="initialFilters"
     :initial-sort="[{ id: 'createdAt', desc: true }]"
-    :select-id="kannEntscheiden ? ({ id }) => id : undefined"
+    :select-id="kannEntscheiden || darfSchreiben ? ({ id }) => id : undefined"
     @click="({ id }) => router.push(anmeldungRoute(filter, id))"
   >
     <template #selection="{ ids, clear }">
-      <ConfirmDialog
-        :title="ids.length === 1 ? '1 Anmeldung ablehnen?' : `${ids.length} Anmeldungen ablehnen?`"
-        description="Jede abgelehnte Person bekommt darüber eine E-Mail."
-        action="Ablehnen"
-        @confirm="entscheiden({ ids, status: 'ABGELEHNT', clear })"
-      >
-        <Button
-          color="outline"
-          :disabled="isPending"
-          >Ablehnen</Button
-        >
-      </ConfirmDialog>
       <Button
+        v-if="kannEntscheiden"
+        color="outline"
+        :disabled="isPending"
+        @click="abzulehnen = { ids, clear }"
+        >Ablehnen</Button
+      >
+      <Button
+        v-if="darfSchreiben"
+        color="secondary"
+        class="flex items-center"
+        @click="nachrichtSenden(ids)"
+      >
+        <EnvelopeIcon class="size-5" />
+        <span>Nachricht senden</span>
+      </Button>
+      <Button
+        v-if="kannEntscheiden"
         class="flex items-center"
         :disabled="isPending"
         @click="entscheiden({ ids, status: 'BESTAETIGT', clear })"
@@ -297,4 +314,11 @@ const { mutate: entscheiden, isPending } = useMutation({
       </Button>
     </template>
   </DataTable>
+  <AblehnenDialog
+    v-if="abzulehnen"
+    :title="abzulehnen.ids.length === 1 ? '1 Anmeldung ablehnen?' : `${abzulehnen.ids.length} Anmeldungen ablehnen?`"
+    description="Jede abgelehnte Person bekommt darüber eine E-Mail."
+    @ablehnen="ablehnen"
+    @close="abzulehnen = undefined"
+  />
 </template>

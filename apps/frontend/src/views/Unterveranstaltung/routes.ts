@@ -31,6 +31,11 @@ const wegZurVeranstaltung: BreadcrumbDefinition[] = [
 const detailCrumb: BreadcrumbDefinition = ({ params }) =>
   verwaltend() ? { text: aktiveAusschreibungName.value ?? 'Ausschreibung', to: uebersicht(params) } : undefined
 
+const mailCrumb: BreadcrumbDefinition = ({ params }) => ({
+  text: 'E-Mails',
+  to: { name: 'Ausschreibung E-Mails', params: { unterveranstaltungId: params.unterveranstaltungId } },
+})
+
 export const routesUnterveranstaltung: Route[] = [
   {
     name: 'Auschreibungen',
@@ -79,6 +84,30 @@ export const routesUnterveranstaltung: Route[] = [
         path: ':unterveranstaltungId/anwesenheit',
         component: () => import('@/views/Verwaltung/Anwesenheit/VeranstaltungAnwesenheit.vue'),
         meta: { recht: 'anwesenheit.ansehen' },
+      },
+      {
+        name: 'Ausschreibung E-Mails',
+        path: ':unterveranstaltungId/e-mails',
+        component: () => import('@/views/Verwaltung/Emails/GliederungEmails.vue'),
+        meta: { recht: 'emails.ansehen', breadcrumbs: [detailCrumb] },
+      },
+      {
+        name: 'Ausschreibung E-Mail schreiben',
+        path: ':unterveranstaltungId/e-mails/schreiben/:rundmailId?',
+        component: () => import('@/views/Verwaltung/Emails/Schreiben.vue'),
+        meta: { recht: 'emails.bearbeiten', detailseite: true, breadcrumbs: [detailCrumb, mailCrumb] },
+      },
+      {
+        name: 'Ausschreibung E-Mail prüfen',
+        path: ':unterveranstaltungId/e-mails/:rundmailId/pruefen',
+        component: () => import('@/views/Verwaltung/Emails/Pruefen.vue'),
+        meta: { recht: 'emails.bearbeiten', detailseite: true, breadcrumbs: [detailCrumb, mailCrumb] },
+      },
+      {
+        name: 'Ausschreibung E-Mail Bericht',
+        path: ':unterveranstaltungId/e-mails/:rundmailId',
+        component: () => import('@/views/Verwaltung/Emails/Bericht.vue'),
+        meta: { recht: 'emails.ansehen', detailseite: true, breadcrumbs: [detailCrumb, mailCrumb] },
       },
       {
         name: 'Ausschreibung Exporte',

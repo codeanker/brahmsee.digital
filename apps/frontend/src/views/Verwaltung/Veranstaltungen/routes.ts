@@ -10,6 +10,8 @@ const detailCrumb: BreadcrumbDefinition = ({ params }) => ({
   },
 })
 
+const mailCrumb: BreadcrumbDefinition = ({ params }) => ({ text: 'E-Mails', to: { name: 'E-Mails Gesendet', params: { veranstaltungId: params.veranstaltungId } } })
+
 // Früher war die Detailseite in Reiter aufgeteilt. Alte Links wie "?tab=3" führen so weiter ans Ziel.
 const alteReiter: Record<string, string> = {
   '1': 'Verwaltung Veranstaltung Exporte',
@@ -239,6 +241,79 @@ const veranstaltungRoutes: Route[] = [
           recht: 'anwesenheit.ansehen',
           breadcrumbs: [detailCrumb],
         },
+      },
+      {
+        name: 'Verwaltung Veranstaltung E-Mails',
+        path: ':veranstaltungId/e-mails',
+        redirect: { name: 'E-Mails Gesendet' },
+        meta: { recht: 'emails.ansehen', breadcrumbs: [detailCrumb] },
+        children: [
+          {
+            name: 'E-Mails Gesendet',
+            path: 'gesendet',
+            component: () => import('../Emails/Gesendet.vue'),
+            meta: { recht: 'emails.ansehen' },
+          },
+          {
+            name: 'E-Mails Vorlagen',
+            path: 'vorlagen',
+            component: () => import('../Emails/Vorlagen.vue'),
+            meta: { recht: 'emails.ansehen' },
+          },
+          {
+            name: 'E-Mails Automatisch',
+            path: 'automatisch',
+            component: () => import('../Emails/Automatisch.vue'),
+            meta: { recht: 'emails.ansehen' },
+          },
+          {
+            name: 'E-Mails Aussehen',
+            path: 'aussehen',
+            component: () => import('../Emails/Aussehen.vue'),
+            meta: { recht: 'emails.ansehen', detailseite: true },
+          },
+          {
+            name: 'E-Mail Vorlage',
+            path: 'vorlagen/:vorlageId',
+            component: () => import('../Emails/VorlageBearbeiten.vue'),
+            meta: {
+              recht: 'emails.vorlagen',
+              detailseite: true,
+              breadcrumbs: [mailCrumb, ({ params }) => ({ text: 'Vorlagen', to: { name: 'E-Mails Vorlagen', params: { veranstaltungId: params.veranstaltungId } } })],
+            },
+          },
+          {
+            name: 'E-Mail Text',
+            path: 'automatisch/:anlass',
+            component: () => import('../Emails/AutomatischText.vue'),
+            meta: {
+              recht: 'emails.ansehen',
+              detailseite: true,
+              breadcrumbs: [
+                mailCrumb,
+                ({ params }) => ({ text: 'Automatische E-Mails', to: { name: 'E-Mails Automatisch', params: { veranstaltungId: params.veranstaltungId } } }),
+              ],
+            },
+          },
+          {
+            name: 'E-Mail schreiben',
+            path: 'schreiben/:rundmailId?',
+            component: () => import('../Emails/Schreiben.vue'),
+            meta: { recht: 'emails.bearbeiten', detailseite: true, breadcrumbs: [mailCrumb] },
+          },
+          {
+            name: 'E-Mail prüfen',
+            path: ':rundmailId/pruefen',
+            component: () => import('../Emails/Pruefen.vue'),
+            meta: { recht: 'emails.bearbeiten', detailseite: true, breadcrumbs: [mailCrumb] },
+          },
+          {
+            name: 'E-Mail Bericht',
+            path: ':rundmailId',
+            component: () => import('../Emails/Bericht.vue'),
+            meta: { recht: 'emails.ansehen', detailseite: true, breadcrumbs: [mailCrumb] },
+          },
+        ],
       },
       {
         name: 'Verwaltung Veranstaltung Finanzen',

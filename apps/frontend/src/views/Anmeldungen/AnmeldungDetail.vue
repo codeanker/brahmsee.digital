@@ -30,6 +30,7 @@ import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import PersonFoto from '@/components/UIComponents/PersonFoto.vue'
 import VerdeckteAngaben from '@/components/UIComponents/VerdeckteAngaben.vue'
 import { anmeldungRoute, useAnmeldung } from '@/composables/useAnmeldung'
+import { useNachrichtSenden } from '@/composables/useNachrichtSenden'
 import { useRouteTitle } from '@/composables/useRouteTitle'
 import { formatAge } from '@/helpers/formatAge'
 import type { StatusColors } from '@/helpers/getAnmeldungStatusColors'
@@ -43,6 +44,7 @@ import {
   type AnmeldungStatus,
 } from '@codeanker/api'
 import { dayjs, formatCent, formatDate } from '@codeanker/helpers'
+import AblehnenDialog from './AblehnenDialog.vue'
 import AbmeldenSheet from './AbmeldenSheet.vue'
 import AnmeldungBearbeiten, { type Bereich } from './AnmeldungBearbeiten.vue'
 import AufenthaltKarte from './AufenthaltKarte.vue'
@@ -95,10 +97,10 @@ const tshirtPreis = computed(() => {
 const bereich = ref<Bereich>()
 
 const { mutate: setStatus, isPending } = useMutation({
-  mutationFn: async (status: AnmeldungStatus) => {
+  mutationFn: async ({ status, begruendung }: { status: AnmeldungStatus; begruendung?: string }) => {
     const input = { anmeldungId: anmeldung.value!.id }
     if (status === 'BESTAETIGT') await apiClient.anmeldung.verwaltungAnnehmen.mutate(input)
-    if (status === 'ABGELEHNT') await apiClient.anmeldung.verwaltungAblehnen.mutate(input)
+    if (status === 'ABGELEHNT') await apiClient.anmeldung.verwaltungAblehnen.mutate({ ...input, begruendung })
     if (status === 'STORNIERT') await apiClient.anmeldung.verwaltungStorno.mutate(input)
     return status
   },
@@ -140,6 +142,7 @@ const beitragszeilen = computed(() => {
   ]
 })
 
+const { darfSchreiben, nachrichtSenden } = useNachrichtSenden()
 const ablehnenOffen = ref(false)
 const stornoOffen = ref(false)
 
@@ -148,7 +151,8 @@ const aktionen = computed(() => {
   const status = anmeldung.value?.status
   const { entscheiden, abmelden } = darf.value
   return [
-    ...(entscheiden && status !== 'BESTAETIGT' ? [{ name: 'Bestätigen', onSelect: () => setStatus('BESTAETIGT') }] : []),
+    ...(anmeldung.value && darfSchreiben.value ? [{ name: 'Nachricht senden', onSelect: () => nachrichtSenden([anmeldung.value!.id]) }] : []),
+    ...(entscheiden && status !== 'BESTAETIGT' ? [{ name: 'Bestätigen', onSelect: () => setStatus({ status: 'BESTAETIGT' }) }] : []),
     ...(entscheiden && status === 'OFFEN' ? [{ name: 'Ablehnen', danger: true, onSelect: () => (ablehnenOffen.value = true) }] : []),
     ...(abmelden && status !== 'STORNIERT' ? [{ name: 'Stornieren', danger: true, onSelect: () => (stornoOffen.value = true) }] : []),
   ]
@@ -259,7 +263,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
               <Button
                 class="flex items-center"
                 :disabled="isPending"
-                @click="setStatus('BESTAETIGT')"
+                @click="setStatus({ status: 'BESTAETIGT' })"
               >
                 <CheckIcon class="size-5" />
                 <span>Anmeldung bestätigen</span>
@@ -538,12 +542,12 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       @uploaded="refresh"
       @deleted="refresh"
     />
-    <ConfirmDialog
-      v-model:open="ablehnenOffen"
+    <AblehnenDialog
+      v-if="ablehnenOffen"
       title="Anmeldung ablehnen?"
       :description="`${name} wird abgelehnt und bekommt darüber eine E-Mail.`"
-      action="Ablehnen"
-      @confirm="setStatus('ABGELEHNT')"
+      @ablehnen="(begruendung) => { ablehnenOffen = false; setStatus({ status: 'ABGELEHNT', begruendung }) }"
+      @close="ablehnenOffen = false"
     />
     <AbmeldenSheet
       v-if="stornoOffen && mitStorno && anmeldung.abrechnung"
@@ -557,7 +561,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
       title="Anmeldung stornieren?"
       :description="`${name} wird abgemeldet und bekommt darüber eine E-Mail. Der Platz wird frei.`"
       action="Stornieren"
-      @confirm="setStatus('STORNIERT')"
+      @confirm="setStatus({ status: 'STORNIERT' })"
     />
   </template>
 </template>

@@ -10,6 +10,7 @@ const select = {
   id: true,
   email: true,
   status: true,
+  benachrichtigungen: true,
   person: {
     select: {
       id: true,

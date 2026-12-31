@@ -68,6 +68,16 @@ export const accountEmailAendernProcedure = defineProtectedMutateProcedure({
   },
 })
 
+/** Hinweise zum Programm lassen sich abbestellen. Was die eigene Anmeldung betrifft, kommt immer an. */
+export const accountBenachrichtigungenProcedure = defineProtectedMutateProcedure({
+  key: 'benachrichtigungen',
+  roleIds: [Role.USER],
+  inputSchema: z.strictObject({ aktiv: z.boolean() }),
+  async handler({ ctx, input: { aktiv } }) {
+    await prisma.account.update({ where: { id: ctx.accountId }, data: { benachrichtigungen: aktiv } })
+  },
+})
+
 /**
  * Löscht das eigene Konto und die Personen, zu denen es keine Anmeldung gibt. Wer angemeldet ist oder war, bleibt der
  * Gliederung erhalten, sie braucht die Angaben für die Veranstaltung und die Abrechnung.

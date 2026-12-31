@@ -11,6 +11,7 @@ import {
   Cog6ToothIcon,
   CubeIcon,
   DocumentCurrencyEuroIcon,
+  EnvelopeIcon,
   KeyIcon,
   GlobeEuropeAfricaIcon,
   HandThumbUpIcon,
@@ -119,6 +120,13 @@ function gliederungNavigation(unterveranstaltungId: string): Bereich[] {
       inLeiste: true,
       route: { name: 'Ausschreibung Anwesenheit', params },
     },
+    {
+      name: 'E-Mails',
+      recht: 'emails.ansehen',
+      icon: EnvelopeIcon,
+      route: { name: 'Ausschreibung E-Mails', params },
+      activeFor: ['Ausschreibung E-Mail schreiben', 'Ausschreibung E-Mail prüfen', 'Ausschreibung E-Mail Bericht'],
+    },
     { name: 'Listen & Exporte', recht: 'exporte.ansehen', icon: ArrowDownTrayIcon, route: { name: 'Ausschreibung Exporte', params } },
     {
       name: 'Einstellungen',
@@ -199,6 +207,13 @@ const veranstaltungNavigation = computed<SidebarChild[]>(() => {
       icon: ClipboardDocumentCheckIcon,
       inLeiste: true,
       route: { name: 'Verwaltung Veranstaltung Anwesenheit', params },
+    },
+    {
+      name: 'E-Mails',
+      recht: 'emails.ansehen',
+      icon: EnvelopeIcon,
+      route: { name: 'E-Mails Gesendet', params },
+      activeFor: ['Verwaltung Veranstaltung E-Mails'],
     },
     ...(darfHier('finanzen.ansehen') || darfHier('kiosk.ansehen')
       ? [

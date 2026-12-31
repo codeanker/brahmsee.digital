@@ -6,6 +6,8 @@ import Badge from './Badge.vue'
 /** Auswahl aus wenigen Möglichkeiten, die eine Erklärung brauchen */
 defineProps<{
   label: string
+  /** Die Überschrift der Karte sagt schon dasselbe, die Beschriftung bleibt für Screenreader */
+  ohneUeberschrift?: boolean
   options: { value: T; label: string; description: string; /** Angabe am rechten Rand, z.B. ein Betrag */ wert?: string; /** Kurzer Hinweis vor dem Betrag */ hinweis?: string }[]
 }>()
 const model = defineModel<T>({ required: true })
@@ -14,7 +16,7 @@ const name = useId()
 
 <template>
   <fieldset>
-    <legend class="mb-1.5 font-medium">{{ label }}</legend>
+    <legend :class="ohneUeberschrift ? 'sr-only' : 'mb-1.5 font-medium'">{{ label }}</legend>
     <div class="flex flex-col gap-2">
       <label
         v-for="option in options"

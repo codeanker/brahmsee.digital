@@ -36,6 +36,7 @@ const namen: Record<string, string> = {
   'photos-group': 'Fotos, gruppiert',
   'photos-flat': 'Fotos für die Weiterverarbeitung',
   rechnungsimport: 'Rechnungsimport',
+  rundmail: 'Liste zur E-Mail',
   finanzplan: 'Finanzplan',
   buchungen: 'Buchungen und Kassenbuch',
   abrechnungslauf: 'Abrechnungslauf',

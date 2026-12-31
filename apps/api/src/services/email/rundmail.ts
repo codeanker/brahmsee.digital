@@ -145,6 +145,7 @@ export const emailTableProcedure = defineProtectedQueryProcedure({
           id: rundmail.id,
           betreff: rundmail.betreff,
           an: auswahlText(auswahl, namen),
+          gliederungId: rundmail.gliederung?.id ?? null,
           absender: absenderName(rundmail.gliederung, fussName),
           geschriebenVon: createdBy ? personName(createdBy.person) : null,
           am: rundmail.gesendetAm ?? rundmail.geplantFuer,
@@ -414,9 +415,11 @@ export const emailVorschauProcedure = defineProtectedMutateProcedure({
   recht: 'emails.ansehen',
   inputSchema: empfaengerInput.extend({ nachricht: nachrichtSchema, id: z.string().uuid().optional() }),
   async handler({ ctx, input: { bereich, auswahl, programmhinweis, nachricht, id } }) {
-    const { veranstaltungId, gliederung } = await requireBereich(ctx, 'emails.ansehen', bereich)
+    // Eine gespeicherte E-Mail gehört dem, der sie geschrieben hat, auch wenn der Landesverband sie ansieht
+    const { veranstaltungId, gliederung } = id
+      ? await requireRundmail(ctx, 'emails.ansehen', id)
+      : await requireBereich(ctx, 'emails.ansehen', bereich)
     requireAuswahl(ctx, auswahl, { veranstaltungId, gliederungId: gliederung?.id ?? null })
-    if (id) await requireRundmail(ctx, 'emails.ansehen', id)
     const veranstaltung = await ladeMailVeranstaltung(veranstaltungId)
     const gesendet = id
       ? await prisma.rundmailEmpfaenger.findFirst({ where: { rundmailId: id }, orderBy: { id: 'asc' } })

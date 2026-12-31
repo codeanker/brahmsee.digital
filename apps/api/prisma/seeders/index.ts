@@ -10,6 +10,7 @@ import createAnwesenheit from './anwesenheit.js'
 import createCrew from './crew.js'
 import createDoppeltePerson from './doppeltePerson.js'
 import importGliederungen from './gliederungen.js'
+import createEmails from './emails.js'
 import createFinanzen from './finanzen.js'
 import createFotos from './fotos.js'
 import createUnterbringung from './unterbringung.js'
@@ -60,6 +61,7 @@ const seeders: Seeder[] = (() => {
     createFotos,
     createFinanzen,
     createReisekosten,
+    createEmails,
     createSuchindex,
   ]
 })()

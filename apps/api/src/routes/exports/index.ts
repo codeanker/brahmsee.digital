@@ -8,6 +8,7 @@ import { veranstaltungBuchungen, veranstaltungFinanzplan } from './finanzen.shee
 import { veranstaltungKuechenliste } from './kuechenliste.sheet.js'
 import { veranstaltungPhotoArchive } from './photos.archive.js'
 import { veranstaltungRechnungsimport } from './rechnungsimport.csv.js'
+import { rundmailNichtErreicht } from './rundmail.sheet.js'
 import { veranstaltungTeilnehmendenliste } from './teilnehmendenliste.sheet.js'
 import { veranstaltungTshirts } from './tshirts.sheet.js'
 import { veranstaltungUnterschriftenliste } from './unterschriftenliste.sheet.js'
@@ -23,6 +24,7 @@ const exportRouter = makeApp()
   .get('/sheet/belegungsplan', authorize('unterbringung.ansehen'), veranstaltungBelegungsplan)
   .get('/sheet/kuechenliste', authorize('verpflegung.ansehen'), veranstaltungKuechenliste)
   .get('/sheet/unvertraeglichkeiten', authorize('verpflegung.ansehen'), veranstaltungUnvertraeglichkeiten)
+  .get('/sheet/rundmail', authorize('exporte.adressen'), rundmailNichtErreicht)
   .get('/sheet/crew', authorize('crew.ansehen'), veranstaltungCrew)
   .get('/sheet/tshirts', authorize('tshirts.ansehen'), veranstaltungTshirts)
   .get('/sheet/zelteinsaetze', authorizeAccount('stammdaten.ansehen'), zelteinsaetzeSheet)

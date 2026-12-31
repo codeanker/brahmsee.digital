@@ -53,12 +53,14 @@ export function auswahlWhere(
   auswahl: Auswahl
 ): Prisma.AnmeldungWhereInput {
   const gliederungen = gliederungId === null ? auswahl.gliederungIds : [gliederungId]
+  // Einzeln gewählt werden kann jede Anmeldung, auch die der Crew
+  const einzeln = auswahl.anmeldungIds.length > 0
   const unterveranstaltung: Prisma.UnterveranstaltungWhereInput = {
     veranstaltungId: veranstaltung.id,
-    type: auswahl.gruppe === 'CREW' ? 'CREW' : 'GLIEDERUNG',
+    ...(!einzeln && { type: auswahl.gruppe === 'CREW' ? 'CREW' : 'GLIEDERUNG' }),
     ...(gliederungen.length > 0 && { gliederungId: { in: gliederungen } }),
   }
-  if (auswahl.anmeldungIds.length > 0) return { id: { in: auswahl.anmeldungIds }, unterveranstaltung }
+  if (einzeln) return { id: { in: auswahl.anmeldungIds }, unterveranstaltung }
 
   const { alterVon, alterBis, essgewohnheit, intoleranz } = auswahl
   const geburtstag: Prisma.DateTimeNullableFilter = {
