@@ -1,3 +1,5 @@
+@use 'sass:list';
+
 /* Felder sind nur so breit wie ihr Inhalt. Die Feldkomponenten setzen `data-breite`, auf den Seiten steht keine Zahl. */
 
 /* Name: kleinste und größte Breite */
@@ -41,7 +43,7 @@ $feldbreiten: (
   @each $name, $werte in $feldbreiten {
     [data-breite='#{$name}'] {
       width: 100%;
-      max-width: nth($werte, 2);
+      max-width: list.nth($werte, 2);
     }
   }
 
@@ -63,8 +65,8 @@ $feldbreiten: (
     /* Erst mit der kleinsten Breite umbrechen, dann bis zur größten wachsen */
     @each $name, $werte in $feldbreiten {
       > :is([data-breite='#{$name}'], :has(> [data-breite='#{$name}'])):not(.ganze-zeile) {
-        flex: 1 1 nth($werte, 1);
-        max-width: nth($werte, 2);
+        flex: 1 1 list.nth($werte, 1);
+        max-width: list.nth($werte, 2);
       }
     }
 
