@@ -64,6 +64,7 @@ beforeEach(async () => {
   await admin.reisekosten.erlauben({ anmeldungIds: [anmeldungId] })
   freigabeId = (await prisma.reisekostenfreigabe.findUniqueOrThrow({ where: { anmeldungId } })).id
   vi.mocked(sendMail).mockClear()
+  vi.mocked(sendMail).mockResolvedValue({} as never)
 })
 
 type Fassung = Awaited<ReturnType<Caller['reisekosten']['saetze']>>['fassungen'][number]
@@ -228,7 +229,10 @@ describe('Prüfen', () => {
     await expect(admin.reisekosten.freigeben({ id, postenId, betrag: 1, nachricht: '' })).rejects.toMatchObject(ungueltig)
     await admin.reisekosten.freigeben({ id, postenId, nachricht: 'Danke' })
     expect((await lade(id)).buchung).toMatchObject({ stand: 'GEBUCHT', betrag: 3500 })
-    expect(vi.mocked(sendMail).mock.calls[0]![0]).toMatchObject({ template: 'erstattung', variables: { nachricht: 'Danke' } })
+    expect(vi.mocked(sendMail).mock.calls[0]![0]).toMatchObject({
+      subject: 'Deine Abrechnung ist freigegeben',
+      text: expect.stringContaining('Danke') as string,
+    })
     await expect(admin.reisekosten.freigeben({ id, postenId, nachricht: '' })).rejects.toMatchObject({ code: 'CONFLICT' })
 
     const { offen } = await admin.finanzen.auszahlung({ veranstaltungId })

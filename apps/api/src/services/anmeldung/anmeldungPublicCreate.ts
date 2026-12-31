@@ -9,10 +9,11 @@ import { customFieldValuesCreateMany, defineCustomFieldValues, requireAntworten 
 import { definePublicMutateProcedure } from '../../types/defineProcedure.js'
 import { kontoAusAnmeldung } from '../account/helpers/kontoAusAnmeldung.js'
 import { findAccountByEmail } from '../authentication/loginCode.js'
+import { sendeZurAnmeldung } from '../email/automatisch.js'
+import { seiten } from '../email/werte.js'
 import { requireVerpflegungOfVeranstaltung, volleTeilnahme } from './verpflegung.js'
 import { eigenePersonWhere, fragenWhere, requireFieldsOfUnterveranstaltung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
-import { sendMail } from '../../util/mail.js'
 import { getPersonCreateData, personSchema } from '../person/schema/person.schema.js'
 import { tshirtAusAnmeldung } from '../tshirt/angebot.js'
 import { tagSchema } from '../veranstaltung/veranstaltung.schema.js'
@@ -38,6 +39,23 @@ export const inputSchema = z.strictObject({
   }),
   customFieldValues: defineCustomFieldValues(),
 })
+
+/** Wie die Anmeldung ins Konto kommt. Mit Login ist sie schon dort. */
+function kontohinweis(email: string, mitKonto: boolean, code: string | null) {
+  if (code !== null) {
+    return {
+      text: `Zu deiner E-Mail-Adresse gehört schon ein Konto. Damit die Anmeldung dort erscheint, melde dich an und gib diesen Code ein: ${code}`,
+      link: seiten.zuordnen,
+      linkText: 'Anmeldung zuordnen',
+    }
+  }
+  if (!mitKonto) return undefined
+  return {
+    text: `Status, Ticket und Programm findest du jederzeit in deinem Konto. Melde dich mit ${email} an, du bekommst dann einen Code per E-Mail.`,
+    link: seiten.login,
+    linkText: 'Zum Login',
+  }
+}
 
 /** Bricht ab, wenn eine Pflichtfrage der öffentlichen Anmeldung ohne Antwort ist */
 async function requirePflichtfelder(
@@ -314,23 +332,10 @@ export const anmeldungPublicCreateProcedure = definePublicMutateProcedure({
       subjectId: anmeldung.id,
     })
 
-    await sendMail({
-      to: input.data.email,
-      subject: `${unterveranstaltung?.veranstaltung?.hostname?.hostname} Anmeldung erfolgreich`,
-      categories: ['anmeldung', 'create'],
-      template: 'registration-successful',
-      variables: {
-        name: `${personData.firstname} ${personData.lastname}`,
-        gliederung: unterveranstaltung.gliederung.name,
-        veranstaltung: unterveranstaltung.veranstaltung.name,
-        hostname: unterveranstaltung.veranstaltung.hostname!.hostname,
-        unterveranstaltungId: unterveranstaltung.id,
-        anmeldungId: anmeldung.id,
-        assignmentCode,
-        accessToken,
-        mitKonto,
-        adresse: input.data.email,
-      },
+    await sendeZurAnmeldung('ANMELDUNG_EINGEGANGEN', anmeldung.id, {
+      konto: kontohinweis(input.data.email, mitKonto, assignmentCode),
+      // Ohne den Code käme die Anmeldung nicht ins Konto
+      trotzdem: assignmentCode !== null,
     })
 
     // Damit lässt sich direkt nach dem Abschicken das Foto hochladen, wie über den Link in der E-Mail

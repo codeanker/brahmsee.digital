@@ -9,6 +9,8 @@ app:
   sendgrid:
     enabled: true
     apiKey: ""
+    # Öffentlicher Schlüssel für Meldungen zur Zustellung, leer heißt ohne
+    webhookKey: ""
   resources:
     requests:
       cpu: 250m

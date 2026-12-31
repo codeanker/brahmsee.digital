@@ -5,7 +5,7 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { requireManagedAnmeldung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
-import { sendMail } from '../../util/mail.js'
+import { sendeZurAnmeldung } from '../email/automatisch.js'
 
 export const anmeldungVerwaltungAnnehmenProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungAnnehmen',
@@ -22,21 +22,6 @@ export const anmeldungVerwaltungAnnehmenProcedure = defineProtectedMutateProcedu
       select: {
         status: true,
         beitragAbweichend: true,
-        unterveranstaltung: {
-          select: {
-            gliederung: { select: { name: true } },
-            veranstaltung: {
-              select: {
-                name: true,
-                hostname: {
-                  select: {
-                    hostname: true,
-                  },
-                },
-              },
-            },
-          },
-        },
       },
     })
 
@@ -65,36 +50,7 @@ export const anmeldungVerwaltungAnnehmenProcedure = defineProtectedMutateProcedu
     })
 
     if (res.status == AnmeldungStatus.BESTAETIGT) {
-      const person = await prisma.person.findUnique({
-        where: {
-          id: res.personId,
-        },
-        select: {
-          firstname: true,
-          lastname: true,
-          email: true,
-          gliederung: {
-            select: {
-              name: true,
-            },
-          },
-        },
-      })
-      if (!person) {
-        throw new Error('Person not found')
-      }
-      await sendMail({
-        to: person.email,
-        subject: 'Anmeldung bestätigt',
-        categories: ['anemldung', 'bestaetigung'],
-        template: 'registration-confirmed',
-        variables: {
-          name: `${person.firstname} ${person.lastname}`,
-          gliederung: person.gliederung?.name ?? anmeldung!.unterveranstaltung.gliederung.name,
-          veranstaltung: anmeldung!.unterveranstaltung.veranstaltung.name,
-          hostname: anmeldung!.unterveranstaltung.veranstaltung.hostname?.hostname ?? 'brahmsee.digital',
-        },
-      })
+      await sendeZurAnmeldung('ANMELDUNG_BESTAETIGT', id)
       return {
         success: true,
       }

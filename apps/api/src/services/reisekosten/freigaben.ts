@@ -8,10 +8,13 @@ import config from '../../config.js'
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import logActivity from '../../util/activity.js'
-import { mailVorschau, sendMail } from '../../util/mail.js'
+import { mailVorschau } from '../../util/mail.js'
 import { hatRechtFuer, heute, requireVeranstaltung } from '../../util/zugriff.js'
 import { vorOrt } from '../crew/aufenthalt.js'
 import { requireCrewAnmeldung } from '../crew/requireCrew.js'
+import { ladeAussehen } from '../email/aussehen.js'
+import { baueAutomatisch, ladeText, sendeAutomatisch } from '../email/automatisch.js'
+import { mailVeranstaltungSelect } from '../email/werte.js'
 import { accountName, personName } from '../finanzen/laden.js'
 import { tagSchema } from '../veranstaltung/veranstaltung.schema.js'
 import { abgabefrist } from './rechnen.js'
@@ -195,7 +198,7 @@ const mailSelect = {
       accountId: true,
       person: { select: { firstname: true, lastname: true, email: true, account: { select: { id: true } } } },
       unterveranstaltung: {
-        select: { veranstaltung: { select: { name: true, ende: true, hostname: { select: { hostname: true } } } } },
+        select: { veranstaltung: { select: mailVeranstaltungSelect } },
       },
     },
   },
@@ -204,24 +207,26 @@ const mailSelect = {
 type Empfang = Prisma.ReisekostenfreigabeGetPayload<{ select: typeof mailSelect }>
 type Mailangaben = Pick<Empfang, 'material' | 'transportiert' | 'nachricht' | 'abgabeBis'>
 
-async function mailVariablen(empfang: Empfang, angaben: Mailangaben = empfang) {
-  const { veranstaltung } = empfang.anmeldung.unterveranstaltung
+async function mailWerte(empfang: Empfang, angaben: Mailangaben = empfang) {
+  const { person, unterveranstaltung } = empfang.anmeldung
+  const { veranstaltung } = unterveranstaltung
   const satz = requireSatz(await ladeSaetze(), veranstaltung.ende)
   return {
-    name: empfang.anmeldung.person.firstname,
-    gliederung: 'Schleswig-Holstein',
-    veranstaltung: veranstaltung.name,
-    hostname: veranstaltung.hostname?.hostname ?? 'brahmsee.digital',
-    transportiert: (angaben.material && angaben.transportiert) || '',
-    material: angaben.material,
-    satz: angaben.material ? `${formatCent(satz.materialJeKm)} je km` : 'Kilometerpauschale laut Reisekostenordnung',
-    abgabeBis: angaben.abgabeBis ? dayjs(angaben.abgabeBis).format('D. MMMM YYYY') : '',
-    nachricht: angaben.nachricht ?? '',
-    link: `${config.clientUrl}/reisekosten/${empfang.id}`,
+    texte: {
+      vorname: person.firstname,
+      gliederung: 'Schleswig-Holstein',
+      anlassDerFahrt: angaben.material
+        ? `Du hast bei „${veranstaltung.name}“ Material gefahren. Dafür kannst du deine Kilometer abrechnen.`
+        : `Du kannst deine Fahrten zu „${veranstaltung.name}“ abrechnen.`,
+      transportiert: (angaben.material && angaben.transportiert) || '',
+      satz: angaben.material ? `${formatCent(satz.materialJeKm)} je km` : 'Kilometerpauschale laut Reisekostenordnung',
+      abgabeBis: angaben.abgabeBis ? dayjs(angaben.abgabeBis).format('D. MMMM YYYY') : '',
+      nachricht: angaben.nachricht ?? '',
+    },
+    links: { FORMULAR: `${config.clientUrl}/reisekosten/${empfang.id}` },
+    grund: `Du bekommst diese E-Mail, weil du bei „${veranstaltung.name}“ in der Crew bist. Das Formular gilt nur für dich.`,
   }
 }
-
-const betreff = 'Dein Reisekostenformular'
 
 /** Verschickt den Link zum Formular. Wer kein Konto hat, bekommt nichts und steht in der Antwort. */
 export const reisekostenFormularSendenProcedure = defineProtectedMutateProcedure({
@@ -237,6 +242,9 @@ export const reisekostenFormularSendenProcedure = defineProtectedMutateProcedure
       },
       select: mailSelect,
     })
+    if (!(await ladeText(veranstaltungId, 'REISEKOSTENFORMULAR')).aktiv) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Diese E-Mail ist unter „E-Mails“ abgeschaltet.' })
+    }
     const ohneKonto: string[] = []
     let verschickt = 0
     for (const freigabe of freigaben) {
@@ -245,13 +253,13 @@ export const reisekostenFormularSendenProcedure = defineProtectedMutateProcedure
         ohneKonto.push(personName(person))
         continue
       }
-      await sendMail({
-        to: person.email,
-        subject: betreff,
-        categories: ['finanzen', 'reisekosten'],
-        template: 'reisekosten-formular',
-        variables: await mailVariablen(freigabe),
+      const verschicktAn = await sendeAutomatisch({
+        anlass: 'REISEKOSTENFORMULAR',
+        veranstaltungId,
+        an: person.email,
+        werte: await mailWerte(freigabe),
       })
+      if (!verschicktAn) continue
       await prisma.reisekostenfreigabe.update({ where: { id: freigabe.id }, data: { gesendetAm: new Date() } })
       await notiere(ctx.accountId, freigabe.anmeldungId, 'Reisekostenformular verschickt')
       verschickt++
@@ -274,8 +282,14 @@ export const reisekostenFormularVorschauProcedure = defineProtectedQueryProcedur
       where: { id: anmeldungId },
       select: mailSelect.anmeldung.select,
     })
-    const variablen = await mailVariablen({ id: 'vorschau', anmeldungId, anmeldung, ...daten }, daten)
-    return { html: (await mailVorschau('reisekosten-formular', { ...variablen, subject: betreff })) ?? '' }
+    const { veranstaltung } = anmeldung.unterveranstaltung
+    const { variables, subject, template, rahmen } = baueAutomatisch(
+      await ladeText(veranstaltung.id, 'REISEKOSTENFORMULAR'),
+      veranstaltung,
+      await ladeAussehen(veranstaltung.id),
+      await mailWerte({ id: 'vorschau', anmeldungId, anmeldung, ...daten }, daten)
+    )
+    return { html: (await mailVorschau(template, { ...variables, subject }, rahmen)) ?? '' }
   },
 })
 

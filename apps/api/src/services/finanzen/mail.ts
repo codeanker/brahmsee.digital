@@ -4,6 +4,8 @@ import { formatCent } from '@codeanker/helpers'
 
 import prisma from '../../prisma.js'
 import { sendMail } from '../../util/mail.js'
+import { sendeAutomatisch } from '../email/automatisch.js'
+import { ladeAussehen, rahmenFuer } from '../email/aussehen.js'
 
 type Ergebnis = {
   stand: Extract<ReisekostenStand, 'FREIGEGEBEN' | 'ZURUECKGEGEBEN' | 'ABGELEHNT'>
@@ -14,8 +16,7 @@ type Ergebnis = {
   link?: string
 }
 
-const texte: Record<Ergebnis['stand'], { subject: string; text: string }> = {
-  FREIGEGEBEN: { subject: 'Deine Abrechnung ist freigegeben', text: 'ist freigegeben. Wir überweisen dir den Betrag in den nächsten Tagen.' },
+const texte: Record<Exclude<Ergebnis['stand'], 'FREIGEGEBEN'>, { subject: string; text: string }> = {
   ZURUECKGEGEBEN: { subject: 'Zu deiner Abrechnung fehlt noch etwas', text: 'kannst du noch einmal ändern und neu einreichen.' },
   ABGELEHNT: { subject: 'Deine Abrechnung ist abgelehnt', text: 'haben wir abgelehnt.' },
 }
@@ -30,12 +31,35 @@ export async function meldeErstattung(
     where: { id: veranstaltungId },
     select: { name: true, hostname: { select: { hostname: true } } },
   })
+  const grund = `Du bekommst diese E-Mail, weil du bei „${name}“ in der Crew bist.`
+  if (stand === 'FREIGEGEBEN') {
+    await sendeAutomatisch({
+      anlass: 'REISEKOSTEN_FREIGEGEBEN',
+      veranstaltungId,
+      an: person.email,
+      werte: {
+        texte: {
+          vorname: person.firstname,
+          gliederung: 'Schleswig-Holstein',
+          betreffDerAbrechnung: betreff,
+          betrag: formatCent(betrag),
+          auszahlung: 'in den nächsten Tagen',
+          nachricht,
+        },
+        links: {},
+        grund,
+      },
+    })
+    return
+  }
   const { subject, text } = texte[stand]
+  const aussehen = await ladeAussehen(veranstaltungId)
   await sendMail({
     to: person.email,
     subject,
     categories: ['finanzen', 'erstattung'],
     template: 'erstattung',
+    rahmen: { ...rahmenFuer(aussehen, { veranstaltung: name, titelbild: 'ohne', grund }), mitAnrede: true },
     variables: {
       name: person.firstname,
       gliederung: 'Schleswig-Holstein',

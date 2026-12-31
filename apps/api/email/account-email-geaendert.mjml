@@ -1,7 +1,7 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Dein Konto hat jetzt eine andere E-Mail-Adresse. Codes für den Login und Nachrichten zu deinen Anmeldungen gehen ab
@@ -9,7 +9,7 @@
 </mj-text>
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Du hast das nicht geändert? Dann schreib bitte gleich deiner Gliederung.

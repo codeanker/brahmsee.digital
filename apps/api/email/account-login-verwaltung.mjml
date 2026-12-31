@@ -1,7 +1,7 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Für deine E-Mail-Adresse wurde ein Code für den Login angefordert. Dein Konto gehört zur Verwaltung, dafür gibt es keine Codes. Melde dich mit deinem Passwort oder über das ISC an.
@@ -11,14 +11,14 @@
   align="left"
   background-color="#15803d"
   border-radius="8px"
-  font-size="16px"
+  font-size="15px"
   href="{{ loginUrl }}"
 >
   Zum Login der Verwaltung
 </mj-button>
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Du wolltest dich nicht anmelden? Dann musst du nichts tun.

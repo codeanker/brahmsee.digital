@@ -8,7 +8,6 @@ import { sendMail } from '../../util/mail.js'
 import { heute } from '../../util/zugriff.js'
 import { ERSATZPERSON } from './abmeldung.js'
 
-vi.mock('../../util/mail.js', () => ({ sendMail: vi.fn() }))
 
 type Caller = Awaited<ReturnType<typeof callerFor>>
 

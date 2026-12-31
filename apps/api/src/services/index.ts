@@ -11,6 +11,7 @@ import { anwesenheitRouter } from './anwesenheit/anwesenheit.router.js'
 import { authenticationRouter } from './authentication/authentication.router.js'
 import { crewRouter } from './crew/crew.router.js'
 import { customFieldsRouter } from './customFields/customFields.router.js'
+import { emailRouter } from './email/email.router.js'
 import { faqsRouter } from './faqs/faqs.router.js'
 import { fileRouter } from './file/file.router.js'
 import { finanzenRouter } from './finanzen/finanzen.router.js'
@@ -61,5 +62,6 @@ export const serviceRouter = router({
   finanzen: finanzenRouter,
   abrechnung: abrechnungRouter,
   reisekosten: reisekostenRouter,
+  email: emailRouter,
   // Add Routers here - do not delete this line
 })

@@ -21,9 +21,39 @@ type Variables = Record<string, unknown> & {
   hostname: string
 }
 
+/** Rahmen einer E-Mail: Kopf, Titelbild, Gruß und Fußzeile */
+export type Mailrahmen = {
+  /** Text rechts im Kopf */
+  kopf: string
+  farbe: string
+  logo: string
+  /** Leer heißt ohne Bild */
+  titelbild: string
+  gruss: string[]
+  fussName: string
+  /** Warum die Person die E-Mail bekommt */
+  grund: string
+  /** Steht im Postfach neben dem Betreff */
+  vorschautext: string
+  /** Betreff als Überschrift und „Moin …“ davor */
+  mitAnrede: boolean
+}
+
+export const mailBild = (name: string) => `${config.clientUrl}/img/mail/${name}`
+
+export const standardRahmen: Omit<Mailrahmen, 'kopf'> = {
+  farbe: '#15803d',
+  logo: mailBild('logo.png'),
+  titelbild: '',
+  gruss: ['Viele Grüße', 'Dein Orga-Team'],
+  fussName: 'DLRG-Jugend Schleswig-Holstein',
+  grund: '',
+  vorschautext: '',
+  mitAnrede: true,
+}
+
 type EMailParams = {
   to: string | string[]
-  bcc?: string | string[]
   subject: string
   categories: string[]
   attachments?: {
@@ -31,26 +61,36 @@ type EMailParams = {
     filename: string
     type: string
   }[]
-  skipHtmlEncode?: boolean
   /** Die E-Mail enthält einen Code oder Link für den Login. Er steht dann nicht in der Aktivität. */
   vertraulich?: boolean
   template: string
   variables: Variables
+  /** Ohne Angabe gilt das Aussehen der Plattform */
+  rahmen?: Partial<Mailrahmen>
+  /** Name im Absender */
+  von?: string
+  /** Fassung ohne Gestaltung */
+  text?: string
 }
 
 type EMail = {
-  from: string
+  from: { email: string; name: string }
   to: string[]
-  bcc?: string[]
+  replyTo?: string
   subject: string
   html: string
+  text?: string
   categories: string[]
   attachments: {
     content: string
     filename: string
     type: string
   }[]
+  /** Kommt in den Meldungen des Versanddienstes zurück */
+  customArgs?: Record<string, string>
 }
+
+export const ABSENDER = 'noreply@brahmsee.digital'
 
 /**
  * Reads an email template file from the template directory.
@@ -81,15 +121,20 @@ Handlebars.registerPartial('layout', layout)
  * - Using MJML to generate the raw HTML code for the email
  * @param templateName - The name of the template to compile
  * @param variables - The variables to inject into the template
+ * @param rahmen - Header, colours and footer, defaults to the look of the platform
  * @returns The compiled HTML string, or null if compilation fails
  * @internal
  */
-async function compile(templateName: string, variables: Variables): Promise<string | null> {
+async function compile(
+  templateName: string,
+  variables: Variables,
+  rahmen: Partial<Mailrahmen> = {}
+): Promise<string | null> {
   const { abs, contents } = await readTemplate(templateName)
   const template = Handlebars.compile(contents, {
     strict: true,
   })
-  const mjml = template(variables)
+  const mjml = template({ ...variables, aussehen: { ...standardRahmen, kopf: variables.veranstaltung, ...rahmen } })
   const result = mjml2html(mjml, {
     filePath: abs,
   })
@@ -107,21 +152,45 @@ async function compile(templateName: string, variables: Variables): Promise<stri
 /** HTML einer E-Mail, ohne sie zu verschicken */
 export const mailVorschau = compile
 
+const nurLokal = ['', 'development', 'test']
+
+/** In Entwicklung und Tests verlässt nie eine E-Mail den Rechner, auch nicht mit eingetragenem Schlüssel */
+export const versandAktiv = () =>
+  config.mail.sendMails === 'true' && config.mail.sendgridApiKey !== '' && !nurLokal.includes(process.env.NODE_ENV ?? '')
+
+const betreffZusatz = () => (process.env.NODE_ENV === 'production' ? '' : ` [${process.env.NODE_ENV}]`)
+
+/** Übergibt eine fertige E-Mail an den Versanddienst und wirft, wenn er sie nicht annimmt */
+export async function versende(mail: EMail) {
+  const fertig = {
+    ...mail,
+    subject: `${mail.subject}${betreffZusatz()}`,
+    html: encodeHtmlEntries(mail.html),
+    categories: [process.env.NODE_ENV ?? '', process.env.VERSION ?? '', ...mail.categories],
+  }
+  if (versandAktiv()) {
+    await sgMail.sendMultiple(fertig)
+  } else {
+    logger.info(`E-Mail nicht verschickt (${process.env.NODE_ENV}): "${mail.subject}" an ${mail.to.join(', ')}`)
+  }
+}
+
 /**
  * Sends an email using SendGrid with template compilation support.
  * This function compiles MJML templates with Handlebars, logs the activity,
  * and sends the email via SendGrid (or logs it in development mode).
  * @param mailParams - The email parameters
  * @param mailParams.to - Recipient email address(es)
- * @param mailParams.bcc - Optional BCC email address(es)
  * @param mailParams.subject - Email subject line
  * @param mailParams.categories - SendGrid categories for tracking
  * @param mailParams.attachments - Optional file attachments
- * @param mailParams.skipHtmlEncode - Skip encoding German umlauts to HTML entities
  * @param mailParams.vertraulich - Keep the variables out of the activity log
  * @param mailParams.template - Template name to use
  * @param mailParams.variables - Variables to inject into the template
- * @returns The SendGrid response or the email object in development mode
+ * @param mailParams.rahmen - Header, colours and footer
+ * @param mailParams.von - Sender name
+ * @param mailParams.text - Plain text version
+ * @returns The email that was handed over, or undefined if it failed
  * @example
  * await sendMail({
  *   to: 'user@example.com',
@@ -133,68 +202,33 @@ export const mailVorschau = compile
  */
 export async function sendMail(mailParams: EMailParams) {
   try {
-    let subject = mailParams.subject
-    const sendWithTemplate = 'no-template'
-
-    // set mail categories for sendgrid
-    const categories = [
-      process.env.NODE_ENV ?? '',
-      process.env.VERSION ?? '',
-      sendWithTemplate,
-      ...mailParams.categories,
-    ]
-
-    let html = await compile(mailParams.template, {
-      ...mailParams.variables,
-      subject,
-    })
+    const { subject, rahmen, variables } = mailParams
+    const html = await compile(mailParams.template, { ...variables, subject }, rahmen)
     if (html === null) {
       return
     }
 
-    // convert umlaute to html entires
-    if (!mailParams.skipHtmlEncode) {
-      html = encodeHtmlEntries(html)
-    }
-
-    if (process.env.NODE_ENV != 'production') {
-      subject += ` [${process.env.NODE_ENV}]`
-    }
-
-    const mailToSend: EMail = {
-      from: `${mailParams.variables.hostname}<noreply@brahmsee.digital>`,
+    const mail: EMail = {
+      from: { email: ABSENDER, name: mailParams.von ?? variables.hostname },
       to: parseMaybeArray(mailParams.to),
       attachments: formatAttachments(mailParams.attachments),
       subject,
-      categories,
+      categories: mailParams.categories,
       html,
+      text: mailParams.text,
     }
 
     await logActivity({
       type: 'EMAIL',
-      description: mailParams.subject,
+      description: subject,
       subjectType: '',
-      metadata: mailParams.vertraulich ? { ...mailParams, variables: undefined } : mailParams,
+      metadata: mailParams.vertraulich ? { ...mailParams, variables: undefined, text: undefined } : mailParams,
     })
 
-    const to = Array.isArray(mailToSend.to) ? mailToSend.to.join(', ') : mailToSend.to
-    const bcc = mailToSend.bcc ? (Array.isArray(mailToSend.bcc) ? mailToSend.bcc.join(', ') : mailToSend.bcc) : ''
-    // send mail
-    if (config.mail.sendMails === 'true' && config.mail.sendgridApiKey) {
-      console.log(`sending mail (${sendWithTemplate}) to "${to}" with subject "${mailParams.subject}"`)
-      return await sgMail.sendMultiple(mailToSend)
-    } else {
-      console.log('///////////////////////////////////////')
-      console.log('Sending Email')
-      console.log(`from: ${mailToSend.from}`)
-      console.log(`to: ${to}`)
-      if (mailToSend.bcc) console.log(`bcc: ${bcc}`)
-      console.log(`subject: ${mailToSend.subject}`)
-      console.log(mailToSend.html)
-      console.log('////////////////////////////////////////')
-
-      return mailToSend
-    }
+    await versende(mail)
+    // Codes und Links zum Login stehen in der Entwicklung nur hier
+    if (!versandAktiv()) console.log(html)
+    return mail
   } catch (error: unknown) {
     console.error(error)
     if (error instanceof Error) {

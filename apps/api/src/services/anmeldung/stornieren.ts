@@ -1,9 +1,12 @@
 import type { Prisma } from '@prisma/client'
 
+import { formatCent } from '@codeanker/helpers'
+
 import prisma from '../../prisma.js'
 import logActivity from '../../util/activity.js'
-import { sendMail } from '../../util/mail.js'
 import { heute } from '../../util/zugriff.js'
+import { ladeAnspruch } from '../abrechnung/laden.js'
+import { sendeZurAnmeldung } from '../email/automatisch.js'
 
 type Angaben = Pick<Prisma.AnmeldungUncheckedUpdateManyInput, 'abmeldegrund' | 'stornoAbweichend' | 'abweichungBegruendung'> & {
   abgemeldetAm: Date
@@ -26,20 +29,6 @@ export async function stornieren(anmeldungId: string, accountId: string, angaben
     // Jemand anderes war schneller, die E-Mail ist schon unterwegs
     if (offene.count === 0) return
   }
-  const { person, unterveranstaltung } = await prisma.anmeldung.findUniqueOrThrow({
-    where: { id: anmeldungId },
-    select: {
-      person: {
-        select: { firstname: true, lastname: true, email: true, gliederung: { select: { name: true } } },
-      },
-      unterveranstaltung: {
-        select: {
-          gliederung: { select: { name: true } },
-          veranstaltung: { select: { name: true, hostname: { select: { hostname: true } } } },
-        },
-      },
-    },
-  })
 
   await logActivity({
     type: 'UPDATE',
@@ -49,16 +38,8 @@ export async function stornieren(anmeldungId: string, accountId: string, angaben
     causerId: accountId,
   })
 
-  await sendMail({
-    to: person.email,
-    subject: 'Anmeldung storniert',
-    categories: ['anmeldung', 'storno'],
-    template: 'registration-canceled',
-    variables: {
-      name: `${person.firstname} ${person.lastname}`,
-      gliederung: person.gliederung?.name ?? unterveranstaltung.gliederung.name,
-      veranstaltung: unterveranstaltung.veranstaltung.name,
-      hostname: unterveranstaltung.veranstaltung.hostname?.hostname ?? 'brahmsee.digital',
-    },
+  const { anspruch } = await ladeAnspruch(anmeldungId)
+  await sendeZurAnmeldung('ANMELDUNG_STORNIERT', anmeldungId, {
+    texte: { storno: anspruch.storno > 0 ? formatCent(anspruch.storno) : '' },
   })
 }

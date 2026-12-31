@@ -1,7 +1,7 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   „{{ betreff }}“ über {{ betrag }} {{ text }}
@@ -9,7 +9,7 @@
 
 {{#if nachricht}}
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   {{ nachricht }}
@@ -21,7 +21,7 @@
   align="left"
   background-color="#15803d"
   border-radius="8px"
-  font-size="16px"
+  font-size="15px"
   href="{{ link }}"
 >
   Formular öffnen

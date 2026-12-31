@@ -47,6 +47,8 @@ export const configSchema = z.strictObject({
   mail: z.strictObject({
     sendMails: z.union([z.literal('true'), z.literal('false')]),
     sendgridApiKey: z.string(),
+    /** Öffentlicher Schlüssel, mit dem SendGrid Meldungen zur Zustellung unterschreibt. Leer heißt: keine Meldungen. */
+    webhookKey: z.string(),
   }),
 
   paginate: z.strictObject({

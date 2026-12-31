@@ -25,7 +25,8 @@
   "loggingLevel": "info",
   "mail": {
     "sendMails": "true",
-    "sendgridApiKey": ""
+    "sendgridApiKey": "",
+    "webhookKey": ""
   },
   "meilisearch": {
     "host": "meilisearch:7700",

@@ -11,6 +11,7 @@ import { createContext } from './context.js'
 import { appRouter } from './index.js'
 import { logger as appLogger } from './logger.js'
 import * as routes from './routes/index.js'
+import { startePlaner } from './services/email/planer.js'
 import { makeApp } from './util/make-app.js'
 
 const staticRoot = resolve('./static')
@@ -25,6 +26,13 @@ const app = makeApp()
   })
   .use(logger(appLogger.debug))
   .use(requestId())
+  .use(async (c, next) => {
+    await next()
+    // Postfächer im Browser laden die Bilder der E-Mails von einer fremden Seite
+    if (c.req.path.startsWith('/img/') || c.req.path.startsWith('/api/mail/bild/')) {
+      c.res.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
+    }
+  })
   .use(
     secureHeaders({
       contentSecurityPolicy: {
@@ -51,6 +59,7 @@ const app = makeApp()
   .route('/api/export', routes.exportRouter)
   .route('/api/import', routes.importRouter)
   .route('/api/file', routes.fileRouter)
+  .route('/api/mail', routes.mailRouter)
   .route('/api/connect', routes.oidcRouter)
   .use(
     serveStatic({
@@ -72,6 +81,7 @@ const server = serve({
   port: config.server.port,
 })
 
+startePlaner()
 appLogger.info(`app listening on http://${config.server.host}:${config.server.port}`)
 
 // graceful shutdown

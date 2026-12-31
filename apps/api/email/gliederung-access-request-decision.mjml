@@ -1,7 +1,7 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   {{#if decision}} Du hast jetzt Zugriff auf die Gliederung {{ gliederung }}. {{else}} Dein Antrag auf Zugriff auf die Gliederung {{ gliederung }} wurde abgelehnt. {{/if}}
@@ -9,7 +9,7 @@
 
 {{#if passwortUrl}}
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Du meldest dich ab jetzt in der Verwaltung an, nicht mehr mit einem Code. Lege dafür ein Passwort fest. Der Link gilt sieben Tage.
@@ -19,7 +19,7 @@
   align="left"
   background-color="#15803d"
   border-radius="8px"
-  font-size="16px"
+  font-size="15px"
   href="{{ passwortUrl }}"
 >
   Passwort festlegen
@@ -30,7 +30,7 @@
   align="left"
   background-color="#15803d"
   border-radius="8px"
-  font-size="16px"
+  font-size="15px"
   href="{{ loginUrl }}"
 >
   Zum Login der Verwaltung

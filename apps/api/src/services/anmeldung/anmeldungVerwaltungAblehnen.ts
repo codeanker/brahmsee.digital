@@ -6,38 +6,26 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { requireManagedAnmeldung } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
-import { sendMail } from '../../util/mail.js'
+import { sendeZurAnmeldung } from '../email/automatisch.js'
 
 export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedure({
   key: 'verwaltungAblehnen',
   recht: 'anmeldungen.entscheiden',
   inputSchema: z.strictObject({
     anmeldungId: z.string().uuid(),
+    /** Steht in der E-Mail an die Familie */
+    begruendung: z.string().trim().max(1000).optional(),
   }),
   async handler(options) {
     const { id } = await requireManagedAnmeldung(options.ctx, 'anmeldungen.entscheiden', options.input.anmeldungId)
     const where = { id }
+    const { begruendung = '' } = options.input
 
     const anmeldung = await prisma.anmeldung.findUnique({
       where,
       select: {
         status: true,
         abgemeldetAm: true,
-        unterveranstaltung: {
-          select: {
-            gliederung: { select: { name: true } },
-            veranstaltung: {
-              select: {
-                name: true,
-                hostname: {
-                  select: {
-                    hostname: true,
-                  },
-                },
-              },
-            },
-          },
-        },
       },
     })
 
@@ -58,43 +46,14 @@ export const anmeldungVerwaltungAblehnenProcedure = defineProtectedMutateProcedu
 
     await logActivity({
       type: 'UPDATE',
-      description: 'Anmeldung abgelehnt',
+      description: begruendung ? `Anmeldung abgelehnt: ${begruendung}` : 'Anmeldung abgelehnt',
       subjectType: 'anmeldung',
       subjectId: res.id,
       causerId: options.ctx.accountId,
     })
 
     if (res.status == AnmeldungStatus.ABGELEHNT) {
-      const person = await prisma.person.findUnique({
-        where: {
-          id: res.personId,
-        },
-        select: {
-          firstname: true,
-          lastname: true,
-          email: true,
-          gliederung: {
-            select: {
-              name: true,
-            },
-          },
-        },
-      })
-      if (!person) {
-        throw new Error('Person not found')
-      }
-      await sendMail({
-        to: person.email,
-        subject: 'Anmeldung abgelehnt',
-        categories: ['anemldung', 'abgelehnt'],
-        template: 'registration-rejected',
-        variables: {
-          name: `${person.firstname} ${person.lastname}`,
-          gliederung: person.gliederung?.name ?? anmeldung!.unterveranstaltung.gliederung.name,
-          veranstaltung: anmeldung!.unterveranstaltung.veranstaltung.name,
-          hostname: anmeldung!.unterveranstaltung.veranstaltung.hostname?.hostname ?? 'brahmsee.digital',
-        },
-      })
+      await sendeZurAnmeldung('ANMELDUNG_ABGELEHNT', id, { texte: { begruendung } })
       return {
         success: true,
       }

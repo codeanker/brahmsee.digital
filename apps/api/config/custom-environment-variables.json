@@ -23,7 +23,8 @@
 
   "mail": {
     "sendMails": "MAIL_SENDMAILS",
-    "sendgridApiKey": "MAIL_SENDGRID_APIKEY"
+    "sendgridApiKey": "MAIL_SENDGRID_APIKEY",
+    "webhookKey": "MAIL_SENDGRID_WEBHOOK_KEY"
   },
 
   "loggingLevel": "LOGGING_LEVEL",

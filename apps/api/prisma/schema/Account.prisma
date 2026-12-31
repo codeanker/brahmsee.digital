@@ -58,6 +58,10 @@ model Account {
   reisekostensaetze      Reisekostensatz[]
   reisekostenfreigaben   Reisekostenfreigabe[]
   gepruefteReisekosten   Reisekostenabrechnung[]
+  /// E-Mails bei einer Bestätigung und bei Änderungen am Programm
+  benachrichtigungen     Boolean                 @default(true)
+  rundmails              Rundmail[]              @relation("RundmailVon")
+  gesendeteRundmails     Rundmail[]              @relation("RundmailGesendetVon")
 }
 
 /// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.

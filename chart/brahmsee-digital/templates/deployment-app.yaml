@@ -31,6 +31,8 @@ spec:
             # Mail
             - name: MAIL_SENDMAILS
               value: "{{ .Values.app.sendgrid.enabled }}"
+            - name: MAIL_SENDGRID_WEBHOOK_KEY
+              value: "{{ .Values.app.sendgrid.webhookKey }}"
             - name: MAIL_SENDGRID_APIKEY
               valueFrom:
                 secretKeyRef:

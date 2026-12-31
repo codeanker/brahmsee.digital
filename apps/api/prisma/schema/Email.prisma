@@ -1,0 +1,146 @@
+enum RundmailStand {
+  ENTWURF
+  GEPLANT
+  WIRD_GESENDET
+  GESENDET
+}
+
+enum ZustellStand {
+  WARTET
+  /// Gerade an den Versanddienst übergeben. Bleibt der Stand stehen, wurde der Versand unterbrochen.
+  IN_ARBEIT
+  /// Vom Versanddienst angenommen
+  GESENDET
+  /// Vom Postfach angenommen, das meldet der Versanddienst
+  ZUGESTELLT
+  FEHLGESCHLAGEN
+}
+
+enum MailAnlass {
+  ANMELDUNG_EINGEGANGEN
+  ANMELDUNG_BESTAETIGT
+  ANMELDUNG_ABGELEHNT
+  ANMELDUNG_STORNIERT
+  FOTO_FEHLT
+  REISEKOSTENFORMULAR
+  REISEKOSTEN_FREIGEGEBEN
+  NEUE_ANMELDUNG
+}
+
+/// Selbst geschriebene E-Mail an mehrere Personen einer Veranstaltung
+model Rundmail {
+  id              String               @id @default(uuid(7))
+  createdAt       DateTime             @default(now())
+  veranstaltungId String
+  veranstaltung   Veranstaltung        @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  /// Gesetzt, wenn eine Gliederung schreibt. Sie erreicht nur Personen aus ihren Ausschreibungen.
+  gliederungId    String?
+  gliederung      Gliederung?          @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
+  stand           RundmailStand        @default(ENTWURF)
+  betreff         String               @default("")
+  vorschautext    String               @default("")
+  /// Text als Dokument des Editors
+  inhalt          Json
+  /// Auswahl der Personen
+  auswahl         Json
+  antwortAn       String?
+  /// "standard", "ohne", der Name eines mitgelieferten Bilds oder die ID eines hochgeladenen
+  titelbild       String               @default("standard")
+  /// Geht nicht an Konten, die solche Hinweise abgeschaltet haben
+  programmhinweis Boolean              @default(false)
+  geplantFuer     DateTime?
+  gesendetAm      DateTime?
+  createdById     String?
+  createdBy       Account?             @relation("RundmailVon", fields: [createdById], references: [id], onDelete: SetNull)
+  gesendetVonId   String?
+  gesendetVon     Account?             @relation("RundmailGesendetVon", fields: [gesendetVonId], references: [id], onDelete: SetNull)
+  empfaenger      RundmailEmpfaenger[]
+  anhaenge        RundmailAnhang[]
+
+  @@index([veranstaltungId])
+  @@index([stand, geplantFuer])
+}
+
+/// Eine Adresse, an die eine Rundmail geht. Geschwister mit derselben Adresse stehen zusammen.
+model RundmailEmpfaenger {
+  id            String       @id @default(uuid(7))
+  rundmailId    String
+  rundmail      Rundmail     @relation(fields: [rundmailId], references: [id], onDelete: Cascade)
+  email         String
+  /// Namen der Personen, um die es geht
+  name          String
+  /// Werte für die Platzhalter
+  werte         Json
+  anmeldungIds  String[]
+  gliederungIds String[]
+  stand         ZustellStand @default(WARTET)
+  grund         String?
+  standSeit     DateTime     @default(now())
+
+  @@unique([rundmailId, email])
+  @@index([gliederungIds], type: Gin)
+}
+
+model RundmailAnhang {
+  fileId     String   @id
+  file       File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  rundmailId String
+  rundmail   Rundmail @relation(fields: [rundmailId], references: [id], onDelete: Cascade)
+
+  @@index([rundmailId])
+}
+
+/// Vorlagen gelten für alle Veranstaltungen
+model Mailvorlage {
+  id              String  @id @default(uuid(7))
+  name            String
+  beschreibung    String  @default("")
+  position        Int     @default(0)
+  betreff         String  @default("")
+  vorschautext    String  @default("")
+  inhalt          Json
+  titelbild       String  @default("standard")
+  programmhinweis Boolean @default(false)
+}
+
+/// Aussehen aller E-Mails einer Veranstaltung. Ohne Eintrag gelten die Vorgaben im Code.
+model Mailaussehen {
+  veranstaltungId     String        @id
+  veranstaltung       Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  logoId              String?
+  logo                Mailbild?     @relation(fields: [logoId], references: [id], onDelete: SetNull)
+  farbe               String
+  titelbild           String
+  fussName            String
+  grussformel         String
+  grundNennen         Boolean
+  gliederungName      Boolean
+  gliederungTitelbild Boolean
+}
+
+/// Eigener Text oder Schalter einer automatischen E-Mail. Ohne Eintrag gilt die Vorgabe im Code.
+model AutomatischeMail {
+  veranstaltungId String
+  veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
+  anlass          MailAnlass
+  aktiv           Boolean
+  betreff         String?
+  inhalt          Json?
+
+  @@id([veranstaltungId, anlass])
+}
+
+/// Bild in einer E-Mail. Es ist ohne Login abrufbar, damit Postfächer es anzeigen können.
+model Mailbild {
+  id        String         @id @default(uuid(7))
+  createdAt DateTime       @default(now())
+  fileId    String         @unique
+  file      File           @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  aussehen  Mailaussehen[]
+}
+
+/// Merkt sich, was von selbst verschickt wurde, damit es nur einmal passiert
+model Mailmerker {
+  schluessel String   @id
+  createdAt  DateTime @default(now())
+}

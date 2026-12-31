@@ -163,6 +163,8 @@ export async function requireOwnNewFiles(accountId: string | null, fileIds: stri
       Persons: { none: {} },
       tshirtAngebot: { is: null },
       beleg: { is: null },
+      rundmailAnhang: { is: null },
+      mailbild: { is: null },
     },
   })
   if (count !== ids.length) {

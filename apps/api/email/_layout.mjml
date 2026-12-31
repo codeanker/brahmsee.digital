@@ -1,81 +1,133 @@
 <mjml>
   <mj-head>
+    <mj-title>{{ subject }}</mj-title>
+    {{#if aussehen.vorschautext}}<mj-preview>{{ aussehen.vorschautext }}</mj-preview>{{/if}}
     <mj-attributes>
-      <mj-all font-family="sans-serif" />
+      <mj-all font-family="Inter, 'Helvetica Neue', Arial, sans-serif" />
+      <mj-text
+        color="#14281d"
+        font-size="15px"
+        line-height="23px"
+        padding="0 0 16px"
+      />
     </mj-attributes>
 
-    <mj-style> .footer { padding: 10px 0; } .footer a, .footer p { color: #696969; } </mj-style>
+    <mj-style> .fuss a { color: #4b5563; } </mj-style>
   </mj-head>
 
   <mj-body background-color="#f1f5f9">
-    <mj-wrapper
-      background-color="#fff"
-      border-radius="32px"
-    >
-      <mj-section>
-        <mj-column vertical-align="middle">
-          <mj-text
-            align="left"
-            font-size="24px"
-            >{{ veranstaltung }}</mj-text
-          >
-        </mj-column>
-        <mj-column vertical-align="middle">
-          <mj-text
-            align="right"
-            font-size="18px"
-            >DLRG {{ gliederung }}</mj-text
-          >
-        </mj-column>
-      </mj-section>
-
-      <mj-section>
-        <mj-column>
-          <mj-text
-            font-size="30px"
-            font-weight="500"
-          >
-            {{ subject }}
-          </mj-text>
-
-          <mj-text font-size="16px"> Moin {{ name }}, </mj-text>
-
-          {{> @partial-block }}
-        </mj-column>
-      </mj-section>
-
-      <mj-section>
-        <mj-column>
-          <mj-text> Viele Grüße </mj-text>
-          <mj-text> Dein Orga-Team </mj-text>
-        </mj-column>
-      </mj-section>
-    </mj-wrapper>
+    <mj-section padding="16px 0 0"></mj-section>
 
     <mj-section
-      css-class="footer"
-      padding="10px 0 0 0"
+      background-color="{{ aussehen.farbe }}"
+      border-radius="16px 16px 0 0"
+      padding="10px 24px"
+    >
+      <mj-group>
+        <mj-column
+          vertical-align="middle"
+          width="30%"
+        >
+          <mj-image
+            align="left"
+            alt=""
+            padding="0"
+            src="{{ aussehen.logo }}"
+            width="68px"
+          />
+        </mj-column>
+        <mj-column
+          vertical-align="middle"
+          width="70%"
+        >
+          <mj-text
+            align="right"
+            color="#ffffff"
+            font-weight="600"
+            padding="0"
+          >
+            {{ aussehen.kopf }}
+          </mj-text>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+
+    {{#if aussehen.titelbild}}
+    <mj-section
+      background-color="#ffffff"
+      padding="0"
+    >
+      <mj-column padding="0">
+        <mj-image
+          alt=""
+          fluid-on-mobile="true"
+          padding="0"
+          src="{{ aussehen.titelbild }}"
+          width="600px"
+        />
+      </mj-column>
+    </mj-section>
+    {{/if}}
+
+    <mj-section
+      background-color="#ffffff"
+      border-radius="0 0 16px 16px"
+      padding="32px 24px 16px"
     >
       <mj-column>
-        <!-- Logo von LV -->
-        <mj-image
-          width="192px"
-          src="{{ url 'img/gliederung_sh.png' }}"
-        ></mj-image>
+        {{#if aussehen.mitAnrede}}
+        <mj-text
+          font-size="22px"
+          font-weight="700"
+          line-height="28px"
+        >
+          {{ subject }}
+        </mj-text>
+        <mj-text>Moin {{ name }},</mj-text>
+        {{/if}} {{> @partial-block }}
+        <mj-text>{{#each aussehen.gruss}}{{ this }}<br />{{/each}}</mj-text>
       </mj-column>
     </mj-section>
 
     <mj-section
-      css-class="footer"
-      padding="0"
+      css-class="fuss"
+      padding="20px 24px 32px"
     >
       <mj-column>
+        <mj-image
+          alt="DLRG-Jugend"
+          padding="0 0 10px"
+          src="{{ url 'img/mail/dlrg-jugend.png' }}"
+          width="80px"
+        />
         <mj-text
           align="center"
-          font-size="12px"
+          color="#4b5563"
+          font-size="13px"
+          line-height="18px"
+          padding="0 0 8px"
         >
-          <a href="{{ config 'public.legal.imprint' }}">Impressum</a>
-          <span> - </span>
+          {{ aussehen.fussName }}
+        </mj-text>
+        {{#if aussehen.grund}}
+        <mj-text
+          align="center"
+          color="#4b5563"
+          font-size="12px"
+          line-height="18px"
+          padding="0 0 8px"
+        >
+          {{ aussehen.grund }}
+        </mj-text>
+        {{/if}}
+        <mj-text
+          align="center"
+          color="#4b5563"
+          font-size="12px"
+          line-height="18px"
+          padding="0"
+        >
+          <a href="{{ config 'public.legal.imprint' }}">Impressum</a>&nbsp;&nbsp;
           <a href="{{ config 'public.legal.privacy' }}">Datenschutz</a>
         </mj-text>
       </mj-column>

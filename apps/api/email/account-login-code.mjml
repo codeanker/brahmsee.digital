@@ -1,7 +1,7 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Dein Code für den Login:
@@ -16,14 +16,14 @@
 </mj-text>
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Der Code gilt {{ minuten }} Minuten und nur einmal. Gib ihn an niemanden weiter.
 </mj-text>
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Du wolltest dich nicht anmelden? Dann musst du nichts tun.

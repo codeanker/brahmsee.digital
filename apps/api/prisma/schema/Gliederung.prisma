@@ -8,4 +8,5 @@ model Gliederung {
   GliederungToAccount  GliederungToAccount[]
   zelte                Zeltbestand[]
   laufpositionen       Laufposition[]
+  rundmails            Rundmail[]
 }

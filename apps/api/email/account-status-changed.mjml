@@ -1,7 +1,7 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Der Status deines <b>{{ hostname }}</b> Account wurde auf <b>{{ status }}</b> geändert.
@@ -12,7 +12,7 @@
   align="left"
   background-color="#16a34a"
   border-radius="8px"
-  font-size="16px"
+  font-size="15px"
   href="{{ config 'clientUrl' }}/login"
 >
   Zur Anmeldung

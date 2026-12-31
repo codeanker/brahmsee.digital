@@ -1,16 +1,14 @@
 import { AnmeldungStatus } from '@prisma/client'
 import z from 'zod'
-import { randomUUID } from 'node:crypto'
 
 import { dayjs } from '@codeanker/helpers'
 import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure } from '../../types/defineProcedure.js'
 import { managedAnmeldungWhere } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
-import { sendMail } from '../../util/mail.js'
+import { sendeZurAnmeldung } from '../email/automatisch.js'
+import { fotoErinnerungText } from './fotoErinnerungText.js'
 import { getScope, scopeSchema } from './scope.js'
-
-export const fotoErinnerungText = 'Erinnerung an fehlendes Foto verschickt'
 
 /**
  * Erinnert per E-Mail an fehlende Fotos, für eine Anmeldung oder einen ganzen Ausschnitt. Wer in den letzten 24
@@ -36,18 +34,7 @@ export const anmeldungFotoErinnerungProcedure = defineProtectedMutateProcedure({
           { status: { in: [AnmeldungStatus.OFFEN, AnmeldungStatus.BESTAETIGT] }, person: { photoId: null } },
         ],
       },
-      select: {
-        id: true,
-        accessToken: true,
-        person: { select: { firstname: true, lastname: true, email: true } },
-        unterveranstaltung: {
-          select: {
-            id: true,
-            gliederung: { select: { name: true } },
-            veranstaltung: { select: { name: true, hostname: { select: { hostname: true } } } },
-          },
-        },
-      },
+      select: { id: true },
     })
     const erinnert = await prisma.activity.findMany({
       where: {
@@ -62,30 +49,9 @@ export const anmeldungFotoErinnerungProcedure = defineProtectedMutateProcedure({
     const zuletztErinnert = new Set(erinnert.map(({ subjectId }) => subjectId))
 
     let verschickt = 0
-    for (const { id, person, unterveranstaltung, ...anmeldung } of anmeldungen) {
-      const hostname = unterveranstaltung.veranstaltung.hostname?.hostname
-      if (zuletztErinnert.has(id) || hostname === undefined) continue
-
-      const accessToken = anmeldung.accessToken ?? randomUUID()
-      if (anmeldung.accessToken === null) {
-        await prisma.anmeldung.update({ where: { id }, data: { accessToken } })
-      }
-      const mail = await sendMail({
-        to: person.email,
-        subject: `Foto für ${unterveranstaltung.veranstaltung.name} fehlt noch`,
-        categories: ['anmeldung', 'foto-erinnerung'],
-        template: 'photo-reminder',
-        variables: {
-          name: `${person.firstname} ${person.lastname}`,
-          gliederung: unterveranstaltung.gliederung.name,
-          veranstaltung: unterveranstaltung.veranstaltung.name,
-          hostname,
-          unterveranstaltungId: unterveranstaltung.id,
-          anmeldungId: id,
-          accessToken,
-        },
-      })
-      if (mail === undefined) continue
+    for (const { id } of anmeldungen) {
+      if (zuletztErinnert.has(id)) continue
+      if (!(await sendeZurAnmeldung('FOTO_FEHLT', id, { trotzdem: true }))) continue
 
       verschickt++
       await logActivity({

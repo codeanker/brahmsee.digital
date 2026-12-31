@@ -1,21 +1,21 @@
 {{#> layout }}
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Für {{ veranstaltung }} vom {{ zeitraum }} möchten wir gern Zelte von {{ gliederung }} ausleihen:
 </mj-text>
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   {{#each zelte}}{{ this.anzahl }} × {{ this.typ }}{{#if this.lagerort}} (Lagerort: {{ this.lagerort }}){{/if}}<br />{{/each}}
 </mj-text>
 
 <mj-text
-  font-size="16px"
+  font-size="15px"
   line-height="1.5"
 >
   Bitte gib uns Bescheid, falls ein Zelt fehlt oder nicht einsatzbereit ist. Ansprechperson ist {{ kontakt }}, erreichbar unter {{ kontaktEmail }}.

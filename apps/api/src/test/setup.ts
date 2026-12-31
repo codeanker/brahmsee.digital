@@ -8,5 +8,5 @@ if (!isTestDatabase(config.db.url)) {
 }
 
 // Tests verschicken keine E-Mails und schreiben nicht in den Suchindex der Entwicklung
-vi.mock('../util/mail.js', async (original) => ({ ...(await original<object>()), sendMail: vi.fn() }))
+vi.mock('../util/mail.js', async (original) => ({ ...(await original<object>()), sendMail: vi.fn(), versende: vi.fn() }))
 vi.mock('../meilisearch/person.js', () => ({ updateMeiliPerson: vi.fn(), deleteMeiliPerson: vi.fn() }))
