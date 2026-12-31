@@ -155,14 +155,14 @@ function anmeldungHinweis(meldebeginn: Date) {
         </p>
 
         <section
-          v-if="naechste"
+          v-if="naechste && (naechste.veranstaltung.fotoAbfragen || dokumente.length > 0)"
           class="karte-breit"
           aria-label="Vor der Abfahrt"
         >
           <h2 class="mb-1 text-lg font-semibold lg:mb-3.5">Vor der Abfahrt</h2>
           <ul class="[&>li]:flex [&>li]:min-h-[52px] [&>li]:items-center [&>li]:gap-3.5 [&>li]:py-1.5 [&>li]:border-b [&>li]:border-gray-200 [&>li]:text-base dark:[&>li]:border-gray-700 lg:[&>li]:border-b-0 lg:[&>li]:border-t">
             <li
-              v-for="{ person } in naechste.tickets"
+              v-for="{ person } in naechste.veranstaltung.fotoAbfragen ? naechste.tickets : []"
               :key="person.id"
             >
               <input

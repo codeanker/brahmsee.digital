@@ -34,11 +34,12 @@ const {
   // Ein unvollständiger Link gilt wie ein falscher
   queryFn: () => apiClient.anmeldung.accessTokenValidate.query(zugang.value).catch(() => null),
 })
+const mitFoto = computed(() => anmeldung.value?.unterveranstaltung.veranstaltung.fotoAbfragen)
 const { data: foto } = useQuery({
   queryKey: ['oeffentlich', 'foto', computed(() => anmeldung.value?.person.photoId)],
   queryFn: () =>
     apiClient.file.fileGetUrl.query({ id: anmeldung.value!.person.photoId, accessToken: zugang.value.accessToken }),
-  enabled: computed(() => !!anmeldung.value?.person.photoId),
+  enabled: computed(() => !!mitFoto.value && !!anmeldung.value?.person.photoId),
 })
 const geschlossen = computed(() => dayjs().isAfter(ausschreibung.value?.meldeschluss))
 
@@ -78,14 +79,18 @@ function nimm(dateien?: FileList | null) {
           ? 'Dieser Link gilt nicht'
           : angemeldet
             ? `${anmeldung.person.firstname} ist angemeldet`
-            : `Foto von ${anmeldung.person.firstname}`
+            : mitFoto
+              ? `Foto von ${anmeldung.person.firstname}`
+              : 'Kein Foto nötig'
     "
     :description="
       !anmeldung
         ? 'Öffne ihn noch einmal aus der E-Mail oder melde dich an und lade das Foto im Profil hoch.'
         : angemeldet
           ? `${anmeldung.unterveranstaltung.gliederung.name} prüft die Anmeldung. Das Ticket kommt per E-Mail an ${angemeldet}.`
-          : `Für ${anmeldung.unterveranstaltung.veranstaltung.name} mit ${anmeldung.unterveranstaltung.gliederung.name}.`
+          : !mitFoto
+            ? 'Für diese Veranstaltung brauchst du kein Foto.'
+            : `Für ${anmeldung.unterveranstaltung.veranstaltung.name} mit ${anmeldung.unterveranstaltung.gliederung.name}.`
     "
   >
     <Loading
@@ -94,6 +99,7 @@ function nimm(dateien?: FileList | null) {
     />
     <template v-else-if="anmeldung">
       <Card
+        v-if="mitFoto"
         :title="anmeldung.person.photoId ? 'Das Foto ist da' : 'Ein Foto fehlt noch'"
         :description="
           anmeldung.person.photoId

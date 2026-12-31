@@ -42,6 +42,7 @@ export const unterveranstaltungVerwaltungGetProcedure = defineProtectedQueryProc
           select: {
             id: true,
             name: true,
+            fotoAbfragen: true,
             beginn: true,
             ende: true,
             ort: true,

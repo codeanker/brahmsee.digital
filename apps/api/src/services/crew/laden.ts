@@ -8,10 +8,11 @@ const nachPosition = [{ position: 'asc' as const }, { id: 'asc' as const }]
 
 /** Alles, was die Planung der Crew braucht: Zeitraum, Mahlzeiten, Aufgaben, Zimmer und die bestätigten Personen */
 export async function ladeCrew(veranstaltungId: string) {
-  const { beginn, ende, aufbauBeginn, mahlzeiten, crewAufgaben, unterkuenfte, unterveranstaltungen } =
+  const { fotoAbfragen, beginn, ende, aufbauBeginn, mahlzeiten, crewAufgaben, unterkuenfte, unterveranstaltungen } =
     await prisma.veranstaltung.findUniqueOrThrow({
       where: { id: veranstaltungId },
       select: {
+        fotoAbfragen: true,
         beginn: true,
         ende: true,
         aufbauBeginn: true,
@@ -93,6 +94,7 @@ export async function ladeCrew(veranstaltungId: string) {
   )
 
   return {
+    fotoAbfragen,
     beginn,
     ende,
     /** Der erste Tag, an dem jemand aus der Crew da sein kann */
@@ -114,8 +116,9 @@ export async function ladeCrew(veranstaltungId: string) {
     })),
     ausschreibungen: unterveranstaltungen.map(({ id, gliederung }) => ({ id, name: gliederung.name })),
     personen: unterveranstaltungen.flatMap(({ id: ausschreibungId, Anmeldung }) =>
-      Anmeldung.map(({ uebernachtungsTage, mahlzeiten, customFieldValues, crewAufgabeId, schlafraumId, ...anmeldung }) => ({
+      Anmeldung.map(({ uebernachtungsTage, mahlzeiten, customFieldValues, crewAufgabeId, schlafraumId, person, ...anmeldung }) => ({
         ...anmeldung,
+        person: fotoAbfragen ? person : { ...person, photoId: null },
         ausschreibungId,
         naechte: uebernachtungsTage,
         mahlzeitIds: mahlzeiten.map(({ id }) => id),

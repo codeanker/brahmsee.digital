@@ -22,6 +22,7 @@ export function emptyVeranstaltung(): VeranstaltungForm {
   return {
     name: '',
     art: 'KINDER_FAMILIEN',
+    fotoAbfragen: false,
     beschreibung: '',
     datenschutz: '',
     teilnahmeBedingungen: '',
@@ -34,6 +35,7 @@ export function toVeranstaltungForm(v: Veranstaltung): VeranstaltungForm {
   return {
     name: v.name,
     art: v.art,
+    fotoAbfragen: v.fotoAbfragen,
     zielgruppe: htmlToText(v.zielgruppe),
     beginn: v.beginn,
     ende: v.ende,

@@ -51,6 +51,7 @@ export async function createVeranstaltung() {
       meldeschluss: new Date(Date.now() + 10 * day),
       maxTeilnehmende: 100,
       teilnahmegebuehr: 50_00,
+      fotoAbfragen: true,
       hostname: { create: { hostname: 'example.org' } },
       customFields: { create: { name: 'Feld der Veranstaltung', type: 'BASIC_INPUT' } },
     },

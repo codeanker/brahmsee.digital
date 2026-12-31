@@ -27,6 +27,8 @@ const props = defineProps<{
   personId: string
   istSelbst: boolean
   loeschbar: boolean
+  /** Eine aktuelle Anmeldung verlangt ein Foto. Ein vorhandenes lässt sich auch sonst ändern. */
+  fotoGefragt: boolean
 }>()
 
 const router = useRouter()
@@ -99,7 +101,10 @@ const { mutate: loeschen } = useMutation({
             </Button>
           </ConfirmDialog>
         </template>
-        <div class="mb-5 flex items-center gap-[18px]">
+        <div
+          v-if="person.photoId || fotoGefragt"
+          class="mb-5 flex items-center gap-[18px]"
+        >
           <PersonFoto
             :person-id="personId"
             :photo-id="person.photoId"

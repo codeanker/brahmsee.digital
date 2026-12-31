@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client'
+import { Role, type AnmeldungStatus } from '@prisma/client'
 import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
@@ -7,6 +7,7 @@ import prisma from '../../prisma.js'
 import { defineProtectedMutateProcedure, defineProtectedQueryProcedure } from '../../types/defineProcedure.js'
 import { eigenePersonWhere } from '../../util/accessScope.js'
 import logActivity from '../../util/activity.js'
+import { heute } from '../../util/zugriff.js'
 
 import { personSchema } from './schema/person.schema.js'
 
@@ -29,18 +30,32 @@ export const personEigeneListProcedure = defineProtectedQueryProcedure({
         weitereIntoleranzen: true,
         verwaltetVonId: true,
         account: { select: { id: true } },
-        anmeldungen: { select: { status: true, unterveranstaltung: { select: { veranstaltungId: true } } } },
+        anmeldungen: {
+          select: {
+            status: true,
+            unterveranstaltung: { select: { veranstaltungId: true, veranstaltung: { select: { ende: true, fotoAbfragen: true } } } },
+          },
+        },
       },
     })
+    const tag = heute()
+    const gilt = ({ status }: { status: AnmeldungStatus }) => status === 'OFFEN' || status === 'BESTAETIGT'
     return personen
       .map(({ account, verwaltetVonId, anmeldungen, ...person }) => ({
         ...person,
         istSelbst: account?.id === accountId,
         /** Mit einer Anmeldung bleibt die Person der Gliederung erhalten */
         loeschbar: verwaltetVonId === accountId && account === null && anmeldungen.length === 0,
+        /** Eine aktuelle Anmeldung verlangt ein Foto */
+        fotoGefragt: anmeldungen.some(
+          (anmeldung) =>
+            gilt(anmeldung) &&
+            anmeldung.unterveranstaltung.veranstaltung.fotoAbfragen &&
+            anmeldung.unterveranstaltung.veranstaltung.ende >= tag
+        ),
         /** Veranstaltungen, für die eine offene oder bestätigte Anmeldung vorliegt */
         angemeldetFuer: anmeldungen
-          .filter(({ status }) => status === 'OFFEN' || status === 'BESTAETIGT')
+          .filter(gilt)
           .map(({ unterveranstaltung }) => unterveranstaltung.veranstaltungId),
       }))
       .sort((a, b) => Number(a.istSelbst) - Number(b.istSelbst))

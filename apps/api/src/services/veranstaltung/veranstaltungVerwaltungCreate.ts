@@ -13,7 +13,7 @@ export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProce
   inputSchema: z.strictObject({
     data: veranstaltungDataSchema,
     mahlzeiten: mahlzeitTypenSchema.default(['FRUEHSTUECK', 'MITTAGESSEN', 'ABENDESSEN']),
-    /** Kopiert Programm, Storno-Regeln und die gewählten Felder aus einer anderen Veranstaltung */
+    /** Kopiert Programm, Storno-Regeln, die Einstellung zum Foto und die gewählten Felder aus einer anderen Veranstaltung */
     vorlage: z
       .strictObject({
         veranstaltungId: z.string().uuid(),
@@ -41,6 +41,7 @@ export const veranstaltungVerwaltungCreateProcedure = defineProtectedMutateProce
     const veranstaltung = await prisma.veranstaltung.create({
       data: {
         ...data,
+        fotoAbfragen: data.fotoAbfragen ?? quelle?.fotoAbfragen,
         mahlzeiten: { create: getMahlzeitenMitAufbau(data, mahlzeiten) },
         ...(quelle && {
           stornoBezug: quelle.stornoBezug,

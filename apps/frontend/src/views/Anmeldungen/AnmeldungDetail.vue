@@ -158,6 +158,7 @@ const aktionen = computed(() => {
   ]
 })
 
+const mitFoto = computed(() => anmeldung.value?.unterveranstaltung.veranstaltung.fotoAbfragen)
 const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
 </script>
 
@@ -173,7 +174,7 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           :text="AnmeldungStatusMapping[anmeldung.status].human"
         />
         <Badge
-          v-if="!anmeldung.person.photoId"
+          v-if="mitFoto && !anmeldung.person.photoId"
           color="danger"
           text="Foto fehlt"
         />
@@ -377,7 +378,11 @@ const fotoModal = ref<InstanceType<typeof AvatarEditModal>>()
           >
         </Card>
 
-        <Card title="Foto" class="max-xl:order-[4]">
+        <Card
+          v-if="mitFoto"
+          title="Foto"
+          class="max-xl:order-[4]"
+        >
           <template #aside>
             <Badge
               v-if="!anmeldung.person.photoId"

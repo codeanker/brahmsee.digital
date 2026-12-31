@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server'
 import z from 'zod'
 
 import prisma from '../../prisma.js'
@@ -28,8 +29,12 @@ export const anmeldungFotoUploadProcedure = definePublicMutateProcedure({
             photoId: true,
           },
         },
+        unterveranstaltung: { select: { veranstaltung: { select: { fotoAbfragen: true } } } },
       },
     })
+    if (!anmeldung.unterveranstaltung.veranstaltung.fotoAbfragen) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Für diese Veranstaltung brauchst du kein Foto.' })
+    }
     await requireOwnNewFiles(null, [fileId])
     if (anmeldung.person.photoId !== null) {
       // TODO: Delete old file

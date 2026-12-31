@@ -11,6 +11,12 @@ import EmailsRahmen from './EmailsRahmen.vue'
 import { useAutomatische } from './useAutomatische'
 
 const { veranstaltungId, data } = useAutomatische()
+const ohneFoto = (anlass: MailAnlass) => anlass === 'FOTO_FEHLT' && data.value?.fotoAbfragen === false
+const angaben = (anlass: MailAnlass) => {
+  if (ohneFoto(anlass)) return 'Foto wird nicht abgefragt'
+  const { text } = anlaesse[anlass]
+  return data.value?.fotoAbfragen ? text : text.replace(', mit Link zum Foto-Upload', '')
+}
 const { mutate: schalte, isPending, variables } = useSpeichern(
   (input: { anlass: MailAnlass; aktiv: boolean }) =>
     apiClient.email.automatischPatch.mutate({ veranstaltungId: veranstaltungId.value, ...input }),
@@ -60,7 +66,7 @@ const { mutate: schalte, isPending, variables } = useSpeichern(
           <td>
             <span class="block font-medium">{{ anlaesse[anlass].label }}</span>
             <span class="block text-sm text-gray-600 dark:text-gray-400"
-              >{{ anlaesse[anlass].text }}<span class="md:hidden">. An: {{ anlaesse[anlass].gehtAn }}</span></span
+              >{{ angaben(anlass) }}<span class="md:hidden">. An: {{ anlaesse[anlass].gehtAn }}</span></span
             >
           </td>
           <td class="max-md:hidden">{{ anlaesse[anlass].gehtAn }}</td>
@@ -68,7 +74,7 @@ const { mutate: schalte, isPending, variables } = useSpeichern(
             <BasicSwitch
               :model-value="isPending && variables?.anlass === anlass ? variables.aktiv : aktiv"
               :aria-label="`E-Mail „${anlaesse[anlass].label}“ senden`"
-              :disabled="!data.darfAendern || isPending"
+              :disabled="!data.darfAendern || isPending || ohneFoto(anlass)"
               @update:model-value="(neu) => schalte({ anlass, aktiv: neu })"
             />
           </td>

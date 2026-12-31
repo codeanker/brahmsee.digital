@@ -24,7 +24,13 @@ export const anwesenheitListProcedure = defineProtectedQueryProcedure({
       orderBy: [{ person: { lastname: 'asc' } }, { person: { firstname: 'asc' } }, { id: 'asc' }],
       select: {
         id: true,
-        unterveranstaltung: { select: { type: true, gliederung: { select: { id: true, name: true } } } },
+        unterveranstaltung: {
+          select: {
+            type: true,
+            veranstaltung: { select: { fotoAbfragen: true } },
+             gliederung: { select: { id: true, name: true } },
+          },
+        },
         person: {
           select: {
             id: true,
@@ -48,10 +54,13 @@ export const anwesenheitListProcedure = defineProtectedQueryProcedure({
       },
     })
 
-    return anmeldungen.map(({ id, person, anwesenheit, unterveranstaltung: { type, gliederung } }) => ({
+    return anmeldungen.map(({ id, person, anwesenheit, unterveranstaltung: { type, gliederung, veranstaltung } }) => ({
       id,
       // Ohne das Recht auf Notfallkontakte bleibt die Liste leer
-      person: verdeckeAngaben(person, sichtbareAngaben(ctx, { veranstaltungId, gliederungId: gliederung.id })),
+      person: verdeckeAngaben(
+        veranstaltung.fotoAbfragen ? person : { ...person, photoId: null },
+        sichtbareAngaben(ctx, { veranstaltungId, gliederungId: gliederung.id })
+      ),
       // Die Crew steht zusammen, egal über welche Gliederung sie angemeldet ist
       gruppe: type === 'CREW' ? { id: 'CREW', name: 'CREW' } : gliederung,
       daSeit: anwesenheit?.daSeit ?? null,

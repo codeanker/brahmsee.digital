@@ -5,10 +5,10 @@ import { dayjs } from '@codeanker/helpers'
 
 import { codeAnfordern, codeEingeben } from './session'
 
-type Zeitraum = { meldebeginn?: Date; meldeschluss?: Date }
+type Optionen = { meldebeginn?: Date; meldeschluss?: Date; fotoAbfragen?: boolean }
 
 /** Eigene Veranstaltung samt Ausschreibung, damit sich die Zahlen der gemeinsamen Testveranstaltung nicht ändern */
-export async function eigeneAusschreibung(name: string, zeitraum: Zeitraum = {}) {
+export async function eigeneAusschreibung(name: string, { fotoAbfragen, ...zeitraum }: Optionen = {}) {
   const { id: gliederungId } = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.gliederung } })
   const { ortId, hostnameId, meldebeginn, meldeschluss, beginn, ende } = await prisma.veranstaltung.findFirstOrThrow({
     where: { name: testNamen.veranstaltung },
@@ -25,6 +25,7 @@ export async function eigeneAusschreibung(name: string, zeitraum: Zeitraum = {})
       veranstaltung: {
         create: {
           name: veranstaltung,
+          fotoAbfragen,
           beginn,
           ende,
           ...melden,

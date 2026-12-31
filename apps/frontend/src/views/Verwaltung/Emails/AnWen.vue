@@ -64,7 +64,7 @@ const bedingungen = computed<{ art: Bedingung; name: string; aktiv: boolean; erl
   const { fotoFehlt, tshirtFehlt, alterVon, alterBis, essgewohnheit, intoleranz } = auswahl.value
   const verpflegung = optionen.value?.darf.verpflegung ?? false
   return [
-    { art: 'foto', name: 'Foto fehlt', aktiv: fotoFehlt, erlaubt: true },
+    { art: 'foto', name: 'Foto fehlt', aktiv: fotoFehlt, erlaubt: optionen.value?.fotoAbfragen ?? false },
     { art: 'tshirt', name: 'T-Shirt-Größe fehlt', aktiv: tshirtFehlt, erlaubt: true },
     { art: 'alter', name: 'Alter', aktiv: alterVon !== null || alterBis !== null, erlaubt: true },
     { art: 'essgewohnheit', name: 'Ernährung', aktiv: essgewohnheit !== null, erlaubt: verpflegung },
@@ -76,6 +76,13 @@ const weitere = computed(() =>
   bedingungen.value
     .filter((bedingung) => bedingung.erlaubt && !gezeigte.value.includes(bedingung))
     .map(({ art, name }) => ({ name, onSelect: () => setze(art) }))
+)
+const beispiel = computed(() =>
+  new Intl.ListFormat('de', { type: 'disjunction' }).format([
+    ...(optionen.value?.fotoAbfragen ? ['Foto fehlt'] : []),
+    'Alter',
+    ...(optionen.value?.darf.verpflegung ? ['Verpflegung'] : []),
+  ])
 )
 function setze(art: Bedingung) {
   if (art === 'foto') auswahl.value.fotoFehlt = true
@@ -225,7 +232,7 @@ const listeOffen = ref(false)
           <span
             v-if="gezeigte.length === 0"
             class="text-gray-600 dark:text-gray-400"
-            >z.B. Foto fehlt{{ optionen?.darf.verpflegung ? ', Alter oder Verpflegung' : ' oder Alter' }}</span
+            >z.B. {{ beispiel }}</span
           >
         </div>
       </template>

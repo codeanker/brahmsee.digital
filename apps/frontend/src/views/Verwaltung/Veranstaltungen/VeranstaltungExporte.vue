@@ -28,7 +28,7 @@ const { setTitle } = useRouteTitle()
 setTitle('Listen & Exporte')
 
 const route = useRoute()
-const { veranstaltungId, verwaltend, darfHier } = useAktiveVeranstaltung()
+const { veranstaltungId, veranstaltung, verwaltend, darfHier } = useAktiveVeranstaltung()
 
 type Alter = NonNullable<RouterInput['veranstaltung']['exporte']['alter']>
 
@@ -84,6 +84,8 @@ type Datei = {
   pfad: string
   mode?: string
   recht: Recht
+  /** Nur, wenn die Veranstaltung ein Foto abfragt */
+  nurMitFoto?: boolean
   /** Nur mit einer Rolle für die ganze Veranstaltung */
   nurGanze?: boolean
 }
@@ -135,6 +137,7 @@ const alleDateien: Datei[] = [
     farbe: 'bg-orange-700',
     pfad: 'archive/photos',
     mode: 'group',
+    nurMitFoto: true,
     recht: 'exporte.ansehen',
   },
   {
@@ -145,6 +148,7 @@ const alleDateien: Datei[] = [
     farbe: 'bg-orange-700',
     pfad: 'archive/photos',
     mode: 'flat',
+    nurMitFoto: true,
     recht: 'exporte.bearbeiten',
     nurGanze: true,
   },
@@ -160,7 +164,12 @@ const alleDateien: Datei[] = [
   },
 ]
 
-const dateien = computed(() => alleDateien.filter(({ recht, nurGanze }) => (!nurGanze || verwaltend.value) && darfHier(recht)))
+const dateien = computed(() =>
+  alleDateien.filter(
+    ({ recht, nurGanze, nurMitFoto }) =>
+      (!nurGanze || verwaltend.value) && (!nurMitFoto || veranstaltung.value?.fotoAbfragen) && darfHier(recht)
+  )
+)
 
 const href = (pfad: string, mode?: string) => exportLink(pfad, { ...auswahl.value, mode })
 

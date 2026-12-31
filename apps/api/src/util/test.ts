@@ -142,6 +142,7 @@ export async function seedTestData() {
       meldeschluss: beginn.subtract(2, 'week').toDate(),
       maxTeilnehmende: 100,
       teilnahmegebuehr: 95_00,
+      fotoAbfragen: true,
       beschreibung: '<p>Eine erfundene Veranstaltung für die Tests.</p>',
       teilnahmeBedingungenPublic: '<p>Öffentliche Testbedingungen</p>',
       teilnahmeBedingungen: '<p>Interne Testbedingungen</p>',

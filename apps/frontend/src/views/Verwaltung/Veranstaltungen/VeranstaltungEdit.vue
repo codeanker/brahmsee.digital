@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
+import AnmeldeformularKarte from '@/components/forms/veranstaltung/AnmeldeformularKarte.vue'
 import {
   mahlzeitTypen,
   toVeranstaltungData,
@@ -114,6 +115,7 @@ const { mutate: remove } = useMutation({
       </div>
 
       <div class="flex min-w-0 flex-col gap-5">
+        <AnmeldeformularKarte v-model="form.angaben.fotoAbfragen" />
         <Card title="Adresse im Netz">
           <VeranstaltungFields
             v-model="form.angaben"

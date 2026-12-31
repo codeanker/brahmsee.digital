@@ -18,12 +18,16 @@ export const anmeldungPublicFotoUploadProcedure = definePublicMutateProcedure({
         id: anmeldungId,
         accessToken,
       },
+      select: { unterveranstaltung: { select: { veranstaltung: { select: { fotoAbfragen: true } } } } },
     })
 
     if (anmeldung === null) {
       throw new TRPCError({
         code: 'UNAUTHORIZED',
       })
+    }
+    if (!anmeldung.unterveranstaltung.veranstaltung.fotoAbfragen) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Für diese Veranstaltung brauchst du kein Foto.' })
     }
 
     return await handleFileUpload({ mimetype, size }, null)

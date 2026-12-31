@@ -77,6 +77,7 @@ export const anmeldungDetailProcedure = defineProtectedQueryProcedure({
               select: {
                 id: true,
                 name: true,
+                fotoAbfragen: true,
                 beginn: true,
                 ende: true,
                 aufbauBeginn: true,

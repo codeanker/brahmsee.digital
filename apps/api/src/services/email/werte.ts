@@ -25,6 +25,7 @@ export const mailVeranstaltungSelect = {
   beginn: true,
   ende: true,
   meldeschluss: true,
+  fotoAbfragen: true,
   ort: { select: { name: true } },
   hostname: { select: { hostname: true } },
 } satisfies Prisma.VeranstaltungSelect
@@ -64,7 +65,14 @@ export const mailAnmeldungSelect = {
     },
   },
   unterveranstaltung: {
-    select: { id: true, type: true, gliederungId: true, meldeschluss: true, gliederung: { select: { name: true } } },
+    select: {
+      id: true,
+      type: true,
+      gliederungId: true,
+      meldeschluss: true,
+      gliederung: { select: { name: true } },
+      veranstaltung: { select: { fotoAbfragen: true } },
+    },
   },
 } satisfies Prisma.AnmeldungSelect
 
@@ -83,13 +91,16 @@ export function anrede(anmeldungen: readonly MailAnmeldung[], email: string, beg
   return anmeldungen.flatMap(({ person }) => person.notfallkontakte)[0]?.firstname ?? 'zusammen'
 }
 
+const fehltFoto = ({ person, unterveranstaltung }: MailAnmeldung) =>
+  unterveranstaltung.veranstaltung.fotoAbfragen && person.photoId === null
+
 export function personenTexte(anmeldungen: readonly MailAnmeldung[]): Mailwerte['texte'] {
   const personen = anmeldungen.map(({ person }) => person)
   const [erste] = anmeldungen
   return {
     kinder: aufzaehlung(personen.map(({ firstname }) => firstname)),
     kinderVoll: vollerName(personen),
-    fotoFehlt: aufzaehlung(personen.filter(({ photoId }) => photoId === null).map(({ firstname }) => firstname)),
+    fotoFehlt: aufzaehlung(anmeldungen.filter(fehltFoto).map(({ person }) => person.firstname)),
     gliederung: aufzaehlung([...new Set(anmeldungen.map(({ unterveranstaltung }) => unterveranstaltung.gliederung.name))]),
     // Die Ausschreibung kann früher schließen als die Veranstaltung
     ...(erste && { meldeschluss: meldeschlussText(erste.unterveranstaltung.meldeschluss) }),
@@ -106,11 +117,14 @@ export const ticketsFuer = (anmeldungen: readonly MailAnmeldung[], veranstaltung
 
 const seite = (pfad: string) => `${config.clientUrl}/${pfad}`
 
-/** Seiten, die alle mit einem Konto öffnen können */
-export const kontoLinks = (anmeldungIds: readonly string[]): Mailwerte['links'] => ({
+/** Seiten, die alle mit einem Konto öffnen können. Ohne Link fällt der Knopf zum Foto weg. */
+export const kontoLinks = (
+  anmeldungIds: readonly string[],
+  { fotoAbfragen }: Pick<MailVeranstaltung, 'fotoAbfragen'>
+): Mailwerte['links'] => ({
   TICKETS: seite(anmeldungIds.length === 1 ? `tickets/${anmeldungIds[0]}` : 'tickets'),
   PROGRAMM: seite('programm'),
-  FOTO: seite('tickets'),
+  ...(fotoAbfragen && { FOTO: seite('tickets') }),
 })
 
 /** Mit diesem Link lässt sich das Foto ohne Login hochladen. Er gehört nur in die E-Mail an die Familie. */

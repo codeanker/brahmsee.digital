@@ -32,6 +32,7 @@ export const anmeldungAccessTokenValidateProcedure = definePublicQueryProcedure(
             veranstaltung: {
               select: {
                 name: true,
+                fotoAbfragen: true,
               },
             },
             gliederung: {

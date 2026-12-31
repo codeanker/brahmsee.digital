@@ -95,7 +95,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       to: { name: 'Ausschreibung Anmeldungen', params, query: { status: ['OFFEN'] } },
     })
   }
-  if (darfHier('anmeldungen.bearbeiten') && plaetze.fotosFehlen > 0 && tageBis(veranstaltung.ende) >= 0) {
+  if (darfHier('anmeldungen.bearbeiten') && plaetze.fotosFehlen && tageBis(veranstaltung.ende) >= 0) {
     const tage = tageBis(meldeschluss)
     liste.push({
       icon: CameraIcon,
@@ -122,13 +122,14 @@ const aufgaben = computed<Aufgabe[]>(() => {
   return liste
 })
 
-const spalten = [
+const mitFoto = computed(() => uebersicht.value?.plaetze.fotosFehlen !== null)
+const spalten = computed(() => [
   { name: 'Person', breite: '38%' },
   { name: 'Alter' },
   { name: 'Angemeldet' },
-  { name: 'Foto' },
+  ...(mitFoto.value ? [{ name: 'Foto' }] : []),
   { name: 'Status' },
-]
+])
 </script>
 
 <template>
@@ -190,7 +191,7 @@ const spalten = [
                 >
                   <UserLogo
                     :name="`${person.firstname} ${person.lastname}`"
-                    :photo-id="person.photoId"
+                    :photo-id="mitFoto ? person.photoId : null"
                     css-classes="size-[30px] shrink-0"
                   />
                   {{ person.firstname }} {{ person.lastname }}
@@ -198,7 +199,7 @@ const spalten = [
               </td>
               <td class="whitespace-nowrap">{{ formatAge(person.birthday) }}</td>
               <td>{{ dayjs(createdAt).format('DD.MM.YYYY') }}</td>
-              <td>
+              <td v-if="mitFoto">
                 <Badge
                   :color="person.photoId ? 'muted' : 'danger'"
                   :text="person.photoId ? 'Vorhanden' : 'Fehlt'"

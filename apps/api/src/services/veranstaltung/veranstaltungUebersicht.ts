@@ -27,7 +27,8 @@ export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
     const ganzeVeranstaltung = hatRechtFuer(ctx, 'anmeldungen.ansehen', { veranstaltungId })
     const gliederungIds = geltungsbereich(ctx, 'einstellungen.bearbeiten').gliederungIds
 
-    const [ausschreibungen, anmeldungen, anfragen] = await Promise.all([
+    const [{ fotoAbfragen }, ausschreibungen, anmeldungen, anfragen] = await Promise.all([
+      prisma.veranstaltung.findUniqueOrThrow({ where: { id: veranstaltungId }, select: { fotoAbfragen: true } }),
       prisma.unterveranstaltung.findMany({
         where: { AND: [{ veranstaltungId }, managedUnterveranstaltungWhere(ctx, '*')] },
         select: {
@@ -104,7 +105,8 @@ export const veranstaltungUebersichtProcedure = defineProtectedQueryProcedure({
         bestaetigt: bestaetigt.length,
         offen: offen.length,
         aktiv: aktiv.length,
-        fotosFehlen: aktiv.filter(({ person }) => person.photoId === null).length,
+        /** `null`, wenn die Veranstaltung kein Foto abfragt */
+        fotosFehlen: fotoAbfragen ? aktiv.filter(({ person }) => person.photoId === null).length : null,
         aeltesteOffene: offen.map(({ createdAt }) => createdAt).sort((a, b) => a.getTime() - b.getTime())[0] ?? null,
         letzteFotoErinnerung: letzteErinnerung?.createdAt ?? null,
       },

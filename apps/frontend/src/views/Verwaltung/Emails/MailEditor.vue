@@ -23,6 +23,7 @@ const {
   platzhalter = platzhalterRundmail,
   ziele = ['TICKETS', 'PROGRAMM', 'FOTO', 'ADRESSE'],
   bausteine = [],
+  foto = true,
   farbe = '#15803d',
   disabled = false,
 } = defineProps<{
@@ -31,6 +32,8 @@ const {
   ziele?: readonly Ziel[]
   /** Teile, die der Server füllt und die bei dieser E-Mail möglich sind */
   bausteine?: { name: 'ticket' | 'kontohinweis'; text: string }[]
+  /** Ohne Foto gibt es weder die Kinder ohne Foto noch den Knopf zum Hochladen */
+  foto?: boolean
   /** Farbe der Schaltflächen */
   farbe?: string
   disabled?: boolean
@@ -216,7 +219,7 @@ const verlauf = [
               @close-auto-focus.prevent="editor?.commands.focus()"
             >
               <DropdownMenuItem
-                v-for="name in platzhalter"
+                v-for="name in platzhalter.filter((eintrag) => foto || eintrag !== 'fotoFehlt')"
                 :key="name"
                 class="cursor-pointer rounded-md px-3 py-2 text-primary-950 outline-none data-[highlighted]:bg-primary-50 dark:text-gray-200 dark:data-[highlighted]:bg-gray-800"
                 @select="editor?.chain().insertContent({ type: 'platzhalter', attrs: { name } }).run()"
@@ -245,7 +248,7 @@ const verlauf = [
     <EinfuegenDialog
       v-if="einfuegen"
       :eintrag="einfuegen"
-      :ziele="ziele"
+      :ziele="ziele.filter((ziel) => foto || ziel !== 'FOTO')"
       @uebernehmen="uebernehmen"
       @close="einfuegen = undefined"
     />

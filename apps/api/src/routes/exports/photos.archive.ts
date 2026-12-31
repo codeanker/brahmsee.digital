@@ -99,6 +99,12 @@ export async function veranstaltungPhotoArchive(ctx: Context<{ Variables: Author
     return ctx.text('Forbidden', 403)
   }
 
+  const { fotoAbfragen } = await prisma.veranstaltung.findUniqueOrThrow({
+    where: { id: query.veranstaltungId },
+    select: { fotoAbfragen: true },
+  })
+  if (!fotoAbfragen) return ctx.text('Diese Veranstaltung fragt kein Foto ab.', 404)
+
   const anmeldungen = await queryAnmeldungen(anmeldungWhere, query.status)
 
   const zip = archiver('zip')
