@@ -162,7 +162,7 @@ function weiter() {
       >
         <VeranstaltungFields
           v-model="form"
-          :gruppen="['zeitraum', 'aufbau', 'ort', 'anmeldung']"
+          :gruppen="['zeitraum', 'ort', 'anmeldung', 'aufbau']"
         />
         <p
           v-if="reihenfolgeFehler"
@@ -256,6 +256,7 @@ function weiter() {
       <BasicSelect
         v-model="vorlageId"
         label="Übernehmen aus"
+        breite="lang"
         :options="vorlagen"
       />
       <p class="mb-0 mt-3 text-gray-500 dark:text-gray-400">

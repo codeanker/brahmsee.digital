@@ -2,6 +2,7 @@
 import BasicValidationFeedback from './BasicValidationFeedback.vue'
 
 import type { RequiredRulesParams } from '@codeanker/validation/rules'
+import type { Feldbreite } from '../defaultProps'
 
 withDefaults(
   defineProps<{
@@ -10,18 +11,22 @@ withDefaults(
     name?: string
     required?: RequiredRulesParams
     errorMessage?: string
+    breite?: Feldbreite
+    hinweis?: string
   }>(),
   {
     id: '',
     label: '',
     name: '',
     errorMessage: undefined,
+    breite: undefined,
+    hinweis: undefined,
   }
 )
 </script>
 
 <template>
-  <div>
+  <div :data-breite="breite">
     <label
       v-if="label"
       class="mb-1.5 block font-medium"
@@ -34,6 +39,12 @@ withDefaults(
       >
     </label>
     <slot />
+    <p
+      v-if="hinweis"
+      class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+    >
+      {{ hinweis }}
+    </p>
     <BasicValidationFeedback :error-message="errorMessage" />
   </div>
 </template>

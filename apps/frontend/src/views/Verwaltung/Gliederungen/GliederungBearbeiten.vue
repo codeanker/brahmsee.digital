@@ -51,6 +51,7 @@ const { mutate: speichern, isPending } = useMutation({
     <BasicInput
       v-model="form.edv"
       label="EDV-Nummer"
+      breite="betrag"
       required
     />
     <BasicInput

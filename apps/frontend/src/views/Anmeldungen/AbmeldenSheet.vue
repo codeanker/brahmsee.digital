@@ -109,18 +109,16 @@ const { mutate: speichern, isPending } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <div class="grid gap-x-3.5 gap-y-5 sm:grid-cols-2">
-      <div>
-        <BasicDatepicker
-          v-model="form.abgemeldetAm"
-          label="Abgemeldet am"
-          text-input
-          required
-          :disabled="!frei"
-          :disabled-dates="{ from: heute }"
-        />
-        <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">{{ tageText }}</p>
-      </div>
+    <div class="felder-zeile">
+      <BasicDatepicker
+        v-model="form.abgemeldetAm"
+        label="Abgemeldet am"
+        text-input
+        required
+        :hinweis="tageText"
+        :disabled="!frei"
+        :disabled-dates="{ from: heute }"
+      />
       <BasicSelect
         v-model="form.grund"
         label="Grund"
@@ -138,8 +136,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       />
       <div
         v-if="form.art !== 'REGEL'"
-        class="grid gap-x-3.5 gap-y-5"
-        :class="{ 'sm:grid-cols-[135px_minmax(0,1fr)]': form.art === 'BETRAG' }"
+        class="felder-zeile"
       >
         <GeldFeld
           v-if="form.art === 'BETRAG'"

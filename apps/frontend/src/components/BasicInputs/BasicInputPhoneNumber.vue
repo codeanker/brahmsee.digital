@@ -62,6 +62,8 @@ onUnmounted(() => {
     :label="label"
     :required="required"
     :error-message="errorMessage"
+    :breite="breite"
+    :hinweis="hinweis"
   >
     <div class="intl-tel-wrapper">
       <input

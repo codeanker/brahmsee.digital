@@ -14,12 +14,13 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
 </script>
 
 <template>
-  <div class="grid grid-cols-switch gap-2 max-w-fit">
+  <div class="grid grid-cols-switch items-center gap-2 max-w-fit">
     <Switch
       :id="feldId"
       v-model="model"
       :name="id || name || label"
       :disabled="disabled"
+      :aria-describedby="hinweis ? `${feldId}-hinweis` : undefined"
       :class="[
         model ? 'bg-primary-700' : 'bg-gray-200 dark:bg-gray-700',
         'focus:ring-primary-600 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2',
@@ -34,19 +35,29 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
         ]"
       />
     </Switch>
-    <label
+    <div
       v-if="label"
-      class="ml-2 select-none font-medium"
-      :for="feldId"
+      class="ml-2"
     >
-      <span>{{ label }}</span>
-      <span
-        v-if="required"
-        class="text-danger-600"
+      <label
+        class="block select-none font-medium"
+        :for="feldId"
       >
-        *
-      </span>
-    </label>
+        <span>{{ label }}</span>
+        <span
+          v-if="required"
+          class="text-danger-600"
+        >
+          *
+        </span>
+      </label>
+      <span
+        v-if="hinweis"
+        :id="`${feldId}-hinweis`"
+        class="block text-slate-600 dark:text-gray-400"
+        >{{ hinweis }}</span
+      >
+    </div>
     <BasicValidationFeedback
       class="col-span-2"
       :error-message="errorMessage"

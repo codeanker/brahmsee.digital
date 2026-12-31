@@ -79,7 +79,7 @@ function submit() {
         required
       />
       <div>
-        <div class="grid grid-cols-2 gap-3.5">
+        <div class="felder-zeile">
           <BasicFormGroup
             v-for="{ feld, label } in [
               { feld: 'beginn', label: 'Beginn' },
@@ -88,6 +88,7 @@ function submit() {
             :id="`programm-${feld}`"
             :key="feld"
             :label="label"
+            breite="zahl"
             required
           >
             <Zeitfeld

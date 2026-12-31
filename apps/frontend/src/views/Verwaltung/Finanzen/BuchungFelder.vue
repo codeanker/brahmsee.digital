@@ -46,7 +46,7 @@ const zahlwege = computed(() => zahlwegOptionen.filter(({ value }) => !einnahme 
     :maxlength="200"
     required
   />
-  <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+  <div class="felder-zeile">
     <GeldFeld
       v-model="form.betrag"
       label="Betrag"
@@ -64,10 +64,9 @@ const zahlwege = computed(() => zahlwegOptionen.filter(({ value }) => !einnahme 
       required
       :enable-time-picker="false"
       :disabled-dates="{ from: heute }"
-      class="max-sm:col-span-2"
     />
   </div>
-  <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-[1.2fr_1fr]">
+  <div class="felder-zeile">
     <BasicSelect
       v-model="form.postenId"
       label="Posten"

@@ -150,10 +150,11 @@ function uebernehmen() {
           title="Staffel"
           description="Je nach Abmeldedatum gilt die passende Stufe."
         >
-          <div class="mb-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div class="felder-zeile mb-5">
             <BasicSelect
               v-model="form.stornoBezug"
               label="Tage zählen ab"
+              breite="lang"
               :options="[
                 { value: 'BEGINN', label: `Beginn der Veranstaltung, ${formatDate(veranstaltung.beginn)}` },
                 { value: 'MELDESCHLUSS', label: `Meldeschluss, ${formatDate(veranstaltung.meldeschluss)}` },
@@ -162,6 +163,7 @@ function uebernehmen() {
             <BasicSelect
               :model-value="form.stornoEinheit"
               label="Storno berechnen in"
+              breite="kurz"
               :options="[
                 { value: 'PROZENT', label: 'Prozent vom Beitrag' },
                 { value: 'BETRAG', label: 'Festen Beträgen' },
@@ -275,49 +277,6 @@ function uebernehmen() {
           </Button>
         </Card>
 
-        <Card title="Ausnahmen">
-          <div class="flex flex-col gap-5">
-            <div>
-              <BasicSwitch
-                v-model="form.stornoErsatzpersonFrei"
-                label="Kein Storno, wenn eine Ersatzperson nachrückt"
-              />
-              <p class="mb-0 ml-[60px] text-gray-500 dark:text-gray-400">Wird beim Abmelden ausgewählt</p>
-            </div>
-            <BasicSwitch
-              v-model="form.stornoTshirtVoll"
-              label="Bestellte T-Shirts immer voll berechnen"
-            />
-            <div>
-              <BasicSwitch
-                v-model="form.stornoBegruendung"
-                label="Begründung verlangen, wenn jemand vom Vorschlag abweicht"
-              />
-              <p class="mb-0 ml-[60px] text-gray-500 dark:text-gray-400">
-                Beträge lassen sich bei der Person und im Abrechnungslauf ändern
-              </p>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <div class="flex min-w-0 flex-col gap-5">
-        <Card title="Ausprobieren">
-          <div class="felder-zeile">
-            <BasicDatepicker
-              v-model="abgemeldetAm"
-              label="Abgemeldet am"
-              :enable-time-picker="false"
-            />
-          </div>
-          <div
-            class="mt-3.5 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3.5 dark:border-primary-800 dark:bg-primary-950"
-            aria-live="polite"
-          >
-            {{ probe.text }}
-            <strong class="block text-2xl font-bold">{{ probe.betrag }}</strong>
-          </div>
-        </Card>
         <Card title="Text für die Teilnahmebedingungen">
           <p>Bei einer Abmeldung berechnen wir:</p>
           <ul class="mb-4 list-disc space-y-0.5 pl-5">
@@ -331,7 +290,6 @@ function uebernehmen() {
           <Button
             color="secondary"
             class="flex items-center"
-            full
             :disabled="dirty || uebernimmt"
             :title="dirty ? 'Erst speichern' : undefined"
             @click="uebernehmen"
@@ -339,6 +297,41 @@ function uebernehmen() {
             <DocumentDuplicateIcon class="size-5" />
             <span>In die Bedingungen übernehmen</span>
           </Button>
+        </Card>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-5">
+        <Card title="Ausnahmen">
+          <div class="flex flex-col gap-4">
+            <BasicSwitch
+              v-model="form.stornoErsatzpersonFrei"
+              label="Kein Storno, wenn eine Ersatzperson nachrückt"
+              hinweis="Wird beim Abmelden ausgewählt"
+            />
+            <BasicSwitch
+              v-model="form.stornoTshirtVoll"
+              label="Bestellte T-Shirts immer voll berechnen"
+            />
+            <BasicSwitch
+              v-model="form.stornoBegruendung"
+              label="Begründung verlangen, wenn jemand vom Vorschlag abweicht"
+              hinweis="Beträge lassen sich bei der Person und im Abrechnungslauf ändern"
+            />
+          </div>
+        </Card>
+        <Card title="Ausprobieren">
+          <BasicDatepicker
+            v-model="abgemeldetAm"
+            label="Abgemeldet am"
+            :enable-time-picker="false"
+          />
+          <div
+            class="mt-3.5 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3.5 dark:border-primary-800 dark:bg-primary-950"
+            aria-live="polite"
+          >
+            {{ probe.text }}
+            <strong class="block text-2xl font-bold">{{ probe.betrag }}</strong>
+          </div>
         </Card>
       </div>
     </div>

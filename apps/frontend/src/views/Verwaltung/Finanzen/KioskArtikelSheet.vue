@@ -61,7 +61,7 @@ const { mutate: loeschen } = useSpeichern(() => speichereListe(alle.filter(({ id
       :maxlength="100"
       required
     />
-    <div class="grid grid-cols-2 gap-3.5">
+    <div class="felder-zeile">
       <GeldFeld
         v-model="form.einkauf"
         label="Einkauf je Stück"

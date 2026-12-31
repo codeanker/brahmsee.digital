@@ -118,15 +118,7 @@ const submit = () => {
 <template>
   <div class="grid">
     <ValidateForm @submit="submit">
-      <Stammdaten v-model="stammdatenForm" />
-      <hr class="my-5" />
-
-      <AddressFields v-model="addressForm" />
-      <hr class="my-5" />
-
-      <FormContactGeneral v-model="contactForm" />
-      <hr class="my-5" />
-
+      <Stammdaten v-model="stammdatenForm">
         <BasicTypeahead
           v-model="gliederung"
           :query="queryGliederungen"
@@ -137,7 +129,14 @@ const submit = () => {
           label="Gliederung"
           placeholder="Gliederung eingeben"
         />
-        <hr class="my-5" />
+      </Stammdaten>
+      <hr class="my-5" />
+
+      <AddressFields v-model="addressForm" />
+      <hr class="my-5" />
+
+      <FormContactGeneral v-model="contactForm" />
+      <hr class="my-5" />
 
       <FormNotfallkontakteGeneral v-model="notfallKontakteForm" />
       <hr class="my-5" />

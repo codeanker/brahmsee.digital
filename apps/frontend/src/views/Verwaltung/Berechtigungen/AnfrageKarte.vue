@@ -69,6 +69,7 @@ const { mutate: entscheiden, isPending } = useMutation({
       v-if="mitRolle"
       v-model="rolleId"
       label="Rolle"
+      breite="voll"
       :options="(rollen ?? []).map((rolle) => ({ value: rolle.id, label: rolle.name }))"
     />
     <div

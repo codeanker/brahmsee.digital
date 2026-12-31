@@ -47,7 +47,7 @@ test.describe('Als System Admin', () => {
     await page.getByRole('button', { name: 'Zelttyp anlegen' }).click()
     const typ = page.getByRole('dialog', { name: 'Zelttyp anlegen' })
     await typ.getByLabel('Name').fill('Jurte Test')
-    await typ.getByLabel('Schlafplätze je Zelt').pressSequentially('8')
+    await typ.getByLabel('Schlafplätze').pressSequentially('8')
     await typ.getByRole('button', { name: 'Speichern' }).click()
     await expect(page.getByText('Zelttyp gespeichert')).toBeVisible()
     await page.keyboard.press('Escape')

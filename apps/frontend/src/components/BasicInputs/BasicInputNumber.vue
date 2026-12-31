@@ -36,11 +36,12 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
 <template>
   <BasicFormGroup
     :id="feldId"
-    class="feld-zahl"
     :name="name"
     :label="label"
     :required="required"
     :error-message="errorMessage"
+    :breite="breite ?? 'zahl'"
+    :hinweis="hinweis"
   >
     <InputNumber
       v-model="model"

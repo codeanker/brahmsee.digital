@@ -76,19 +76,15 @@ const alter = computed(() => {
   />
 
   <h2 class="mb-0 mt-1.5 text-[16px] font-[650] leading-[23px]">So erreichen wir dich</h2>
-  <div class="grid gap-3.5 sm:grid-cols-2">
-    <div>
-      <BasicInput
-        v-model="entwurf.kontakt.email"
-        type="email"
-        label="Deine E-Mail-Adresse"
-        :rules="[emailValid]"
-        required
-      />
-      <p class="mb-0 mt-1.5 text-[13px] leading-[18px] text-slate-600 dark:text-gray-400">
-        Hierhin schicken wir Bestätigung und Ticket.
-      </p>
-    </div>
+  <div class="felder-zeile">
+    <BasicInput
+      v-model="entwurf.kontakt.email"
+      type="email"
+      label="Deine E-Mail-Adresse"
+      hinweis="Hierhin schicken wir Bestätigung und Ticket."
+      :rules="[emailValid]"
+      required
+    />
     <BasicInputPhoneNumber
       v-model="entwurf.kontakt.telefon"
       label="Deine Telefonnummer"

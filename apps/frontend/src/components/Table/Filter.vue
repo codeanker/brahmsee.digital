@@ -170,6 +170,7 @@ function setValue(next: unknown) {
     <BasicInputNumber
       v-if="type === 'number'"
       :label="label"
+      breite="voll"
       :model-value="value ?? ''"
       @update:model-value="setValue"
     />
@@ -199,6 +200,7 @@ function setValue(next: unknown) {
       :label="label"
       :model-value="value"
       :range="type === 'date-range'"
+      breite="voll"
       @update:model-value="setValue"
     />
 

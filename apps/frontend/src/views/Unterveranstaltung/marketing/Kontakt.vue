@@ -11,7 +11,7 @@ const entwurf = defineModel<Entwurf>({ required: true })
     title="Kontakt"
     description="Steht auf der Seite unter den Fragen und nach der Anmeldung beim Ticket."
   >
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="felder-zeile">
       <BasicInput
         v-model="entwurf.kontaktName"
         label="Name"
@@ -23,7 +23,7 @@ const entwurf = defineModel<Entwurf>({ required: true })
       />
       <BasicInput
         v-model="entwurf.faqEmail"
-        class="sm:col-span-2"
+        class="ganze-zeile"
         type="email"
         label="E-Mail"
       />

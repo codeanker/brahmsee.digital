@@ -5,6 +5,7 @@ import useValidationModel from '../../composables/useValidationModel'
 
 import { computed } from 'vue'
 import BasicFormGroup from './components/BasicFormGroup.vue'
+import type { Feldbreite } from './defaultProps'
 
 const props = withDefaults(
   defineProps<{
@@ -35,6 +36,9 @@ const props = withDefaults(
     autoApply?: boolean
     markers?: typeof VueDatePicker.markers
     enableTimePicker?: boolean
+    breite?: Feldbreite
+    /** Steht klein unter dem Feld */
+    hinweis?: string
     format?: typeof VueDatePicker.format
     modelType?: typeof VueDatePicker.modelType
     disabledDates?: {
@@ -61,6 +65,8 @@ const props = withDefaults(
     textInput: false,
     format: 'dd.MM.yyyy',
     modelType: undefined,
+    breite: undefined,
+    hinweis: undefined,
   }
 )
 const emit = defineEmits<{
@@ -85,7 +91,7 @@ const eingabeId = computed(() => `dp-input-${feldId.value}`)
 
 <template>
   <div
-    class="feld-datum"
+    :data-breite="breite ?? (range || enableTimePicker ? 'zeitraum' : 'datum')"
     :data-error-scroll-anchor="feldId"
   >
     <BasicFormGroup
@@ -94,9 +100,11 @@ const eingabeId = computed(() => `dp-input-${feldId.value}`)
       :label="label"
       :required="required"
       :error-message="errorMessage"
+      :hinweis="hinweis"
     >
       <VueDatePicker
         v-model="model"
+        :class="{ 'datum-ohne-knopf': required }"
         :uid="feldId"
         :aria-labels="{ input: label || name || placeholder }"
         :name="id || name || label"
@@ -167,6 +175,11 @@ const eingabeId = computed(() => `dp-input-${feldId.value}`)
   --dp-range-between-dates-background-color: var(--dp-hover-color, #f3f3f3);
   --dp-range-between-dates-text-color: var(--dp-hover-text-color, #212121);
   --dp-range-between-border-color: var(--dp-hover-color, #f3f3f3);
+}
+
+/* Ohne Knopf zum Löschen braucht das Feld rechts weniger Rand, sonst passt das Datum bei 130px nicht */
+.datum-ohne-knopf {
+  --dp-input-padding: 9px 8px 9px 12px;
 }
 
 .dp__instance_calendar,

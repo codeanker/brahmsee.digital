@@ -36,6 +36,7 @@ watch(open, () => (zeit.value = props.person?.kommtGegen ?? ''), { immediate: tr
           <Zeitfeld
             id="kommt-gegen"
             v-model="zeit"
+            data-breite="zahl"
             aria-describedby="kommt-gegen-hinweis"
           />
           <p

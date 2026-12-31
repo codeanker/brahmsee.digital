@@ -58,21 +58,17 @@ watch(dirty, (neu) => (offen.value = neu), { immediate: true })
         class="flex flex-col gap-3.5"
         :disabled="!bearbeitbar"
       >
-        <div>
-          <BasicSelect
-            v-model="form.empfaenger"
-            label="Empfänger der Rechnungen"
-            :options="[
-              { value: 'GLIEDERUNG', label: 'Gliederungen' },
-              { value: 'PERSON', label: 'Teilnehmende einzeln' },
-            ]"
-            :disabled="!bearbeitbar"
-          />
-          <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
-            {{ form.empfaenger === 'GLIEDERUNG' ? 'oder jede teilnehmende Person einzeln' : 'oder eine Rechnung je Gliederung' }}
-          </p>
-        </div>
-        <div class="grid grid-cols-[3fr_2fr] items-end gap-3.5">
+        <BasicSelect
+          v-model="form.empfaenger"
+          label="Empfänger der Rechnungen"
+          :hinweis="form.empfaenger === 'GLIEDERUNG' ? 'oder jede teilnehmende Person einzeln' : 'oder eine Rechnung je Gliederung'"
+          :options="[
+            { value: 'GLIEDERUNG', label: 'Gliederungen' },
+            { value: 'PERSON', label: 'Teilnehmende einzeln' },
+          ]"
+          :disabled="!bearbeitbar"
+        />
+        <div class="felder-zeile">
           <BasicDatepicker
             v-model="datum"
             label="Rechnungsdatum"
@@ -90,12 +86,14 @@ watch(dirty, (neu) => (offen.value = neu), { immediate: true })
           <BasicInput
             v-model="form.buchhaltungskonto"
             label="Buchhaltungskonto"
+            breite="betrag"
             placeholder="Nummer"
             :maxlength="20"
           />
           <BasicInput
             v-model="form.kostenstelle"
             label="Kostenstelle"
+            breite="betrag"
             placeholder="Nummer"
             :maxlength="20"
           />

@@ -183,16 +183,12 @@ function sortieren(kategorie: string, ids: string[]) {
         <ValidateForm @submit="entwurfSpeichern">
           <Card title="Nachfragen">
             <div class="flex flex-col gap-4">
-              <div>
-                <BasicInput
-                  v-model="entwurf.faqEmail"
-                  type="email"
-                  label="E-Mail für Nachfragen"
-                />
-                <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
-                  Steht unter den Fragen auf der Marketingseite
-                </p>
-              </div>
+              <BasicInput
+                v-model="entwurf.faqEmail"
+                type="email"
+                label="E-Mail für Nachfragen"
+                hinweis="Steht unter den Fragen auf der Marketingseite"
+              />
               <BasicSwitch
                 v-model="entwurf.faqVisible"
                 label="Fragen auf der Seite anzeigen"

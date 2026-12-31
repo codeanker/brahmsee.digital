@@ -110,7 +110,7 @@ const { vorschau, fehler } = useMailVorschau(
     <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-vorschau">
       <div class="flex min-w-0 flex-col gap-5">
         <Card title="Vorlage">
-          <div class="grid gap-3.5 sm:grid-cols-2">
+          <div class="felder-zeile">
             <BasicInput
               v-model="form.name"
               label="Name"

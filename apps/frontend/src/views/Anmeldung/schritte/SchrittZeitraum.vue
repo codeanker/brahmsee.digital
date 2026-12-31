@@ -51,7 +51,7 @@ const nurTagsueber = computed({
 </script>
 
 <template>
-  <div class="grid gap-x-3.5 gap-y-5 sm:grid-cols-2">
+  <div class="felder-zeile">
     <BasicSelect
       v-model="anreise"
       label="Anreise"
@@ -65,7 +65,6 @@ const nurTagsueber = computed({
     />
     <BasicSelect
       v-model="abreise"
-      class="sm:col-span-2"
       label="Abreise"
       required
       :options="optionen(zeitraum.anreise, tage.at(-1)!)"

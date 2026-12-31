@@ -98,7 +98,7 @@ const { mutate: remove } = useMutation({
         <Card title="Veranstaltung">
           <VeranstaltungFields
             v-model="form.angaben"
-            :gruppen="['name', 'art', 'zeitraum', 'aufbau', 'ort', 'beschreibung']"
+            :gruppen="['name', 'art', 'zeitraum', 'ort', 'aufbau', 'beschreibung']"
           />
         </Card>
         <Card
@@ -117,7 +117,6 @@ const { mutate: remove } = useMutation({
         <Card title="Adresse im Netz">
           <VeranstaltungFields
             v-model="form.angaben"
-            class="sm:grid-cols-1"
             :gruppen="['hostname']"
           />
         </Card>

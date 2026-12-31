@@ -171,15 +171,13 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
             v-if="gewaehlt === NEU || !fassung.gueltig"
             title="Gilt ab"
           >
-            <div class="max-w-[180px]">
-              <BasicDatepicker
-                v-model="gueltigAb"
-                name="Gilt ab"
-                text-input
-                required
-                :enable-time-picker="false"
-              />
-            </div>
+            <BasicDatepicker
+              v-model="gueltigAb"
+              name="Gilt ab"
+              text-input
+              required
+              :enable-time-picker="false"
+            />
           </Card>
           <Card
             title="Kilometerpauschale als Staffel"
@@ -202,12 +200,14 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                   v-model="stufe.bis as number"
                   :label="`Ende der ${i + 1}. Stufe`"
                   suffix=" km"
+                  breite="voll"
                   :min="von(i) + 1"
                   required
                 />
                 <GeldFeld
                   v-model="stufe.betrag"
                   :label="`Betrag der ${i + 1}. Stufe`"
+                  breite="voll"
                   required
                 />
                 <button
@@ -226,6 +226,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
                 <GeldFeld
                   v-model="form.letzte"
                   label="Betrag der letzten Stufe"
+                  breite="voll"
                   required
                 />
                 <button
@@ -249,7 +250,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
               <PlusIcon class="size-5" />
               <span>Stufe hinzufügen</span>
             </Button>
-            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="felder-zeile">
               <BasicSelect
                 v-model="form.jeHinUndRueck"
                 label="Stufen gelten"
@@ -262,6 +263,7 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
               <BasicSelect
                 v-model="form.festerBetrag"
                 label="Betrag"
+                hinweis="Oder ein fester Betrag je Stufe"
                 :disabled="!bearbeitbar"
                 :options="[
                   { value: 'km', label: 'Je Kilometer' },
@@ -270,83 +272,77 @@ const standVon = ({ gueltig, gueltigAb }: (typeof fassungen.value)[number]) => {
               />
             </div>
           </Card>
-          <Card title="Materialtransport">
-            <div class="max-w-[180px]">
-              <GeldFeld
-                v-model="form.materialJeKm"
-                label="Betrag je km"
-                required
-              />
-            </div>
-            <p class="mb-0 mt-2.5 text-slate-600 dark:text-gray-400">
-              Gilt nur für Personen, die die Leitung der Veranstaltung dafür freigibt.
-            </p>
-          </Card>
           <Card
-            title="Strecke beim Auto"
-            description="Die Kilometer kommen aus der Kartenschnittstelle."
+            title="Weitere Sätze und Fristen"
+            description="Den Satz für Materialtransport bekommt nur, wen die Leitung der Veranstaltung dafür freigibt."
           >
-            <div class="flex flex-col gap-5">
-              <BasicSelect
-                v-model="form.strecke"
-                label="Berechnet wird"
-                :disabled="!bearbeitbar"
-                :options="[
-                  { value: 'SCHNELLSTE', label: 'Schnellste Strecke' },
-                  { value: 'KUERZESTE', label: 'Kürzeste Strecke' },
-                ]"
-              />
-              <div>
-                <BasicSwitch
-                  v-model="form.abweichungErlaubt"
-                  label="Abweichung mit Begründung erlauben"
-                  :disabled="!bearbeitbar"
+            <div class="flex flex-col gap-4">
+              <div class="felder-zeile">
+                <GeldFeld
+                  v-model="form.materialJeKm"
+                  label="Materialtransport je km"
+                  required
                 />
-                <p class="mb-0 ml-[58px] text-slate-600 dark:text-gray-400">
-                  Zum Beispiel bei einer Sperrung oder einem Umweg zum Lager. Die Änderung ist bei der Prüfung markiert.
-                </p>
+                <BasicSelect
+                  v-model="form.strecke"
+                  label="Strecke beim Auto"
+                  breite="lang"
+                  :disabled="!bearbeitbar"
+                  :options="[
+                    { value: 'SCHNELLSTE', label: 'Schnellste Strecke' },
+                    { value: 'KUERZESTE', label: 'Kürzeste Strecke' },
+                  ]"
+                />
               </div>
-              <BasicSwitch
-                v-model="form.startVorschlagen"
-                label="Startadresse aus dem Profil vorschlagen"
-                :disabled="!bearbeitbar"
-              />
-            </div>
-          </Card>
-          <Card title="Weitere Angaben">
-            <div class="flex flex-col gap-5">
-              <BasicSelect
-                v-model="form.belegPflicht"
-                label="Bahn und Bus"
-                :disabled="!bearbeitbar"
-                :options="[
-                  { value: 'ja', label: 'Preis laut Beleg, Beleg ist Pflicht' },
-                  { value: 'nein', label: 'Preis laut Angabe, Beleg freiwillig' },
-                ]"
-              />
-              <BasicSelect
-                v-model="form.frist"
-                label="Abgeben bis"
-                :disabled="!bearbeitbar"
-                :options="[
-                  { value: 'FOLGEMONAT', label: 'Zum 15. des Folgemonats' },
-                  { value: 'VIER_WOCHEN', label: 'Vier Wochen nach dem Ende' },
-                  { value: 'KEINE', label: 'Ohne Frist' },
-                ]"
-              />
-              <div>
-                <BasicSwitch
-                  v-model="form.mitfahrendeAbfragen"
-                  label="Mitfahrende abfragen"
+              <div class="felder-zeile">
+                <BasicSelect
+                  v-model="form.belegPflicht"
+                  label="Bahn und Bus"
+                  breite="lang"
                   :disabled="!bearbeitbar"
+                  :options="[
+                    { value: 'ja', label: 'Preis laut Beleg, Beleg ist Pflicht' },
+                    { value: 'nein', label: 'Preis laut Angabe, Beleg freiwillig' },
+                  ]"
                 />
-                <p class="mb-0 ml-[58px] text-slate-600 dark:text-gray-400">Verhindert, dass eine Fahrt zweimal abgerechnet wird.</p>
+                <BasicSelect
+                  v-model="form.frist"
+                  label="Abgeben bis"
+                  breite="lang"
+                  :disabled="!bearbeitbar"
+                  :options="[
+                    { value: 'FOLGEMONAT', label: 'Zum 15. des Folgemonats' },
+                    { value: 'VIER_WOCHEN', label: 'Vier Wochen nach dem Ende' },
+                    { value: 'KEINE', label: 'Ohne Frist' },
+                  ]"
+                />
               </div>
             </div>
           </Card>
         </fieldset>
 
         <div class="flex min-w-0 flex-col gap-5">
+          <Card title="Formular der Crew">
+            <div class="flex flex-col gap-4">
+              <BasicSwitch
+                v-model="form.startVorschlagen"
+                label="Startadresse aus dem Profil vorschlagen"
+                :disabled="!bearbeitbar"
+              />
+              <BasicSwitch
+                v-model="form.abweichungErlaubt"
+                label="Andere Strecke mit Begründung erlauben"
+                hinweis="Zum Beispiel bei einer Sperrung. Die Änderung ist bei der Prüfung markiert."
+                :disabled="!bearbeitbar"
+              />
+              <BasicSwitch
+                v-model="form.mitfahrendeAbfragen"
+                label="Mitfahrende abfragen"
+                hinweis="Verhindert, dass eine Fahrt zweimal abgerechnet wird."
+                :disabled="!bearbeitbar"
+              />
+            </div>
+          </Card>
           <Card
             title="Rechenbeispiele"
             description="Hin und zurück zusammen, mit den Werten links."

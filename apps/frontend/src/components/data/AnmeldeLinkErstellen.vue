@@ -103,14 +103,12 @@ const url = computed(
           :disabled="unterveranstaltungId !== undefined"
           required
         />
-        <div>
-          <BasicInput
-            v-model="comment"
-            label="Bemerkung"
-            placeholder="z.B. Geschwisterkind, nachträglich"
-          />
-          <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">Nur intern sichtbar</p>
-        </div>
+        <BasicInput
+          v-model="comment"
+          label="Bemerkung"
+          placeholder="z.B. Geschwisterkind, nachträglich"
+          hinweis="Nur intern sichtbar"
+        />
         <p
           v-if="hinweis"
           class="mb-0 flex gap-3 rounded-lg bg-yellow-50 px-3.5 py-3 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300"

@@ -141,7 +141,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       <template v-if="person.ankunft">Kommt ungefähr um {{ person.ankunft }} Uhr an. </template>
       <template v-if="person.unterkunftWunsch">Wunsch zur Unterkunft: {{ person.unterkunftWunsch }}</template>
     </p>
-    <div class="grid grid-cols-2 gap-3.5">
+    <div class="felder-zeile">
       <BasicSelect
         v-model="aufgabeId"
         label="Aufgabe"
@@ -155,7 +155,6 @@ const { mutate: speichern, isPending } = useSpeichern(
       <BasicSelect
         v-if="mitBett && raum"
         v-model="bett"
-        class="col-start-2"
         label="Bett"
         :options="[
           { value: 0, label: 'Das nächste freie' },

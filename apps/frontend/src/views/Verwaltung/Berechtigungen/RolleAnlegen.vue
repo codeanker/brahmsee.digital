@@ -74,18 +74,14 @@ const { mutate: anlegen, isPending } = useMutation({
       label="Gilt für"
       :options="geltungen"
     />
-    <div>
-      <BasicSelect
-        v-model="vorlageId"
-        label="Rechte übernehmen von"
-        :options="[
-          { value: keine, label: 'Keine, leer anfangen' },
-          ...(data?.rollen ?? []).map((rolle) => ({ value: rolle.id, label: rolle.name })),
-        ]"
-      />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
-        Du kannst eine vorhandene Rolle als Vorlage nehmen.
-      </p>
-    </div>
+    <BasicSelect
+      v-model="vorlageId"
+      label="Rechte übernehmen von"
+      hinweis="Du kannst eine vorhandene Rolle als Vorlage nehmen."
+      :options="[
+        { value: keine, label: 'Keine, leer anfangen' },
+        ...(data?.rollen ?? []).map((rolle) => ({ value: rolle.id, label: rolle.name })),
+      ]"
+    />
   </FormSheet>
 </template>

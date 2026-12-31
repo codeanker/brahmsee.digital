@@ -109,7 +109,7 @@ const { mutate: loeschen } = useSpeichern(() => apiClient.finanzen.eigenerBelegR
         :datei="beleg.datei"
       />
       <div class="flex min-w-0 flex-col gap-4">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="felder-zeile">
           <GeldFeld
             v-model="form.betrag"
             label="Betrag"

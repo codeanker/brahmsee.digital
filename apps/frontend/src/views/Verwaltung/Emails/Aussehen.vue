@@ -177,29 +177,23 @@ const { vorschau, fehler } = useMailVorschau(
                 :maxlength="300"
                 :disabled="gesperrt"
               />
-              <div>
-                <BasicSwitch
-                  v-model="form.grundNennen"
-                  label="Grund der E-Mail nennen"
-                  :disabled="gesperrt"
-                />
-                <p class="mb-0 ml-[58px] text-slate-600 dark:text-gray-400">z.B. weil Mila Petersen angemeldet ist</p>
-              </div>
+              <BasicSwitch
+                v-model="form.grundNennen"
+                label="Grund der E-Mail nennen"
+                hinweis="z.B. weil Mila Petersen angemeldet ist"
+                :disabled="gesperrt"
+              />
               <p class="mb-0 text-slate-600 dark:text-gray-400">Impressum und Datenschutz stehen immer in der Fußzeile.</p>
             </div>
           </Card>
           <Card title="Gliederungen">
             <div class="flex flex-col gap-4">
-              <div>
-                <BasicSwitch
-                  v-model="form.gliederungName"
-                  label="Eigener Name im Kopf und in der Fußzeile"
-                  :disabled="gesperrt"
-                />
-                <p class="mb-0 ml-[58px] text-slate-600 dark:text-gray-400">
-                  Die Farbe bleibt gleich, damit alle E-Mails zusammengehören.
-                </p>
-              </div>
+              <BasicSwitch
+                v-model="form.gliederungName"
+                label="Eigener Name im Kopf und in der Fußzeile"
+                hinweis="Die Farbe bleibt gleich, damit alle E-Mails zusammengehören."
+                :disabled="gesperrt"
+              />
               <BasicSwitch
                 v-model="form.gliederungTitelbild"
                 label="Eigenes Titelbild erlauben"

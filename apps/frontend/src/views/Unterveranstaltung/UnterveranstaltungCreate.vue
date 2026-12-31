@@ -176,7 +176,7 @@ async function speichern(veroeffentlicht: boolean) {
           v-if="fuerAlle"
           title="Für wen"
         >
-          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div class="felder-zeile">
             <BasicTypeahead
               v-model="fuer.gliederung"
               :query="gliederungen"
@@ -196,11 +196,14 @@ async function speichern(veroeffentlicht: boolean) {
           </div>
         </Card>
 
-        <Card :title="fuerAlle ? 'Angaben' : 'Eure Angaben'">
+        <Card
+          :title="fuerAlle ? 'Angaben' : 'Eure Angaben'"
+          :description="`Bei der Hauptveranstaltung ${vorlage.freiePlaetze === 1 ? 'ist noch 1 Platz' : `sind noch ${vorlage.freiePlaetze} Plätze`} frei.`"
+        >
           <AngabenFields
             v-model="form"
             :meldezeitraum="vorlage.veranstaltung"
-            :hinweis="`Noch ${vorlage.freiePlaetze} bei der Hauptveranstaltung frei`"
+            plaetze-zuerst
           />
           <p
             v-if="uebernommen"
@@ -244,7 +247,7 @@ async function speichern(veroeffentlicht: boolean) {
             <p class="mb-0 min-w-0 grow basis-36 text-slate-600 max-sm:basis-full dark:text-gray-400">
               Die Seite ist erst nach dem Veröffentlichen sichtbar.
             </p>
-            <div class="flex shrink-0 flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 sm:shrink-0">
               <Button
                 color="outline"
                 :disabled="isPending"

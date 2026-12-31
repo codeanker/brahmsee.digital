@@ -71,7 +71,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <div class="grid grid-cols-2 gap-3.5">
+    <div class="felder-zeile">
       <BasicInput
         v-model="form.name"
         label="Bezeichnung"
@@ -156,17 +156,13 @@ const { mutate: speichern, isPending } = useSpeichern(
         />
       </div>
     </section>
-    <div>
-      <BasicInput
-        v-model="form.reserviertFuer"
-        label="Reserviert für"
-        placeholder="z.B. Sanität"
-        :maxlength="200"
-      />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
-        Reservierte Räume zählen nicht als frei und werden beim Verteilen nicht vorgeschlagen.
-      </p>
-    </div>
+    <BasicInput
+      v-model="form.reserviertFuer"
+      label="Reserviert für"
+      placeholder="z.B. Sanität"
+      hinweis="Reservierte Räume zählen nicht als frei und werden beim Verteilen nicht vorgeschlagen."
+      :maxlength="200"
+    />
     <BasicInput
       v-model="form.bemerkung"
       label="Bemerkung"

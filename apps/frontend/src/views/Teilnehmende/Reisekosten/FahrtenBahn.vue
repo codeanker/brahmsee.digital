@@ -110,7 +110,7 @@ const ohneBeleg = computed(() => satzFuer(formular.saetze, undefined)?.belegPfli
               <TrashIcon class="size-5" />
             </button>
           </div>
-          <div class="grid grid-cols-2 gap-3.5 lg:grid-cols-1 2xl:grid-cols-2">
+          <div class="felder-zeile">
             <GeldFeld
               v-model="fahrt.betrag"
               label="Betrag laut Beleg"
@@ -124,7 +124,7 @@ const ohneBeleg = computed(() => satzFuer(formular.saetze, undefined)?.belegPfli
               :enable-time-picker="false"
             />
           </div>
-          <div class="grid grid-cols-2 gap-3.5">
+          <div class="felder-zeile">
             <BasicInput
               v-model="fahrt.von"
               label="Von"

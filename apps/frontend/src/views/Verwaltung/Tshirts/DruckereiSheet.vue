@@ -34,14 +34,16 @@ const { mutate: speichern, isPending } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <BasicInput
-      v-model="form.druckerei"
-      label="Druckerei"
-    />
-    <BasicDatepicker
-      v-model="form.lieferungBis"
-      label="Lieferung bis"
-      :enable-time-picker="false"
-    />
+    <div class="felder-zeile">
+      <BasicInput
+        v-model="form.druckerei"
+        label="Druckerei"
+      />
+      <BasicDatepicker
+        v-model="form.lieferungBis"
+        label="Lieferung bis"
+        :enable-time-picker="false"
+      />
+    </div>
   </FormSheet>
 </template>

@@ -2,9 +2,10 @@
 import { computed } from 'vue'
 
 import BasicInputNumber from './BasicInputNumber.vue'
+import type { Feldbreite } from './defaultProps'
 
 /** Betrag in Euro, gespeichert als ganze Cent. Ein leeres Feld ist `null`. */
-defineProps<{ label: string; required?: boolean; disabled?: boolean }>()
+defineProps<{ label: string; required?: boolean; disabled?: boolean; breite?: Feldbreite; hinweis?: string }>()
 const cent = defineModel<number | null | undefined>({ required: true })
 
 const euro = computed({
@@ -24,5 +25,7 @@ const euro = computed({
     :max-fraction-digits="2"
     :required="required"
     :disabled="disabled"
+    :breite="breite ?? 'betrag'"
+    :hinweis="hinweis"
   />
 </template>

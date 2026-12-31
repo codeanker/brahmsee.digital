@@ -256,7 +256,7 @@ const badge = computed(() => (gespeichert.value ? standBadge(gespeichert.value.z
         />
         <Card title="Nachricht">
           <div class="flex flex-col gap-4">
-            <div class="grid gap-3.5 sm:grid-cols-2">
+            <div class="felder-zeile">
               <BasicSelect
                 :model-value="vorlageId"
                 label="Vorlage"
@@ -283,14 +283,12 @@ const badge = computed(() => (gespeichert.value ? standBadge(gespeichert.value.z
               :maxlength="200"
               required
             />
-            <div>
-              <BasicInput
-                v-model="form.vorschautext"
-                label="Vorschautext"
-                :maxlength="300"
-              />
-              <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">Steht im Postfach neben dem Betreff.</p>
-            </div>
+            <BasicInput
+              v-model="form.vorschautext"
+              label="Vorschautext"
+              hinweis="Steht im Postfach neben dem Betreff."
+              :maxlength="300"
+            />
             <TitelbildWahl
               v-if="optionen.titelbildErlaubt"
               v-model="form.titelbild"
@@ -381,15 +379,11 @@ const badge = computed(() => (gespeichert.value ? standBadge(gespeichert.value.z
                 required
               />
             </template>
-            <div>
-              <BasicSwitch
-                v-model="form.programmhinweis"
-                label="Hinweis zum Programm"
-              />
-              <p class="mb-0 ml-[58px] text-sm text-slate-600 dark:text-gray-400">
-                Geht nicht an Personen, die solche Hinweise im Profil abbestellt haben.
-              </p>
-            </div>
+            <BasicSwitch
+              v-model="form.programmhinweis"
+              label="Hinweis zum Programm"
+              hinweis="Geht nicht an Personen, die solche Hinweise im Profil abbestellt haben."
+            />
           </div>
         </Card>
       </div>

@@ -9,6 +9,7 @@ import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
 import { toAngaben, toAngabenData } from '@/components/forms/unterveranstaltung/angaben'
 import AngabenFields from '@/components/forms/unterveranstaltung/AngabenFields.vue'
+import Badge from '@/components/UIComponents/Badge.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
@@ -70,7 +71,7 @@ const { mutate: speichern, isPending } = useMutation({
             <AngabenFields
               v-model="form.angaben"
               :meldezeitraum="ausschreibung.veranstaltung"
-              :hinweis="summary ? `${summary.anmeldungen.BESTAETIGT} sind bereits bestätigt` : undefined"
+              :hinweis="summary ? `${summary.anmeldungen.BESTAETIGT} bestätigt` : undefined"
             />
             <BasicInput
               v-if="verwaltend"
@@ -96,38 +97,42 @@ const { mutate: speichern, isPending } = useMutation({
             title="Reise und Kontakt"
             description="Steht bei jedem Ticket, sobald die Anmeldung bestätigt ist."
           >
-            <div class="grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
-              <BasicTextArea
-                v-model="form.angaben.anreise"
-                label="Anreise"
-                placeholder="z.B. Freitag, 15 Uhr, Parkplatz am Vereinsheim"
-                :rows="2"
-              />
-              <BasicTextArea
-                v-model="form.angaben.rueckreise"
-                label="Rückreise"
-                placeholder="z.B. Montag, gegen 13 Uhr am Vereinsheim"
-                :rows="2"
-              />
-              <BasicInput
-                v-model="form.angaben.kontaktName"
-                label="Kontakt vor Ort"
-                placeholder="Vor- und Nachname"
-              />
-              <BasicInput
-                v-model="form.angaben.kontaktTelefon"
-                type="tel"
-                label="Telefon"
-                placeholder="Nummer für die Tage vor Ort"
-              />
-              <div class="sm:col-span-2">
+            <div class="flex flex-col gap-4">
+              <div class="felder-zeile">
+                <BasicTextArea
+                  v-model="form.angaben.anreise"
+                  label="Anreise"
+                  placeholder="z.B. Freitag, 15 Uhr, Parkplatz am Vereinsheim"
+                  :rows="2"
+                />
+                <BasicTextArea
+                  v-model="form.angaben.rueckreise"
+                  label="Rückreise"
+                  placeholder="z.B. Montag, gegen 13 Uhr am Vereinsheim"
+                  :rows="2"
+                />
+              </div>
+              <div class="felder-zeile">
+                <BasicInput
+                  v-model="form.angaben.kontaktName"
+                  label="Kontaktname"
+                  hinweis="Ansprechperson vor Ort"
+                  placeholder="Vor- und Nachname"
+                />
+                <BasicInput
+                  v-model="form.angaben.kontaktTelefon"
+                  type="tel"
+                  label="Telefon"
+                  placeholder="Nummer für die Tage vor Ort"
+                />
                 <BasicTextArea
                   v-model="form.angaben.packliste"
+                  class="ganze-zeile"
                   label="Packliste"
                   placeholder="z.B. Schlafsack"
+                  hinweis="Ein Eintrag je Zeile"
                   :rows="6"
                 />
-                <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">Ein Eintrag je Zeile</p>
               </div>
             </div>
           </Card>
@@ -135,13 +140,17 @@ const { mutate: speichern, isPending } = useMutation({
 
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Sichtbarkeit">
+            <template #aside>
+              <Badge
+                :text="form.veroeffentlicht ? 'Veröffentlicht' : 'Entwurf'"
+                :color="form.veroeffentlicht ? 'secondary' : 'muted'"
+              />
+            </template>
             <BasicSwitch
               v-model="form.veroeffentlicht"
               label="Seite veröffentlicht"
+              :hinweis="form.veroeffentlicht ? 'Der Link funktioniert für alle' : 'Anmelden geht nur mit einem Anmeldelink'"
             />
-            <p class="mb-0 ml-[60px] text-slate-600 dark:text-gray-400">
-              {{ form.veroeffentlicht ? 'Der Link funktioniert für alle' : 'Anmelden geht nur mit einem Anmeldelink' }}
-            </p>
           </Card>
           <!-- Für Admins sind das eigene Reiter der Ausschreibung -->
           <template v-if="!verwaltend">

@@ -41,6 +41,8 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
     :label="label"
     :required="required"
     :error-message="errorMessage"
+    :breite="breite"
+    :hinweis="hinweis"
   >
     <div>
       <Typeahead

@@ -45,7 +45,7 @@ const { execute: create } = useAsyncState(
 </script>
 
 <template>
-  <div>
+  <div class="max-w-3xl">
     <h2 class="text-base font-semibold">Stammdaten</h2>
     <FormPersonGeneral
       :is-loading="false"

@@ -166,11 +166,12 @@ function eigeneKilometer() {
     </div>
     <div
       v-else
-      class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-[180px_1fr]"
+      class="felder-zeile mt-4"
     >
       <BasicInputNumber
         :model-value="fahrt.km ?? undefined"
         label="Kilometer, eine Richtung"
+        breite="betrag"
         placeholder="0 km"
         suffix=" km"
         :min="1"
@@ -186,7 +187,7 @@ function eigeneKilometer() {
           :maxlength="300"
           required
         />
-        <p class="mb-0 text-slate-600 dark:text-gray-400 sm:col-span-2">
+        <p class="ganze-zeile mb-0 text-slate-600 dark:text-gray-400">
           Berechnet sind {{ fahrt.kmBerechnet }} km.
           <button
             type="button"
@@ -217,7 +218,7 @@ function eigeneKilometer() {
     :aria-label="nummer ? `Tage der ${nummer}. Fahrt` : 'Wann bist du gefahren?'"
   >
     <h2 class="mb-4 text-lg font-semibold max-md:sr-only">Wann bist du gefahren?</h2>
-    <div class="grid grid-cols-2 gap-3.5 max-[359px]:grid-cols-1">
+    <div class="felder-zeile">
       <BasicDatepicker
         v-model="fahrt.hinAm"
         :label="fahrt.zurueck ? 'Hinfahrt' : 'Tag der Fahrt'"
@@ -250,17 +251,14 @@ function eigeneKilometer() {
     >
       Rückfahrt auf anderer Strecke eintragen
     </button>
-    <div
+    <BasicInput
       v-if="satz?.mitfahrendeAbfragen"
+      v-model="fahrt.mitfahrende"
       class="mt-5"
-    >
-      <BasicInput
-        v-model="fahrt.mitfahrende"
-        label="Wer saß mit im Auto? (freiwillig)"
-        placeholder="Vor- und Nachname"
-        :maxlength="200"
-      />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">Für eine Fahrt bekommt nur eine Person die Kilometer erstattet.</p>
-    </div>
+      label="Wer saß mit im Auto? (freiwillig)"
+      placeholder="Vor- und Nachname"
+      hinweis="Für eine Fahrt bekommt nur eine Person die Kilometer erstattet."
+      :maxlength="200"
+    />
   </section>
 </template>

@@ -39,20 +39,22 @@ const identificationOptions = ref(getEnumOptions(GenderMapping))
 </script>
 
 <template>
-  <div class="grid grid-flow-row lg:grid-cols-2 gap-x-3.5 gap-y-5">
-    <BasicInput
-      v-model="model.firstname"
-      label="Vorname"
-      placeholder="Vornamen eingeben"
-      required
-    />
-    <BasicInput
-      v-model="model.lastname"
-      label="Nachname"
-      placeholder="Nachname eingeben"
-      required
-    />
-    <div>
+  <div class="flex flex-col gap-4">
+    <div class="felder-zeile">
+      <BasicInput
+        v-model="model.firstname"
+        label="Vorname"
+        placeholder="Vornamen eingeben"
+        required
+      />
+      <BasicInput
+        v-model="model.lastname"
+        label="Nachname"
+        placeholder="Nachname eingeben"
+        required
+      />
+    </div>
+    <div class="felder-zeile">
       <BasicDatepicker
         v-model="model.birthday"
         label="Geburtsdatum"
@@ -61,21 +63,18 @@ const identificationOptions = ref(getEnumOptions(GenderMapping))
         :disabled-dates="{
           from: new Date(),
         }"
-        placeholder="Geburtsdatum auswählen"
+        placeholder="TT.MM.JJJJ"
+        :hinweis="geburtsdatumHinweis"
       />
-      <p
-        v-if="geburtsdatumHinweis"
-        class="mb-0 mt-1.5 text-[13px] leading-[18px] text-slate-600 dark:text-gray-400"
-      >
-        {{ geburtsdatumHinweis }}
-      </p>
+      <BasicSelect
+        :model-value="model.gender ?? undefined"
+        label="Geschlecht"
+        required
+        :options="identificationOptions"
+        @update:model-value="model.gender = $event as Gender"
+      />
+      <!-- Weitere kurze Angaben in derselben Zeile, z.B. die Gliederung -->
+      <slot />
     </div>
-    <BasicSelect
-      :model-value="model.gender ?? undefined"
-      label="Geschlecht"
-      required
-      :options="identificationOptions"
-      @update:model-value="model.gender = $event as Gender"
-    />
   </div>
 </template>

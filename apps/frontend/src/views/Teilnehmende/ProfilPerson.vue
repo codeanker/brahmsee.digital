@@ -123,8 +123,9 @@ const { mutate: loeschen } = useMutation({
           <Stammdaten
             v-model="form.stammdaten"
             :geburtsdatum-optional="istSelbst"
-          />
-          <GliederungFeld v-model="form.gliederung" />
+          >
+            <GliederungFeld v-model="form.gliederung" />
+          </Stammdaten>
           <AddressFields
             v-model="form.address"
             optional

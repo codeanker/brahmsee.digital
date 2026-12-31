@@ -30,7 +30,7 @@ const model = computed({
 </script>
 
 <template>
-  <div class="flex flex-col gap-y-5">
+  <div class="felder-zeile">
     <BasicInput
       v-model="model.email"
       type="email"

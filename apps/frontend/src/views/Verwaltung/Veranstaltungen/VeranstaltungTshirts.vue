@@ -103,19 +103,19 @@ async function hochladen(event: Event) {
     <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
       <div class="flex min-w-0 flex-col gap-5">
         <Card title="T-Shirts">
-          <BasicSwitch
-            v-model="form.aktiv"
-            label="Bei dieser Veranstaltung T-Shirts anbieten"
-          />
-          <p class="mb-0 ml-[60px] text-gray-500 dark:text-gray-400">
-            Ohne T-Shirts verschwinden der Menüpunkt und die Frage im Formular
+          <p
+            v-if="!form.aktiv"
+            class="mb-0 text-slate-600 dark:text-gray-400"
+          >
+            Bei dieser Veranstaltung gibt es keine T-Shirts.
           </p>
           <div
-            v-if="form.aktiv"
-            class="felder-zeile mt-4 grid gap-3.5 sm:grid-cols-[4fr_3fr]"
+            v-else
+            class="felder-zeile"
           >
             <BasicInput
               v-model="form.bezeichnung"
+              class="ganze-zeile"
               label="Bezeichnung"
               required
             />
@@ -125,9 +125,18 @@ async function hochladen(event: Event) {
               required
               :enable-time-picker="false"
             />
+            <GeldFeld
+              v-model="form.preisVorbestellt"
+              label="Preis mit der Anmeldung"
+              :disabled="form.imBeitragEnthalten"
+            />
+            <GeldFeld
+              v-model="form.preisVorOrt"
+              label="Preis vor Ort"
+            />
             <BasicTextArea
               v-model="form.text"
-              class="ganze-zeile sm:col-span-2"
+              class="ganze-zeile"
               label="Text im Anmeldeformular"
               :rows="2"
               :maxlength="1000"
@@ -183,37 +192,35 @@ async function hochladen(event: Event) {
         </Card>
       </div>
 
-      <div
-        v-if="form.aktiv"
-        class="flex min-w-0 flex-col gap-5"
-      >
+      <!-- In einer Spalte steht der Verkauf zuerst, weil er alles andere ein- und ausblendet -->
+      <div class="flex min-w-0 flex-col gap-5 max-xl:contents">
         <Card
-          title="Preise"
+          title="Verkauf"
           description="Vorbestellte T-Shirts gehen in den Abrechnungslauf ein."
+          class="max-xl:order-first"
         >
-          <div class="felder-zeile flex flex-col gap-4">
-            <GeldFeld
-              v-model="form.preisVorbestellt"
-              label="Mit der Anmeldung"
-              :disabled="form.imBeitragEnthalten"
-            />
-            <GeldFeld
-              v-model="form.preisVorOrt"
-              label="Freier Verkauf vor Ort"
-            />
+          <div class="flex flex-col gap-4">
             <BasicSwitch
-              v-model="form.crewKostenlos"
-              class="ganze-zeile"
-              label="Für die Crew kostenlos"
+              v-model="form.aktiv"
+              label="T-Shirts anbieten"
+              hinweis="Sonst verschwinden der Menüpunkt und die Frage im Formular"
             />
-            <BasicSwitch
-              v-model="form.imBeitragEnthalten"
-              class="ganze-zeile"
-              label="Im Teilnahmebeitrag enthalten"
-            />
+            <template v-if="form.aktiv">
+              <BasicSwitch
+                v-model="form.crewKostenlos"
+                label="Für die Crew kostenlos"
+              />
+              <BasicSwitch
+                v-model="form.imBeitragEnthalten"
+                label="Im Teilnahmebeitrag enthalten"
+              />
+            </template>
           </div>
         </Card>
-        <Card title="Motiv">
+        <Card
+          v-if="form.aktiv"
+          title="Motiv"
+        >
           <div class="flex h-[170px] items-center justify-center overflow-hidden rounded-xl bg-primary-900">
             <img
               v-if="motivUrl"

@@ -21,6 +21,7 @@ import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import SaveBar from '@/components/UIComponents/SaveBar.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
+import LoginZeile from './LoginZeile.vue'
 import { loggedInAccount, logout } from '@/composables/useAuthentication'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useRouteTitle } from '@/composables/useRouteTitle'
@@ -151,7 +152,7 @@ const personText = computed(() =>
       <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Zugang">
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="felder-zeile">
               <BasicInput
                 v-model="form.email"
                 label="E-Mail-Adresse"
@@ -161,22 +162,9 @@ const personText = computed(() =>
               <BasicSelect
                 v-model="form.status"
                 label="Status"
+                breite="kurz"
                 :options="statusOptionen"
               />
-            </div>
-            <div class="mt-5">
-              <BasicSwitch
-                v-model="form.systemAdmin"
-                label="System Admin"
-                :disabled="eigener"
-              />
-              <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
-                {{
-                  eigener
-                    ? 'Deine eigenen Rollen ändert jemand anderes.'
-                    : 'Darf alles, auch Accounts, Rollen und Berechtigungen ändern.'
-                }}
-              </p>
             </div>
           </Card>
 
@@ -189,7 +177,7 @@ const personText = computed(() =>
                 v-if="!eigener"
                 color="outline"
                 klein
-                class="flex items-center"
+                class="flex shrink-0 items-center"
                 @click="vergeben = true"
               >
                 <PlusIcon class="size-5" />
@@ -254,55 +242,55 @@ const personText = computed(() =>
             </p>
           </Card>
 
-          <Card title="Passwort">
-            <p
-              v-if="account.mitIsc"
-              class="mb-0 text-slate-600 dark:text-gray-400"
-            >
-              Die Person meldet sich über das ISC an. Ein Passwort gibt es hier nicht.
-            </p>
-            <template v-else>
-              <p class="mb-3 text-slate-600 dark:text-gray-400">
-                Die Person bekommt eine E-Mail mit einem Link und vergibt das Passwort selbst.
-              </p>
-              <Button
-                color="outline"
-                class="flex items-center"
-                :disabled="sendet"
-                @click="linkSenden()"
+          <Card title="Login">
+            <ul class="mb-0 list-none pl-0">
+              <LoginZeile
+                name="Passwort"
+                :text="
+                  account.mitIsc
+                    ? 'Die Person meldet sich über das ISC an. Ein Passwort gibt es hier nicht.'
+                    : 'Die Person bekommt eine E-Mail mit einem Link und vergibt es selbst.'
+                "
               >
-                <EnvelopeIcon class="size-5" />
-                <span>Link zum Zurücksetzen senden</span>
-              </Button>
-            </template>
-          </Card>
-
-          <Card
-            v-if="!eigener"
-            title="Account löschen"
-          >
-            <p class="mb-3 max-w-lg text-slate-600 dark:text-gray-400">
-              Die Person und ihre Anmeldungen bleiben erhalten. Anmelden kann sie sich danach nicht mehr.
-            </p>
-            <ConfirmDialog
-              title="Account löschen?"
-              :description="`${name} kann sich danach nicht mehr anmelden. Das lässt sich nicht rückgängig machen.`"
-              action="Account löschen"
-              @confirm="loeschen()"
-            >
-              <Button
-                color="danger-outline"
-                class="flex items-center"
-                :disabled="loescht"
+                <Button
+                  v-if="!account.mitIsc"
+                  color="outline"
+                  klein
+                  class="flex items-center"
+                  :disabled="sendet"
+                  @click="linkSenden()"
+                >
+                  <EnvelopeIcon class="size-5" />
+                  <span>Link senden</span>
+                </Button>
+              </LoginZeile>
+              <LoginZeile
+                name="DLRG-Konto (ISC)"
+                :text="account.mitIsc ? 'Verknüpft' : 'Nicht verknüpft'"
               >
-                <TrashIcon class="size-5" />
-                <span>Account löschen</span>
-              </Button>
-            </ConfirmDialog>
+                <CheckCircleIcon
+                  v-if="account.mitIsc"
+                  class="size-6 text-primary-700 dark:text-primary-400"
+                  aria-hidden="true"
+                />
+              </LoginZeile>
+            </ul>
           </Card>
         </div>
 
         <div class="flex min-w-0 flex-col gap-5">
+          <Card title="Rechte">
+            <BasicSwitch
+              v-model="form.systemAdmin"
+              label="System Admin"
+              :disabled="eigener"
+              :hinweis="
+                eigener
+                  ? 'Deine eigenen Rollen ändert jemand anderes.'
+                  : 'Darf alles auf der gesamten Plattform, auch Rollen und Accounts verwalten.'
+              "
+            />
+          </Card>
           <Card title="Person">
             <div class="flex items-center gap-3">
               <UserLogo
@@ -326,13 +314,29 @@ const personText = computed(() =>
           </Card>
           <Card title="Anmeldung">
             <DatenListe :daten="anmeldung" />
-            <p
-              v-if="account.mitIsc"
-              class="mb-0 mt-3 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800"
-            >
-              <CheckCircleIcon class="size-5 shrink-0 text-primary-700 dark:text-primary-400" />
-              Mit DLRG-Konto (ISC) verknüpft
+          </Card>
+          <Card
+            v-if="!eigener"
+            title="Account löschen"
+          >
+            <p class="mb-3 text-slate-600 dark:text-gray-400">
+              Die Person und ihre Anmeldungen bleiben erhalten. Anmelden kann sie sich danach nicht mehr.
             </p>
+            <ConfirmDialog
+              title="Account löschen?"
+              :description="`${name} kann sich danach nicht mehr anmelden. Das lässt sich nicht rückgängig machen.`"
+              action="Account löschen"
+              @confirm="loeschen()"
+            >
+              <Button
+                color="danger-outline"
+                class="flex items-center"
+                :disabled="loescht"
+              >
+                <TrashIcon class="size-5" />
+                <span>Löschen</span>
+              </Button>
+            </ConfirmDialog>
           </Card>
         </div>
       </div>

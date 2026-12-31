@@ -61,30 +61,32 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
       :maxlength="50"
       required
     />
-    <BasicInputNumber
-      v-model="form.plaetze"
-      label="Schlafplätze je Zelt"
-      placeholder="z.B. 10"
-      :min="1"
-      :max="200"
-      required
-    />
-    <BasicInputNumber
-      v-model="form.flaeche"
-      label="Fläche je Zelt in m²"
-      placeholder="z.B. 23,7"
-      :max-fraction-digits="1"
-      :min="0"
-      :max="1000"
-    />
-    <BasicInputNumber
-      v-model="form.gewicht"
-      label="Gewicht je Zelt in kg"
-      placeholder="z.B. 71"
-      :max-fraction-digits="0"
-      :min="0"
-      :max="5000"
-    />
+    <div class="felder-zeile">
+      <BasicInputNumber
+        v-model="form.plaetze"
+        label="Schlafplätze"
+        placeholder="z.B. 10"
+        :min="1"
+        :max="200"
+        required
+      />
+      <BasicInputNumber
+        v-model="form.flaeche"
+        label="Fläche in m²"
+        placeholder="z.B. 23,7"
+        :max-fraction-digits="1"
+        :min="0"
+        :max="1000"
+      />
+      <BasicInputNumber
+        v-model="form.gewicht"
+        label="Gewicht in kg"
+        placeholder="z.B. 71"
+        :max-fraction-digits="0"
+        :min="0"
+        :max="5000"
+      />
+    </div>
     <p
       v-if="form.verwendet"
       class="mb-0 text-slate-600 dark:text-gray-400"

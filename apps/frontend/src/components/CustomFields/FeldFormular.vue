@@ -124,15 +124,11 @@ function submit() {
         </Button>
       </fieldset>
 
-      <div>
-        <BasicSwitch
-          v-model="form.required"
-          label="Pflichtfeld"
-        />
-        <p
-          v-if="!crew"
-          class="mb-0 ml-[60px] text-gray-500 dark:text-gray-400">Ohne Angabe lässt sich das Formular nicht abschicken</p>
-      </div>
+      <BasicSwitch
+        v-model="form.required"
+        label="Pflichtfeld"
+        :hinweis="crew ? undefined : 'Ohne Angabe lässt sich das Formular nicht abschicken'"
+      />
       <BasicSwitch
         v-if="crew"
         v-model="form.crewSpalte"

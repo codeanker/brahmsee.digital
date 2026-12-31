@@ -133,13 +133,11 @@ const { mutate: speichern, isPending } = useSpeichern(
       label="Unterkunft"
       :options="optionen"
     />
-    <div>
-      <BasicSwitch
-        v-model="getrennt"
-        label="Getrennt nach Geschlecht verteilen"
-      />
-      <p class="mb-0 ml-[60px] text-slate-600 dark:text-gray-400">Die Zahlen werden vorgeschlagen und lassen sich ändern.</p>
-    </div>
+    <BasicSwitch
+      v-model="getrennt"
+      label="Getrennt nach Geschlecht verteilen"
+      hinweis="Die Zahlen werden vorgeschlagen und lassen sich ändern."
+    />
 
     <p
       v-if="raeume.length === 0"

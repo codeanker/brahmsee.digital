@@ -116,7 +116,7 @@ const blende = ref<'vergeben' | 'kopieren'>()
       <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-detail">
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Rolle">
-            <div class="grid gap-x-3.5 gap-y-4 md:grid-cols-2">
+            <div class="felder-zeile">
               <BasicInput
                 v-model="form.name"
                 label="Name"
@@ -131,7 +131,7 @@ const blende = ref<'vergeben' | 'kopieren'>()
               />
               <BasicInput
                 v-model="form.beschreibung"
-                class="md:col-span-2"
+                class="ganze-zeile"
                 label="Wofür ist die Rolle?"
                 :maxlength="200"
               />

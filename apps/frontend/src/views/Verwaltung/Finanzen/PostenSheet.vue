@@ -79,7 +79,7 @@ const { mutate: loeschen } = useSpeichern(() => apiClient.finanzen.postenRemove.
       :maxlength="100"
       required
     />
-    <div class="grid grid-cols-2 gap-3.5">
+    <div class="felder-zeile">
       <GeldFeld
         v-model="form.ausgaben"
         label="Ausgaben"

@@ -77,9 +77,10 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <div class="grid gap-3.5 sm:grid-cols-2">
+    <div class="felder-zeile">
       <BasicInput
         v-model="form.druckerei"
+        class="ganze-zeile"
         label="Druckerei"
       />
       <GeldFeld
@@ -95,7 +96,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(
       <BasicDatepicker
         v-model="form.geliefertAm"
         label="Geliefert am"
-        placeholder="noch nicht geliefert"
+        placeholder="noch offen"
         :enable-time-picker="false"
       />
     </div>

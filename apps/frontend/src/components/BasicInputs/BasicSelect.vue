@@ -32,12 +32,18 @@ const emit = defineEmits<{
 }>()
 const { model, errorMessage, feldId } = useValidationModel(props, emit)
 
+/** Der längste Eintrag bestimmt die Breite, damit das Feld beim Wechseln nicht springt */
+const laengster = computed(() =>
+  [props.placeholder ?? 'Bitte wählen...', ...props.options.map(({ label }) => label)].reduce((a, b) => (b.length > a.length ? b : a))
+)
+
 const dotClass = computed(() => props.options.find(({ value }) => value === model.value)?.dotClass)
 </script>
 
 <template>
   <div
     :id="id"
+    :data-breite="breite ?? 'auswahl'"
     :data-error-scroll-anchor="feldId"
   >
     <Listbox
@@ -66,7 +72,10 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
           :class="dotClass"
           aria-hidden="true"
         />
-        <span :class="cn('grow text-start', { 'text-gray-500': disabled })">
+        <span
+:class="cn('laengster-eintrag min-w-0 grow text-start', { 'text-gray-500': disabled })"
+          :data-laengster="laengster"
+        >
           {{
             (multiple && Array.isArray(model)
               ? model.map((value) => options.find((option) => option.value === value)?.label).join(', ')
@@ -75,7 +84,7 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
             'Bitte wählen...'
           }}
         </span>
-        <ChevronDownIcon class="h-5 text-gray-500 self-end" />
+        <ChevronDownIcon class="h-5 shrink-0 text-gray-500 self-end" />
       </ListboxButton>
       <div class="relative">
         <transition
@@ -121,6 +130,12 @@ const dotClass = computed(() => props.options.find(({ value }) => value === mode
         </transition>
       </div>
     </Listbox>
+    <p
+      v-if="hinweis"
+      class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+    >
+      {{ hinweis }}
+    </p>
     <BasicValidationFeedback :error-message="errorMessage" />
   </div>
 </template>

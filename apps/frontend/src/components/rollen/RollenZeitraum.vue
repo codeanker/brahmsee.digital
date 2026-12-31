@@ -7,7 +7,7 @@ const bis = defineModel<Date | null>('bis', { required: true })
 
 <template>
   <div>
-    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+    <div class="felder-zeile">
       <BasicDatepicker
         v-model="von"
         label="Von"

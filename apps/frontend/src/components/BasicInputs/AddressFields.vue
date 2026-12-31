@@ -81,7 +81,7 @@ const laenderSuchen = (query: string) =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-4">
     <div>
       <BasicTypeahead
         v-model="treffer"
@@ -109,35 +109,41 @@ const laenderSuchen = (query: string) =>
         </template>
       </p>
     </div>
-    <template v-if="zeigtFelder">
-      <div class="grid grid-cols-[minmax(0,1fr)_120px] sm:grid-cols-[2fr_1fr] gap-3.5">
-        <BasicInput
-          :model-value="address.street"
-          label="Straße"
-          :required="pflicht"
-          @update:model-value="setzen('street', $event)"
-        />
-        <BasicInput
-          :model-value="address.streetNumber"
-          label="Hausnummer"
-          :required="pflicht"
-          @update:model-value="setzen('streetNumber', $event)"
-        />
-      </div>
-      <div class="grid grid-cols-[1fr_2fr] gap-3.5">
-        <BasicInput
-          :model-value="address.zip"
-          label="Postleitzahl"
-          :required="pflicht"
-          @update:model-value="setzen('zip', $event)"
-        />
-        <BasicInput
-          :model-value="address.city"
-          label="Ort"
-          :required="pflicht"
-          @update:model-value="setzen('city', $event)"
-        />
-      </div>
+    <div
+      v-if="zeigtFelder"
+      class="felder-zeile"
+    >
+      <BasicInput
+        :model-value="address.street"
+        label="Straße"
+        :required="pflicht"
+        @update:model-value="setzen('street', $event)"
+      />
+      <BasicInput
+        :model-value="address.streetNumber"
+        label="Hausnummer"
+        breite="zahl"
+        :required="pflicht"
+        @update:model-value="setzen('streetNumber', $event)"
+      />
+    </div>
+    <div
+      v-if="zeigtFelder"
+      class="felder-zeile"
+    >
+      <BasicInput
+        :model-value="address.zip"
+        label="Postleitzahl"
+        breite="zahl"
+        :required="pflicht"
+        @update:model-value="setzen('zip', $event)"
+      />
+      <BasicInput
+        :model-value="address.city"
+        label="Ort"
+        :required="pflicht"
+        @update:model-value="setzen('city', $event)"
+      />
       <BasicTypeahead
         :model-value="land"
         name="land"
@@ -149,6 +155,6 @@ const laenderSuchen = (query: string) =>
         :result-formatter="(l) => l.nameDE"
         @update:model-value="(l) => l && typeof l === 'object' && setzen('country', (l as Land).ISO)"
       />
-    </template>
+    </div>
   </div>
 </template>

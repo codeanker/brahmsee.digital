@@ -31,12 +31,13 @@ defineExpose({ speichern })
 
 <template>
   <template v-if="zeigt('person')">
-    <Stammdaten v-model="form.stammdaten" />
+    <Stammdaten v-model="form.stammdaten">
+      <GliederungFeld
+        v-model="form.gliederung"
+        required
+      />
+    </Stammdaten>
     <AddressFields v-model="form.address" />
-    <GliederungFeld
-      v-model="form.gliederung"
-      required
-    />
   </template>
 
   <FormContactGeneral

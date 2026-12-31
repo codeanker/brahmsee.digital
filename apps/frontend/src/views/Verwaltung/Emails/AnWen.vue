@@ -134,8 +134,7 @@ const listeOffen = ref(false)
       </div>
       <div
         v-else
-        class="grid gap-3.5"
-        :class="inGliederung ? 'sm:grid-cols-2' : 'sm:grid-cols-3'"
+        class="felder-zeile"
       >
         <BasicSelect
           v-model="gruppe"
@@ -192,14 +191,12 @@ const listeOffen = ref(false)
             v-else-if="art === 'essgewohnheit'"
             v-model="auswahl.essgewohnheit as string"
             name="Ernährung"
-            class="min-w-52"
             :options="getEnumOptions(EssgewohnheitMapping)"
           />
           <BasicSelect
             v-else-if="art === 'intoleranz'"
             v-model="auswahl.intoleranz as string"
             name="Unverträglichkeit"
-            class="min-w-52"
             :options="getEnumOptions(NahrungsmittelIntoleranzMapping)"
           />
           <button

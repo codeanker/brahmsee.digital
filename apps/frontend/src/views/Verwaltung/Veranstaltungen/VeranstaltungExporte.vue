@@ -180,8 +180,7 @@ const { start: aktualisieren } = useTimeoutFn(() => refetch(), 1500, { immediate
         :description="`Gilt für alle Listen auf dieser Seite. ${data?.anzahl === 1 ? '1 Person ist' : `${data?.anzahl ?? 0} Personen sind`} enthalten.`"
       >
         <div
-          class="grid grid-cols-1 gap-3.5"
-          :class="verwaltend ? 'sm:grid-cols-[1.4fr_1fr_1fr]' : 'sm:grid-cols-2'"
+          class="felder-zeile"
         >
           <BasicSelect
             v-if="verwaltend"

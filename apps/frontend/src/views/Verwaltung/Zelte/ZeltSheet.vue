@@ -140,7 +140,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(() => apiClient.ze
       :gesperrt="!bearbeitbar"
     >
       <div class="flex flex-col gap-5">
-        <div class="grid gap-x-3.5 gap-y-5 sm:grid-cols-2">
+        <div class="felder-zeile">
           <BasicTypeahead
             v-model="form.gehoert"
             :query="besitzer"
@@ -178,7 +178,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(() => apiClient.ze
           <DatenListe :daten="werte" />
           <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">Diese Werte kommen aus dem Zelttyp.</p>
         </div>
-        <BasicSelect
+        <div class="felder-zeile"><BasicSelect
           v-model="form.zustand"
           label="Zustand"
           :options="zustaende"
@@ -190,8 +190,8 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(() => apiClient.ze
           label="Was ist kaputt?"
           placeholder="z.B. Stange gebrochen"
           :maxlength="100"
-        />
-        <div class="grid gap-x-3.5 gap-y-5 sm:grid-cols-2">
+        /></div>
+        <div class="felder-zeile">
           <BasicInput
             v-model="form.lagerort"
             label="Lagerort"

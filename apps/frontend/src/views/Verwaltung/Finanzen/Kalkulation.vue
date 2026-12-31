@@ -221,15 +221,17 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
           :disabled="!bearbeitbar"
         >
           <Card title="Grundlage">
-            <div class="felder-zeile grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="felder-zeile">
               <BasicInputNumber
                 v-model="form.zahlende"
                 label="Zahlende Teilnehmende"
+                breite="betrag"
                 :min="0"
               />
               <BasicInputNumber
                 v-model="form.helfende"
                 label="Helfende ohne Beitrag"
+                breite="betrag"
                 :min="0"
               />
               <BasicInputNumber

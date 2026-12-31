@@ -8,6 +8,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
+import BasicFormGroup from '@/components/BasicInputs/components/BasicFormGroup.vue'
 import Zeitfeld from '@/components/BasicInputs/Zeitfeld.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
@@ -191,7 +192,7 @@ function absenden() {
             />
             <div
               v-if="wann === 'spaeter'"
-              class="grid grid-cols-2 gap-3.5"
+              class="felder-zeile"
             >
               <BasicDatepicker
                 v-model="tag"
@@ -200,18 +201,18 @@ function absenden() {
                 required
                 :enable-time-picker="false"
               />
-              <div>
-                <label
-                  for="uhrzeit"
-                  class="mb-1.5 block font-medium"
-                  >Uhrzeit</label
-                >
+              <BasicFormGroup
+                id="uhrzeit"
+                label="Uhrzeit"
+                breite="zahl"
+                required
+              >
                 <Zeitfeld
                   id="uhrzeit"
                   v-model="uhrzeit"
                   required
                 />
-              </div>
+              </BasicFormGroup>
             </div>
             <Button
               type="submit"

@@ -391,6 +391,7 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
             v-if="offen"
             v-model="postenId"
             label="Posten"
+            breite="lang"
             :options="postenOptionen(finanzen?.bereiche)"
             class="mb-3.5"
           />

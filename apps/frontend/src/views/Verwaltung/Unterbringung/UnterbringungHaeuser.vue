@@ -246,6 +246,7 @@ function absenden() {
           <BasicSelect
             v-model="form.unterkunftId"
             label="Ort"
+            breite="lang"
             :options="orte"
           />
           <BasicInput
@@ -258,9 +259,10 @@ function absenden() {
           <BasicSelect
             v-model="form.art"
             label="Art"
+            breite="lang"
             :options="artOptionen"
           />
-          <div class="grid grid-cols-[1fr_1.28fr] gap-3.5">
+          <div class="felder-zeile">
             <BasicInputNumber
               v-model="form.anzahl"
               label="Anzahl"
@@ -271,6 +273,7 @@ function absenden() {
               v-if="!zelt"
               v-model="form.plaetze"
               label="Plätze je Einheit"
+              breite="betrag"
               :min="1"
               :max="200"
             />

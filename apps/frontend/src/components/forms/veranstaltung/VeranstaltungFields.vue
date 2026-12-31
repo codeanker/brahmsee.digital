@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
+import { computed } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
@@ -15,12 +16,20 @@ import { toTag, type VeranstaltungForm } from './veranstaltungForm'
 
 type Gruppe = 'name' | 'art' | 'hostname' | 'zeitraum' | 'aufbau' | 'ort' | 'beschreibung' | 'anmeldung'
 
-defineProps<{
+const props = defineProps<{
   /** Felder in der Reihenfolge, in der sie erscheinen */
   gruppen: Gruppe[]
   /** Zahl der bestätigten Personen, steht unter den Plätzen */
   bestaetigt?: number
 }>()
+
+/** Zusammengehörige Daten fangen in einer neuen Zeile an */
+const zeilen = computed(() =>
+  props.gruppen.reduce<Gruppe[][]>((alle, gruppe) => {
+    if (alle.length === 0 || gruppe === 'zeitraum' || gruppe === 'anmeldung') return [...alle, [gruppe]]
+    return [...alle.slice(0, -1), [...(alle.at(-1) ?? []), gruppe]]
+  }, [])
+)
 
 const form = defineModel<VeranstaltungForm>({ required: true })
 
@@ -44,147 +53,135 @@ function setDatum(feld: Datum, value: Date | null) {
 </script>
 
 <template>
-  <div class="felder-zeile grid grid-cols-1 gap-x-3.5 gap-y-4 sm:grid-cols-2">
-    <template
-      v-for="(gruppe, i) in gruppen"
-      :key="gruppe"
+  <div class="flex flex-col gap-4">
+    <div
+      v-for="(zeile, i) in zeilen"
+      :key="i"
+      class="felder-zeile"
     >
-      <!-- Zusammengehörige Daten fangen in einer neuen Zeile an -->
-      <div
-        v-if="i > 0 && (gruppe === 'zeitraum' || gruppe === 'anmeldung')"
-        class="ganze-zeile -mt-4 hidden 2xl:block"
-      />
-      <BasicInput
-        v-if="gruppe === 'name'"
-        v-model="form.name"
-        class="sm:col-span-2"
-        required
-        label="Name"
-        placeholder="z.B. Landeskindertreffen 2028"
-      />
+      <template
+        v-for="gruppe in zeile"
+        :key="gruppe"
+      >
+        <BasicInput
+          v-if="gruppe === 'name'"
+          v-model="form.name"
+          class="ganze-zeile"
+          required
+          label="Name"
+          placeholder="z.B. Landeskindertreffen 2028"
+        />
 
-      <template v-else-if="gruppe === 'art'">
-        <div>
+        <template v-else-if="gruppe === 'art'">
           <BasicSelect
             v-model="form.art"
             required
             label="Art"
+            breite="lang"
+            hinweis="Danach lässt sich die Übersicht filtern"
             :options="mappingOptions(VeranstaltungArtMapping)"
           />
-          <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">Danach lässt sich die Übersicht filtern.</p>
-        </div>
-        <BasicInput
-          v-model="form.zielgruppe"
-          label="Zielgruppe"
-          placeholder="z.B. 6 bis 13 Jahre"
-        />
-      </template>
+          <BasicInput
+            v-model="form.zielgruppe"
+            label="Zielgruppe"
+            placeholder="z.B. 6 bis 13 Jahre"
+          />
+        </template>
 
-      <div
-        v-else-if="gruppe === 'hostname'"
-        class="sm:col-span-2"
-      >
         <BasicSelect
+          v-else-if="gruppe === 'hostname'"
           v-model="form.hostnameId"
           required
           label="Hostname"
+          breite="lang"
+          hinweis="Unter dieser Adresse stehen Marketingseiten und Programm."
           :options="(hostnames ?? []).map(({ id, hostname }) => ({ label: hostname, value: id }))"
         />
-        <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-          Unter dieser Adresse stehen Marketingseiten und Programm.
-        </p>
-      </div>
 
-      <template v-else-if="gruppe === 'zeitraum'">
-        <BasicDatepicker
-          :model-value="form.beginn"
+        <template v-else-if="gruppe === 'zeitraum'">
+          <BasicDatepicker
+            :model-value="form.beginn"
+            required
+            label="Beginn"
+            placeholder="TT.MM.JJJJ"
+            :enable-time-picker="false"
+            @update:model-value="(value: any) => setDatum('beginn', value)"
+          />
+          <BasicDatepicker
+            :model-value="form.ende"
+            required
+            label="Ende"
+            placeholder="TT.MM.JJJJ"
+            :enable-time-picker="false"
+            @update:model-value="(value: any) => setDatum('ende', value)"
+          />
+        </template>
+
+        <div
+          v-else-if="gruppe === 'aufbau'"
+          class="ganze-zeile"
+        >
+          <BasicDatepicker
+            :model-value="form.aufbauBeginn"
+            label="Aufbau ab"
+            placeholder="TT.MM.JJJJ"
+            :enable-time-picker="false"
+            @update:model-value="(value: any) => setDatum('aufbauBeginn', value)"
+          />
+          <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+            Ab diesem Tag kann die Crew übernachten und mitessen. Ohne eigenen Aufbau bleibt das Feld leer.
+          </p>
+        </div>
+
+        <BasicSelect
+          v-else-if="gruppe === 'ort'"
+          v-model="form.ortId"
+          breite="voll"
           required
-          label="Beginn"
-          placeholder="TT.MM.JJJJ"
-          :enable-time-picker="false"
-          @update:model-value="(value: any) => setDatum('beginn', value)"
+          label="Ort"
+          :options="(orte ?? []).map(({ id, name }) => ({ label: name, value: id }))"
         />
-        <BasicDatepicker
-          :model-value="form.ende"
-          required
-          label="Ende"
-          placeholder="TT.MM.JJJJ"
-          :enable-time-picker="false"
-          @update:model-value="(value: any) => setDatum('ende', value)"
-        />
-      </template>
 
-      <div
-        v-else-if="gruppe === 'aufbau'"
-        class="sm:col-span-2"
-      >
-        <BasicDatepicker
-          :model-value="form.aufbauBeginn"
-          label="Aufbau ab"
-          placeholder="TT.MM.JJJJ"
-          :enable-time-picker="false"
-          @update:model-value="(value: any) => setDatum('aufbauBeginn', value)"
+        <BasicEditor
+          v-else-if="gruppe === 'beschreibung'"
+          v-model="form.beschreibung"
+          class="ganze-zeile"
+          label="Beschreibung"
+          compact
         />
-        <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-          Ab diesem Tag kann die Crew übernachten und mitessen. Ohne eigenen Aufbau bleibt das Feld leer.
-        </p>
-      </div>
 
-      <BasicSelect
-        v-else-if="gruppe === 'ort'"
-        v-model="form.ortId"
-        class="sm:col-span-2"
-        required
-        label="Ort"
-        :options="(orte ?? []).map(({ id, name }) => ({ label: name, value: id }))"
-      />
-
-      <BasicEditor
-        v-else-if="gruppe === 'beschreibung'"
-        v-model="form.beschreibung"
-        class="ganze-zeile sm:col-span-2"
-        label="Beschreibung"
-        compact
-      />
-
-      <template v-else-if="gruppe === 'anmeldung'">
-        <BasicDatepicker
-          :model-value="form.meldebeginn"
-          required
-          label="Meldebeginn"
-          placeholder="TT.MM.JJJJ"
-          :enable-time-picker="false"
-          @update:model-value="(value: any) => setDatum('meldebeginn', value)"
-        />
-        <BasicDatepicker
-          :model-value="form.meldeschluss"
-          required
-          label="Meldeschluss"
-          placeholder="TT.MM.JJJJ"
-          :enable-time-picker="false"
-          @update:model-value="(value: any) => setDatum('meldeschluss', value)"
-        />
-        <div>
+        <template v-else-if="gruppe === 'anmeldung'">
+          <BasicDatepicker
+            :model-value="form.meldebeginn"
+            required
+            label="Meldebeginn"
+            placeholder="TT.MM.JJJJ"
+            :enable-time-picker="false"
+            @update:model-value="(value: any) => setDatum('meldebeginn', value)"
+          />
+          <BasicDatepicker
+            :model-value="form.meldeschluss"
+            required
+            label="Meldeschluss"
+            placeholder="TT.MM.JJJJ"
+            :enable-time-picker="false"
+            @update:model-value="(value: any) => setDatum('meldeschluss', value)"
+          />
           <BasicInputNumber
             v-model="form.maxTeilnehmende"
             required
             label="Plätze"
             placeholder="0"
+            :hinweis="bestaetigt === undefined ? undefined : `${bestaetigt} bestätigt`"
             :min="0"
           />
-          <p
-            v-if="bestaetigt !== undefined"
-            class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400"
-          >
-            {{ bestaetigt }} sind bereits bestätigt
-          </p>
-        </div>
-        <GeldFeld
-          v-model="form.teilnahmegebuehr"
-          required
-          label="Teilnahmegebühr"
-        />
+          <GeldFeld
+            v-model="form.teilnahmegebuehr"
+            required
+            label="Teilnahmegebühr"
+          />
+        </template>
       </template>
-    </template>
+    </div>
   </div>
 </template>

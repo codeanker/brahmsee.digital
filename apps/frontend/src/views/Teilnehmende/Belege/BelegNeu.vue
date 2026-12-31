@@ -104,14 +104,13 @@ const zurueck = () => router.push({ name: 'Meine Belege' })
             placeholder="z.B. Material für das Vorbereitungstreffen"
             :maxlength="200"
           />
-          <div class="grid grid-cols-2 gap-3">
+          <div class="felder-zeile">
             <GeldFeld
               v-model="form.betrag"
               label="Betrag (freiwillig)"
             />
             <BasicSelect
               v-model="form.veranstaltungId"
-              class="min-w-0"
               label="Veranstaltung"
               :options="optionen"
             />

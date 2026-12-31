@@ -16,7 +16,7 @@ const optionen = (von: Date, bis: Date) =>
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3.5">
+  <div class="felder-zeile">
     <BasicSelect
       v-model="anreise"
       label="Anreise"

@@ -63,7 +63,7 @@ const { mutate: anlegen, isPending } = useMutation({
       <Stammdaten v-model="stammdaten" />
     </Card>
     <Card title="Zugang">
-      <div class="grid gap-5 lg:grid-cols-2">
+      <div class="felder-zeile">
         <BasicInput
           v-model="zugang.email"
           label="E-Mail-Adresse"
@@ -78,7 +78,7 @@ const { mutate: anlegen, isPending } = useMutation({
         />
         <p
           v-if="zugang.roleId === 'USER'"
-          class="mb-0 text-gray-500 dark:text-gray-400 lg:col-span-2"
+          class="ganze-zeile mb-0 text-gray-500 dark:text-gray-400"
         >
           Teilnehmende brauchen kein Passwort. Sie melden sich mit einem Code an, den wir an diese Adresse schicken.
         </p>

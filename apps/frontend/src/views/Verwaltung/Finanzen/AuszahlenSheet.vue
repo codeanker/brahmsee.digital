@@ -177,7 +177,6 @@ const { mutate: auszahlen, isPending } = useSpeichern(
       <div class="flex flex-col gap-3.5">
         <BasicDatepicker
           v-model="ausfuehrenAm"
-          class="w-[180px]"
           label="Ausführen am"
           text-input
           required

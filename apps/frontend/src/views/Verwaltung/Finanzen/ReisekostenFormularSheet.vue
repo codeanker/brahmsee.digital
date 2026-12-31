@@ -193,13 +193,11 @@ const { data: vorschau, mutate: zeigeVorschau, reset: schliesseVorschau, isPendi
           </button>
         </div>
       </fieldset>
-      <div>
-        <BasicSwitch
-          v-model="form.weitereFahrten"
-          label="Weitere Fahrten erlauben"
-        />
-        <p class="mb-0 ml-[58px] text-slate-600 dark:text-gray-400">Die Person kann dann eigene Fahrten ergänzen.</p>
-      </div>
+      <BasicSwitch
+        v-model="form.weitereFahrten"
+        label="Weitere Fahrten erlauben"
+        hinweis="Die Person kann dann eigene Fahrten ergänzen."
+      />
       <BasicTextArea
         v-model="form.nachricht"
         label="Persönliche Nachricht"

@@ -39,7 +39,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     @submit="speichern()"
     @close="emit('close')"
   >
-    <div class="grid grid-cols-2 gap-3.5">
+    <div class="felder-zeile">
       <GeldFeld
         v-model="form.anfang"
         label="Anfangsbestand"

@@ -1,38 +1,89 @@
-/* Ab 1536px stehen mehr Inhalte nebeneinander. Schrift, Felder und Knöpfe bleiben gleich groß. */
+/* Felder sind nur so breit wie ihr Inhalt. Die Feldkomponenten setzen `data-breite`, auf den Seiten steht keine Zahl. */
 
+/* Name: kleinste und größte Breite */
+$feldbreiten: (
+  datum: 126px 180px,
+  zeitraum: 200px 260px,
+  zahl: 92px 120px,
+  betrag: 140px 180px,
+  kurz: 160px 220px,
+  lang: 240px 350px,
+);
+
+/* Kurze Felder nebeneinander. Auf dem Smartphone stehen nur Datum und Zahl zu zweit. */
+.felder-zeile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+
+  > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  > :is([data-breite='datum'], [data-breite='zahl']),
+  > :has(> :is([data-breite='datum'], [data-breite='zahl'])):not(.ganze-zeile) {
+    grid-column: auto;
+  }
+}
+
+/* Hält das Feld so breit wie seinen längsten Eintrag, ohne dass der Text ein zweites Mal im Dokument steht */
+.laengster-eintrag::after {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  content: attr(data-laengster);
+}
+
+@media (min-width: 768px) {
+  @each $name, $werte in $feldbreiten {
+    [data-breite='#{$name}'] {
+      width: 100%;
+      max-width: nth($werte, 2);
+    }
+  }
+
+  [data-breite='auswahl'] {
+    width: fit-content;
+    min-width: min(140px, 100%);
+    max-width: min(350px, 100%);
+  }
+
+  .felder-zeile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    > * {
+      flex: 1 1 200px;
+    }
+
+    /* Erst mit der kleinsten Breite umbrechen, dann bis zur größten wachsen */
+    @each $name, $werte in $feldbreiten {
+      > :is([data-breite='#{$name}'], :has(> [data-breite='#{$name}'])):not(.ganze-zeile) {
+        flex: 1 1 nth($werte, 1);
+        max-width: nth($werte, 2);
+      }
+    }
+
+    > :is([data-breite='auswahl'], :has(> [data-breite='auswahl'])):not(.ganze-zeile) {
+      flex: 0 1 auto;
+      max-width: min(350px, 100%);
+    }
+
+    > .ganze-zeile {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+/* Ab 1536px stehen mehr Inhalte nebeneinander. Schrift, Felder und Knöpfe bleiben gleich groß. */
 @media (min-width: 1536px) {
   :root {
     --detailspalten: minmax(0, 2fr) minmax(0, 1fr);
     --gestaltungsspalten: minmax(0, 1fr) minmax(0, 2fr);
-  }
-
-  /* Felder einer Einstellungsseite, so breit wie ihr Inhalt */
-  .felder-zeile {
-    display: flex !important;
-    flex-wrap: wrap;
-
-    > * {
-      flex: 1 1 200px;
-      min-width: 0;
-    }
-
-    > .ganze-zeile {
-      flex-basis: 100%;
-    }
-
-    > .feld-datum,
-    > .feld-zahl,
-    > :has(> .feld-zahl) {
-      flex: 0 0 auto;
-    }
-
-    .feld-datum .dp__main {
-      width: 180px;
-    }
-
-    .feld-zahl input {
-      width: 120px;
-    }
   }
 }
 

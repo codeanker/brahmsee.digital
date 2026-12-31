@@ -99,11 +99,11 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
 
     <Card title="Sichtbarkeit">
       <div class="flex flex-col gap-5">
-        <div>
           <BasicSwitch
             :model-value="seite.veroeffentlicht"
             label="Seite veröffentlicht"
             :disabled="isPending"
+            :hinweis="seite.veroeffentlicht ? 'Der Link funktioniert für alle' : 'Anmelden geht nur mit einem Anmeldelink'"
             @update:model-value="
               (veroeffentlicht) =>
                 speichern({
@@ -112,10 +112,6 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
                 })
             "
           />
-          <p class="mb-0 ml-[60px] text-slate-600 dark:text-gray-400">
-            {{ seite.veroeffentlicht ? 'Der Link funktioniert für alle' : 'Anmelden geht nur mit einem Anmeldelink' }}
-          </p>
-        </div>
         <BasicSwitch
           :model-value="seite.landingSettings?.faqVisible ?? false"
           label="Fragen auf der Seite anzeigen"
