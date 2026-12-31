@@ -56,20 +56,20 @@ async function kopieren() {
   <FehlerText :fehler="ladefehler" />
   <form
     v-if="app"
-    class="flex flex-col gap-[22px]"
+    class="flex flex-col gap-[21px]"
     @submit.prevent="code.length === 6 && !isPending && pruefen()"
   >
-    <div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-[13px]">
       <b class="font-semibold">{{ istSmartphone ? '1. App verbinden' : '1. Mit der App scannen' }}</b>
       <a
         v-if="istSmartphone"
         :href="app.adresse"
-        class="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-200 font-medium text-primary-800 hover:bg-primary-300"
+        class="flex h-[55px] items-center justify-center gap-2 rounded-lg bg-primary-200 font-medium text-primary-800 hover:bg-primary-300"
       >
         <ArrowTopRightOnSquareIcon class="size-5" />
         In der App öffnen
       </a>
-      <div class="flex items-center gap-5">
+      <div class="flex items-center gap-[21px]">
         <QrCode
           v-if="!istSmartphone"
           :inhalt="app.adresse"
@@ -95,7 +95,7 @@ async function kopieren() {
         </div>
       </div>
     </div>
-    <div class="flex flex-col gap-2.5">
+    <div class="flex flex-col gap-2">
       <b class="font-semibold">2. Code aus der App eingeben</b>
       <Ziffernfeld
         v-model="code"
@@ -108,7 +108,7 @@ async function kopieren() {
       type="submit"
       gross
       full
-      class="flex items-center"
+      class="mt-[13px] flex items-center"
       :disabled="code.length < 6 || isPending"
     >
       <span>Prüfen und weiter</span>

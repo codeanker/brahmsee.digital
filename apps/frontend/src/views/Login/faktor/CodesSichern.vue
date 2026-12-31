@@ -40,12 +40,12 @@ const aktionen = [
 
 <template>
   <form
-    class="flex flex-col gap-[22px]"
+    class="flex flex-col gap-[21px]"
     @submit.prevent="gesichert && emit('fertig')"
   >
     <ul
       aria-label="Wiederherstellungscodes"
-      class="mb-0 grid list-none grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl bg-gray-100 p-4 text-center font-mono text-[17px] font-medium leading-6 dark:bg-dark-secondary"
+      class="mb-0 grid list-none grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-gray-100 p-4 text-center font-mono text-[17px] font-medium leading-6 dark:bg-dark-secondary"
     >
       <li
         v-for="code in codes"
@@ -59,7 +59,7 @@ const aktionen = [
         v-for="{ name, symbol, los } in aktionen"
         :key="name"
         color="outline"
-        class="flex h-11 flex-[1_1_120px] items-center justify-center"
+        class="flex h-[55px] flex-[1_1_120px] items-center justify-center sm:h-11"
         @click="los"
       >
         <component
@@ -70,7 +70,7 @@ const aktionen = [
       </Button>
     </div>
     <Hinweis art="info">Du siehst die Codes nur jetzt. Neue kannst du später in deinem Account erzeugen.</Hinweis>
-    <label class="flex items-start gap-3 leading-[22px]">
+    <label class="flex min-h-7 items-start gap-2 leading-[22px]">
       <input
         v-model="gesichert"
         type="checkbox"
@@ -82,7 +82,7 @@ const aktionen = [
       type="submit"
       gross
       full
-      class="flex items-center"
+      class="mt-[13px] flex items-center"
       :disabled="!gesichert"
     >
       <CheckIcon class="size-[18px]" />

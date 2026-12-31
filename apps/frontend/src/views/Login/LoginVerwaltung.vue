@@ -5,11 +5,11 @@ import { useRoute, useRouter } from 'vue-router'
 
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicPassword from '@/components/BasicInputs/BasicPassword.vue'
-import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import { login, reAuthenticate, uebernehmeLogin } from '@/composables/useAuthentication'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { saveJwt } from '@/helpers/session'
+import LoginLayout from '@/layouts/LoginLayout.vue'
 import type { RouterOutput } from '@codeanker/api'
 import { ValidateForm } from '@codeanker/validation'
 import FaktorAbfragen from './faktor/FaktorAbfragen.vue'
@@ -79,7 +79,7 @@ const {
     @einrichten="faktor = { schritt: 'einrichten', ausweis: $event }"
     @abbrechen="vonVorn"
   />
-  <KontoSeite
+  <LoginLayout
     v-else
     title="Login für die Verwaltung"
     description="Für alle, die Veranstaltungen oder eine Gliederung verwalten."
@@ -87,7 +87,7 @@ const {
     <p
       v-if="error || hinweis"
       role="alert"
-      class="mb-0 rounded-lg bg-danger-100 p-3 text-center text-[15px] text-danger-700 dark:bg-red-950 dark:text-red-300"
+      class="mb-0 rounded-lg bg-danger-100 p-[13px] text-center text-[14px] text-danger-700 dark:bg-red-950 dark:text-red-300"
     >
       {{
         error
@@ -95,49 +95,55 @@ const {
           : hinweis
       }}
     </p>
-    <ValidateForm
-      class="flex flex-col gap-4"
-      @submit="anmelden()"
-    >
-      <BasicInput
-        id="email"
-        v-model="email"
-        type="email"
-        label="E-Mail-Adresse"
-        placeholder="name@example.org"
-        required
-      />
-      <BasicPassword
-        id="passwort"
-        v-model="password"
-        label="Passwort"
-        placeholder="Passwort"
-        required
-      />
-      <RouterLink
-        :to="{ name: 'PasswortReset' }"
-        class="link self-end text-[14px]"
-        >Passwort vergessen?</RouterLink
+    <div class="flex flex-col gap-[13px]">
+      <ValidateForm
+        class="flex flex-col gap-[13px]"
+        @submit="anmelden()"
       >
-      <Button
-        type="submit"
-        gross
-        full
-        :disabled="isPending"
-        >Anmelden</Button
+        <BasicInput
+          id="email"
+          v-model="email"
+          type="email"
+          label="E-Mail-Adresse"
+          placeholder="name@example.org"
+          required
+        />
+        <!-- Der Link steht rechts neben der Beschriftung, mit der Tabulatortaste kommt er erst nach dem Feld -->
+        <div class="relative">
+          <BasicPassword
+            id="passwort"
+            v-model="password"
+            label="Passwort"
+            placeholder="Passwort"
+            required
+          />
+          <RouterLink
+            :to="{ name: 'PasswortReset' }"
+            class="link absolute right-0 top-0"
+            >Passwort vergessen?</RouterLink
+          >
+        </div>
+        <Button
+          type="submit"
+          gross
+          full
+          class="mt-[21px]"
+          :disabled="isPending"
+          >Anmelden</Button
+        >
+      </ValidateForm>
+      <div class="flex items-center gap-[13px] text-slate-600 dark:text-gray-400">
+        <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
+        oder anmelden mit
+        <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
+      </div>
+      <a
+        href="/api/connect/dlrg/login"
+        class="knopf-gross justify-center rounded-lg bg-[#c8040f] font-medium text-white transition hover:bg-[#a8030c]"
+        >DLRG ISC</a
       >
-    </ValidateForm>
-    <div class="flex items-center gap-3 text-[14px] text-slate-600 dark:text-gray-400">
-      <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
-      oder anmelden mit
-      <span class="h-px grow bg-gray-200 dark:bg-gray-700" />
     </div>
-    <a
-      href="/api/connect/dlrg/login"
-      class="flex h-[50px] items-center justify-center rounded-lg bg-[#c8040f] font-semibold text-white transition hover:bg-[#a8030c]"
-      >DLRG ISC</a
-    >
-    <div class="flex flex-col gap-1 text-center text-[14px] text-slate-600 dark:text-gray-400">
+    <div class="mt-[13px] flex flex-col gap-[13px] text-center text-[13px] text-slate-600 dark:text-gray-400">
       <span>
         Noch kein Konto?
         <RouterLink
@@ -147,7 +153,7 @@ const {
         >
       </span>
       <span>
-        Du nimmst teil oder hast ein Kind angemeldet?
+        Für Teilnehmende und Eltern:
         <RouterLink
           :to="{ name: 'Login' }"
           class="link"
@@ -155,5 +161,5 @@ const {
         >
       </span>
     </div>
-  </KontoSeite>
+  </LoginLayout>
 </template>

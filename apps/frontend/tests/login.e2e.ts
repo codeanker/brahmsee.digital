@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { createTestAccount, prisma, testAccounts, testNamen, testPassword } from '@codeanker/api/test'
 
@@ -136,4 +136,32 @@ test.describe('Verbotene Wege', () => {
     await expect(page.getByRole('alert')).toContainText('Konto für Teilnehmende')
     await expect(page).toHaveURL(/\/login\/verwaltung/)
   })
+})
+
+test.describe('Maße des Logins', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  for (const [breite, formular, hoehe] of [
+    [1440, 377, 34],
+    [390, 390 - 2 * 21, 55],
+  ] as const) {
+    test(`Login für die Verwaltung bei ${breite} px`, async ({ page }) => {
+      await page.setViewportSize({ width: breite, height: 900 })
+      await page.goto('/login/verwaltung')
+      const mass = async (ziel: Locator) => (await ziel.boundingBox())!
+
+      const logo = await mass(page.locator('main img'))
+      const link = page.getByRole('link', { name: 'Zum Login mit Code' }).locator('..')
+      const unten = await mass(link)
+      expect((await mass(page.locator('main'))).width).toBe(formular)
+      for (const ziel of [
+        page.getByLabel('E-Mail-Adresse'),
+        page.getByPlaceholder('Passwort'),
+        page.getByRole('button', { name: 'Anmelden', exact: true }),
+        page.getByRole('link', { name: 'DLRG ISC' }),
+      ])
+        expect((await mass(ziel)).height).toBe(hoehe)
+      if (breite === 1440) expect(unten.y + unten.height - logo.y).toBeCloseTo(610, 0)
+    })
+  }
 })

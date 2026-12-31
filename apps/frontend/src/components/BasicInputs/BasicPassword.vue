@@ -58,7 +58,8 @@ const { model, errorMessage, feldId } = props.disableValidation
       <div class="flex-shrink-0">
         <button
           type="button"
-          class="p-2 rounded-md rounded-l-none border border-solid border-gray-100 bg-gray-100 dark:bg-slate-900 dark:border-gray-800"
+          class="passwort-zeigen p-2 rounded-md rounded-l-none border border-solid border-gray-100 bg-gray-100 dark:bg-slate-900 dark:border-gray-800"
+          :aria-label="passwordVisible ? 'Passwort verbergen' : 'Passwort anzeigen'"
           @click="passwordVisible = !passwordVisible"
         >
           <EyeSlashIcon

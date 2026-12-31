@@ -25,7 +25,7 @@ onMounted(() => fokus && feld.value?.querySelector('input')?.focus())
       v-model="ziffern"
       type="text"
       otp
-      class="grid grid-cols-6 gap-2 sm:gap-2.5"
+      class="grid grid-cols-6 gap-2"
       :disabled="disabled"
     >
       <PinInputInput
@@ -34,7 +34,8 @@ onMounted(() => fokus && feld.value?.querySelector('input')?.focus())
         :index="index"
         :aria-label="`Ziffer ${index + 1}`"
         inputmode="numeric"
-        class="h-[62px] w-full min-w-0 rounded-[10px] border border-slate-400 bg-white p-0 text-center text-[26px] font-semibold text-primary-950 focus:border-2 focus:border-primary-700 focus:bg-white dark:border-gray-600 dark:bg-dark-secondary dark:text-gray-100 dark:focus:bg-dark-primary sm:h-[66px] sm:border-gray-100 sm:bg-gray-100 dark:sm:bg-dark-secondary"
+        data-ziffer
+        class="h-[55px] w-full min-w-0 rounded-[10px] border border-slate-400 bg-white p-0 text-center text-[21px] font-semibold text-primary-950 focus:border-2 focus:border-primary-700 focus:bg-white dark:border-gray-600 dark:bg-dark-secondary dark:text-gray-100 dark:focus:border-primary-500 dark:focus:bg-dark-primary sm:border-gray-100 sm:bg-gray-100 dark:sm:bg-dark-secondary"
       />
     </PinInputRoot>
   </div>

@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import { useAssets } from '@/composables/useAssets'
 import DarkModeSwitch from '../DarkModeSwitch.vue'
+import KontoFuss from './KontoFuss.vue'
 
 defineProps<{
   /** Ohne Überschrift bringt der Inhalt seine eigene mit */
   title?: string
   description?: string
-  /** Nur Überschrift und Inhalt auf dem Smartphone, ohne Logo */
-  mobilOhneLogo?: boolean
   breit?: boolean
-  logoGross?: boolean
   ohneName?: boolean
 }>()
 
 const { logo, appname } = useAssets()
-const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.env.VITE_APP_COMMIT_HASH || 'unknown'}`
 </script>
 
 <template>
@@ -27,65 +24,34 @@ const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.
     </div>
     <main
       class="flex w-full grow flex-col justify-center gap-[22px]"
-      :class="[breit ? 'max-w-[560px]' : 'max-w-[480px]', { 'max-sm:justify-start': mobilOhneLogo, 'max-sm:pt-6': mobilOhneLogo && !$slots.oben }]"
+      :class="breit ? 'max-w-[560px]' : 'max-w-[480px]'"
     >
-      <div
-        class="flex flex-col items-center gap-3"
-        :class="{ 'max-sm:hidden': mobilOhneLogo }"
-      >
+      <div class="flex flex-col items-center gap-3">
         <img
           :src="logo"
           alt=""
-          :class="logoGross ? 'size-[120px]' : ohneName ? 'size-[104px]' : 'size-24'"
+          :class="ohneName ? 'size-[104px]' : 'size-24'"
         />
         <span
           v-if="!ohneName"
-          class="font-light leading-tight tracking-tight text-primary-700 dark:text-primary-500"
-          :class="logoGross ? 'text-[40px]' : 'text-[34px]'"
+          class="text-[34px] font-light leading-tight tracking-tight text-primary-700 dark:text-primary-500"
           >{{ appname }}</span
         >
       </div>
-      <slot name="oben" />
       <div
         v-if="title"
-        class="flex flex-col gap-1.5"
-        :class="mobilOhneLogo ? 'sm:text-center' : 'text-center'"
+        class="flex flex-col gap-1.5 text-center"
       >
-        <h1
-          class="mb-0 font-semibold"
-          :class="mobilOhneLogo ? 'text-[27px] leading-9 sm:text-[22px] sm:leading-[30px]' : 'text-[22px] leading-[30px]'"
-        >
-          {{ title }}
-        </h1>
+        <h1 class="mb-0 text-[22px] font-semibold leading-[30px]">{{ title }}</h1>
         <p
           v-if="description || $slots.description"
-          class="mb-0 text-slate-600 dark:text-gray-400"
-          :class="mobilOhneLogo ? 'sm:text-balance' : 'text-balance'"
+          class="mb-0 text-balance text-slate-600 dark:text-gray-400"
         >
           <slot name="description">{{ description }}</slot>
         </p>
       </div>
       <slot />
     </main>
-    <footer class="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[14px]">
-      <RouterLink
-        :to="{ name: 'Impressum' }"
-        class="link"
-        >Impressum</RouterLink
-      >
-      <RouterLink
-        :to="{ name: 'Datenschutz' }"
-        class="link"
-        >Datenschutz</RouterLink
-      >
-      <a
-        href="https://codeanker.de"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-slate-600 dark:text-gray-400"
-        :title="`Version ${version}`"
-        >Supported by CODEANKER</a
-      >
-    </footer>
+    <KontoFuss class="gap-x-5 gap-y-1 text-[14px]" />
   </div>
 </template>

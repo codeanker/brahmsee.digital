@@ -85,7 +85,7 @@ const weiter = () => (weg.value === 'APP' ? (verbindetApp.value = true) : passke
     :schritt="1"
   >
     <form
-      class="flex flex-col gap-[22px]"
+      class="flex flex-col gap-[21px]"
       @submit.prevent="!isPending && weiter()"
     >
       <RadioKarten
@@ -99,14 +99,14 @@ const weiter = () => (weg.value === 'APP' ? (verbindetApp.value = true) : passke
         type="submit"
         gross
         full
-        class="flex items-center"
+        class="mt-[13px] flex items-center"
         :disabled="isPending"
       >
         <span>Weiter</span>
         <ArrowRightIcon class="size-[18px]" />
       </Button>
     </form>
-    <p class="mb-0 text-center text-[14px] text-slate-600 dark:text-gray-400">
+    <p class="mb-0 mt-[13px] text-center text-[13px] text-slate-600 dark:text-gray-400">
       Mit DLRG ISC brauchst du das nicht.
       <button
         type="button"

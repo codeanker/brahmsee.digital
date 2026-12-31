@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
+import LoginLayout from '@/layouts/LoginLayout.vue'
 
-import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
-
-/** Seite rund um den zweiten Faktor. Auf dem Smartphone steht oben „Zurück“, sonst unten der Text aus `zurueck`. */
+/** Seite rund um den zweiten Faktor, unten steht der Link aus `zurueck` */
 defineProps<{ title: string; description: string; /** Beim Einrichten, ab 1 */ schritt?: number; zurueck?: string }>()
 const emit = defineEmits<{ zurueck: [] }>()
 
@@ -11,24 +9,10 @@ const schritte = ['Auswählen', 'Verbinden', 'Codes sichern']
 </script>
 
 <template>
-  <KontoSeite
+  <LoginLayout
     :title="title"
     :description="description"
-    mobil-ohne-logo
   >
-    <template
-      v-if="zurueck"
-      #oben
-    >
-      <button
-        type="button"
-        class="flex h-11 items-center gap-2 self-start font-medium sm:hidden"
-        @click="emit('zurueck')"
-      >
-        <ArrowLeftIcon class="size-5" />
-        Zurück
-      </button>
-    </template>
     <ol
       v-if="schritt"
       :aria-label="`Schritt ${schritt} von ${schritte.length}`"
@@ -37,7 +21,7 @@ const schritte = ['Auswählen', 'Verbinden', 'Codes sichern']
       <li
         v-for="(name, index) in schritte"
         :key="name"
-        class="flex flex-1 flex-col gap-1.5"
+        class="flex flex-1 flex-col gap-2"
         :class="[
           index < schritt ? '' : 'text-slate-600 dark:text-gray-400',
           index + 1 === schritt ? 'font-semibold' : 'font-medium',
@@ -55,10 +39,10 @@ const schritte = ['Auswählen', 'Verbinden', 'Codes sichern']
     <button
       v-if="zurueck"
       type="button"
-      class="link self-center text-[14px] max-sm:hidden"
+      class="link mt-[13px] self-center text-[13px]"
       @click="emit('zurueck')"
     >
       {{ zurueck }}
     </button>
-  </KontoSeite>
+  </LoginLayout>
 </template>

@@ -74,7 +74,7 @@ function zumErsatzcode() {
     @zurueck="emit('abbrechen')"
   >
     <ValidateForm
-      class="flex flex-col gap-[22px]"
+      class="flex flex-col gap-[21px]"
       @submit="einloesen()"
     >
       <BasicInput
@@ -82,7 +82,6 @@ function zumErsatzcode() {
         v-model="ersatzcode"
         label="Code"
         placeholder="XXXX-XXXX"
-        input-class="h-[50px] text-[16px]"
         breite="voll"
         autocomplete="off"
         required
@@ -92,12 +91,16 @@ function zumErsatzcode() {
         type="submit"
         gross
         full
+        class="mt-[13px]"
         :disabled="loestEin"
         >Anmelden</Button
       >
     </ValidateForm>
-    <Hinweis art="info">Danach richtest du deinen zweiten Faktor neu ein.</Hinweis>
-    <div class="border-t border-gray-200 pt-[18px] text-slate-600 dark:border-gray-700 dark:text-gray-400">
+    <Hinweis
+      art="info"
+      class="mt-[13px]"
+      >Danach richtest du deinen zweiten Faktor neu ein.</Hinweis>
+    <div class="border-t border-gray-200 pt-[21px] text-slate-600 dark:border-gray-700 dark:text-gray-400">
       <b class="block font-semibold text-primary-950 dark:text-gray-200">Kein Code mehr da?</b>
       Ein System Admin kann deinen zweiten Faktor zurücksetzen.
     </div>
@@ -116,7 +119,7 @@ function zumErsatzcode() {
     @zurueck="emit('abbrechen')"
   >
     <form
-      class="flex flex-col gap-[22px]"
+      class="flex flex-col gap-[21px]"
       @submit.prevent="mitApp ? code.length === 6 && !isPending && mitCode() : passkeyVerwenden()"
     >
       <Ziffernfeld
@@ -126,7 +129,7 @@ function zumErsatzcode() {
         :disabled="isPending"
       />
       <FehlerText :fehler="error" />
-      <label class="flex items-start gap-3 leading-[22px]">
+      <label class="flex min-h-7 items-start gap-2 leading-[22px]">
         <input
           v-model="merken"
           type="checkbox"
@@ -138,19 +141,21 @@ function zumErsatzcode() {
         type="submit"
         gross
         full
+        class="mt-[13px]"
         :disabled="isPending || (mitApp ? code.length < 6 : !mitPasskey)"
         >{{ mitApp ? 'Anmelden' : 'Passkey verwenden' }}</Button
       >
     </form>
-    <div class="flex flex-col gap-2 border-t border-gray-200 pt-[18px] dark:border-gray-700">
-      <span class="text-[14px] text-slate-600 dark:text-gray-400">{{
+    <div class="mt-[13px] flex flex-col gap-2 border-t border-gray-200 pt-[21px] dark:border-gray-700">
+      <span class="text-slate-600 dark:text-gray-400">{{
         mitApp ? 'App nicht zur Hand?' : kannPasskey ? 'Passkey nicht zur Hand?' : 'Dieser Browser kann keine Passkeys.'
       }}</span>
       <Button
         v-if="mitApp && mitPasskey"
         color="outline"
+        gross
         full
-        class="flex h-[46px] items-center"
+        class="flex items-center"
         :disabled="isPending"
         @click="passkeyVerwenden"
       >
@@ -159,8 +164,9 @@ function zumErsatzcode() {
       </Button>
       <Button
         color="outline"
+        gross
         full
-        class="flex h-[46px] items-center"
+        class="flex items-center"
         @click="zumErsatzcode"
       >
         <KeyIcon class="size-[18px]" />
