@@ -15,6 +15,10 @@ process.env.E2E_DATABASE_URL ??= testDatabaseUrl(
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@postgres:5432/postgres?schema=public',
   'e2e'
 )
+// Prisma öffnet sonst je Prozess doppelt so viele Verbindungen wie Prozessoren, Postgres erlaubt zusammen nur 100
+const datenbank = new URL(process.env.E2E_DATABASE_URL)
+datenbank.searchParams.set('connection_limit', '10')
+process.env.E2E_DATABASE_URL = datenbank.toString()
 process.env.DATABASE_URL = process.env.E2E_DATABASE_URL
 
 /** Ein eigener Realm je Lauf, siehe tests/helpers/keycloak.ts */
