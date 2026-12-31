@@ -32,9 +32,8 @@ const { data: ausschreibungen } = useQuery({
 
 const description = computed(() => {
   if (!counts.value || !ausschreibungen.value) return ' '
-  const anmeldungen = Object.values(counts.value).reduce((sum, count) => sum + count, 0)
   const plaetze = ausschreibungen.value.reduce((sum, { maxTeilnehmende }) => sum + maxTeilnehmende, 0)
-  return `${anmeldungen} Anmeldungen in ${ausschreibungen.value.length} Ausschreibungen, ${plaetze} Plätze`
+  return `${counts.value.total} Anmeldungen in ${ausschreibungen.value.length} Ausschreibungen, ${plaetze} Plätze`
 })
 
 // Angemeldet wird über das Formular der Ausschreibung, deshalb wird sie zuerst gewählt
