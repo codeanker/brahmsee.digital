@@ -40,7 +40,7 @@ pnpm -C apps/frontend run build
 - Neue Bedienelemente mit shadcn-vue auf Reka UI, passend zu Tailwind 3 mit `important: true`. Texteditor ist TipTap.
 - Vorhandene Bausteine verwenden: `PageHeader`, `RouteTabs`, `DataTable`, `VeranstaltungCard`, `CircularProgress`.
 - Ab 1536 px stehen mehr Inhalte nebeneinander, Schrift, Felder, Knöpfe und Menü bleiben so groß wie bei 1440 px. Die Werte stehen zentral in `src/assets/breiten.scss`, `BaseLayout` und `Sheet`, nicht auf einzelnen Seiten.
-  - Detailseiten und Formulare haben immer zwei Spalten, nie drei: `xl:grid-cols-detail`. Bis 1535 px ist die rechte 300 px breit, darüber gilt 2 zu 1. Tabellen und Pläne mit schmaler rechter Spalte nehmen `xl:grid-cols-seitenspalte`.
+  - Detailseiten und Formulare haben immer zwei Spalten, nie drei: `xl:grid-cols-detail`. Bis 1535 px ist die rechte 300 px breit, darüber gilt 2 zu 1. Tabellen und Pläne mit schmaler rechter Spalte nehmen `xl:grid-cols-seitenspalte`. Seiten mit Vorschau einer E-Mail nehmen `xl:grid-cols-vorschau`, die Seite „Aussehen“ `xl:grid-cols-gestaltung`.
   - Drawer immer mit `FormSheet` oder `Sheet`. Bis 1535 px liegt er mit 520 px über der Seite, darüber steht er mit 440 px neben dem Inhalt. Routen von Detailseiten und Formularen bekommen `meta: { detailseite: true }`, dort liegt er immer über der Seite. Der Fokus beginnt im ersten Eingabefeld, das macht `Sheet`.
   - Felder in Einstellungen stehen in `felder-zeile`: Datum 180 px, Zahlen 120 px, `ganze-zeile` für breite Felder.
   - Wiederholte Zeilen im Formular haben ab 1536 px eine Kopfzeile, die Beschriftung am Feld bleibt für Screenreader.

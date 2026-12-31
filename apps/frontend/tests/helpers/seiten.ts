@@ -42,7 +42,7 @@ export async function alleRouten(page: Page) {
 async function parameter(rolle: Rolle): Promise<Record<string, string>> {
   const gliederung = await prisma.gliederung.findFirstOrThrow({ where: { name: testNamen.gliederung } })
   const veranstaltung = await prisma.veranstaltung.findFirstOrThrow({ where: { name: testNamen.veranstaltung } })
-  const [ausschreibung, anmeldung, ort, account, standardrolle, mahlzeit, zelt, beleg, lauf, reisekosten] = await Promise.all([
+  const [ausschreibung, anmeldung, ort, account, standardrolle, mahlzeit, zelt, beleg, lauf, reisekosten, rundmail, vorlage] = await Promise.all([
     prisma.unterveranstaltung.findFirstOrThrow({
       where: { gliederungId: gliederung.id, veranstaltungId: veranstaltung.id },
     }),
@@ -59,6 +59,11 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     prisma.reisekostenabrechnung.findFirstOrThrow({
       where: { freigabe: { anmeldung: { person: { account: { email: testAccounts.crew.email } } } } },
     }),
+    prisma.rundmail.findFirstOrThrow({
+      where: { stand: 'ENTWURF', veranstaltungId: veranstaltung.id, gliederungId: rolle === 'gliederung' ? gliederung.id : null },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.mailvorlage.findFirstOrThrow({ orderBy: { position: 'asc' } }),
   ])
   return {
     veranstaltungId: veranstaltung.id,
@@ -75,6 +80,9 @@ async function parameter(rolle: Rolle): Promise<Record<string, string>> {
     reisekostenId: reisekosten.id,
     freigabeId: reisekosten.freigabeId,
     personId: rolle === 'teilnehmer' || rolle === 'crew' ? account.personId : anmeldung.personId,
+    rundmailId: rundmail.id,
+    vorlageId: vorlage.id,
+    anlass: 'anmeldung_bestaetigt',
     publicReadToken: veranstaltung.publicReadToken ?? '',
     abschnitt: 'kopfbereich',
     // Abgelaufene Links zeigen einen Hinweis, das ist hier der geprüfte Fall
@@ -145,6 +153,8 @@ export async function pruefeAdressen(
       page.on('pageerror', (error) => melden(`Fehler im Skript: ${error.message}`))
       page.on('console', (message) => {
         // Abgelehnte Anfragen prüft der Status der Antwort, hier zählen die Meldungen der App
+        // Die Aufzeichnung von Playwright setzt ein Skript in jeden Rahmen. Die Vorschau der E-Mails lässt keine Skripte zu.
+        if (message.location().url === 'about:srcdoc' && message.text().startsWith('Blocked script execution')) return
         if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) {
           melden(`Konsole: ${message.text().slice(0, 300)}`)
         }

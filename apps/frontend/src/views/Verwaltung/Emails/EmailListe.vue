@@ -21,12 +21,12 @@ const router = useRouter()
 const { bereich, inGliederung, optionen, adresse, oeffnet } = useBereich()
 
 const zuLoeschen = ref<RundmailZeile>()
-const loeschenOffen = computed({
-  get: () => zuLoeschen.value !== undefined,
-  set: (offen) => {
-    if (!offen) zuLoeschen.value = undefined
-  },
-})
+// Der Dialog schließt, bevor er die Bestätigung meldet. Die gewählte E-Mail muss dann noch da sein.
+const loeschenOffen = ref(false)
+function frageVorLoeschen(zeile: RundmailZeile) {
+  zuLoeschen.value = zeile
+  loeschenOffen.value = true
+}
 const laedt = [['email']]
 const { mutate: loeschen } = useSpeichern((id: string) => apiClient.email.entwurfRemove.mutate({ id }), {
   laedt,
@@ -44,7 +44,7 @@ function aktionen(zeile: RundmailZeile) {
       ? [{ name: 'Kopieren und neu schreiben', onSelect: () => router.push({ ...adresse('E-Mail schreiben'), query: { kopie: zeile.id } }) }]
       : []),
     ...(offen && eigene && schreiben && (zeile.stand === 'ENTWURF' || senden)
-      ? [{ name: 'Löschen', danger: true, onSelect: () => (zuLoeschen.value = zeile) }]
+      ? [{ name: 'Löschen', danger: true, onSelect: () => frageVorLoeschen(zeile) }]
       : []),
   ]
 }

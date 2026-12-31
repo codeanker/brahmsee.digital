@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import prisma from '../prisma.js'
 import type { TokenAccount } from '../authentication.js'
+import { baue, leereAuswahl } from '../services/email/inhalt.js'
 import { createAccount, createWorld, tokenFor, type World } from '../test/fixtures.js'
 import { isFileAccessValid, signFileAccess } from '../util/signedUrl.js'
 import { exportRouter, fileRouter, importRouter } from './index.js'
@@ -65,6 +66,50 @@ describe('Exporte', () => {
     expect(await anzahl(eigene.leitung, { unterveranstaltungId: eigene.ausschreibung.id })).toBe(1)
     expect(await anzahl(eigene.leitung, { unterveranstaltungId: fremde.ausschreibung.id })).toBe(0)
     expect(await anzahl(world.unbestaetigt, { veranstaltungId: veranstaltung.id })).toBe(0)
+  })
+
+  it('Nicht erreichte Personen einer E-Mail sieht nur, wer die E-Mail und Adressen sehen darf', async () => {
+    const { eigene, fremde, veranstaltung, admin } = world
+    const path = '/sheet/rundmail'
+    const gescheitert = (anmeldungId: string, gliederungId: string) => ({
+      email: `${anmeldungId}@example.org`,
+      name: 'Kim Testkind',
+      werte: {},
+      anmeldungIds: [anmeldungId],
+      gliederungIds: [gliederungId],
+      stand: 'FEHLGESCHLAGEN' as const,
+      grund: 'Postfach voll',
+    })
+    const schreibe = (gliederungId: string | undefined, empfaenger: ReturnType<typeof gescheitert>[]) =>
+      prisma.rundmail.create({
+        data: {
+          veranstaltungId: veranstaltung.id,
+          gliederungId,
+          stand: 'GESENDET',
+          inhalt: baue.dokument(baue.absatz('Moin')) as object,
+          auswahl: leereAuswahl as object,
+          empfaenger: { create: empfaenger },
+        },
+      })
+    const vomLand = await schreibe(undefined, [
+      gescheitert(eigene.anmeldung.id, eigene.gliederungId),
+      gescheitert(fremde.anmeldung.id, fremde.gliederungId),
+    ])
+    const vonFremden = await schreibe(fremde.gliederungId, [gescheitert(fremde.anmeldung.id, fremde.gliederungId)])
+    const vonEigenen = await schreibe(eigene.gliederungId, [gescheitert(eigene.anmeldung.id, eigene.gliederungId)])
+    const amLand = { veranstaltungId: veranstaltung.id }
+    const beiEigener = { unterveranstaltungId: eigene.ausschreibung.id }
+
+    expect(await rows(await request(path, admin, { ...amLand, rundmail: vomLand.id }))).toHaveLength(2)
+    const liste = await rows(await request(path, eigene.leitung, { ...beiEigener, rundmail: vonEigenen.id }))
+    expect(liste).toMatchObject([{ Grund: 'Postfach voll', 'E-Mail': `${eigene.anmeldung.id}@example.org` }])
+
+    for (const { id } of [vomLand, vonFremden]) {
+      expect((await request(path, eigene.leitung, { ...beiEigener, rundmail: id })).status).toBe(404)
+    }
+    expect((await request(path, eigene.teilnehmer, { ...amLand, rundmail: vomLand.id })).status).toBe(403)
+    expect((await request(path, undefined, { ...amLand, rundmail: vomLand.id })).status).toBe(401)
+    expect((await request(path, admin, amLand)).status).toBe(400)
   })
 
   it('Fehlende enthält nur Bestätigte, die noch nicht abgehakt sind', async () => {

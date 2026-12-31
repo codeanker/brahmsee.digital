@@ -7,6 +7,7 @@ import { dayjs } from '@codeanker/helpers'
 
 import prisma from '../prisma.js'
 import { hashLoginCode } from '../authentication.js'
+import { baue, leereAuswahl } from '../services/email/inhalt.js'
 
 import { testAccounts, testPassword, type TestAccount } from './testAccounts.js'
 
@@ -217,6 +218,17 @@ export async function seedTestData() {
   })
 
   await seedAbrechnungen(vergangeneId, gliederung.id, crew)
+
+  // Je ein Entwurf vom Landesverband und von der Gliederung
+  await prisma.rundmail.createMany({
+    data: [undefined, gliederung.id].map((gliederungId) => ({
+      veranstaltungId: veranstaltung.id,
+      gliederungId,
+      betreff: gliederungId ? 'Treffpunkt der Gliederung' : 'Infos vom Landesverband',
+      inhalt: baue.dokument(baue.absatz('Moin {vorname},'), baue.absatz('bald geht es los.')) as object,
+      auswahl: leereAuswahl as object,
+    })),
+  })
 
   // Noch nicht angemeldet, damit sich das Anmelden durch die Verwaltung prüfen lässt
   await prisma.person.create({

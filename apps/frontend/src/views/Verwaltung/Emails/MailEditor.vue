@@ -120,6 +120,21 @@ function uebernehmen(eintrag: Einfuegen) {
   else chain.insertContent({ type: art, attrs }).run()
 }
 
+/** Fügt den Kasten ein und setzt die Schreibmarke in die erste Bezeichnung */
+function fuegeAngabenEin() {
+  const { value } = editor
+  if (!value) return
+  const vorher = value.state.selection.from
+  value.chain().focus().insertContent(neueAngaben).run()
+  let anfang: number | undefined
+  value.state.doc.descendants((knoten, position) => {
+    // In einem leeren Absatz ersetzt der Kasten den Absatz und beginnt eine Stelle vor der Schreibmarke
+    if (anfang === undefined && knoten.type.name === 'angaben' && position >= vorher - 1) anfang = position
+    return anfang === undefined
+  })
+  if (anfang !== undefined) value.commands.setTextSelection(anfang + 3)
+}
+
 const knoepfe = [
   {
     icon: 'h-2',
@@ -150,7 +165,7 @@ const teile = [
   },
   { icon: 'image-line', title: 'Bild', action: () => oeffne('bild') },
   { icon: 'cursor-line', title: 'Schaltfläche', action: () => oeffne('schaltflaeche') },
-  { icon: 'table-line', title: 'Kasten mit Angaben', action: () => editor.value?.chain().focus().insertContent(neueAngaben).run() },
+  { icon: 'table-line', title: 'Kasten mit Angaben', action: fuegeAngabenEin },
 ]
 const verlauf = [
   { icon: 'arrow-go-back-line', title: 'Rückgängig', action: () => editor.value?.chain().focus().undo().run() },

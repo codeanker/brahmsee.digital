@@ -51,7 +51,8 @@ beforeEach(async () => {
   verschickt.mockReset()
   automatisch.mockReset()
   automatisch.mockResolvedValue({} as never)
-  await prisma.rundmail.deleteMany()
+  // Andere Testdateien laufen gleichzeitig in derselben Datenbank, deshalb nur die eigenen aus dem vorigen Test
+  if (veranstaltungId) await prisma.rundmail.deleteMany({ where: { veranstaltungId } })
   world = await createWorld()
   veranstaltungId = world.veranstaltung.id
   bereich = { veranstaltungId }
@@ -204,7 +205,7 @@ describe('Versand', () => {
   it('lässt Hinweise zum Programm bei abgeschalteten Benachrichtigungen weg', async () => {
     const { teilnehmer, anmeldung } = world.eigene
     await personAendern(anmeldung.id, { email: teilnehmer.email })
-    await prisma.account.update({ where: { id: teilnehmer.id }, data: { benachrichtigungen: false } })
+    await (await callerFor(teilnehmer)).account.benachrichtigungen({ aktiv: false })
     const abfrage = (programmhinweis: boolean) => leitung.email.empfaenger({ bereich: eigenerBereich, auswahl: leereAuswahl, programmhinweis })
     expect(await abfrage(true)).toMatchObject({ abbestellt: 1, liste: [] })
     expect((await abfrage(false)).liste).toHaveLength(1)
