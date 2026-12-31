@@ -262,13 +262,14 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
             <MengenTabelle label="Fahrten">
               <thead>
                 <tr>
-                  <th scope="col">Datum</th>
+                  <th scope="col" class="nur-breit">Datum</th>
                   <th scope="col">Strecke</th>
                   <th
                     v-for="spalte in ['Kilometer', 'je km', 'Betrag']"
                     :key="spalte"
                     scope="col"
                     class="!text-right"
+                    :class="{ 'nur-breit': spalte === 'je km' }"
                   >
                     {{ spalte }}
                   </th>
@@ -280,26 +281,22 @@ const arbeitet = computed(() => gibtFrei.value || weistZurueck.value)
                   :key="weg.key"
                   :class="{ hinterlegt: i % 2 === 1 }"
                 >
-                  <td>{{ formatDate(weg.datum) }}</td>
+                  <td class="nur-breit">{{ formatDate(weg.datum) }}</td>
                   <th scope="row">
                     <span class="font-medium">{{ weg.strecke }}</span>
-                    <span class="block text-sm text-slate-600 dark:text-gray-400">{{ weg.zweck }}</span>
+                    <span class="block text-sm text-slate-600 dark:text-gray-400"><span class="nur-schmal">{{ formatDate(weg.datum) }}, </span>{{ weg.zweck }}</span>
                   </th>
                   <td class="whitespace-nowrap !text-right">{{ weg.km ?? '–' }} km</td>
-                  <td class="whitespace-nowrap !text-right">{{ weg.satz === null ? 'Staffel' : formatCent(weg.satz) }}</td>
+                  <td class="nur-breit whitespace-nowrap !text-right">{{ weg.satz === null ? 'Staffel' : formatCent(weg.satz) }}</td>
                   <td class="whitespace-nowrap !text-right">{{ formatCent(weg.betrag) }}</td>
                 </tr>
               </tbody>
               <tfoot>
                 <tr class="summe hinterlegt">
-                  <th
-                    scope="row"
-                    colspan="2"
-                  >
-                    Zusammen
-                  </th>
+                  <th scope="row">Zusammen</th>
+                  <td class="nur-breit" />
                   <td class="whitespace-nowrap !text-right">{{ kilometer }} km</td>
-                  <td />
+                  <td class="nur-breit" />
                   <td class="whitespace-nowrap !text-right">{{ formatCent(abrechnung.betrag) }}</td>
                 </tr>
               </tfoot>

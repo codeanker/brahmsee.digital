@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FunctionalComponent } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
 import { nextTick, useTemplateRef, watch } from 'vue'
 import { useRoute, type RouteLocationRaw } from 'vue-router'
 
@@ -16,26 +17,32 @@ const { tabs } = defineProps<{ tabs: Reiter[] }>()
 
 const route = useRoute()
 const leiste = useTemplateRef<HTMLElement>('leiste')
+const inhalt = useTemplateRef<HTMLElement>('inhalt')
 
 // Auf schmalen Bildschirmen passt nicht jeder Reiter in die Breite. Der offene steht immer in der Mitte.
+function zentriere() {
+  const aktiv = leiste.value?.querySelector<HTMLElement>('.router-link-active')
+  if (!leiste.value || !aktiv) return
+  leiste.value.scrollLeft = aktiv.offsetLeft - (leiste.value.clientWidth - aktiv.offsetWidth) / 2
+}
 watch(
-  [leiste, () => route.name, () => tabs.map(({ count }) => count).join()],
+  () => route.name,
   async () => {
     await nextTick()
-    const aktiv = leiste.value?.querySelector<HTMLElement>('.router-link-active')
-    if (!leiste.value || !aktiv) return
-    leiste.value.scrollLeft = aktiv.offsetLeft - (leiste.value.clientWidth - aktiv.offsetWidth) / 2
-  },
-  { immediate: true }
+    zentriere()
+  }
 )
+// Schrift, Zahlen und gedrehte Bildschirme ändern die Breite auch später noch
+useResizeObserver([leiste, inhalt], zentriere)
 </script>
 
 <template>
   <nav
     ref="leiste"
-    class="relative flex overflow-x-auto border-b border-gray-300 dark:border-gray-700 gap-x-5 mb-6"
+    class="relative overflow-x-auto border-b border-gray-300 dark:border-gray-700 mb-6"
     aria-label="Bereiche"
   >
+    <div ref="inhalt" class="flex w-max gap-x-5">
     <RouterLink
       v-for="tab in tabs"
       :key="tab.name"
@@ -54,5 +61,6 @@ watch(
         :text="String(tab.count)"
       />
     </RouterLink>
+    </div>
   </nav>
 </template>

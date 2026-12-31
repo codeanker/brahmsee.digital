@@ -270,7 +270,8 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                     v-for="name in ['Personen', 'Preis je Nacht', 'Kosten', 'Beiträge', 'Differenz']"
                     :key="name"
                     scope="col"
-                    class="whitespace-nowrap !text-right"
+                    class="!text-right md:whitespace-nowrap"
+                    :class="{ 'nur-breit': !['Personen', 'Preis je Nacht'].includes(name) }"
                   >
                     {{ name }}
                   </th>
@@ -294,7 +295,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                     <input
                       v-model="platz.name"
                       type="text"
-                      class="!h-8 min-w-36 !rounded-md !border-transparent !bg-transparent !px-1.5 !py-0 !-ml-1.5 !text-base hover:!border-slate-300 focus:!border-primary-700"
+                      class="!h-8 md:min-w-36 !rounded-md !border-transparent !bg-transparent !px-1.5 !py-0 !-ml-1.5 !text-base hover:!border-slate-300 focus:!border-primary-700"
                       :aria-label="`Name der ${i + 1}. Unterkunft`"
                       placeholder="Name der Unterkunft"
                       maxlength="100"
@@ -317,15 +318,15 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                       sofort
                     />
                   </td>
-                  <td class="!text-right">{{ ganz(kosten) }}</td>
+                  <td class="nur-breit !text-right">{{ ganz(kosten) }}</td>
                   <td
-                    class="!text-right"
+                    class="nur-breit !text-right"
                     :class="{ 'whitespace-nowrap text-slate-600 dark:text-gray-400': !platz.zahlend }"
                   >
                     {{ platz.zahlend ? ganz(beitraege) : 'kein Beitrag' }}
                   </td>
                   <td
-                    class="!text-right !font-medium"
+                    class="nur-breit !text-right !font-medium"
                     :class="farbe(beitraege - kosten)"
                   >
                     {{ ganz(beitraege - kosten, true) }}
@@ -356,10 +357,10 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                   <th scope="row">Zusammen</th>
                   <td class="!text-right">{{ schlafen.personen }}</td>
                   <td />
-                  <td class="!text-right">{{ ganz(schlafen.kosten) }}</td>
-                  <td class="!text-right">{{ ganz(schlafen.beitraege) }}</td>
+                  <td class="nur-breit !text-right">{{ ganz(schlafen.kosten) }}</td>
+                  <td class="nur-breit !text-right">{{ ganz(schlafen.beitraege) }}</td>
                   <td
-                    class="!text-right"
+                    class="nur-breit !text-right"
                     :class="farbe(schlafen.beitraege - schlafen.kosten)"
                   >
                     {{ ganz(schlafen.beitraege - schlafen.kosten, true) }}
@@ -407,6 +408,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                     :key="name"
                     scope="col"
                     class="!text-right"
+                    :class="{ 'nur-breit': name === 'je Teilnehmende' }"
                   >
                     {{ name }}
                   </th>
@@ -451,7 +453,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                   </th>
                   <td class="!text-right">{{ ganz(summe(zeile.liste, 'kalkAusgaben')) }}</td>
                   <td class="!text-right">{{ ganz(summe(zeile.liste, 'kalkEinnahmen')) }}</td>
-                  <td class="!text-right">{{ formatCent(jePerson(zeile.liste)) }}</td>
+                  <td class="nur-breit !text-right">{{ formatCent(jePerson(zeile.liste)) }}</td>
                 </tr>
               </tbody>
               <tfoot>
@@ -459,7 +461,7 @@ const vorigesJahr = computed(() => finanzen.value?.vorige && new Date(finanzen.v
                   <th scope="row">Zusammen</th>
                   <td class="!text-right">{{ ganz(summe(posten, 'kalkAusgaben')) }}</td>
                   <td class="!text-right">{{ ganz(summe(posten, 'kalkEinnahmen')) }}</td>
-                  <td class="!text-right">{{ formatCent(jePerson(posten)) }}</td>
+                  <td class="nur-breit !text-right">{{ formatCent(jePerson(posten)) }}</td>
                 </tr>
               </tfoot>
             </MengenTabelle>

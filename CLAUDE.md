@@ -44,6 +44,7 @@ pnpm -C apps/frontend run build
   - Drawer immer mit `FormSheet` oder `Sheet`. Bis 1535 px liegt er mit 520 px über der Seite, darüber steht er mit 440 px neben dem Inhalt. Routen von Detailseiten und Formularen bekommen `meta: { detailseite: true }`, dort liegt er immer über der Seite. Der Fokus beginnt im ersten Eingabefeld, das macht `Sheet`.
   - Felder in Einstellungen stehen in `felder-zeile`: Datum 180 px, Zahlen 120 px, `ganze-zeile` für breite Felder.
   - Wiederholte Zeilen im Formular haben ab 1536 px eine Kopfzeile, die Beschriftung am Feld bleibt für Screenreader.
+- Smartphone (unter 768 px): Zahlentabellen mit `MengenTabelle`, Zellen mit `nur-breit` fehlen dort, `nur-schmal` stehen nur dort. Formulare in Schritten bekommen die Klasse `schritt-seite` mit `SchrittKopf` und `SchrittFuss`, ihre Route `meta: { ohneLeiste: true }`.
 - In der Verwaltung scrollt nur `main`, auf öffentlichen Seiten das Fenster. Kein `scrollbar-gutter` und kein `100vw`, sonst bleibt rechts ein Streifen frei.
 - Filter, auf die andere Seiten verlinken, stehen in der Adresse: `v-model:filters` an `DataTable`, Vorbild `Verpflegung/Unvertraeglichkeiten.vue`.
 - Gespeichertes HTML nur über `SanitizedHtml` ausgeben, nie mit `v-html`.

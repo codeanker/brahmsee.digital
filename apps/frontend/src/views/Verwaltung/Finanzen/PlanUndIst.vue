@@ -129,10 +129,11 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
           <tr>
             <th scope="col">Posten</th>
             <th
-              v-for="name in spalten"
+              v-for="(name, i) in spalten"
               :key="name"
               scope="col"
-              class="w-[135px] !text-right"
+              class="!text-right md:w-[135px]"
+              :class="{ 'nur-breit': i < felder.length }"
             >
               {{ name }}
             </th>
@@ -147,7 +148,7 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
             <td
               v-for="feld in felder"
               :key="feld"
-              class="!text-right !text-base"
+              class="nur-breit !text-right !text-base"
             >
               {{ ganz(bereich.summe[feld]) }}
             </td>
@@ -177,7 +178,7 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
             <td
               v-for="feld in felder"
               :key="feld"
-              class="!text-right"
+              class="nur-breit !text-right"
               :class="{ 'text-slate-600 dark:text-gray-400': posten[feld] === 0 }"
             >
               {{ ganz(posten[feld]) }}
@@ -197,7 +198,7 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
             <td
               v-for="feld in felder"
               :key="feld"
-              class="!text-right"
+              class="nur-breit !text-right"
             >
               {{ ganz(gesamt[feld]) }}
             </td>

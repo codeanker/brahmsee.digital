@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** Rahmen für breite Tabellen mit Zahlen. Passt sie nicht, bleibt die erste Spalte beim Wischen stehen. */
+/**
+ * Rahmen für breite Tabellen mit Zahlen. Passt sie nicht, bleibt die erste Spalte beim Wischen stehen. Zellen mit
+ * `nur-breit` fehlen auf dem Smartphone, `nur-schmal` steht nur dort. Der Ausdruck zeigt immer die breite Fassung.
+ */
 defineProps<{ label: string }>()
 </script>
 
@@ -33,7 +36,21 @@ defineProps<{ label: string }>()
 .mengentabelle :deep(.hinterlegt > *) {
   @apply bg-slate-50 dark:bg-slate-800;
 }
+.mengentabelle :deep(.nur-schmal) {
+  display: none !important;
+}
+@media screen and (max-width: 767px) {
+  .mengentabelle :deep(.nur-schmal) {
+    display: revert !important;
+  }
+  .mengentabelle :deep(.nur-breit) {
+    display: none !important;
+  }
+}
 @media (max-width: 767px) {
+  .mengentabelle :deep(:is(th, td)) {
+    @apply px-1.5;
+  }
   .mengentabelle :deep(tr > :first-child) {
     @apply sticky left-0 max-w-44 bg-white dark:bg-gray-950;
   }

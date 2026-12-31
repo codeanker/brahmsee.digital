@@ -36,18 +36,18 @@ const tage = (anzahl: number) =>
     <thead>
       <tr>
         <th scope="col">Person</th>
-        <th scope="col">Änderung</th>
-        <th scope="col">Datum</th>
-        <th scope="col">Regel</th>
+        <th scope="col" class="nur-breit">Änderung</th>
+        <th scope="col" class="nur-breit">Datum</th>
+        <th scope="col" class="nur-breit">Regel</th>
         <th
           scope="col"
-          class="w-28 !text-right"
+          class="!text-right md:w-28"
         >
           Beitrag oder Storno
         </th>
         <th
           scope="col"
-          class="w-28 !text-right"
+          class="!text-right md:w-28"
         >
           Zu berechnen
         </th>
@@ -60,10 +60,14 @@ const tage = (anzahl: number) =>
       <tr class="gruppe">
         <th
           scope="rowgroup"
-          colspan="5"
+          colspan="2"
         >
           {{ gruppe.name }}
         </th>
+        <td
+          colspan="3"
+          class="nur-breit"
+        />
         <td class="whitespace-nowrap !text-right !text-base">{{ plus(gruppe.betrag) }}</td>
       </tr>
       <tr
@@ -79,14 +83,15 @@ const tage = (anzahl: number) =>
             class="block text-sm text-slate-600 dark:text-gray-400"
             >{{ position.begruendung }}</span
           >
+          <span class="nur-schmal"><span class="block text-sm text-slate-600 dark:text-gray-400">{{ laufAenderungNamen[position.art] }}, {{ formatDate(position.datum) }}, {{ position.regel }}</span></span>
         </th>
-        <td>
+        <td class="nur-breit">
           <Badge
             :color="farben[position.art]"
             :text="laufAenderungNamen[position.art]"
           />
         </td>
-        <td class="whitespace-nowrap">
+        <td class="nur-breit whitespace-nowrap">
           {{ formatDate(position.datum) }}
           <span
             v-if="position.aenderbar && position.aenderbar.tage !== null"
@@ -94,7 +99,7 @@ const tage = (anzahl: number) =>
             >{{ tage(position.aenderbar.tage) }}</span
           >
         </td>
-        <td>
+        <td class="nur-breit">
           {{ position.regel }}{{ position.abweichend && position.aenderbar ? `, ${formatCent(position.aenderbar.nachRegel)}` : '' }}
           <span
             v-if="position.abweichend"
@@ -113,7 +118,7 @@ const tage = (anzahl: number) =>
           />
           <template v-else>{{ formatCent(position.aenderbar?.betrag ?? position.beitrag + position.storno) }}</template>
         </td>
-        <td class="whitespace-nowrap !text-right">
+        <td class="md:whitespace-nowrap !text-right">
           {{ plus(zusammen(position)) }}
           <span
             v-if="position.tshirt !== 0"
@@ -126,7 +131,11 @@ const tage = (anzahl: number) =>
     <tfoot>
       <tr class="summe hinterlegt">
         <th scope="row">Zusammen</th>
-        <td colspan="4">{{ mehrzahl(positionen.length, 'Person', 'Personen') }}</td>
+        <td>{{ mehrzahl(positionen.length, 'Person', 'Personen') }}</td>
+        <td
+          colspan="3"
+          class="nur-breit"
+        />
         <td class="whitespace-nowrap !text-right">{{ plus(positionen.reduce((n, p) => n + zusammen(p), 0)) }}</td>
       </tr>
     </tfoot>

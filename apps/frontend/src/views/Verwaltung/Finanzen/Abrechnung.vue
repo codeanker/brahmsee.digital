@@ -132,10 +132,10 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
         <thead>
           <tr>
             <th scope="col">Lauf</th>
-            <th scope="col">Datum</th>
+            <th scope="col" class="nur-breit">Datum</th>
             <th
               scope="col"
-              class="!text-right"
+              class="nur-breit !text-right"
             >
               Gliederungen
             </th>
@@ -145,7 +145,7 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
             >
               Betrag
             </th>
-            <th scope="col">Stand</th>
+            <th scope="col" class="nur-breit">Stand</th>
             <th scope="col"><span class="sr-only">Aktionen</span></th>
           </tr>
         </thead>
@@ -162,11 +162,12 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
                 >{{ lauf.nummer }}. Abrechnungslauf</RouterLink
               >
               <span class="block text-sm text-slate-600 dark:text-gray-400">{{ inhalt(lauf) }}</span>
+              <span class="nur-schmal text-sm text-slate-600 dark:text-gray-400">{{ formatDate(lauf.datum) }}, {{ lauf.stand === 'ENTWURF' ? 'Entwurf' : 'festgeschrieben' }}</span>
             </th>
-            <td>{{ formatDate(lauf.datum) }}</td>
-            <td class="!text-right">{{ lauf.gliederungen }}</td>
+            <td class="nur-breit">{{ formatDate(lauf.datum) }}</td>
+            <td class="nur-breit !text-right">{{ lauf.gliederungen }}</td>
             <td class="whitespace-nowrap !text-right">{{ formatCent(lauf.betrag) }}</td>
-            <td>
+            <td class="nur-breit">
               <Badge
                 v-if="lauf.stand === 'ENTWURF'"
                 color="warning"
@@ -238,7 +239,7 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
             <th scope="col">Gliederung</th>
             <th
               scope="col"
-              class="w-28 !text-right"
+              class="nur-breit w-28 !text-right"
             >
               Personen im 1. Lauf
             </th>
@@ -246,7 +247,7 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
               v-for="name in ['Beiträge', 'T-Shirts', 'Betrag T-Shirts']"
               :key="name"
               scope="col"
-              class="!text-right"
+              class="nur-breit !text-right"
             >
               {{ name }}
             </th>
@@ -255,6 +256,7 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
               :key="lauf.id"
               scope="col"
               class="!text-right"
+              :class="{ 'nur-breit': lauf !== laeufe.at(-1) }"
             >
               {{ lauf.nummer }}. Lauf{{ lauf.stand === 'ENTWURF' ? ', Entwurf' : '' }}
             </th>
@@ -279,14 +281,15 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
             >
               {{ zeile.name }}
             </th>
-            <td class="!text-right">{{ zeile.personen || '–' }}</td>
-            <td class="whitespace-nowrap !text-right">{{ genau(zeile.beitraege) }}</td>
-            <td class="!text-right">{{ zeile.tshirtStueck || '–' }}</td>
-            <td class="whitespace-nowrap !text-right">{{ genau(zeile.tshirts) }}</td>
+            <td class="nur-breit !text-right">{{ zeile.personen || '–' }}</td>
+            <td class="nur-breit whitespace-nowrap !text-right">{{ genau(zeile.beitraege) }}</td>
+            <td class="nur-breit !text-right">{{ zeile.tshirtStueck || '–' }}</td>
+            <td class="nur-breit whitespace-nowrap !text-right">{{ genau(zeile.tshirts) }}</td>
             <td
               v-for="lauf in laeufe"
               :key="lauf.id"
               class="whitespace-nowrap !text-right"
+              :class="{ 'nur-breit': lauf !== laeufe.at(-1) }"
             >
               <RouterLink
                 v-if="lauf.stand === 'ENTWURF' && zeile.jeLauf[lauf.id]"
@@ -302,14 +305,15 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
         <tfoot>
           <tr class="summe hinterlegt">
             <th scope="row">Zusammen</th>
-            <td class="!text-right">{{ unten.personen }}</td>
-            <td class="whitespace-nowrap !text-right">{{ genau(unten.beitraege) }}</td>
-            <td class="!text-right">{{ unten.tshirtStueck }}</td>
-            <td class="whitespace-nowrap !text-right">{{ genau(unten.tshirts) }}</td>
+            <td class="nur-breit !text-right">{{ unten.personen }}</td>
+            <td class="nur-breit whitespace-nowrap !text-right">{{ genau(unten.beitraege) }}</td>
+            <td class="nur-breit !text-right">{{ unten.tshirtStueck }}</td>
+            <td class="nur-breit whitespace-nowrap !text-right">{{ genau(unten.tshirts) }}</td>
             <td
               v-for="lauf in laeufe"
               :key="lauf.id"
               class="whitespace-nowrap !text-right"
+              :class="{ 'nur-breit': lauf !== laeufe.at(-1) }"
             >
               {{ betrag(jeLauf(lauf.id), lauf) }}
             </td>

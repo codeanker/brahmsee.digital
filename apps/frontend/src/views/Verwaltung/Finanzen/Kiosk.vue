@@ -68,7 +68,15 @@ const { mutate: nimmZurueck } = useSpeichern(
 )
 /** Ohne die berechneten Werte, die der Server nicht kennt */
 const roh = (id: string) => kiosk.value?.artikel.find((eintrag) => eintrag.id === id)
-const spalten = ['Einkauf', 'Preis', 'Gekauft', 'Rest', 'Verkauft', 'Einnahme laut Ware', 'Überschuss']
+const spalten = [
+  { name: 'Einkauf', breit: true },
+  { name: 'Preis' },
+  { name: 'Gekauft', breit: true },
+  { name: 'Rest', breit: true },
+  { name: 'Verkauft' },
+  { name: 'Einnahme laut Ware', breit: true },
+  { name: 'Überschuss' },
+]
 </script>
 
 <template>
@@ -139,10 +147,11 @@ const spalten = ['Einkauf', 'Preis', 'Gekauft', 'Rest', 'Verkauft', 'Einnahme la
               <tr>
                 <th scope="col">Artikel</th>
                 <th
-                  v-for="name in spalten"
+                  v-for="{ name, breit } in spalten"
                   :key="name"
                   scope="col"
                   class="!text-right"
+                  :class="{ 'nur-breit': breit }"
                 >
                   {{ name }}
                 </th>
@@ -165,12 +174,12 @@ const spalten = ['Einkauf', 'Preis', 'Gekauft', 'Rest', 'Verkauft', 'Einnahme la
                   </button>
                   <template v-else>{{ eintrag.name }}</template>
                 </th>
-                <td class="whitespace-nowrap !text-right">{{ formatCent(eintrag.einkauf) }}</td>
+                <td class="nur-breit whitespace-nowrap !text-right">{{ formatCent(eintrag.einkauf) }}</td>
                 <td class="whitespace-nowrap !text-right">{{ formatCent(eintrag.preis) }}</td>
-                <td class="!text-right">{{ eintrag.gekauft }}</td>
-                <td class="!text-right">{{ eintrag.rest ?? '–' }}</td>
+                <td class="nur-breit !text-right">{{ eintrag.gekauft }}</td>
+                <td class="nur-breit !text-right">{{ eintrag.rest ?? '–' }}</td>
                 <td class="!text-right">{{ eintrag.verkauft ?? '–' }}</td>
-                <td class="whitespace-nowrap !text-right">{{ genau(eintrag.einnahme) }}</td>
+                <td class="nur-breit whitespace-nowrap !text-right">{{ genau(eintrag.einnahme) }}</td>
                 <td class="whitespace-nowrap !text-right !font-medium">{{ genau(eintrag.ueberschuss) }}</td>
               </tr>
             </tbody>
@@ -178,10 +187,11 @@ const spalten = ['Einkauf', 'Preis', 'Gekauft', 'Rest', 'Verkauft', 'Einnahme la
               <tr class="summe hinterlegt">
                 <th scope="row">Zusammen</th>
                 <td
-                  v-for="n in 5"
-                  :key="n"
+                  v-for="{ name, breit } in spalten.slice(0, 5)"
+                  :key="name"
+                  :class="{ 'nur-breit': breit }"
                 />
-                <td class="whitespace-nowrap !text-right">{{ genau(lautWare) }}</td>
+                <td class="nur-breit whitespace-nowrap !text-right">{{ genau(lautWare) }}</td>
                 <td class="whitespace-nowrap !text-right">{{ genau(ueberschuss) }}</td>
               </tr>
             </tfoot>
