@@ -6,12 +6,14 @@ import { useBildschirm } from '@/composables/useBildschirm'
 import type { Gestaltung } from './gestaltung'
 import SeitenZeichnung from './SeitenZeichnung.vue'
 
-const { gestaltung, schmal } = defineProps<{
+const { gestaltung, schmal, mittel } = defineProps<{
   /** Fehlt, solange die Veranstaltung lädt. Dann ist der Hintergrund weiß. */
   gestaltung?: Gestaltung
   gliederung?: string
   /** Nur eine Karte in der Mitte, ohne Leiste mit Logo */
   schmal?: boolean
+  /** Leiste und Karte nur 900 px breit, für eine Seite mit einer Tabelle */
+  mittel?: boolean
 }>()
 
 defineSlots<{
@@ -67,8 +69,8 @@ const gezeichnet = computed(() => gestaltung?.seitenstil === 'GEZEICHNET')
 
     <template v-if="!schmal">
       <header
-        class="relative mx-auto w-full max-w-[1120px] shrink-0 px-8 print:hidden"
-        :class="[{ 'max-md:hidden': $slots.kopf || gezeichnet }, gezeichnet ? 'pt-6' : 'max-md:px-5']"
+        class="relative mx-auto w-full shrink-0 px-8 print:hidden"
+        :class="[mittel ? 'max-w-[964px]' : 'max-w-[1120px]', { 'max-md:hidden': $slots.kopf || gezeichnet }, gezeichnet ? 'pt-6' : 'max-md:px-5']"
       >
         <div
           class="flex items-center justify-between gap-4 text-[15px]"
@@ -97,7 +99,7 @@ const gezeichnet = computed(() => gestaltung?.seitenstil === 'GEZEICHNET')
     <div
       class="relative mx-auto flex w-full grow flex-col print:max-w-none print:p-0"
       :class="[
-        schmal ? 'max-w-[688px] md:px-6 md:pt-10' : 'max-w-[1120px] md:px-8',
+        schmal ? 'max-w-[688px] md:px-6 md:pt-10' : mittel ? 'max-w-[964px] md:px-8' : 'max-w-[1120px] md:px-8',
         gezeichnet ? 'max-md:-mt-[26px] md:pb-[190px]' : 'md:pb-14',
         !schmal && (gezeichnet ? 'md:pt-7' : 'md:pt-9'),
       ]"

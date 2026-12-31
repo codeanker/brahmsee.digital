@@ -44,6 +44,14 @@ export function useMarketingInhalt(seite: () => Marketing) {
     untertitel: texte.value?.miscellaneousSubtitle,
     liste: texte.value?.miscellaneousVisible ? seite().gruende : [],
   }))
+  const programm = computed(() => {
+    const { punkte = [], titel, publicReadToken } = seite().programm ?? {}
+    return {
+      titel: titel || 'Programm',
+      punkte,
+      drucken: { name: 'Public Programm', params: { publicReadToken } },
+    }
+  })
   /** Nach Kategorien, die erste Frage steht offen da, damit man sieht, dass sich etwas aufklappen lässt */
   const fragen = computed(() =>
     texte.value?.faqVisible ? Object.entries(seite().faqs).filter(([, liste]) => liste.length > 0) : []
@@ -62,6 +70,7 @@ export function useMarketingInhalt(seite: () => Marketing) {
     [
       { id: 'beschreibung', name: beschreibung.value.titel, da: !!beschreibung.value.text },
       { id: 'gruende', name: 'Drei Gründe', da: gruende.value.liste.length > 0 },
+      { id: 'programm', name: 'Programm', da: programm.value.punkte.length > 0 },
       { id: 'fragen', name: 'Fragen', da: fragen.value.length > 0 },
     ].filter(({ da, name }) => da && name)
   )
@@ -76,6 +85,7 @@ export function useMarketingInhalt(seite: () => Marketing) {
     fakten,
     beschreibung,
     gruende,
+    programm,
     fragen,
     kontakt,
     sprungmarken,

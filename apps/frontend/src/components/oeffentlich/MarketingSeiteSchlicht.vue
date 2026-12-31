@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import GliederungLogo from '@/components/UIComponents/GliederungLogo.vue'
+import ProgrammListe from '@/components/ProgrammListe.vue'
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { dayjs } from '@codeanker/helpers'
 import { plaetzeText, type Marketing } from './marketing'
@@ -10,7 +11,7 @@ import SeitenFuss from './SeitenFuss.vue'
 
 const { seite, inhalt } = defineProps<{ seite: Marketing; inhalt: MarketingInhalt }>()
 
-const { texte, gesperrt, zurAnmeldung, zeitraum, fakten, beschreibung, gruende, fragen, kontakt, sprungmarken } = inhalt
+const { texte, gesperrt, zurAnmeldung, zeitraum, fakten, beschreibung, gruende, programm, fragen, kontakt, sprungmarken } = inhalt
 const { langesWort, instagram, facebook } = inhalt
 const grossesBild = computed(() => beschreibung.value.bilder[0])
 const weitereBilder = computed(() => beschreibung.value.bilder.slice(1))
@@ -175,6 +176,20 @@ const meldeschluss = computed(() => dayjs(seite.meldeschluss).format('D. MMMM'))
           </p>
         </li>
       </ul>
+    </section>
+
+    <section
+      v-if="programm.punkte.length > 0"
+      id="programm"
+      class="inhalt pt-24 seite-mobil:pt-12"
+    >
+      <ProgrammListe
+        :punkte="programm.punkte"
+        :drucken="programm.drucken"
+        darstellung="schlicht"
+      >
+        <h2 class="titel">{{ programm.titel }}</h2>
+      </ProgrammListe>
     </section>
 
     <section

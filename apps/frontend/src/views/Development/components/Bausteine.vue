@@ -66,7 +66,7 @@ function drucken() {
   <ComponentPreview
     name="Button"
     description="Ein Hauptknopf je Seite oder Fenster."
-    props='color="primary | secondary | outline | danger | danger-outline | warning | info", klein, gross, full, disabled, to, href'
+    props='color="primary | secondary | outline | danger | danger-outline | warning | info", klein, gross, rund, full, disabled, to, href'
   >
     <div class="flex flex-wrap items-center gap-2">
       <Button>Speichern</Button>
@@ -83,7 +83,10 @@ function drucken() {
         >Klein</Button
       >
     </div>
-    <Button gross>Groß, für Seiten mit nur einem Formular</Button>
+    <div class="flex flex-wrap items-center gap-2">
+      <Button gross>Groß, für Seiten mit nur einem Formular</Button>
+      <Button rund>Rund, für öffentliche Seiten</Button>
+    </div>
   </ComponentPreview>
   <ComponentPreview
     name="Badge"

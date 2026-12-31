@@ -5,6 +5,7 @@ import { computed, defineAsyncComponent, ref } from 'vue'
 
 import dilly from '@/assets/images/dilly_logo.webp'
 import GliederungLogo from '@/components/UIComponents/GliederungLogo.vue'
+import ProgrammListe from '@/components/ProgrammListe.vue'
 import SanitizedHtml from '@/components/UIComponents/SanitizedHtml.vue'
 import { dayjs } from '@codeanker/helpers'
 import { farbklasse } from './gestaltung'
@@ -19,7 +20,7 @@ const { seite } = defineProps<{ seite: Marketing }>()
 const MarketingSeiteSchlicht = defineAsyncComponent(() => import('./MarketingSeiteSchlicht.vue'))
 
 const inhalt = useMarketingInhalt(() => seite)
-const { texte, gesperrt, zurAnmeldung, zeitraum, fakten, beschreibung, gruende, fragen, kontakt, sprungmarken } = inhalt
+const { texte, gesperrt, zurAnmeldung, zeitraum, fakten, beschreibung, gruende, programm, fragen, kontakt, sprungmarken } = inhalt
 const { langesWort, instagram, facebook } = inhalt
 const zeichnung = computed(() => seite.gestaltung.zeichnung)
 
@@ -278,6 +279,24 @@ const breiteKleinerBilder = computed(() => ({ 2: 'col-span-6', 3: 'col-span-3' }
               </div>
             </li>
           </ul>
+        </div>
+      </section>
+
+      <section
+        v-if="programm.punkte.length > 0"
+        id="programm"
+        class="bg-white"
+      >
+        <div class="inhalt py-[88px] seite-mobil:pb-11 seite-mobil:pt-[52px]">
+          <ProgrammListe
+            :punkte="programm.punkte"
+            :drucken="programm.drucken"
+            darstellung="gezeichnet"
+          >
+            <h2 class="abschnittstitel mb-0 text-[44px] leading-[50px] seite-mobil:text-[29px] seite-mobil:leading-[34px]">
+              {{ programm.titel }}
+            </h2>
+          </ProgrammListe>
         </div>
       </section>
 
