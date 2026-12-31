@@ -52,3 +52,4 @@ pnpm -C apps/frontend run build
 - Oberfläche auf Deutsch, mit dunkler Ansicht, Formulare mit Beschriftung und per Tastatur bedienbar.
 - Tests nicht überspringen, abschwächen oder mit Wartezeiten beruhigen. Regeln nicht abschalten.
 - E-Mails gehen in Entwicklung und Tests nie nach draußen.
+- Login der Verwaltung mit Passwort: Das Passwort liefert nur einen Ausweis, erst der zweite Faktor das Token (`services/authentication/zweiterFaktor.ts`). Jedes Token braucht `sitzung`, sie hochzuzählen beendet alle Sitzungen. Verwaltungskonten aus `createTestAccount` haben schon eine App, den Code liefert `appCode`.

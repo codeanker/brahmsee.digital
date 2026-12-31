@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { createTestAccount, prisma, testAccounts, testNamen, testPassword } from '@codeanker/api/test'
 
 import { iscPasswort, iscPersonen } from './helpers/isc'
-import { codeAnfordern, codeEingeben, loginAs, loginMitPasswort } from './helpers/session'
+import { codeAnfordern, codeEingeben, loginAs, loginMitFaktor, loginMitPasswort } from './helpers/session'
 
 async function loginMitIsc(page: Page, person: keyof typeof iscPersonen) {
   await page.goto('/login/verwaltung')
@@ -64,7 +64,7 @@ test.describe('Login der Verwaltung', () => {
     await page.getByRole('button', { name: 'Passwort speichern' }).click()
     await expect(page.getByText('Dein Passwort ist gespeichert.')).toBeVisible()
 
-    await loginMitPasswort(page, email, neuesPasswort)
+    await loginMitFaktor(page, email, neuesPasswort)
     await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible()
   })
 

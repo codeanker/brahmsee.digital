@@ -165,7 +165,7 @@ export async function findOrCreateAccount(profile: z.infer<typeof ZProfile>) {
         lastLoginAt: new Date(),
         person: { create: { ...name, email: profile.email, telefon: '' } },
       },
-      select: { id: true, zugang: true },
+      select: { id: true, zugang: true, sitzung: true },
     })
     return { account } as const
   }
@@ -176,7 +176,7 @@ export async function findOrCreateAccount(profile: z.infer<typeof ZProfile>) {
   const account = await prisma.account.update({
     where: { id: vorhanden.id },
     data: { lastLoginAt: new Date(), person: { update: name } },
-    select: { id: true, zugang: true },
+    select: { id: true, zugang: true, sitzung: true },
   })
   return { account } as const
 }

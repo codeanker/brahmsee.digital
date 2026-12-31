@@ -12,6 +12,7 @@
 
   "authentication": {
     "secret": "AUTHENTICATION_SECRET",
+    "faktorSecret": "AUTHENTICATION_FAKTOR_SECRET",
     "expiresIn": "AUTHENTICATION_EXPIRES_IN",
     "dlrg": {
       "issuer": "AUTHENTICATION_DLRG_ISSUER",

@@ -7,9 +7,12 @@ import { dayjs } from '@codeanker/helpers'
 
 import prisma from '../prisma.js'
 import { hashLoginCode } from '../authentication.js'
+import { neuesGeheimnis, totpCode } from '../services/authentication/totp.js'
+import { erneuereCodes } from '../services/authentication/zweiterFaktor.js'
 import { baue, leereAuswahl } from '../services/email/inhalt.js'
 
 import { testAccounts, testPassword, type TestAccount } from './testAccounts.js'
+import { entschluesseln, verschluesseln } from './verschluesselung.js'
 
 export { testAccounts, testPassword, type TestAccount } from './testAccounts.js'
 export { testDatabaseUrl } from './testDatabase.js'
@@ -35,10 +38,30 @@ export async function setLoginCode(email: string, code: string) {
   await prisma.loginCode.update({ where: { id }, data: { hash: hashLoginCode(accountId, code) } })
 }
 
+/** Verbindet den Account mit einer App, deren Codes nur der Test kennt, siehe appCode */
+async function verbindeTestApp(accountId: string) {
+  await prisma.zweiterFaktor.create({
+    data: { accountId, art: 'APP', geheimnis: verschluesseln(`totp:${accountId}`, neuesGeheimnis()) },
+  })
+}
+
+/** Der Code, den die App des Accounts gerade zeigt. Er gilt auch, wenn der Test ihn eben schon benutzt hat. */
+export async function appCode(email: string) {
+  const { id, accountId, geheimnis } = await prisma.zweiterFaktor.findFirstOrThrow({ where: { art: 'APP', account: { email } } })
+  await prisma.zweiterFaktor.update({ where: { id }, data: { letzterSchritt: 0 } })
+  return totpCode(entschluesseln(`totp:${accountId}`, geheimnis!))
+}
+
+/** Neue Wiederherstellungscodes im Klartext */
+export const testWiederherstellungscodes = (accountId: string) => prisma.$transaction((tx) => erneuereCodes(tx, accountId))
+
+export { totpCode } from '../services/authentication/totp.js'
+
 export async function createTestAccount({
   role,
   gliederungId,
   verwaltung = role !== Role.USER,
+  zweiterFaktor = verwaltung,
   ...person
 }: {
   email: string
@@ -48,8 +71,10 @@ export async function createTestAccount({
   gliederungId?: string
   /** Meldet sich mit Passwort an, bei USER für Personen mit einer Rolle in einer Veranstaltung */
   verwaltung?: boolean
+  /** Mit verbundener App, sonst beginnt der erste Login mit dem Einrichten */
+  zweiterFaktor?: boolean
 }) {
-  return prisma.account.create({
+  const account = await prisma.account.create({
     data: {
       email: person.email,
       password: verwaltung ? await hashPassword(testPassword) : null,
@@ -74,6 +99,8 @@ export async function createTestAccount({
           : undefined,
     },
   })
+  if (zweiterFaktor) await verbindeTestApp(account.id)
+  return account
 }
 
 /**

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
 import { useMutation } from '@tanstack/vue-query'
-import { PinInputInput, PinInputRoot } from 'reka-ui'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
+import Ziffernfeld from '@/components/BasicInputs/Ziffernfeld.vue'
 import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import { loginMitCode } from '@/composables/useAuthentication'
@@ -19,14 +19,13 @@ const route = useRoute()
 
 const email = ref('')
 const schritt = ref<'email' | 'code'>('email')
-const ziffern = ref<string[]>([])
+const code = ref('')
 const bleiben = ref(true)
-const code = computed(() => ziffern.value.join(''))
 
 const { mutate: senden, isPending: sendet } = useMutation({
   mutationFn: () => apiClient.authentication.codeAnfordern.mutate({ email: email.value.trim() }),
   onSuccess: () => {
-    ziffern.value = []
+    code.value = ''
     if (schritt.value === 'code') toast.success('Ein neuer Code ist unterwegs.')
     schritt.value = 'code'
   },
@@ -41,7 +40,7 @@ const {
 } = useMutation({
   mutationFn: () => loginMitCode({ email: email.value.trim(), code: code.value, angemeldetBleiben: bleiben.value }),
   onSuccess: () => router.push(typeof route.query.redirect === 'string' ? route.query.redirect : { name: 'Dashboard' }),
-  onError: () => (ziffern.value = []),
+  onError: () => (code.value = ''),
 })
 
 function adresseAendern() {
@@ -110,23 +109,11 @@ function adresseAendern() {
       class="flex flex-col gap-[22px]"
       @submit.prevent="code.length === 6 && !meldetAn && anmelden()"
     >
-      <PinInputRoot
-        v-model="ziffern"
-        type="text"
-        otp
-        class="grid grid-cols-6 gap-2 sm:gap-2.5"
+      <Ziffernfeld
+        v-model="code"
+        fokus
         :disabled="meldetAn"
-      >
-        <PinInputInput
-          v-for="(_, index) in 6"
-          :key="index"
-          :index="index"
-          :aria-label="`Ziffer ${index + 1}`"
-          :autofocus="index === 0"
-          inputmode="numeric"
-          class="h-[62px] w-full min-w-0 rounded-[10px] border border-slate-400 bg-white p-0 text-center text-[26px] font-semibold text-primary-950 focus:border-2 focus:border-primary-700 focus:bg-white dark:border-gray-600 dark:bg-dark-secondary dark:text-gray-100 dark:focus:bg-dark-primary sm:h-[66px] sm:border-gray-100 sm:bg-gray-100 dark:sm:bg-dark-secondary"
-        />
-      </PinInputRoot>
+      />
       <p
         v-if="error"
         role="alert"

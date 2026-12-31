@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRightIcon, CheckCircleIcon, EnvelopeIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { ArrowRightIcon, ArrowUturnLeftIcon, CheckCircleIcon, EnvelopeIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -82,6 +82,28 @@ const { mutate: linkSenden, isPending: sendet } = useMutation({
   mutationFn: () => apiClient.account.requestPasswordReset.mutate({ email: account.value!.email }),
   onSuccess: () => toast.success(`Link an ${account.value?.email} verschickt`),
   onError: () => toast.error('Der Link konnte nicht verschickt werden.'),
+})
+
+const faktorNamen = { APP: 'App mit Code', PASSKEY: 'Passkey' }
+const faktorText = computed(() => {
+  const faktoren = account.value?.faktoren ?? []
+  if (faktoren.length === 0) {
+    return account.value?.mitIsc
+      ? 'Gilt nur für den Login mit Passwort.'
+      : 'Noch nicht eingerichtet. Die Person macht das beim nächsten Login mit Passwort.'
+  }
+  const wege = faktoren.map(({ art, createdAt }) => `${faktorNamen[art]}, eingerichtet am ${formatDate(createdAt)}.`)
+  return [...wege, 'Nach dem Zurücksetzen richtet die Person ihn beim nächsten Login neu ein.'].join(' ')
+})
+const { mutate: faktorZuruecksetzen, isPending: setztZurueck } = useMutation({
+  mutationFn: () => apiClient.account.faktorZuruecksetzen.mutate({ id: accountId.value }),
+  onSuccess: async () => {
+    toast.success('Zweiter Faktor zurückgesetzt')
+    // Damit endet auch die eigene Sitzung
+    if (eigener.value) await logout()
+    else await queryClient.invalidateQueries({ queryKey: ['account'] })
+  },
+  onError: (e) => toast.error(errorMessage(e, 'Der zweite Faktor konnte nicht zurückgesetzt werden.')),
 })
 
 const { mutate: loeschen, isPending: loescht } = useMutation({
@@ -263,6 +285,28 @@ const personText = computed(() =>
                   <EnvelopeIcon class="size-5" />
                   <span>Link senden</span>
                 </Button>
+              </LoginZeile>
+              <LoginZeile
+                name="Zweiter Faktor"
+                :text="faktorText"
+              >
+                <ConfirmDialog
+                  v-if="account.faktoren.length > 0"
+                  title="Zweiten Faktor zurücksetzen?"
+                  :description="`${name} wird überall abgemeldet und richtet den zweiten Faktor beim nächsten Login neu ein. Setze ihn nur zurück, wenn du sicher weißt, dass die Bitte von dieser Person kommt.`"
+                  action="Zurücksetzen"
+                  @confirm="faktorZuruecksetzen()"
+                >
+                  <Button
+                    color="outline"
+                    klein
+                    class="flex items-center"
+                    :disabled="setztZurueck"
+                  >
+                    <ArrowUturnLeftIcon class="size-5" />
+                    <span>Zurücksetzen</span>
+                  </Button>
+                </ConfirmDialog>
               </LoginZeile>
               <LoginZeile
                 name="DLRG-Konto (ISC)"

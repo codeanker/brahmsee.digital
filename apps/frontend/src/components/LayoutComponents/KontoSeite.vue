@@ -27,7 +27,7 @@ const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.
     </div>
     <main
       class="flex w-full grow flex-col justify-center gap-[22px]"
-      :class="breit ? 'max-w-[560px]' : 'max-w-[480px]'"
+      :class="[breit ? 'max-w-[560px]' : 'max-w-[480px]', { 'max-sm:justify-start': mobilOhneLogo, 'max-sm:pt-6': mobilOhneLogo && !$slots.oben }]"
     >
       <div
         class="flex flex-col items-center gap-3"
@@ -59,7 +59,8 @@ const version = `${import.meta.env.VITE_APP_VERSION || 'unknown'}-${import.meta.
         </h1>
         <p
           v-if="description || $slots.description"
-          class="mb-0 text-balance text-slate-600 dark:text-gray-400"
+          class="mb-0 text-slate-600 dark:text-gray-400"
+          :class="mobilOhneLogo ? 'sm:text-balance' : 'text-balance'"
         >
           <slot name="description">{{ description }}</slot>
         </p>

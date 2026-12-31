@@ -145,7 +145,7 @@ export async function redeemLoginCode(email: string, code: string) {
   if (gefunden === null) return null
   const account = await prisma.account.findFirst({
     where: { id: gefunden.id, ...darfCodeNutzen },
-    select: { id: true, zugang: true },
+    select: { id: true, zugang: true, sitzung: true },
   })
   return account !== null && (await redeemCode(account.id, code, null)) ? account : null
 }

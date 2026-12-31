@@ -60,6 +60,12 @@ const routesTeilnehmende: Route[] = [
     component: () => import('./Belege/AuslageEinreichen.vue'),
     meta: { detailseite: true, ohneLeiste: true, breadcrumbs: [{ text: 'Meine Belege', to: { name: 'Meine Belege' } }] },
   },
+  {
+    name: 'Mein Login',
+    path: '/mein-login',
+    component: () => import('@/views/Login/MeinLogin.vue'),
+    meta: { detailseite: true, breadcrumbs: [{ text: 'Mein Login' }] },
+  },
   // Adressen aus älteren E-Mails und Lesezeichen
   { path: '/my/anmeldungen', redirect: { name: 'Tickets' } },
   { path: '/my/persons', redirect: { name: 'Profil' } },

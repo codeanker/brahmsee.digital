@@ -4,7 +4,7 @@ import { apiClient } from '../api'
 
 import { leseOfflineKopie, offlineStand } from '@/composables/offlineKopie'
 import { istNetzfehler } from '@/helpers/netzfehler'
-import { clearJwt, getJwt, saveJwt } from '@/helpers/session'
+import { clearJwt, getGeraet, getJwt, saveJwt } from '@/helpers/session'
 import { queryClient } from '@/queryClient'
 import router from '@/router'
 import type { RouterInput, RouterOutput } from '@codeanker/api'
@@ -19,10 +19,17 @@ export const wartetAufZugriff = computed(() => loggedInAccount.value?.wartetAufZ
 /** Die Gliederung, die der Account verwaltet */
 export const eigeneGliederung = computed(() => loggedInAccount.value?.gliederungen[0])
 
-export async function login(input: RouterInput['authentication']['login']) {
-  const { accessToken, account } = await apiClient.authentication.login.mutate(input)
+/** Öffnet die Anwendung, wenn der Login vollständig ist */
+export function uebernehmeLogin({ accessToken, account }: { accessToken: string; account: LoggedInAccount }) {
   saveJwt(accessToken)
   loggedInAccount.value = account
+}
+
+/** Prüft das Passwort. Auf einem gemerkten Gerät ist der Login damit fertig, sonst folgt der zweite Faktor. */
+export async function login(input: Pick<RouterInput['authentication']['login'], 'email' | 'password'>) {
+  const antwort = await apiClient.authentication.login.mutate({ ...input, geraet: getGeraet() })
+  if (antwort.schritt === 'fertig') uebernehmeLogin(antwort)
+  return antwort
 }
 
 export async function loginMitCode(input: RouterInput['authentication']['codeEinloesen']) {

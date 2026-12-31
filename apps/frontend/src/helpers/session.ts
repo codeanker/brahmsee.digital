@@ -28,3 +28,9 @@ export function saveOfflineKopie(kopie: string | undefined) {
 export function getOfflineKopie() {
   return sessionStorage.getItem(kopieKey) ?? localStorage.getItem(kopieKey)
 }
+
+const geraetKey = 'geraet'
+
+/** Kennung, mit der der Login hier eine Zeit lang keinen zweiten Faktor verlangt. Sie bleibt beim Abmelden bestehen. */
+export const getGeraet = () => localStorage.getItem(geraetKey) ?? undefined
+export const saveGeraet = (geraet: string) => localStorage.setItem(geraetKey, geraet)

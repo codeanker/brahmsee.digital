@@ -40,6 +40,7 @@
     "@hono/trpc-server": "^0.4.0",
     "@prisma/client": "^5.19.1",
     "@sendgrid/mail": "^8.1.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@trpc/server": "catalog:",
     "archiver": "^7.0.1",
     "config": "^3.3.9",

@@ -176,7 +176,7 @@ describe('Getrennte Wege', () => {
       await expect(mitPasswort(email, '')).rejects.toMatchObject(falsch)
     }
     await setAccount(id, { password: await hashPassword(passwort) })
-    expect((await mitPasswort(email)).account.id).toBe(id)
+    expect(await mitPasswort(email)).toEqual({ schritt: 'einrichten', ausweis: expect.any(String) as string })
   })
 
   it('„Passwort vergessen“ setzt nur in der Verwaltung ein Passwort', async () => {
@@ -318,7 +318,8 @@ describe('Registrierung für eine Gliederung', () => {
         },
       ]
       for (const schritt of zuerstBestaetigt ? schritte : schritte.reverse()) await schritt()
-      expect((await mitPasswort(email)).account).toMatchObject({ role: 'GLIEDERUNG_ADMIN', status: 'AKTIV' })
+      expect(await mitPasswort(email)).toMatchObject({ schritt: 'einrichten' })
+      expect(await prisma.account.findUniqueOrThrow({ where: { email } })).toMatchObject({ role: 'GLIEDERUNG_ADMIN', status: 'AKTIV' })
     }
   })
 

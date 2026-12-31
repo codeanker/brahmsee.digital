@@ -25,6 +25,7 @@ export const accountVerwaltungGetProcedure = defineProtectedQueryProcedure({
         zugang: true,
         dlrgOauthId: true,
         personId: true,
+        faktoren: { select: { art: true, createdAt: true }, orderBy: { createdAt: 'asc' } },
         person: {
           select: {
             firstname: true,

@@ -7,10 +7,13 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicPassword from '@/components/BasicInputs/BasicPassword.vue'
 import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import { login, reAuthenticate } from '@/composables/useAuthentication'
+import { login, reAuthenticate, uebernehmeLogin } from '@/composables/useAuthentication'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { saveJwt } from '@/helpers/session'
+import type { RouterOutput } from '@codeanker/api'
 import { ValidateForm } from '@codeanker/validation'
+import FaktorAbfragen from './faktor/FaktorAbfragen.vue'
+import FaktorEinrichten from './faktor/FaktorEinrichten.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -37,6 +40,19 @@ if (jwt) {
   void reAuthenticate().then((account) => (account ? weiter() : router.replace({ hash: '' })))
 }
 
+type Antwort = RouterOutput['authentication']['login']
+/** Nach dem Passwort fehlt der zweite Faktor. Er wird abgefragt oder beim ersten Mal eingerichtet. */
+const faktor = ref<Exclude<Antwort, { schritt: 'fertig' }>>()
+
+function fertig(antwort: Parameters<typeof uebernehmeLogin>[0]) {
+  uebernehmeLogin(antwort)
+  void weiter()
+}
+function vonVorn() {
+  password.value = ''
+  faktor.value = undefined
+}
+
 const {
   mutate: anmelden,
   isPending,
@@ -44,12 +60,27 @@ const {
 } = useMutation({
   mutationFn: () => login({ email: email.value.trim(), password: password.value }),
   onMutate: () => (hinweis.value = undefined),
-  onSuccess: weiter,
+  onSuccess: (antwort) => (antwort.schritt === 'fertig' ? weiter() : (faktor.value = antwort)),
 })
 </script>
 
 <template>
+  <FaktorEinrichten
+    v-if="faktor?.schritt === 'einrichten'"
+    :ausweis="faktor.ausweis"
+    @fertig="fertig"
+    @abbrechen="vonVorn"
+  />
+  <FaktorAbfragen
+    v-else-if="faktor?.schritt === 'abfragen'"
+    :ausweis="faktor.ausweis"
+    :wege="faktor.wege"
+    @fertig="fertig"
+    @einrichten="faktor = { schritt: 'einrichten', ausweis: $event }"
+    @abbrechen="vonVorn"
+  />
   <KontoSeite
+    v-else
     title="Login für die Verwaltung"
     description="Für alle, die Veranstaltungen oder eine Gliederung verwalten."
   >

@@ -45,6 +45,11 @@ spec:
                 secretKeyRef:
                   name: authentication
                   key: secret
+            - name: AUTHENTICATION_FAKTOR_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: authentication
+                  key: faktor_secret
             - name: AUTHENTICATION_DLRG_ISSUER
               valueFrom:
                 secretKeyRef:

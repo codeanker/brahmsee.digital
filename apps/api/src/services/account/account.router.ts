@@ -4,6 +4,7 @@ import { mergeRouters } from '../../trpc.js'
 import { accountActivateProcedure } from './accountActivate.js'
 import { accountEmailConfirmProcedure } from './accountEmailConfirm.js'
 import { accountEmailConfirmRequestProcedure } from './accountEmailConfirmRequest.js'
+import { accountFaktorRouter } from './accountFaktor.js'
 import { accountGliederungCreateProcedure } from './accountGliederungCreate.js'
 import { accountPasswordResetProcedure } from './accountPasswordReset.js'
 import { accountPasswordResetRequestProcedure } from './accountPasswordResetRequest.js'
@@ -38,5 +39,6 @@ export const accountRouter = mergeRouters(
   accountEmailAendernProcedure,
   accountLoeschenProcedure,
   accountBenachrichtigungenProcedure,
+  accountFaktorRouter
   // Add Routes here - do not delete this line
 )

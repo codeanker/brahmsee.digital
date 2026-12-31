@@ -18,50 +18,109 @@ enum AccountZugang {
 }
 
 model Account {
-  id                     String                  @id @default(uuid(7))
-  email                  String                  @unique
-  dlrgOauthId            String?                 @unique
-  password               String?
-  role                   Role
-  zugang                 AccountZugang           @default(VERWALTUNG)
-  personId               String                  @unique
-  person                 Person                  @relation(fields: [personId], references: [id], onDelete: Cascade)
-  verwaltet              Person[]                @relation("Verwaltet")
-  activatedAt            DateTime?
-  GliederungToAccount    GliederungToAccount[]
-  lastLoginAt            DateTime?
-  activationToken        String?                 @unique
-  status                 AccountStatus           @default(OFFEN)
-  passwordResetToken     String?                 @unique
-  passwordResetExpiresAt DateTime?
-  loginCodes             LoginCode[]
-  activities             Activity[]
-  Anmeldung              Anmeldung[]
-  AnmeldungLink          AnmeldungLink[]
-  uploadedFiles          File[]
-  tableFilters           TableFilter[]
-  notizen                AnmeldungNotiz[]
-  abgehakt               Anwesenheit[]
-  rollen                 Rollenvergabe[]
-  vergebeneRollen        Rollenvergabe[]         @relation("RolleVergebenVon")
-  geaenderteRollen       Rolle[]                 @relation("RolleGeaendertVon")
-  tshirtBuchungen        TshirtBuchung[]
-  belege                 Beleg[]
-  finanzbuchungen        Finanzbuchung[]         @relation("BuchungVon")
-  gepruefteBuchungen     Finanzbuchung[]         @relation("BuchungGeprueft")
-  kassenzaehlungen       Kassenzaehlung[]
-  kioskabschluesse       Kioskabschluss[]
-  angelegteLaeufe        Abrechnungslauf[]       @relation("LaufVon")
-  festgeschriebeneLaeufe Abrechnungslauf[]       @relation("LaufFestgeschrieben")
-  auszahlungen           Auszahlung[]
-  bankverbindung         Bankverbindung?
-  reisekostensaetze      Reisekostensatz[]
-  reisekostenfreigaben   Reisekostenfreigabe[]
-  gepruefteReisekosten   Reisekostenabrechnung[]
+  id                      String                   @id @default(uuid(7))
+  email                   String                   @unique
+  dlrgOauthId             String?                  @unique
+  password                String?
+  role                    Role
+  zugang                  AccountZugang            @default(VERWALTUNG)
+  personId                String                   @unique
+  person                  Person                   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  verwaltet               Person[]                 @relation("Verwaltet")
+  activatedAt             DateTime?
+  GliederungToAccount     GliederungToAccount[]
+  lastLoginAt             DateTime?
+  activationToken         String?                  @unique
+  status                  AccountStatus            @default(OFFEN)
+  passwordResetToken      String?                  @unique
+  passwordResetExpiresAt  DateTime?
+  loginCodes              LoginCode[]
+  activities              Activity[]
+  Anmeldung               Anmeldung[]
+  AnmeldungLink           AnmeldungLink[]
+  uploadedFiles           File[]
+  tableFilters            TableFilter[]
+  notizen                 AnmeldungNotiz[]
+  abgehakt                Anwesenheit[]
+  rollen                  Rollenvergabe[]
+  vergebeneRollen         Rollenvergabe[]          @relation("RolleVergebenVon")
+  geaenderteRollen        Rolle[]                  @relation("RolleGeaendertVon")
+  tshirtBuchungen         TshirtBuchung[]
+  belege                  Beleg[]
+  finanzbuchungen         Finanzbuchung[]          @relation("BuchungVon")
+  gepruefteBuchungen      Finanzbuchung[]          @relation("BuchungGeprueft")
+  kassenzaehlungen        Kassenzaehlung[]
+  kioskabschluesse        Kioskabschluss[]
+  angelegteLaeufe         Abrechnungslauf[]        @relation("LaufVon")
+  festgeschriebeneLaeufe  Abrechnungslauf[]        @relation("LaufFestgeschrieben")
+  auszahlungen            Auszahlung[]
+  bankverbindung          Bankverbindung?
+  reisekostensaetze       Reisekostensatz[]
+  reisekostenfreigaben    Reisekostenfreigabe[]
+  gepruefteReisekosten    Reisekostenabrechnung[]
   /// E-Mails bei einer Bestätigung und bei Änderungen am Programm
-  benachrichtigungen     Boolean                 @default(true)
-  rundmails              Rundmail[]              @relation("RundmailVon")
-  gesendeteRundmails     Rundmail[]              @relation("RundmailGesendetVon")
+  benachrichtigungen      Boolean                  @default(true)
+  rundmails               Rundmail[]               @relation("RundmailVon")
+  gesendeteRundmails      Rundmail[]               @relation("RundmailGesendetVon")
+  /// Steht im Token. Zählt hoch, wenn alle Sitzungen enden sollen.
+  sitzung                 Int                      @default(0)
+  faktoren                ZweiterFaktor[]
+  wiederherstellungscodes Wiederherstellungscode[]
+  gemerkteGeraete         GemerktesGeraet[]
+  /// Versuche beim zweiten Faktor seit `faktorVersucheAb`
+  faktorVersuche          Int                      @default(0)
+  faktorVersucheAb        DateTime?
+  /// Aufgabe, die der Browser mit dem Passkey unterschreiben soll. Sie gilt einmal.
+  passkeyAufgabe          String?
+}
+
+enum FaktorArt {
+  APP
+  PASSKEY
+}
+
+/// Zweiter Nachweis beim Login der Verwaltung mit Passwort
+model ZweiterFaktor {
+  id             String    @id @default(uuid(7))
+  createdAt      DateTime  @default(now())
+  accountId      String
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  art            FaktorArt
+  /// Verschlüsseltes Geheimnis der App
+  geheimnis      String?
+  /// Zeitschritt des zuletzt benutzten Codes. Ältere und derselbe gelten nicht mehr.
+  letzterSchritt Int       @default(0)
+  /// Passkey: Kennung, öffentlicher Schlüssel, Zähler und Wege zum Gerät
+  credentialId   String?   @unique
+  publicKey      Bytes?
+  zaehler        BigInt    @default(0)
+  transports     String[]
+
+  @@unique([accountId, art])
+}
+
+/// Ersatz für den zweiten Faktor. Gespeichert wird nur der Hash.
+model Wiederherstellungscode {
+  id        String    @id @default(uuid(7))
+  createdAt DateTime  @default(now())
+  accountId String
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  hash      String
+  usedAt    DateTime?
+
+  @@index([accountId])
+}
+
+/// Auf diesen Geräten fragt der Login eine Zeit lang nicht nach dem zweiten Faktor. Gespeichert wird nur der Hash.
+model GemerktesGeraet {
+  id        String   @id @default(uuid(7))
+  createdAt DateTime @default(now())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  hash      String   @unique
+  expiresAt DateTime
+
+  @@index([accountId])
 }
 
 /// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.

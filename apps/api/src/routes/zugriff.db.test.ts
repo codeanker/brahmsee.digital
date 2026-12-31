@@ -319,7 +319,7 @@ describe('Dateien je Rolle', () => {
         where: { id: account.id },
         data: { zugang: 'VERWALTUNG', rollen: { create: { rolleId, veranstaltungId } } },
       })
-      return { id: account.id, zugang: 'VERWALTUNG' as const }
+      return { id: account.id, zugang: 'VERWALTUNG' as const, sitzung: 0 }
     }
     const [kueche, kiosk, finanzen, sanitaet] = await Promise.all(
       ['Küche', 'Kiosk', 'Finanzen', 'Sanitätsdienst'].map(mitRolle)

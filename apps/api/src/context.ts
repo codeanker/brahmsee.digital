@@ -12,11 +12,12 @@ function getAuthorizationHeader(headers: FetchCreateContextFnOptions['req']['hea
   }
 }
 
-function getAccount({ id, zugang }: TokenAccount) {
+function getAccount({ id, zugang, sitzung }: TokenAccount) {
   return prisma.account.findFirst({
     where: {
       id,
       zugang,
+      sitzung,
     },
     select: {
       id: true,

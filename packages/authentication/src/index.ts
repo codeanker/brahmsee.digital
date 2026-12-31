@@ -10,6 +10,8 @@ const ZAuthenticateJwtPayloadSchema = z.strictObject({
   sub: z.string(),
   /** Zugang, über den der Login lief. Ältere Token haben ihn nicht. */
   zugang: z.string().optional(),
+  /** Zählt hoch, wenn alle Sitzungen des Accounts enden sollen. Ältere Token haben ihn nicht. */
+  sitzung: z.number().optional(),
 })
 
 type TAuthenticateJwtPayloadSchema = z.infer<typeof ZAuthenticateJwtPayloadSchema>

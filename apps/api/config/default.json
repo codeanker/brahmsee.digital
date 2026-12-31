@@ -8,6 +8,7 @@
 
   "authentication": {
     "secret": "secret",
+    "faktorSecret": "",
     "expiresIn": "1d",
     "dlrg": {
       "allowInsecure": false

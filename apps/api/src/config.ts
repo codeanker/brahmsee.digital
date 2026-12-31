@@ -34,6 +34,8 @@ export const configSchema = z.strictObject({
 
   authentication: z.strictObject({
     secret: z.string(),
+    /** Eigener Schlüssel für den zweiten Faktor. Leer heißt: aus `secret` abgeleitet. */
+    faktorSecret: z.string(),
     expiresIn: zMsUnit,
     dlrg: z.strictObject({
       issuer: z.string().url(),

@@ -412,7 +412,13 @@ const navigation = computed<Array<SidebarItem | DividerItem>>(() => [
           :photo-id="loggedInAccount?.person.photoId"
         />
       </div>
-      <div class="grow text-sm">Moin, {{ loggedInAccount?.person.firstname }}</div>
+      <component
+        :is="teilnehmend ? 'span' : 'router-link'"
+        :to="teilnehmend ? undefined : { name: 'Mein Login' }"
+        :title="teilnehmend ? undefined : 'Mein Login'"
+        class="grow text-sm"
+        >Moin, {{ loggedInAccount?.person.firstname }}</component
+      >
       <button
         type="button"
         class="shrink-0 flex items-center justify-center h-8 aspect-square"
