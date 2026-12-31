@@ -47,6 +47,12 @@ defineProps<{ label: string }>()
     display: none !important;
   }
 }
+/* Knapp ab 1280px steht die rechte Spalte schon daneben, dort rücken die Spalten zusammen */
+@media screen and (min-width: 1280px) and (max-width: 1439px) {
+  .mengentabelle :deep(:is(th, td)) {
+    @apply px-1.5;
+  }
+}
 @media (max-width: 767px) {
   .mengentabelle :deep(:is(th, td)) {
     @apply px-1.5;

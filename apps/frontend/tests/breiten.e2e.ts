@@ -6,8 +6,8 @@ test.use({ storageState: sessionFor('admin') })
 
 for (const { fenster, breite, alsSpalte } of [
   { fenster: 1440, breite: 520, alsSpalte: false },
-  { fenster: 1536, breite: 440, alsSpalte: true },
-  { fenster: 1920, breite: 440, alsSpalte: true },
+  { fenster: 1536, breite: 480, alsSpalte: true },
+  { fenster: 1920, breite: 520, alsSpalte: true },
 ]) {
   test(`Menü und Drawer bei ${fenster} px`, async ({ page }) => {
     // Niedriges Fenster, damit der Inhalt des Drawers scrollt
@@ -45,14 +45,20 @@ for (const { fenster, breite, alsSpalte } of [
   })
 }
 
-test('Detailseiten haben zwei Spalten im Verhältnis 2 zu 1', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 900 })
+test('Die rechte Spalte einer Detailseite ist 360 px breit, ab 1536 px im Verhältnis 2 zu 1', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/verwaltung/persons/list')
   await page.getByRole('row').nth(1).getByRole('cell').nth(1).click()
 
   const links = page.getByRole('region', { name: 'Anmeldungen' })
+  const rechts = page.getByRole('region', { name: 'Stammdaten' })
   await expect(links).toBeVisible()
-  const breiteLinks = (await links.boundingBox())!.width
-  const breiteRechts = (await page.getByRole('region', { name: 'Stammdaten' }).boundingBox())!.width
-  expect(breiteLinks / breiteRechts).toBeCloseTo(2, 1)
+  expect((await rechts.boundingBox())!.width).toBe(360)
+
+  for (const width of [1536, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    const breiteRechts = (await rechts.boundingBox())!.width
+    expect(breiteRechts).toBeGreaterThanOrEqual(400)
+    expect((await links.boundingBox())!.width / breiteRechts).toBeCloseTo(2, 1)
+  }
 })

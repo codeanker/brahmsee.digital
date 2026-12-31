@@ -84,13 +84,14 @@ $feldbreiten: (
 /* Ab 1536px stehen mehr Inhalte nebeneinander. Schrift, Felder und Knöpfe bleiben gleich groß. */
 @media (min-width: 1536px) {
   :root {
-    --detailspalten: minmax(0, 2fr) minmax(0, 1fr);
+    --detailspalten: minmax(0, 2fr) minmax(400px, 1fr);
+    --seitenspalte: minmax(0, 1fr) 400px;
     --gestaltungsspalten: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
 
 /* Neben einem offenen Drawer reicht der Platz erst ab hier für die rechte Spalte */
-@media (min-width: 1536px) and (max-width: 1855px) {
+@media (min-width: 1536px) and (max-width: 1992px) {
   :root:has(#drawer-spalte > *) {
     --seitenspalte: minmax(0, 1fr);
   }

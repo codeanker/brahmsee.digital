@@ -46,7 +46,7 @@ const onInteractOutside = (event: Event) => (alsSpalte.value ? event.preventDefa
         class="flex flex-col bg-white text-primary-950 focus:outline-none dark:bg-dark-primary dark:text-gray-200"
         :class="
           alsSpalte
-            ? 'w-[440px] border-l border-gray-200 dark:border-gray-700'
+            ? 'w-[480px] min-[1920px]:w-[520px] border-l border-gray-200 dark:border-gray-700'
             : 'fenster fixed inset-y-0 right-0 z-modal w-full max-w-[520px] shadow-xl sm:rounded-l-3xl'
         "
         @open-auto-focus="fokusInsErsteFeld"
