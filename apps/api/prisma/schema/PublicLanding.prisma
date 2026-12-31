@@ -1,5 +1,5 @@
 model UnterveranstaltungLandingSettings {
-  unterveranstaltungId String              @id
+  unterveranstaltungId String              @id @map("subEventId")
   unterveranstaltung   Unterveranstaltung? @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
 
   heroTitle    String
@@ -22,6 +22,8 @@ model UnterveranstaltungLandingSettings {
 
   facebookVisible Boolean?
   facebookUrl     String?
+
+  @@map("SubEventLandingSettings")
 }
 
 model UnterveranstaltungLandingImages {
@@ -30,10 +32,12 @@ model UnterveranstaltungLandingImages {
   position Int     @default(0)
 
   UnterveranstaltungLandingSettings   UnterveranstaltungLandingSettings? @relation(fields: [unterveranstaltungLandingSettingsId], references: [unterveranstaltungId])
-  unterveranstaltungLandingSettingsId String?
+  unterveranstaltungLandingSettingsId String?                            @map("subEventLandingSettingsId")
 
   file   File   @relation(fields: [fileId], references: [id])
   fileId String @unique
+
+  @@map("SubEventLandingImages")
 }
 
 model UnterveranstaltungLandingMiscellaneous {
@@ -44,5 +48,7 @@ model UnterveranstaltungLandingMiscellaneous {
   position Int    @default(0)
 
   UnterveranstaltungLandingSettings   UnterveranstaltungLandingSettings? @relation(fields: [unterveranstaltungLandingSettingsId], references: [unterveranstaltungId])
-  unterveranstaltungLandingSettingsId String?
+  unterveranstaltungLandingSettingsId String?                            @map("subEventLandingSettingsId")
+
+  @@map("SubEventLandingMiscellaneous")
 }

@@ -13,7 +13,7 @@ model Anmeldung {
   accessToken    String?         @db.Uuid
   assignmentCode String?         @db.Uuid
 
-  unterveranstaltungId String
+  unterveranstaltungId String             @map("subEventId")
   unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
 
   personId String
@@ -22,9 +22,9 @@ model Anmeldung {
   accountId String?
   account   Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
-  mahlzeitenIds      String[]
-  mahlzeiten         Mahlzeit[]
-  uebernachtungsTage DateTime[]         @db.Date
+  mahlzeitenIds      String[]           @map("mealIds")
+  mahlzeiten         Mahlzeit[]         @relation("RegistrationToMeal")
+  uebernachtungsTage DateTime[]         @map("overnightDays") @db.Date
   customFieldValues  CustomFieldValue[]
 
   link AnmeldungLink?
@@ -34,58 +34,63 @@ model Anmeldung {
   anwesenheit Anwesenheit?
 
   /// Zimmer, Hütte oder Zelt, sofern es für diese Person schon feststeht
-  schlafraumId String?
+  schlafraumId String?     @map("sleepingRoomId")
   schlafraum   Schlafraum? @relation(fields: [schlafraumId], references: [id], onDelete: SetNull)
 
   /// Nur bei der Crew: erster und letzter Tag vor Ort. Ohne Angabe ergeben sie sich aus den Übernachtungen.
-  anreise          DateTime?    @db.Date
-  abreise          DateTime?    @db.Date
+  anreise          DateTime?    @map("arrivalDate") @db.Date
+  abreise          DateTime?    @map("departureDate") @db.Date
   /// Ungefähre Uhrzeit wie "18:00"
-  ankunft          String?
-  unterkunftWunsch String?
+  ankunft          String?      @map("arrivalTime")
+  unterkunftWunsch String?      @map("accommodationRequest")
   /// Nummer des Betts im Schlafraum, ab 1. Ohne Nummer sucht die Planung ein freies.
-  bett             Int?
-  crewAufgabeId    String?
+  bett             Int?         @map("bedNumber")
+  crewAufgabeId    String?      @map("crewTaskId")
   crewAufgabe      CrewAufgabe? @relation(fields: [crewAufgabeId], references: [id], onDelete: SetNull)
 
-  tshirtBestellt  Boolean        @default(false)
-  tshirtGroesseId String?
+  tshirtBestellt  Boolean        @default(false) @map("tshirtOrdered")
+  tshirtGroesseId String?        @map("tshirtSizeId")
   tshirtGroesse   TshirtGroesse? @relation(fields: [tshirtGroesseId], references: [id], onDelete: SetNull)
 
   /// Nur gesetzt, wenn die Anmeldung schon bestätigt war. Sonst fällt kein Storno an.
-  abgemeldetAm          DateTime?            @db.Date
-  abmeldegrund          String?
+  abgemeldetAm          DateTime?            @map("cancelledOn") @db.Date
+  abmeldegrund          String?              @map("cancellationReason")
   /// Cent, wenn jemand vom Beitrag der Ausschreibung oder von der Storno-Regel abweicht
-  beitragAbweichend     Int?
-  stornoAbweichend      Int?
-  abweichungBegruendung String?
+  beitragAbweichend     Int?                 @map("deviatingFee")
+  stornoAbweichend      Int?                 @map("deviatingCancellationFee")
+  abweichungBegruendung String?              @map("deviationReason")
   laufpositionen        Laufposition[]
   reisekostenfreigabe   Reisekostenfreigabe?
+
+  @@map("Registration")
 }
 
 /// Bereich, in dem jemand aus der Crew arbeitet, z.B. ORGA oder SAN
 model CrewAufgabe {
   id              String        @id @default(uuid(7))
   name            String
-  beschreibung    String?
+  beschreibung    String?       @map("description")
   position        Int           @default(0)
-  veranstaltungId String
+  veranstaltungId String        @map("eventId")
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   anmeldungen     Anmeldung[]
 
   @@index([veranstaltungId])
+  @@map("CrewTask")
 }
 
 /// Stand vor Ort. Ohne Eintrag fehlt die Person noch.
 model Anwesenheit {
-  anmeldungId   String    @id
+  anmeldungId   String    @id @map("registrationId")
   anmeldung     Anmeldung @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
   /// Zeitpunkt des Abhakens, leer solange die Person fehlt
-  daSeit        DateTime?
+  daSeit        DateTime? @map("presentSince")
   /// Angekündigte Uhrzeit wie "18:00", falls die Person später kommt
-  kommtGegen    String?
-  abgehaktVonId String?
+  kommtGegen    String?   @map("expectedArrivalTime")
+  abgehaktVonId String?   @map("checkedInById")
   abgehaktVon   Account?  @relation(fields: [abgehaktVonId], references: [id], onDelete: SetNull)
+
+  @@map("Attendance")
 }
 
 /// Interne Notiz der Verwaltung. Teilnehmende sehen sie nicht.
@@ -94,12 +99,13 @@ model AnmeldungNotiz {
   createdAt   DateTime  @default(now())
   /// HTML aus dem Texteditor
   text        String
-  anmeldungId String
+  anmeldungId String    @map("registrationId")
   anmeldung   Anmeldung @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
   createdById String?
   createdBy   Account?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([anmeldungId])
+  @@map("RegistrationNote")
 }
 
 model AnmeldungLink {
@@ -109,12 +115,14 @@ model AnmeldungLink {
   comment     String?
   accessToken String?   @db.Uuid
 
-  unterveranstaltungId String
+  unterveranstaltungId String             @map("subEventId")
   unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
 
   createdById String?
   createdBy   Account? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
-  anmeldungId String?    @unique
+  anmeldungId String?    @unique @map("registrationId")
   anmeldung   Anmeldung? @relation(fields: [anmeldungId], references: [id])
+
+  @@map("RegistrationLink")
 }

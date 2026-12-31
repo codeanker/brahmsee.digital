@@ -36,6 +36,7 @@ pnpm -C apps/frontend run build
 - Nie direkt nach `development` oder `master` schreiben.
 - API-Endpunkte mit `defineProtectedQueryProcedure` und `defineProtectedMutateProcedure`, Eingaben mit zod. Jede Prozedur prüft auf dem Server, ob der Account genau diese Daten sehen oder ändern darf.
 - Datenbankänderungen nur als neue Prisma-Migration, ohne Datenverlust. Bestehende Migrationen nicht ändern.
+- Tabellen und Spalten heißen in der Datenbank englisch. Neue Modelle und Felder bekommen gleich englische Namen, die älteren deutschen Namen im Code ordnet Prisma mit `@map` und `@@map` zu. SQL in `$queryRaw` nimmt die Namen der Datenbank.
 - Geldbeträge sind ganze Cent.
 - Neue Bedienelemente mit shadcn-vue auf Reka UI, passend zu Tailwind 3 mit `important: true`. Texteditor ist TipTap.
 - Vorhandene Bausteine verwenden: `PageHeader`, `RouteTabs`, `DataTable`, `VeranstaltungCard`, `CircularProgress`.

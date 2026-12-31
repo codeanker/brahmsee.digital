@@ -1,39 +1,42 @@
 model Essensort {
   id                   String               @id @default(uuid(7))
   name                 String
-  plaetze              Int
-  verantwortlich       String?
+  plaetze              Int                  @map("capacity")
+  verantwortlich       String?              @map("responsible")
   position             Int                  @default(0)
-  veranstaltungId      String
+  veranstaltungId      String               @map("eventId")
   veranstaltung        Veranstaltung        @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   unterveranstaltungen Unterveranstaltung[]
 
   @@index([veranstaltungId])
+  @@map("DiningLocation")
 }
 
 model Essensschicht {
   id              String            @id @default(uuid(7))
   type            MahlzeitType
   /// Uhrzeit wie „08:00“
-  von             String
-  bis             String
-  veranstaltungId String
+  von             String            @map("startTime")
+  bis             String            @map("endTime")
+  veranstaltungId String            @map("eventId")
   veranstaltung   Veranstaltung     @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   zuordnungen     Essenszuordnung[]
 
   @@index([veranstaltungId])
+  @@map("MealShift")
 }
 
 /// Schicht einer Ausschreibung bei einer Mahlzeit. Ohne Datum gilt sie an allen Tagen, mit Datum nur an diesem.
 model Essenszuordnung {
   id                   String             @id @default(uuid(7))
   type                 MahlzeitType
-  datum                DateTime?          @db.Date
-  unterveranstaltungId String
+  datum                DateTime?          @map("date") @db.Date
+  unterveranstaltungId String             @map("subEventId")
   unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
   /// Leer, wenn an diesem Tag die sonst übliche Schicht entfällt
-  schichtId            String?
+  schichtId            String?            @map("shiftId")
   schicht              Essensschicht?     @relation(fields: [schichtId], references: [id], onDelete: Cascade)
 
   @@index([unterveranstaltungId])
+  @@map("MealAssignment")
 }

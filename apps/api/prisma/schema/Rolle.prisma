@@ -11,15 +11,17 @@ model Rolle {
   id             String                @id @default(uuid(7))
   createdAt      DateTime              @default(now())
   name           String                @unique
-  beschreibung   String                @default("")
-  geltung        RolleGeltung
-  rechte         String[]
+  beschreibung   String                @default("") @map("description")
+  geltung        RolleGeltung          @map("scope")
+  rechte         String[]              @map("permissions")
   position       Int                   @default(100)
-  geaendertAm    DateTime?
-  geaendertVonId String?
+  geaendertAm    DateTime?             @map("updatedAt")
+  geaendertVonId String?               @map("updatedById")
   geaendertVon   Account?              @relation("RolleGeaendertVon", fields: [geaendertVonId], references: [id], onDelete: SetNull)
   vergaben       Rollenvergabe[]
   gliederungen   GliederungToAccount[]
+
+  @@map("AccessRole")
 }
 
 /// Rolle einer Person in einer Veranstaltung oder auf der gesamten Plattform.
@@ -29,17 +31,18 @@ model Rollenvergabe {
   createdAt       DateTime       @default(now())
   accountId       String
   account         Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  rolleId         String
+  rolleId         String         @map("roleId")
   rolle           Rolle          @relation(fields: [rolleId], references: [id], onDelete: Restrict)
   /// Leer: alle Veranstaltungen
-  veranstaltungId String?
+  veranstaltungId String?        @map("eventId")
   veranstaltung   Veranstaltung? @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   /// Erster und letzter Tag, an dem die Rolle gilt
-  von             DateTime?      @db.Date
-  bis             DateTime?      @db.Date
-  vergebenVonId   String?
+  von             DateTime?      @map("validFrom") @db.Date
+  bis             DateTime?      @map("validUntil") @db.Date
+  vergebenVonId   String?        @map("assignedById")
   vergebenVon     Account?       @relation("RolleVergebenVon", fields: [vergebenVonId], references: [id], onDelete: SetNull)
 
   @@unique([accountId, rolleId, veranstaltungId])
   @@index([veranstaltungId])
+  @@map("RoleAssignment")
 }

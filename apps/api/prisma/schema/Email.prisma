@@ -31,103 +31,111 @@ enum MailAnlass {
 model Rundmail {
   id              String               @id @default(uuid(7))
   createdAt       DateTime             @default(now())
-  veranstaltungId String
+  veranstaltungId String               @map("eventId")
   veranstaltung   Veranstaltung        @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   /// Gesetzt, wenn eine Gliederung schreibt. Sie erreicht nur Personen aus ihren Ausschreibungen.
-  gliederungId    String?
+  gliederungId    String?              @map("branchId")
   gliederung      Gliederung?          @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
-  stand           RundmailStand        @default(ENTWURF)
-  betreff         String               @default("")
-  vorschautext    String               @default("")
+  stand           RundmailStand        @default(ENTWURF) @map("status")
+  betreff         String               @default("") @map("subject")
+  vorschautext    String               @default("") @map("previewText")
   /// Text als Dokument des Editors
-  inhalt          Json
+  inhalt          Json                 @map("content")
   /// Auswahl der Personen
-  auswahl         Json
-  antwortAn       String?
+  auswahl         Json                 @map("selection")
+  antwortAn       String?              @map("replyTo")
   /// "standard", "ohne", der Name eines mitgelieferten Bilds oder die ID eines hochgeladenen
-  titelbild       String               @default("standard")
+  titelbild       String               @default("standard") @map("coverImage")
   /// Geht nicht an Konten, die solche Hinweise abgeschaltet haben
-  programmhinweis Boolean              @default(false)
-  geplantFuer     DateTime?
-  gesendetAm      DateTime?
+  programmhinweis Boolean              @default(false) @map("showProgramNote")
+  geplantFuer     DateTime?            @map("scheduledFor")
+  gesendetAm      DateTime?            @map("sentAt")
   createdById     String?
   createdBy       Account?             @relation("RundmailVon", fields: [createdById], references: [id], onDelete: SetNull)
-  gesendetVonId   String?
+  gesendetVonId   String?              @map("sentById")
   gesendetVon     Account?             @relation("RundmailGesendetVon", fields: [gesendetVonId], references: [id], onDelete: SetNull)
   empfaenger      RundmailEmpfaenger[]
   anhaenge        RundmailAnhang[]
 
   @@index([veranstaltungId])
   @@index([stand, geplantFuer])
+  @@map("Mailing")
 }
 
 /// Eine Adresse, an die eine Rundmail geht. Geschwister mit derselben Adresse stehen zusammen.
 model RundmailEmpfaenger {
   id            String       @id @default(uuid(7))
-  rundmailId    String
+  rundmailId    String       @map("mailingId")
   rundmail      Rundmail     @relation(fields: [rundmailId], references: [id], onDelete: Cascade)
   email         String
   /// Namen der Personen, um die es geht
   name          String
   /// Werte für die Platzhalter
-  werte         Json
-  anmeldungIds  String[]
-  gliederungIds String[]
-  stand         ZustellStand @default(WARTET)
-  grund         String?
-  standSeit     DateTime     @default(now())
+  werte         Json         @map("values")
+  anmeldungIds  String[]     @map("registrationIds")
+  gliederungIds String[]     @map("branchIds")
+  stand         ZustellStand @default(WARTET) @map("status")
+  grund         String?      @map("reason")
+  standSeit     DateTime     @default(now()) @map("statusSince")
 
   @@unique([rundmailId, email])
   @@index([gliederungIds], type: Gin)
+  @@map("MailingRecipient")
 }
 
 model RundmailAnhang {
   fileId     String   @id
   file       File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  rundmailId String
+  rundmailId String   @map("mailingId")
   rundmail   Rundmail @relation(fields: [rundmailId], references: [id], onDelete: Cascade)
 
   @@index([rundmailId])
+  @@map("MailingAttachment")
 }
 
 /// Vorlagen gelten für alle Veranstaltungen
 model Mailvorlage {
   id              String  @id @default(uuid(7))
   name            String
-  beschreibung    String  @default("")
+  beschreibung    String  @default("") @map("description")
   position        Int     @default(0)
-  betreff         String  @default("")
-  vorschautext    String  @default("")
-  inhalt          Json
-  titelbild       String  @default("standard")
-  programmhinweis Boolean @default(false)
+  betreff         String  @default("") @map("subject")
+  vorschautext    String  @default("") @map("previewText")
+  inhalt          Json    @map("content")
+  titelbild       String  @default("standard") @map("coverImage")
+  programmhinweis Boolean @default(false) @map("showProgramNote")
+
+  @@map("MailTemplate")
 }
 
 /// Aussehen aller E-Mails einer Veranstaltung. Ohne Eintrag gelten die Vorgaben im Code.
 model Mailaussehen {
-  veranstaltungId     String        @id
+  veranstaltungId     String        @id @map("eventId")
   veranstaltung       Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   logoId              String?
   logo                Mailbild?     @relation(fields: [logoId], references: [id], onDelete: SetNull)
-  farbe               String
-  titelbild           String
-  fussName            String
-  grussformel         String
-  grundNennen         Boolean
-  gliederungName      Boolean
-  gliederungTitelbild Boolean
+  farbe               String        @map("color")
+  titelbild           String        @map("coverImage")
+  fussName            String        @map("footerName")
+  grussformel         String        @map("closingPhrase")
+  grundNennen         Boolean       @map("showReason")
+  gliederungName      Boolean       @map("branchName")
+  gliederungTitelbild Boolean       @map("branchCoverImage")
+
+  @@map("MailAppearance")
 }
 
 /// Eigener Text oder Schalter einer automatischen E-Mail. Ohne Eintrag gilt die Vorgabe im Code.
 model AutomatischeMail {
-  veranstaltungId String
+  veranstaltungId String        @map("eventId")
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
-  anlass          MailAnlass
-  aktiv           Boolean
-  betreff         String?
-  inhalt          Json?
+  anlass          MailAnlass    @map("trigger")
+  aktiv           Boolean       @map("isActive")
+  betreff         String?       @map("subject")
+  inhalt          Json?         @map("content")
 
   @@id([veranstaltungId, anlass])
+  @@map("AutomaticMail")
 }
 
 /// Bild in einer E-Mail. Es ist ohne Login abrufbar, damit Postfächer es anzeigen können.
@@ -137,10 +145,14 @@ model Mailbild {
   fileId    String         @unique
   file      File           @relation(fields: [fileId], references: [id], onDelete: Cascade)
   aussehen  Mailaussehen[]
+
+  @@map("MailImage")
 }
 
 /// Merkt sich, was von selbst verschickt wurde, damit es nur einmal passiert
 model Mailmerker {
-  schluessel String   @id
+  schluessel String   @id @map("key")
   createdAt  DateTime @default(now())
+
+  @@map("MailMarker")
 }

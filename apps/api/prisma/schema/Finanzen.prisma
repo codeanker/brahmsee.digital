@@ -1,41 +1,44 @@
 /// Finanzen einer Veranstaltung. Alle Beträge in ganzen Cent.
 model Finanzplan {
-  veranstaltungId     String                    @id
+  veranstaltungId     String                    @id @map("eventId")
   veranstaltung       Veranstaltung             @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   /// Grundlage der Kalkulation
-  zahlende            Int                       @default(0)
-  helfende            Int                       @default(0)
-  naechte             Int                       @default(0)
-  beitrag             Int                       @default(0)
-  zuschuss            Int                       @default(0)
+  zahlende            Int                       @default(0) @map("payingCount")
+  helfende            Int                       @default(0) @map("helperCount")
+  naechte             Int                       @default(0) @map("nights")
+  beitrag             Int                       @default(0) @map("fee")
+  zuschuss            Int                       @default(0) @map("subsidy")
   /// Zeitpunkt, zu dem die Kalkulation zuletzt in den Plan übernommen wurde
-  uebernommenAm       DateTime?
+  uebernommenAm       DateTime?                 @map("adoptedAt")
   schlafplaetze       Kalkulationsschlafplatz[]
-  kassenanfang        Int                       @default(0)
-  kassenanfangAm      DateTime?                 @db.Date
-  kasseVerantwortlich String?
+  kassenanfang        Int                       @default(0) @map("cashboxOpeningAmount")
+  kassenanfangAm      DateTime?                 @map("cashboxOpeningDate") @db.Date
+  kasseVerantwortlich String?                   @map("cashboxResponsible")
   /// Wechselgeld, das abends in der Kioskkasse bleibt
-  kioskWechselgeld    Int                       @default(0)
+  kioskWechselgeld    Int                       @default(0) @map("kioskChangeAmount")
   /// Konto, von dem Auslagen und Reisekosten überwiesen werden
-  kontoInhaber        String?
-  kontoIban           String?
+  kontoInhaber        String?                   @map("accountHolder")
+  kontoIban           String?                   @map("accountIban")
+
+  @@map("FinancePlan")
 }
 
 /// Zeile der Kalkulation für eine Art von Unterkunft
 model Kalkulationsschlafplatz {
   id              String        @id @default(uuid(7))
   name            String
-  personen        Int
-  preisProNacht   Int
+  personen        Int           @map("personCount")
+  preisProNacht   Int           @map("pricePerNight")
   /// Helfende schlafen ohne Beitrag
-  zahlend         Boolean       @default(true)
+  zahlend         Boolean       @default(true) @map("isPaying")
   position        Int           @default(0)
-  veranstaltungId String
+  veranstaltungId String        @map("eventId")
   finanzplan      Finanzplan    @relation(fields: [veranstaltungId], references: [veranstaltungId], onDelete: Cascade)
-  postenId        String?       @unique
+  postenId        String?       @unique @map("itemId")
   posten          Finanzposten? @relation(fields: [postenId], references: [id], onDelete: SetNull)
 
   @@index([veranstaltungId])
+  @@map("CalculationSleepingPlace")
 }
 
 /// Posten, die andere Bereiche der Anwendung selbst bebuchen
@@ -52,32 +55,34 @@ model Finanzbereich {
   id              String         @id @default(uuid(7))
   name            String
   position        Int            @default(0)
-  veranstaltungId String
+  veranstaltungId String         @map("eventId")
   veranstaltung   Veranstaltung  @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   posten          Finanzposten[]
 
   @@unique([veranstaltungId, name])
+  @@map("FinanceCategory")
 }
 
 model Finanzposten {
   id              String                   @id @default(uuid(7))
   name            String
   position        Int                      @default(0)
-  zweck           PostenZweck?
+  zweck           PostenZweck?             @map("purpose")
   /// Werte der Kalkulation. In den Plan kommen sie erst, wenn sie jemand übernimmt.
-  kalkAusgaben    Int                      @default(0)
-  kalkEinnahmen   Int                      @default(0)
-  planAusgaben    Int                      @default(0)
-  planEinnahmen   Int                      @default(0)
-  bereichId       String
+  kalkAusgaben    Int                      @default(0) @map("calculatedExpenses")
+  kalkEinnahmen   Int                      @default(0) @map("calculatedIncome")
+  planAusgaben    Int                      @default(0) @map("plannedExpenses")
+  planEinnahmen   Int                      @default(0) @map("plannedIncome")
+  bereichId       String                   @map("categoryId")
   bereich         Finanzbereich            @relation(fields: [bereichId], references: [id], onDelete: Cascade)
-  veranstaltungId String
+  veranstaltungId String                   @map("eventId")
   veranstaltung   Veranstaltung            @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   schlafplatz     Kalkulationsschlafplatz?
   buchungen       Finanzbuchung[]
 
   @@unique([bereichId, name])
   @@unique([veranstaltungId, zweck])
+  @@map("FinanceItem")
 }
 
 enum BuchungRichtung {
@@ -102,38 +107,38 @@ enum BuchungStand {
 model Finanzbuchung {
   id               String                 @id @default(uuid(7))
   createdAt        DateTime               @default(now())
-  datum            DateTime               @db.Date
-  betreff          String
+  datum            DateTime               @map("date") @db.Date
+  betreff          String                 @map("subject")
   /// Von wem das Geld kam oder an wen es ging
-  gegenueber       String                 @default("")
-  richtung         BuchungRichtung
-  betrag           Int
+  gegenueber       String                 @default("") @map("counterparty")
+  richtung         BuchungRichtung        @map("direction")
+  betrag           Int                    @map("amount")
   /// Prozent, leer ohne Angabe
-  umsatzsteuer     Int?
-  zahlweg          Zahlweg
-  stand            BuchungStand           @default(GEBUCHT)
-  ablehnungsgrund  String?
+  umsatzsteuer     Int?                   @map("vatRate")
+  zahlweg          Zahlweg                @map("paymentMethod")
+  stand            BuchungStand           @default(GEBUCHT) @map("status")
+  ablehnungsgrund  String?                @map("rejectionReason")
   /// Fortlaufende Nummer im Kassenbuch, nur bei gebuchten Barzahlungen
-  kassennummer     Int?
-  veranstaltungId  String
+  kassennummer     Int?                   @map("cashboxNumber")
+  veranstaltungId  String                 @map("eventId")
   veranstaltung    Veranstaltung          @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   /// Leer, solange eine eingereichte Auslage noch nicht geprüft ist
-  postenId         String?
+  postenId         String?                @map("itemId")
   posten           Finanzposten?          @relation(fields: [postenId], references: [id], onDelete: SetNull)
   /// Wer ausgelegt hat
   personId         String?
   person           Person?                @relation(fields: [personId], references: [id], onDelete: SetNull)
   iban             String?
-  kontoinhaber     String?
+  kontoinhaber     String?                @map("accountHolder")
   createdById      String?
   createdBy        Account?               @relation("BuchungVon", fields: [createdById], references: [id], onDelete: SetNull)
-  geprueftVonId    String?
+  geprueftVonId    String?                @map("reviewedById")
   geprueftVon      Account?               @relation("BuchungGeprueft", fields: [geprueftVonId], references: [id], onDelete: SetNull)
-  geprueftAm       DateTime?
-  auszahlungId     String?
+  geprueftAm       DateTime?              @map("reviewedAt")
+  auszahlungId     String?                @map("payoutId")
   auszahlung       Auszahlung?            @relation(fields: [auszahlungId], references: [id], onDelete: SetNull)
   /// Die Buchung, die diese hier aufhebt
-  gegenbuchungZuId String?                @unique
+  gegenbuchungZuId String?                @unique @map("reversalOfId")
   gegenbuchungZu   Finanzbuchung?         @relation("Gegenbuchung", fields: [gegenbuchungZuId], references: [id], onDelete: Cascade)
   gegenbuchung     Finanzbuchung?         @relation("Gegenbuchung")
   belege           Beleg[]
@@ -146,85 +151,90 @@ model Finanzbuchung {
   @@index([veranstaltungId, datum])
   @@index([postenId])
   @@index([personId])
+  @@map("FinanceEntry")
 }
 
 /// Foto oder PDF. Ohne Buchung liegt der Beleg im Eingang.
 model Beleg {
   id              String         @id @default(uuid(7))
   createdAt       DateTime       @default(now())
-  notiz           String?
-  betrag          Int?
-  dateiId         String         @unique
+  notiz           String?        @map("note")
+  betrag          Int?           @map("amount")
+  dateiId         String         @unique @map("fileId")
   datei           File           @relation(fields: [dateiId], references: [id], onDelete: Restrict)
-  vonId           String?
+  vonId           String?        @map("createdById")
   von             Account?       @relation(fields: [vonId], references: [id], onDelete: SetNull)
   /// Ohne Veranstaltung steht der Beleg im Eingang jeder Veranstaltung
-  veranstaltungId String?
+  veranstaltungId String?        @map("eventId")
   veranstaltung   Veranstaltung? @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
-  buchungId       String?
+  buchungId       String?        @map("entryId")
   buchung         Finanzbuchung? @relation(fields: [buchungId], references: [id], onDelete: SetNull)
   fahrt           Reisefahrt?
 
   @@index([veranstaltungId])
   @@index([buchungId])
   @@index([vonId])
+  @@map("Receipt")
 }
 
 model Kassenzaehlung {
   id              String         @id @default(uuid(7))
   createdAt       DateTime       @default(now())
-  datum           DateTime       @db.Date
+  datum           DateTime       @map("date") @db.Date
   /// Stück je Schein und Münze, Schlüssel ist der Wert in Cent
-  stueck          Json
-  gezaehlt        Int
-  soll            Int
-  gezaehltVon     String
-  geprueftVon     String
-  veranstaltungId String
+  stueck          Json           @map("denominations")
+  gezaehlt        Int            @map("countedAmount")
+  soll            Int            @map("expectedAmount")
+  gezaehltVon     String         @map("countedBy")
+  geprueftVon     String         @map("reviewedBy")
+  veranstaltungId String         @map("eventId")
   veranstaltung   Veranstaltung  @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   createdById     String?
   createdBy       Account?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
   /// Buchung über die Differenz
-  buchungId       String?        @unique
+  buchungId       String?        @unique @map("entryId")
   buchung         Finanzbuchung? @relation(fields: [buchungId], references: [id], onDelete: SetNull)
 
   @@index([veranstaltungId])
+  @@map("CashCount")
 }
 
 model Kioskartikel {
   id              String        @id @default(uuid(7))
   name            String
-  einkauf         Int
-  preis           Int
-  gekauft         Int           @default(0)
+  einkauf         Int           @map("purchasePrice")
+  preis           Int           @map("price")
+  gekauft         Int           @default(0) @map("purchasedQuantity")
   /// Leer, solange der Restbestand nicht gezählt ist
-  rest            Int?
+  rest            Int?          @map("remainingQuantity")
   position        Int           @default(0)
-  veranstaltungId String
+  veranstaltungId String        @map("eventId")
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
 
   @@unique([veranstaltungId, name])
+  @@map("KioskItem")
 }
 
 model Kioskabschluss {
   id              String         @id @default(uuid(7))
   createdAt       DateTime       @default(now())
-  datum           DateTime       @db.Date
-  stueck          Json
-  gezaehlt        Int
+  datum           DateTime       @map("date") @db.Date
+  stueck          Json           @map("denominations")
+  gezaehlt        Int            @map("countedAmount")
   /// Bar aus der Kioskkasse bezahlt, kommt zu den Einnahmen dazu
-  ausKasse        Int
-  wechselgeld     Int
-  einnahmen       Int
-  gezaehltMit     String
-  veranstaltungId String
+  ausKasse        Int            @map("paidFromCashbox")
+  wechselgeld     Int            @map("changeAmount")
+  einnahmen       Int            @map("revenue")
+  gezaehltMit     String         @map("countedWith")
+  veranstaltungId String         @map("eventId")
   veranstaltung   Veranstaltung  @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   createdById     String?
   createdBy       Account?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  buchungId       String?        @unique
+  buchungId       String?        @unique @map("entryId")
   buchung         Finanzbuchung? @relation(fields: [buchungId], references: [id], onDelete: SetNull)
 
   @@index([veranstaltungId, datum])
+  @@map("KioskClosing")
 }
 
 enum LaufStand {
@@ -241,25 +251,26 @@ enum Rechnungsempfaenger {
 model Abrechnungslauf {
   id                   String              @id @default(uuid(7))
   createdAt            DateTime            @default(now())
-  nummer               Int
-  stand                LaufStand           @default(ENTWURF)
-  empfaenger           Rechnungsempfaenger @default(GLIEDERUNG)
-  rechnungsdatum       DateTime            @db.Date
+  nummer               Int                 @map("number")
+  stand                LaufStand           @default(ENTWURF) @map("status")
+  empfaenger           Rechnungsempfaenger @default(GLIEDERUNG) @map("recipientType")
+  rechnungsdatum       DateTime            @map("invoiceDate") @db.Date
   /// Tage bis zur Fälligkeit
-  zahlungsziel         Int                 @default(14)
-  buchhaltungskonto    String?
-  kostenstelle         String?
-  veranstaltungId      String
+  zahlungsziel         Int                 @default(14) @map("paymentTermDays")
+  buchhaltungskonto    String?             @map("ledgerAccount")
+  kostenstelle         String?             @map("costCenter")
+  veranstaltungId      String              @map("eventId")
   veranstaltung        Veranstaltung       @relation(fields: [veranstaltungId], references: [id], onDelete: Restrict)
   createdById          String?
   createdBy            Account?            @relation("LaufVon", fields: [createdById], references: [id], onDelete: SetNull)
-  festgeschriebenAm    DateTime?
-  festgeschriebenVonId String?
+  festgeschriebenAm    DateTime?           @map("finalizedAt")
+  festgeschriebenVonId String?             @map("finalizedById")
   festgeschriebenVon   Account?            @relation("LaufFestgeschrieben", fields: [festgeschriebenVonId], references: [id], onDelete: SetNull)
-  exportiertAm         DateTime?
+  exportiertAm         DateTime?           @map("exportedAt")
   positionen           Laufposition[]
 
   @@unique([veranstaltungId, nummer])
+  @@map("BillingRun")
 }
 
 enum LaufAenderung {
@@ -273,54 +284,58 @@ enum LaufAenderung {
 /// Festschreiben waren.
 model Laufposition {
   id              String          @id @default(uuid(7))
-  laufId          String
+  laufId          String          @map("billingRunId")
   lauf            Abrechnungslauf @relation(fields: [laufId], references: [id], onDelete: Cascade)
-  anmeldungId     String?
+  anmeldungId     String?         @map("registrationId")
   anmeldung       Anmeldung?      @relation(fields: [anmeldungId], references: [id], onDelete: SetNull)
-  person          String
+  person          String          @map("personName")
   email           String
-  mitgliedsnummer String?
-  gliederungId    String?
+  mitgliedsnummer String?         @map("membershipNumber")
+  gliederungId    String?         @map("branchId")
   gliederung      Gliederung?     @relation(fields: [gliederungId], references: [id], onDelete: SetNull)
-  gliederungName  String
-  gliederungEdv   String
-  gliederungEmail String?
-  art             LaufAenderung
-  datum           DateTime        @db.Date
-  regel           String
-  beitrag         Int
-  storno          Int
-  tshirt          Int
+  gliederungName  String          @map("branchName")
+  gliederungEdv   String          @map("branchNumber")
+  gliederungEmail String?         @map("branchEmail")
+  art             LaufAenderung   @map("type")
+  datum           DateTime        @map("date") @db.Date
+  regel           String          @map("rule")
+  beitrag         Int             @map("fee")
+  storno          Int             @map("cancellationFee")
+  tshirt          Int             @map("tshirtAmount")
   /// Bestellte T-Shirts, -1 wenn eins entfällt
-  tshirtStueck    Int
-  abweichend      Boolean         @default(false)
-  begruendung     String?
+  tshirtStueck    Int             @map("tshirtQuantity")
+  abweichend      Boolean         @default(false) @map("isDeviating")
+  begruendung     String?         @map("reason")
 
   @@index([laufId])
   @@index([anmeldungId])
+  @@map("BillingRunItem")
 }
 
 /// Sammelüberweisung für Auslagen und Reisekosten. Überwiesen wird mit der SEPA-Datei bei der Bank.
 model Auszahlung {
   id               String          @id @default(uuid(7))
   createdAt        DateTime        @default(now())
-  ausfuehrenAm     DateTime        @db.Date
-  verwendungszweck String
-  kontoInhaber     String
-  kontoIban        String
-  veranstaltungId  String
+  ausfuehrenAm     DateTime        @map("executionDate") @db.Date
+  verwendungszweck String          @map("paymentReference")
+  kontoInhaber     String          @map("accountHolder")
+  kontoIban        String          @map("accountIban")
+  veranstaltungId  String          @map("eventId")
   veranstaltung    Veranstaltung   @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   createdById      String?
   createdBy        Account?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
   buchungen        Finanzbuchung[]
 
   @@index([veranstaltungId])
+  @@map("Payout")
 }
 
 /// Konto, auf das jemand Auslagen und Reisekosten zurückbekommt
 model Bankverbindung {
   accountId String  @id
   account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  inhaber   String
+  inhaber   String  @map("accountHolder")
   iban      String
+
+  @@map("BankAccount")
 }

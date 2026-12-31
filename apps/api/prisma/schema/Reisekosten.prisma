@@ -13,69 +13,75 @@ enum ReisekostenFrist {
 /// Fassung der Sätze. Sie gilt für alle Fahrten ab dem Tag, bis eine neuere beginnt.
 model Reisekostensatz {
   id                  String             @id @default(uuid(7))
-  gueltigAb           DateTime           @unique @db.Date
+  gueltigAb           DateTime           @unique @map("validFrom") @db.Date
   /// Die Werte sind noch die mitgelieferten Beispiele
-  beispiel            Boolean            @default(false)
+  beispiel            Boolean            @default(false) @map("isExample")
   stufen              ReisekostenStufe[]
   /// Hin- und Rückfahrt zählen zusammen, sonst jede Fahrt für sich
-  jeHinUndRueck       Boolean            @default(true)
+  jeHinUndRueck       Boolean            @default(true) @map("perRoundTrip")
   /// Die Stufe bringt einen festen Betrag statt eines Betrags je Kilometer
-  festerBetrag        Boolean            @default(false)
-  materialJeKm        Int
-  strecke             ReisekostenStrecke @default(SCHNELLSTE)
-  abweichungErlaubt   Boolean            @default(true)
-  startVorschlagen    Boolean            @default(true)
-  belegPflicht        Boolean            @default(true)
-  frist               ReisekostenFrist   @default(FOLGEMONAT)
-  mitfahrendeAbfragen Boolean            @default(true)
-  geaendertAm         DateTime?
-  geaendertVonId      String?
+  festerBetrag        Boolean            @default(false) @map("isFixedAmount")
+  materialJeKm        Int                @map("materialPerKm")
+  strecke             ReisekostenStrecke @default(SCHNELLSTE) @map("routeType")
+  abweichungErlaubt   Boolean            @default(true) @map("deviationAllowed")
+  startVorschlagen    Boolean            @default(true) @map("suggestStart")
+  belegPflicht        Boolean            @default(true) @map("receiptRequired")
+  frist               ReisekostenFrist   @default(FOLGEMONAT) @map("deadlineRule")
+  mitfahrendeAbfragen Boolean            @default(true) @map("askForPassengers")
+  geaendertAm         DateTime?          @map("updatedAt")
+  geaendertVonId      String?            @map("updatedById")
   geaendertVon        Account?           @relation(fields: [geaendertVonId], references: [id], onDelete: SetNull)
+
+  @@map("TravelExpenseRate")
 }
 
 model ReisekostenStufe {
   id     String          @id @default(uuid(7))
   /// Letzter Kilometer der Stufe, leer bei der letzten
-  bis    Int?
+  bis    Int?            @map("upToKm")
   /// Cent
-  betrag Int
-  satzId String
+  betrag Int             @map("amount")
+  satzId String          @map("rateId")
   satz   Reisekostensatz @relation(fields: [satzId], references: [id], onDelete: Cascade)
 
   @@index([satzId])
+  @@map("TravelExpenseTier")
 }
 
 /// Persönliches Formular für jemanden aus der Crew
 model Reisekostenfreigabe {
   id             String                  @id @default(uuid(7))
   createdAt      DateTime                @default(now())
-  anmeldungId    String                  @unique
+  anmeldungId    String                  @unique @map("registrationId")
   anmeldung      Anmeldung               @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
-  erlaubt        Boolean                 @default(true)
+  erlaubt        Boolean                 @default(true) @map("isAllowed")
   /// Transportiert Material und bekommt dafür den festen Satz
   material       Boolean                 @default(false)
-  transportiert  String?
-  hinfahrtAm     DateTime?               @db.Date
-  rueckfahrtAm   DateTime?               @db.Date
+  transportiert  String?                 @map("transportedItems")
+  hinfahrtAm     DateTime?               @map("outboundDate") @db.Date
+  rueckfahrtAm   DateTime?               @map("returnDate") @db.Date
   /// Weitere Termine, für die Fahrten vorgesehen sind
   termine        ReisekostenTermin[]
-  weitereFahrten Boolean                 @default(false)
-  nachricht      String?
-  abgabeBis      DateTime?               @db.Date
-  gesendetAm     DateTime?
-  vonId          String?
+  weitereFahrten Boolean                 @default(false) @map("additionalTripsAllowed")
+  nachricht      String?                 @map("message")
+  abgabeBis      DateTime?               @map("dueDate") @db.Date
+  gesendetAm     DateTime?               @map("sentAt")
+  vonId          String?                 @map("approvedById")
   von            Account?                @relation(fields: [vonId], references: [id], onDelete: SetNull)
   abrechnungen   Reisekostenabrechnung[]
+
+  @@map("TravelExpenseApproval")
 }
 
 model ReisekostenTermin {
   id         String              @id @default(uuid(7))
   name       String
-  datum      DateTime            @db.Date
-  freigabeId String
+  datum      DateTime            @map("date") @db.Date
+  freigabeId String              @map("approvalId")
   freigabe   Reisekostenfreigabe @relation(fields: [freigabeId], references: [id], onDelete: Cascade)
 
   @@index([freigabeId])
+  @@map("TravelExpenseAppointment")
 }
 
 enum ReisekostenArt {
@@ -94,53 +100,55 @@ enum ReisekostenStand {
 model Reisekostenabrechnung {
   id            String              @id @default(uuid(7))
   createdAt     DateTime            @default(now())
-  freigabeId    String
+  freigabeId    String              @map("approvalId")
   freigabe      Reisekostenfreigabe @relation(fields: [freigabeId], references: [id], onDelete: Cascade)
-  art           ReisekostenArt      @default(AUTO)
-  stand         ReisekostenStand    @default(ENTWURF)
+  art           ReisekostenArt      @default(AUTO) @map("type")
+  stand         ReisekostenStand    @default(ENTWURF) @map("status")
   material      Boolean             @default(false)
   fahrten       Reisefahrt[]
   /// Cent, steht mit dem Einreichen fest und ist bei Bahn und Bus in der Prüfung änderbar
-  betrag        Int                 @default(0)
-  eingereichtAm DateTime?
+  betrag        Int                 @default(0) @map("amount")
+  eingereichtAm DateTime?           @map("submittedAt")
   /// Rückfrage oder Grund der Ablehnung
-  nachricht     String?
-  geprueftAm    DateTime?
-  geprueftVonId String?
+  nachricht     String?             @map("message")
+  geprueftAm    DateTime?           @map("reviewedAt")
+  geprueftVonId String?             @map("reviewedById")
   geprueftVon   Account?            @relation(fields: [geprueftVonId], references: [id], onDelete: SetNull)
-  buchungId     String?             @unique
+  buchungId     String?             @unique @map("entryId")
   buchung       Finanzbuchung?      @relation(fields: [buchungId], references: [id], onDelete: SetNull)
 
   @@index([freigabeId])
+  @@map("TravelExpenseReport")
 }
 
 /// Hinfahrt mit oder ohne Rückfahrt, bei Bahn und Bus ein Beleg
 model Reisefahrt {
   id           String                @id @default(uuid(7))
   position     Int                   @default(0)
-  abrechnungId String
+  abrechnungId String                @map("reportId")
   abrechnung   Reisekostenabrechnung @relation(fields: [abrechnungId], references: [id], onDelete: Cascade)
-  hinAm        DateTime?             @db.Date
-  hinZweck     String?
-  rueckAm      DateTime?             @db.Date
-  rueckZweck   String?
+  hinAm        DateTime?             @map("outboundDate") @db.Date
+  hinZweck     String?               @map("outboundPurpose")
+  rueckAm      DateTime?             @map("returnDate") @db.Date
+  rueckZweck   String?               @map("returnPurpose")
   /// Adressen in Fahrtrichtung mit Koordinaten: [{ text, ort, lat, lon }]
-  orte         Json
+  orte         Json                  @map("places")
   /// Berechnete Kilometer einer Richtung, leer ohne Kartendienst
-  kmBerechnet  Int?
-  minuten      Int?
+  kmBerechnet  Int?                  @map("calculatedKm")
+  minuten      Int?                  @map("minutes")
   /// Punkte der Strecke für die Karte: [[lat, lon], …]
-  verlauf      Json?
+  verlauf      Json?                 @map("route")
   /// Kilometer einer Richtung, wie sie abgerechnet werden
   km           Int?
-  abweichung   String?
-  mitfahrende  String?
+  abweichung   String?               @map("deviationReason")
+  mitfahrende  String?               @map("passengers")
   /// Rechenweg: [{ km, satz, betrag }], Beträge in Cent
-  rechnung     Json                  @default("[]")
+  rechnung     Json                  @default("[]") @map("calculation")
   /// Cent
-  betrag       Int                   @default(0)
-  belegId      String?               @unique
+  betrag       Int                   @default(0) @map("amount")
+  belegId      String?               @unique @map("receiptId")
   beleg        Beleg?                @relation(fields: [belegId], references: [id], onDelete: SetNull)
 
   @@index([abrechnungId])
+  @@map("TravelExpenseTrip")
 }

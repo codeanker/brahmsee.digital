@@ -29,9 +29,9 @@ model CustomField {
   values               CustomFieldValue[]
   positions            CustomFieldPosition[]
   /// Eigene Spalte bei den Angaben der Crew
-  crewSpalte           Boolean               @default(false)
-  veranstaltungId      String?
-  unterveranstaltungId String?
+  crewSpalte           Boolean               @default(false) @map("showAsCrewColumn")
+  veranstaltungId      String?               @map("eventId")
+  unterveranstaltungId String?               @map("subEventId")
   veranstaltung        Veranstaltung?        @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   unterveranstaltung   Unterveranstaltung?   @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
 }
@@ -41,6 +41,6 @@ model CustomFieldValue {
   value       Json        @default("{}")
   fieldId     String
   field       CustomField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
-  anmeldungId String?
+  anmeldungId String?     @map("registrationId")
   anmeldung   Anmeldung?  @relation(fields: [anmeldungId], references: [id], onDelete: Cascade)
 }

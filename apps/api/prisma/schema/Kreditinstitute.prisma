@@ -2,7 +2,9 @@ model Kreditinstitute {
   id        Int    @id @default(autoincrement())
   name      String
   shortName String
-  blz       Int
+  blz       Int    @map("bankCode")
   bic       String
   pan       String
+
+  @@map("CreditInstitution")
 }

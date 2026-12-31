@@ -28,18 +28,18 @@ model Person {
   birthday                   DateTime?                  @db.Date
   gender                     Gender?
   email                      String
-  telefon                    String
+  telefon                    String                     @map("phone")
   anmeldungen                Anmeldung[]
-  gliederungId               String?
+  gliederungId               String?                    @map("branchId")
   gliederung                 Gliederung?                @relation(fields: [gliederungId], references: [id], onDelete: SetNull)
   account                    Account?
   /// Konto, das die Person im eigenen Profil angelegt hat
-  verwaltetVonId             String?
+  verwaltetVonId             String?                    @map("managedById")
   verwaltetVon               Account?                   @relation("Verwaltet", fields: [verwaltetVonId], references: [id], onDelete: SetNull)
-  essgewohnheit              Essgewohnheit?
-  nahrungsmittelIntoleranzen NahrungsmittelIntoleranz[]
-  weitereIntoleranzen        String[]
-  notfallkontaktIds          Int[]
+  essgewohnheit              Essgewohnheit?             @map("dietaryHabit")
+  nahrungsmittelIntoleranzen NahrungsmittelIntoleranz[] @map("foodIntolerances")
+  weitereIntoleranzen        String[]                   @map("otherIntolerances")
+  notfallkontaktIds          Int[]                      @map("emergencyContactIds")
   notfallkontakte            Notfallkontakt[]
   addressId                  String?
   address                    Address?                   @relation(fields: [addressId], references: [id], onDelete: Cascade)
@@ -54,8 +54,10 @@ model Notfallkontakt {
   id                      String  @id @default(uuid(7))
   firstname               String
   lastname                String
-  telefon                 String
-  istErziehungsberechtigt Boolean @default(false)
+  telefon                 String  @map("phone")
+  istErziehungsberechtigt Boolean @default(false) @map("isLegalGuardian")
   personId                String
   person                  Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@map("EmergencyContact")
 }

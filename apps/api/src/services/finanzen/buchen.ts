@@ -46,7 +46,7 @@ type Buchung = Omit<Prisma.FinanzbuchungUncheckedCreateInput, 'kassennummer'>
 
 /** Sperrt die Kasse der Veranstaltung bis zum Ende der Transaktion, damit keine Nummer doppelt vergeben wird */
 export const sperreKasse = (tx: Tx, veranstaltungId: string) =>
-  tx.$queryRaw`SELECT id FROM "Veranstaltung" WHERE id = ${veranstaltungId} FOR UPDATE`
+  tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${veranstaltungId} FOR UPDATE`
 
 export async function naechsteKassennummer(tx: Tx, veranstaltungId: string) {
   await sperreKasse(tx, veranstaltungId)

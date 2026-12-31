@@ -2,7 +2,7 @@ model FaqCategory {
   id   String @id @default(uuid(7))
   name String
 
-  unterveranstaltungId String
+  unterveranstaltungId String             @map("subEventId")
   unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id])
   faqs                 Faq[]
 
@@ -20,7 +20,7 @@ model Faq {
   categoryId String
   category   FaqCategory @relation(fields: [categoryId], references: [id])
 
-  unterveranstaltung Unterveranstaltung[]
+  unterveranstaltung Unterveranstaltung[] @relation("FaqToSubEvent")
 
   @@map("faqs")
 }

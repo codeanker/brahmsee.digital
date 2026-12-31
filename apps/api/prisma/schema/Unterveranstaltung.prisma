@@ -5,48 +5,52 @@ enum UnterveranstaltungType {
 
 model Unterveranstaltung {
   id                String                       @id @default(uuid(7))
-  maxTeilnehmende   Int
+  maxTeilnehmende   Int                          @map("maxParticipants")
   /// In Cent
-  teilnahmegebuehr  Int
-  meldebeginn       DateTime
-  meldeschluss      DateTime
-  veranstaltungId   String
+  teilnahmegebuehr  Int                          @map("participationFee")
+  meldebeginn       DateTime                     @map("registrationStart")
+  meldeschluss      DateTime                     @map("registrationEnd")
+  veranstaltungId   String                       @map("eventId")
   veranstaltung     Veranstaltung                @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
-  gliederungId      String
+  gliederungId      String                       @map("branchId")
   gliederung        Gliederung                   @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
   Anmeldung         Anmeldung[]
-  beschreibung      String?
-  bedingungen       String?
+  beschreibung      String?                      @map("description")
+  bedingungen       String?                      @map("terms")
   type              UnterveranstaltungType       @default(GLIEDERUNG)
   /// Ohne Veröffentlichung sehen die Marketingseite nur Verwaltende und Personen mit Anmeldelink
-  veroeffentlicht   Boolean                      @default(false)
+  veroeffentlicht   Boolean                      @default(false) @map("isPublished")
   /// Treffpunkt und Abfahrt, steht beim Ticket
-  anreise           String?
-  rueckreise        String?
-  kontaktName       String?
-  kontaktTelefon    String?
-  packliste         String[]                     @default([])
+  anreise           String?                      @map("arrivalInfo")
+  rueckreise        String?                      @map("returnInfo")
+  kontaktName       String?                      @map("contactName")
+  kontaktTelefon    String?                      @map("contactPhone")
+  packliste         String[]                     @default([]) @map("packingList")
   customFields      CustomField[]
   documents         UnterveranstaltungDocument[]
   belegungen        Belegung[]
   tshirtBuchungen   TshirtBuchung[]
   essenszuordnungen Essenszuordnung[]
-  essensortId       String?
+  essensortId       String?                      @map("diningLocationId")
   essensort         Essensort?                   @relation(fields: [essensortId], references: [id], onDelete: SetNull)
 
-  faqs          Faq[]
+  faqs          Faq[]         @relation("FaqToSubEvent")
   faqCategories FaqCategory[]
 
   landingSettings UnterveranstaltungLandingSettings?
   AnmeldungLink   AnmeldungLink[]
+
+  @@map("SubEvent")
 }
 
 model UnterveranstaltungDocument {
   id                   String              @id @default(uuid(7))
   name                 String
   description          String?
-  unterveranstaltungId String
+  unterveranstaltungId String              @map("subEventId")
   unterveranstaltung   Unterveranstaltung? @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
   file                 File                @relation(fields: [fileId], references: [id])
   fileId               String              @unique
+
+  @@map("SubEventDocument")
 }

@@ -22,30 +22,30 @@ enum StornoEinheit {
 model Veranstaltung {
   id                         String               @id @default(uuid(7))
   name                       String
-  beginn                     DateTime             @db.Date
-  ende                       DateTime             @db.Date
+  beginn                     DateTime             @map("startDate") @db.Date
+  ende                       DateTime             @map("endDate") @db.Date
   /// Erster Tag der Crew vor Ort, wenn sie vor dem Beginn aufbaut
-  aufbauBeginn               DateTime?            @db.Date
-  meldebeginn                DateTime
-  meldeschluss               DateTime
-  ortId                      String?
+  aufbauBeginn               DateTime?            @map("setupStartDate") @db.Date
+  meldebeginn                DateTime             @map("registrationStart")
+  meldeschluss               DateTime             @map("registrationEnd")
+  ortId                      String?              @map("venueId")
   ort                        Ort?                 @relation(fields: [ortId], references: [id], onDelete: SetNull)
-  maxTeilnehmende            Int
+  maxTeilnehmende            Int                  @map("maxParticipants")
   /// In Cent
-  teilnahmegebuehr           Int
+  teilnahmegebuehr           Int                  @map("participationFee")
   unterveranstaltungen       Unterveranstaltung[]
   mahlzeiten                 Mahlzeit[]
-  beschreibung               String?
-  datenschutz                String?
-  teilnahmeBedingungen       String?
-  teilnahmeBedingungenPublic String?
-  zielgruppe                 String?
+  beschreibung               String?              @map("description")
+  datenschutz                String?              @map("privacyPolicy")
+  teilnahmeBedingungen       String?              @map("participationTerms")
+  teilnahmeBedingungenPublic String?              @map("participationTermsPublic")
+  zielgruppe                 String?              @map("targetGroup")
   hostnameId                 String?
   hostname                   Hostname?            @relation(fields: [hostnameId], references: [id])
   customFields               CustomField[]
   programmPunkte             ProgrammPunkt[]
   publicReadToken            String?              @unique @default(cuid())
-  art                        VeranstaltungArt     @default(SONSTIGE)
+  art                        VeranstaltungArt     @default(SONSTIGE) @map("type")
   rollenvergaben             Rollenvergabe[]
   unterkuenfte               Unterkunft[]
   zelteinsaetze              Zelteinsatz[]
@@ -54,18 +54,18 @@ model Veranstaltung {
   essensorte                 Essensort[]
   essensschichten            Essensschicht[]
   /// Warnt in der Essensplanung, wenn eine Schicht mehr Personen als Plätze hat
-  essensplanungWarnen        Boolean              @default(true)
+  essensplanungWarnen        Boolean              @default(true) @map("mealPlanningWarnings")
   /// Entwürfe sehen nur Admins und Personen mit einer Rolle in der Veranstaltung
-  entwurf                    Boolean              @default(false)
+  entwurf                    Boolean              @default(false) @map("isDraft")
 
-  stornoBezug            StornoBezug   @default(BEGINN)
-  stornoEinheit          StornoEinheit @default(PROZENT)
+  stornoBezug            StornoBezug   @default(BEGINN) @map("cancellationReference")
+  stornoEinheit          StornoEinheit @default(PROZENT) @map("cancellationUnit")
   stornoStufen           StornoStufe[]
   /// Prozent oder Cent, je nach Einheit. Gilt ab dem Bezugstag.
-  stornoNachBeginn       Int           @default(0)
-  stornoErsatzpersonFrei Boolean       @default(true)
-  stornoTshirtVoll       Boolean       @default(true)
-  stornoBegruendung      Boolean       @default(true)
+  stornoNachBeginn       Int           @default(0) @map("cancellationAfterStart")
+  stornoErsatzpersonFrei Boolean       @default(true) @map("cancellationFreeWithSubstitute")
+  stornoTshirtVoll       Boolean       @default(true) @map("cancellationFullTshirtPrice")
+  stornoBegruendung      Boolean       @default(true) @map("cancellationReasonRequired")
 
   finanzplan        Finanzplan?
   finanzbereiche    Finanzbereich[]
@@ -80,16 +80,19 @@ model Veranstaltung {
   rundmails         Rundmail[]
   mailaussehen      Mailaussehen?
   automatischeMails AutomatischeMail[]
+
+  @@map("Event")
 }
 
 /// Wer mindestens so viele Tage vorher absagt, zahlt diesen Wert, sofern keine höhere Stufe passt
 model StornoStufe {
   id              String        @id @default(uuid(7))
-  tage            Int
+  tage            Int           @map("days")
   /// Prozent oder Cent, je nach Einheit der Veranstaltung
-  wert            Int
-  veranstaltungId String
+  wert            Int           @map("value")
+  veranstaltungId String        @map("eventId")
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
 
   @@unique([veranstaltungId, tage])
+  @@map("CancellationTier")
 }

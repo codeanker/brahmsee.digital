@@ -1,7 +1,7 @@
 model Gliederung {
   id                   String                @id @default(uuid(7))
   name                 String
-  edv                  String                @unique
+  edv                  String                @unique @map("branchNumber")
   domain               String?
   unterveranstaltungen Unterveranstaltung[]
   personen             Person[]
@@ -9,4 +9,6 @@ model Gliederung {
   zelte                Zeltbestand[]
   laufpositionen       Laufposition[]
   rundmails            Rundmail[]
+
+  @@map("Branch")
 }

@@ -7,22 +7,23 @@ enum GliederungAccountRole {
 model GliederungToAccount {
   id           Int                   @id @default(autoincrement())
   createdAt    DateTime
-  gliederungId String
+  gliederungId String                @map("branchId")
   gliederung   Gliederung            @relation(fields: [gliederungId], references: [id], onDelete: Cascade)
   accountId    String
   account      Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
   role         GliederungAccountRole
 
   confirmedAt              DateTime?
-  confirmByGliederungToken String?
-  confirmedByGliederung    Boolean   @default(false)
+  confirmByGliederungToken String?   @map("confirmByBranchToken")
+  confirmedByGliederung    Boolean   @default(false) @map("confirmedByBranch")
 
   /// Was die Person in der Gliederung darf. Die Vorgabe ist die Rolle „Gliederung Admin“.
-  rolleId String    @default("01980000-0000-7000-8000-000000000009")
+  rolleId String    @default("01980000-0000-7000-8000-000000000009") @map("roleId")
   rolle   Rolle     @relation(fields: [rolleId], references: [id], onDelete: Restrict)
   /// Erster und letzter Tag, an dem der Zugriff gilt
-  von     DateTime? @db.Date
-  bis     DateTime? @db.Date
+  von     DateTime? @map("validFrom") @db.Date
+  bis     DateTime? @map("validUntil") @db.Date
 
   @@unique([gliederungId, accountId])
+  @@map("BranchToAccount")
 }

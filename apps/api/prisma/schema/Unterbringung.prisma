@@ -10,47 +10,50 @@ model Unterkunft {
   id              String        @id @default(uuid(7))
   name            String
   /// Zweiter Name, z.B. wie das Haus früher hieß
-  zusatz          String?
+  zusatz          String?       @map("addition")
   position        Int           @default(0)
-  veranstaltungId String
+  veranstaltungId String        @map("eventId")
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   raeume          Schlafraum[]
 
   @@index([veranstaltungId])
+  @@map("Accommodation")
 }
 
 /// Zimmer, Hütte oder Zelt
 model Schlafraum {
   id             String       @id @default(uuid(7))
   name           String
-  art            RaumArt
-  plaetze        Int
+  art            RaumArt      @map("type")
+  plaetze        Int          @map("capacity")
   position       Int          @default(0)
   /// Für wen der Raum freigehalten wird. Seine Plätze zählen dann nicht als frei.
-  reserviertFuer String?
-  bemerkung      String?
-  unterkunftId   String
+  reserviertFuer String?      @map("reservedFor")
+  bemerkung      String?      @map("remark")
+  unterkunftId   String       @map("accommodationId")
   unterkunft     Unterkunft   @relation(fields: [unterkunftId], references: [id], onDelete: Cascade)
   /// Nur bei Zelten: aus welchem Bestand das Zelt kommt
-  zeltbestandId  String?
+  zeltbestandId  String?      @map("tentStockId")
   zeltbestand    Zeltbestand? @relation(fields: [zeltbestandId], references: [id], onDelete: SetNull)
   belegungen     Belegung[]
   anmeldungen    Anmeldung[]
 
   @@index([unterkunftId])
+  @@map("SleepingRoom")
 }
 
 /// Wie viele Personen einer Ausschreibung in einem Raum schlafen
 model Belegung {
   id                   String             @id @default(uuid(7))
-  weiblich             Int                @default(0)
-  maennlich            Int                @default(0)
-  divers               Int                @default(0)
-  schlafraumId         String
+  weiblich             Int                @default(0) @map("female")
+  maennlich            Int                @default(0) @map("male")
+  divers               Int                @default(0) @map("nonBinary")
+  schlafraumId         String             @map("sleepingRoomId")
   schlafraum           Schlafraum         @relation(fields: [schlafraumId], references: [id], onDelete: Cascade)
-  unterveranstaltungId String
+  unterveranstaltungId String             @map("subEventId")
   unterveranstaltung   Unterveranstaltung @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
 
   @@unique([schlafraumId, unterveranstaltungId])
   @@index([unterveranstaltungId])
+  @@map("RoomOccupancy")
 }

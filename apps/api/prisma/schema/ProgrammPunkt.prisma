@@ -7,6 +7,8 @@ model ProgrammPunkt {
   location    String
   responsible String
 
-  veranstaltungId String
+  veranstaltungId String        @map("eventId")
   veranstaltung   Veranstaltung @relation(fields: [veranstaltungId], references: [id])
+
+  @@map("ProgramItem")
 }

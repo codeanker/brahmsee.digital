@@ -23,7 +23,7 @@ model Account {
   dlrgOauthId             String?                  @unique
   password                String?
   role                    Role
-  zugang                  AccountZugang            @default(VERWALTUNG)
+  zugang                  AccountZugang            @default(VERWALTUNG) @map("accessType")
   personId                String                   @unique
   person                  Person                   @relation(fields: [personId], references: [id], onDelete: Cascade)
   verwaltet               Person[]                 @relation("Verwaltet")
@@ -59,19 +59,19 @@ model Account {
   reisekostenfreigaben    Reisekostenfreigabe[]
   gepruefteReisekosten    Reisekostenabrechnung[]
   /// E-Mails bei einer Bestätigung und bei Änderungen am Programm
-  benachrichtigungen      Boolean                  @default(true)
+  benachrichtigungen      Boolean                  @default(true) @map("notificationsEnabled")
   rundmails               Rundmail[]               @relation("RundmailVon")
   gesendeteRundmails      Rundmail[]               @relation("RundmailGesendetVon")
   /// Steht im Token. Zählt hoch, wenn alle Sitzungen enden sollen.
-  sitzung                 Int                      @default(0)
+  sitzung                 Int                      @default(0) @map("sessionVersion")
   faktoren                ZweiterFaktor[]
   wiederherstellungscodes Wiederherstellungscode[]
   gemerkteGeraete         GemerktesGeraet[]
   /// Versuche beim zweiten Faktor seit `faktorVersucheAb`
-  faktorVersuche          Int                      @default(0)
-  faktorVersucheAb        DateTime?
+  faktorVersuche          Int                      @default(0) @map("factorAttempts")
+  faktorVersucheAb        DateTime?                @map("factorAttemptsSince")
   /// Aufgabe, die der Browser mit dem Passkey unterschreiben soll. Sie gilt einmal.
-  passkeyAufgabe          String?
+  passkeyAufgabe          String?                  @map("passkeyChallenge")
 }
 
 enum FaktorArt {
@@ -85,18 +85,19 @@ model ZweiterFaktor {
   createdAt      DateTime  @default(now())
   accountId      String
   account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  art            FaktorArt
+  art            FaktorArt @map("type")
   /// Verschlüsseltes Geheimnis der App
-  geheimnis      String?
+  geheimnis      String?   @map("secret")
   /// Zeitschritt des zuletzt benutzten Codes. Ältere und derselbe gelten nicht mehr.
-  letzterSchritt Int       @default(0)
+  letzterSchritt Int       @default(0) @map("lastStep")
   /// Passkey: Kennung, öffentlicher Schlüssel, Zähler und Wege zum Gerät
   credentialId   String?   @unique
   publicKey      Bytes?
-  zaehler        BigInt    @default(0)
+  zaehler        BigInt    @default(0) @map("counter")
   transports     String[]
 
   @@unique([accountId, art])
+  @@map("SecondFactor")
 }
 
 /// Ersatz für den zweiten Faktor. Gespeichert wird nur der Hash.
@@ -109,6 +110,7 @@ model Wiederherstellungscode {
   usedAt    DateTime?
 
   @@index([accountId])
+  @@map("RecoveryCode")
 }
 
 /// Auf diesen Geräten fragt der Login eine Zeit lang nicht nach dem zweiten Faktor. Gespeichert wird nur der Hash.
@@ -121,6 +123,7 @@ model GemerktesGeraet {
   expiresAt DateTime
 
   @@index([accountId])
+  @@map("TrustedDevice")
 }
 
 /// Code für den Login von Teilnehmenden. Gespeichert wird nur der Hash.
@@ -131,10 +134,10 @@ model LoginCode {
   account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
   hash      String
   expiresAt DateTime
-  versuche  Int       @default(0)
+  versuche  Int       @default(0) @map("attempts")
   usedAt    DateTime?
   /// Gesetzt, wenn der Code eine neue Adresse bestätigt. Für den Login gilt er dann nicht.
-  neueEmail String?
+  neueEmail String?   @map("newEmail")
 
   @@index([accountId, createdAt])
 }

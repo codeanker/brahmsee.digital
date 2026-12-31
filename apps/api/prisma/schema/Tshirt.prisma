@@ -1,39 +1,42 @@
 /// T-Shirts einer Veranstaltung. Alle Preise in Cent.
 model TshirtAngebot {
-  veranstaltungId    String          @id
+  veranstaltungId    String          @id @map("eventId")
   veranstaltung      Veranstaltung   @relation(fields: [veranstaltungId], references: [id], onDelete: Cascade)
   /// Ohne Angebot fehlen der Menüpunkt und die Frage im Formular
-  aktiv              Boolean         @default(false)
-  bezeichnung        String
+  aktiv              Boolean         @default(false) @map("isActive")
+  bezeichnung        String          @map("label")
   /// Letzter Tag, an dem Teilnehmende ein T-Shirt bestellen
-  bestellschluss     DateTime?       @db.Date
+  bestellschluss     DateTime?       @map("orderDeadline") @db.Date
   text               String?
-  preisVorbestellt   Int             @default(0)
-  preisVorOrt        Int             @default(0)
-  crewKostenlos      Boolean         @default(true)
-  imBeitragEnthalten Boolean         @default(false)
-  druckerei          String?
-  lieferungBis       DateTime?       @db.Date
-  motivId            String?         @unique
+  preisVorbestellt   Int             @default(0) @map("preorderPrice")
+  preisVorOrt        Int             @default(0) @map("onSitePrice")
+  crewKostenlos      Boolean         @default(true) @map("freeForCrew")
+  imBeitragEnthalten Boolean         @default(false) @map("includedInFee")
+  druckerei          String?         @map("printShop")
+  lieferungBis       DateTime?       @map("deliveryDeadline") @db.Date
+  motivId            String?         @unique @map("designId")
   motiv              File?           @relation(fields: [motivId], references: [id], onDelete: SetNull)
   groessen           TshirtGroesse[]
   buchungen          TshirtBuchung[]
+
+  @@map("TshirtOffer")
 }
 
 model TshirtGroesse {
   id              String         @id @default(uuid(7))
   name            String
-  kinder          Boolean        @default(false)
-  aktiv           Boolean        @default(true)
+  kinder          Boolean        @default(false) @map("isChildSize")
+  aktiv           Boolean        @default(true) @map("isActive")
   position        Int            @default(0)
   /// Stück für den freien Verkauf, die zusätzlich bestellt werden
   reserve         Int            @default(0)
-  veranstaltungId String
+  veranstaltungId String         @map("eventId")
   angebot         TshirtAngebot  @relation(fields: [veranstaltungId], references: [veranstaltungId], onDelete: Cascade)
   anmeldungen     Anmeldung[]
   posten          TshirtPosten[]
 
   @@unique([veranstaltungId, name])
+  @@map("TshirtSize")
 }
 
 enum TshirtBuchungArt {
@@ -50,36 +53,38 @@ enum TshirtBuchungArt {
 model TshirtBuchung {
   id                   String              @id @default(uuid(7))
   createdAt            DateTime            @default(now())
-  art                  TshirtBuchungArt
-  datum                DateTime            @db.Date
+  art                  TshirtBuchungArt    @map("type")
+  datum                DateTime            @map("date") @db.Date
   /// Nur bei Bestellungen
-  druckerei            String?
-  geliefertAm          DateTime?           @db.Date
+  druckerei            String?             @map("printShop")
+  geliefertAm          DateTime?           @map("deliveredOn") @db.Date
   /// Kosten der Bestellung oder Einnahme des Verkaufs in Cent
-  betrag               Int?
-  veranstaltungId      String
+  betrag               Int?                @map("amount")
+  veranstaltungId      String              @map("eventId")
   angebot              TshirtAngebot       @relation(fields: [veranstaltungId], references: [veranstaltungId], onDelete: Cascade)
   /// Nur bei Ausgaben
-  unterveranstaltungId String?
+  unterveranstaltungId String?             @map("subEventId")
   unterveranstaltung   Unterveranstaltung? @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
   createdById          String?
   createdBy            Account?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
   posten               TshirtPosten[]
   /// Einnahme des Verkaufs im Kassenbuch
-  finanzbuchungId      String?             @unique
+  finanzbuchungId      String?             @unique @map("financeEntryId")
   finanzbuchung        Finanzbuchung?      @relation(fields: [finanzbuchungId], references: [id], onDelete: SetNull)
 
   @@index([veranstaltungId])
   @@index([unterveranstaltungId])
+  @@map("TshirtTransaction")
 }
 
 model TshirtPosten {
   id        String        @id @default(uuid(7))
-  menge     Int
-  buchungId String
+  menge     Int           @map("quantity")
+  buchungId String        @map("transactionId")
   buchung   TshirtBuchung @relation(fields: [buchungId], references: [id], onDelete: Cascade)
-  groesseId String
+  groesseId String        @map("sizeId")
   groesse   TshirtGroesse @relation(fields: [groesseId], references: [id], onDelete: Cascade)
 
   @@unique([buchungId, groesseId])
+  @@map("TshirtTransactionItem")
 }
