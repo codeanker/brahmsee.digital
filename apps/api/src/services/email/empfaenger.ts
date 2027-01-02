@@ -69,7 +69,11 @@ export function auswahlWhere(
   }
   return {
     status: auswahl.status,
-    unterveranstaltung,
+    unterveranstaltung: {
+      ...unterveranstaltung,
+      // Fragt die Veranstaltung kein Foto ab, fehlt auch keins. Eine ältere geplante E-Mail geht dann an niemanden.
+      ...(auswahl.fotoFehlt && { veranstaltung: { fotoAbfragen: true } }),
+    },
     ...(auswahl.tshirtFehlt && { tshirtBestellt: true, tshirtGroesseId: null }),
     person: {
       ...(auswahl.fotoFehlt && { photoId: null }),

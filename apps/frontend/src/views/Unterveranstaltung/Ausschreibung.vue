@@ -101,7 +101,9 @@ const exporte = computed(() => [
       ]
     : []),
   { name: 'Verpflegung', href: exportUrl('sheet/verpflegung') },
-  { name: 'Fotos', href: exportUrl('archive/photos', { mode: 'group' }) },
+  ...(ausschreibung.value?.veranstaltung.fotoAbfragen
+    ? [{ name: 'Fotos', href: exportUrl('archive/photos', { mode: 'group' }) }]
+    : []),
 ])
 </script>
 

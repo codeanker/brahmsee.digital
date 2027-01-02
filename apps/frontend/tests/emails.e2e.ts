@@ -144,6 +144,7 @@ test.describe('Als System Admin', () => {
     await page.goto(`/verwaltung/veranstaltung/${veranstaltungId}/e-mails/schreiben`)
     await editor(page).click()
     await page.getByRole('button', { name: 'Kasten mit Angaben' }).click()
+    await expect(editor(page)).toBeFocused()
     await page.keyboard.type('Treffpunkt')
     await page.keyboard.press('Tab')
     await page.keyboard.type('Bahnhof')
@@ -163,6 +164,8 @@ test.describe('Als System Admin', () => {
 
   test('Vorlage anlegen, automatische E-Mail abschalten und Aussehen ändern', async ({ page }) => {
     const { veranstaltungId } = await mitKindern('vorlagen')
+    // Ohne Fotoabfrage ist der Schalter für „Foto fehlt“ gesperrt
+    await prisma.veranstaltung.update({ where: { id: veranstaltungId }, data: { fotoAbfragen: true } })
     const basis = `/verwaltung/veranstaltung/${veranstaltungId}/e-mails`
     await page.goto(`${basis}/vorlagen`)
     await page.getByRole('link', { name: 'Neue Vorlage' }).click()

@@ -110,6 +110,7 @@ const { vorschau, fehler } = useMailVorschau(
             label="Nachricht"
             :platzhalter="angaben.platzhalter"
             :ziele="angaben.ziele"
+            :foto="data.fotoAbfragen"
             :bausteine="bausteine"
             :disabled="!data.darfAendern"
           />

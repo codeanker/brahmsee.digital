@@ -32,6 +32,7 @@ export const anmeldungFotoErinnerungProcedure = defineProtectedMutateProcedure({
           managedAnmeldungWhere(ctx, 'anmeldungen.bearbeiten'),
           input.scope ? getScope(ctx, input.scope) : { id: input.anmeldungId },
           { status: { in: [AnmeldungStatus.OFFEN, AnmeldungStatus.BESTAETIGT] }, person: { photoId: null } },
+          { unterveranstaltung: { veranstaltung: { fotoAbfragen: true } } },
         ],
       },
       select: { id: true },

@@ -49,6 +49,7 @@ export async function erinnereAnFotos(jetzt = new Date()) {
         person: { photoId: null },
         unterveranstaltung: {
           type: 'GLIEDERUNG',
+          veranstaltung: { fotoAbfragen: true },
           meldeschluss: { gte: tag.startOf('day').toDate(), lte: tag.endOf('day').toDate() },
         },
       },

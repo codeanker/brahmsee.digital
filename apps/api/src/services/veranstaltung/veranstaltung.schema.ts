@@ -11,6 +11,8 @@ export const veranstaltungDataSchema = z.strictObject({
   name: z.string().trim().min(1),
   art: z.nativeEnum(VeranstaltungArt).optional(),
   entwurf: z.boolean().optional(),
+  /** Ohne Angabe gilt beim Anlegen der Wert der Vorlage */
+  fotoAbfragen: z.boolean().optional(),
   beginn: tagSchema,
   ende: tagSchema,
   /** Erster Tag der Crew vor Ort, `null` ohne eigenen Aufbau */

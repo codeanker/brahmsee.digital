@@ -2,7 +2,7 @@
 import { CheckIcon, EnvelopeIcon } from '@heroicons/vue/24/outline'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { createColumnHelper, type ColumnFiltersState } from '@tanstack/vue-table'
-import { computed, h, ref, useTemplateRef } from 'vue'
+import { computed, h, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
@@ -39,8 +39,9 @@ const queryClient = useQueryClient()
 const { data: counts, refetch: refetchCounts } = useAnmeldungenCount(() => props.filter)
 const dataTable = useTemplateRef('data-table')
 
-const { darfHier } = useAktiveVeranstaltung()
+const { darfHier, veranstaltung } = useAktiveVeranstaltung()
 const kannEntscheiden = computed(() => darfHier('anmeldungen.entscheiden'))
+const ohneFoto = computed(() => !veranstaltung.value?.fotoAbfragen)
 const { darfSchreiben, nachrichtSenden } = useNachrichtSenden()
 
 // Zählung und Liste liegen beide unter Schlüsseln, die mit „anmeldung“ beginnen
@@ -78,7 +79,11 @@ const columns = [
         cssClasses: 'size-10 max-md:size-[42px]',
       })
     },
-    meta: { filter: { type: 'select', order: 1, options: vorhandenOptions } },
+    meta: {
+      hidden: ohneFoto,
+      mobil: computed(() => (ohneFoto.value ? false : 'bild')),
+      filter: { type: 'select', order: 1, options: vorhandenOptions },
+    },
   }),
   column.accessor(({ person }) => `${person.firstname} ${person.lastname}`, {
     id: 'person',
@@ -190,9 +195,19 @@ const columns = [
     header: 'Foto',
     cell: ({ row: { original } }) =>
       original.person.photoId ? null : h(Badge, { text: 'Foto fehlt', color: 'danger' }),
-    meta: { hidden: true, mobil: 'ende' },
+    meta: { hidden: true, mobil: computed(() => (ohneFoto.value ? false : 'ende')) },
   }),
 ]
+
+// Ein alter Link kann noch nach dem Foto filtern
+watch(
+  [dataTable, () => veranstaltung.value?.fotoAbfragen],
+  ([tabelle, fotoAbfragen]) => {
+    const spalte = tabelle?.table.getColumn('foto')
+    if (fotoAbfragen === false && spalte?.getIsFiltered()) spalte.setFilterValue(undefined)
+  },
+  { immediate: true }
+)
 
 const query: Query<Anmeldung> = (pagination, filter, orderBy) =>
   useQuery({

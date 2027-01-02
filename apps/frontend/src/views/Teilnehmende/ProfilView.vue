@@ -197,6 +197,7 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
         :person-id="person.id"
         :ist-selbst="person.istSelbst"
         :loeschbar="person.loeschbar"
+        :foto-gefragt="person.fotoGefragt"
         :class="{ 'max-lg:hidden': !inAdresse }"
       />
     </div>

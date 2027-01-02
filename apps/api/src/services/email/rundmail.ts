@@ -20,7 +20,7 @@ import { ladeEmpfaenger, werteFuer, type Empfaenger, type Empfaengerwerte } from
 import { auswahlText, type Auswahl } from './inhalt.js'
 import { auswahlSchema, inhaltSchema, titelbildSchema } from './inhaltSchema.js'
 import { absenderName, baueRundmail, darfAuswaehlen, gebeFrei, ladeAnhaenge, versendeRundmail, type Absender } from './versand.js'
-import { ladeMailVeranstaltung, mailAnmeldungSelect } from './werte.js'
+import { ladeMailVeranstaltung, mailAnmeldungSelect, type MailVeranstaltung } from './werte.js'
 
 const LANDESVERBAND = 'landesverband'
 
@@ -217,7 +217,8 @@ export const emailOptionenProcedure = defineProtectedQueryProcedure({
   async handler({ ctx, input: { bereich } }) {
     const { veranstaltungId, gliederung } = await requireBereich(ctx, 'emails.ansehen', bereich)
     const ziel = zielVon({ veranstaltungId, gliederungId: gliederung?.id ?? null })
-    const [gliederungen, aussehen, { email }] = await Promise.all([
+    const [{ fotoAbfragen }, gliederungen, aussehen, { email }] = await Promise.all([
+      ladeMailVeranstaltung(veranstaltungId),
       gliederung
         ? []
         : prisma.gliederung.findMany({
@@ -229,6 +230,7 @@ export const emailOptionenProcedure = defineProtectedQueryProcedure({
       prisma.account.findUniqueOrThrow({ where: { id: ctx.accountId }, select: { email: true } }),
     ])
     return {
+      fotoAbfragen,
       gliederung,
       gliederungen,
       absender: absenderName(gliederung, aussehen.fussName),
@@ -385,7 +387,7 @@ export const emailEmpfaengerProcedure = defineProtectedQueryProcedure({
 })
 
 /** Beispiel, solange die Auswahl leer ist */
-const beispiel: Pick<Empfaenger, 'name' | 'werte' | 'anmeldungIds'> = {
+const beispielFuer = ({ fotoAbfragen }: MailVeranstaltung): Pick<Empfaenger, 'name' | 'werte' | 'anmeldungIds'> => ({
   name: 'Mila Petersen',
   anmeldungIds: [],
   werte: {
@@ -393,11 +395,11 @@ const beispiel: Pick<Empfaenger, 'name' | 'werte' | 'anmeldungIds'> = {
     kinder: 'Mila',
     kinderVoll: 'Mila Petersen',
     gliederung: 'DLRG Musterstadt',
-    fotoFehlt: 'Mila',
+    fotoFehlt: fotoAbfragen ? 'Mila' : '',
     grund: 'Du bekommst diese E-Mail, weil Mila Petersen angemeldet ist.',
     tickets: [],
   },
-}
+})
 
 /** Vorname der Person, deren Name unter E-Mails einer Gliederung steht: wer den Entwurf angelegt hat */
 async function vorname(accountId: string, rundmailId?: string) {
@@ -426,7 +428,7 @@ export const emailVorschauProcedure = defineProtectedMutateProcedure({
       : null
     const empfaenger = gesendet
       ? { ...gesendet, werte: gesendet.werte as unknown as Empfaengerwerte }
-      : ((await ladeEmpfaenger(veranstaltung, gliederung, auswahl, programmhinweis)).empfaenger[0] ?? beispiel)
+      : ((await ladeEmpfaenger(veranstaltung, gliederung, auswahl, programmhinweis)).empfaenger[0] ?? beispielFuer(veranstaltung))
     const absender: Absender = { veranstaltung, gliederung, schreibt: await vorname(ctx.accountId, id) }
     const { betreff, html } = await baueRundmail(nachricht, absender, await ladeAussehen(veranstaltungId), empfaenger)
     return { betreff, html, bei: empfaenger.werte.vorname === 'zusammen' ? empfaenger.name : empfaenger.werte.vorname }
@@ -456,7 +458,7 @@ export const emailTestSendenProcedure = defineProtectedMutateProcedure({
       { ...rundmail, inhalt: inhaltSchema.parse(rundmail.inhalt) },
       { veranstaltung, gliederung, schreibt: await vorname(ctx.accountId, id) },
       aussehen,
-      empfaenger[0] ?? beispiel
+      empfaenger[0] ?? beispielFuer(veranstaltung)
     )
     await versende({
       from: { email: ABSENDER, name: absenderName(gliederung, aussehen.fussName) },

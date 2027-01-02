@@ -63,7 +63,7 @@ const columns = [
         personId: original.person.id,
         cssClasses: 'size-9 max-md:size-[42px]',
       }),
-    meta: { class: { body: 'py-2.5' } },
+    meta: { class: { body: 'py-2.5' }, hidden: !plan.fotoAbfragen, mobil: plan.fotoAbfragen ? 'bild' : false },
   }),
   column.accessor(name, {
     id: 'search',

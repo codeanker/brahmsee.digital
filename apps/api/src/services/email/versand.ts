@@ -46,7 +46,7 @@ export async function baueRundmail(
   const { tickets, grund, ...texte } = werte
   const alle: Mailwerte = {
     texte: { ...veranstaltungTexte(veranstaltung), ...texte },
-    links: { ...kontoLinks(anmeldungIds), ...links },
+    links: { ...kontoLinks(anmeldungIds, veranstaltung), ...links },
     tickets,
   }
   const betreff = setzeEin(nachricht.betreff, alle)
@@ -228,7 +228,11 @@ async function sendeAn(
 /** Direkt zum Hochladen führt der Knopf nur, wenn genau ein Foto fehlt. Sonst öffnet er die Tickets. */
 async function fotoLinks(anmeldungIds: string[]): Promise<Mailwerte['links']> {
   const ohneFoto = await prisma.anmeldung.findMany({
-    where: { id: { in: anmeldungIds }, person: { photoId: null } },
+    where: {
+      id: { in: anmeldungIds },
+      person: { photoId: null },
+      unterveranstaltung: { veranstaltung: { fotoAbfragen: true } },
+    },
     select: { id: true, accessToken: true, unterveranstaltungId: true },
   })
   const [anmeldung] = ohneFoto

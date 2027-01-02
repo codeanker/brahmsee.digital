@@ -69,6 +69,7 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
           veranstaltung: {
             select: {
               name: true,
+              fotoAbfragen: true,
               meldeschluss: true,
               beginn: true,
             },
@@ -116,7 +117,7 @@ export async function veranstaltungTeilnehmendenliste(ctx: Context<{ Variables: 
 
       Status: AnmeldungStatusMapping[anmeldung.status].human,
       Anmeldedatum: anmeldung.createdAt,
-      'Foto ID': anmeldung.person.photoId ?? '',
+      ...(anmeldung.unterveranstaltung.veranstaltung.fotoAbfragen && { 'Foto ID': anmeldung.person.photoId ?? '' }),
 
       Geschlecht: anmeldung.person.gender ? GenderMapping[anmeldung.person.gender].human : '',
       Vorname: anmeldung.person.firstname,

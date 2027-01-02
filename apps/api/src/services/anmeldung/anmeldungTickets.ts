@@ -13,6 +13,7 @@ import { requireEigeneLaufende } from './eigeneAnmeldung.js'
 const veranstaltungSelect = {
   id: true,
   name: true,
+  fotoAbfragen: true,
   beginn: true,
   ende: true,
   meldeschluss: true,
@@ -95,7 +96,7 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
     const jetzt = new Date()
     const heute = new Date(dayjs(jetzt).format('YYYY-MM-DD'))
     const tickets = anmeldungen
-      .map(({ unterveranstaltung, ...anmeldung }) => {
+      .map(({ unterveranstaltung, person, ...anmeldung }) => {
         const { landingSettings, gliederung, meldebeginn, meldeschluss, teilnahmegebuehr, veranstaltung, ...ausschreibung } =
           unterveranstaltung
         const { stornoBezug, stornoEinheit, stornoStufen, stornoNachBeginn, ...rest } = veranstaltung
@@ -103,6 +104,8 @@ export const anmeldungTicketsProcedure = defineProtectedQueryProcedure({
         const wert = stornoWert({ stornoEinheit, stornoStufen, stornoNachBeginn }, tage)
         return {
           ...anmeldung,
+          // Ohne Abfrage zeigt das Ticket Initialen
+          person: veranstaltung.fotoAbfragen ? person : { ...person, photoId: null },
           tshirtAngebot: angebote.get(anmeldung.id) ?? null,
           ausschreibung: {
             ...ausschreibung,

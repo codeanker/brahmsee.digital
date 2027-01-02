@@ -57,6 +57,8 @@ model Veranstaltung {
   essensplanungWarnen        Boolean              @default(true) @map("mealPlanningWarnings")
   /// Entwürfe sehen nur Admins und Personen mit einer Rolle in der Veranstaltung
   entwurf                    Boolean              @default(false) @map("isDraft")
+  /// Familien und Crew laden nach der Anmeldung ein Foto hoch, für Ticket und Anwesenheit
+  fotoAbfragen               Boolean              @default(false) @map("requestPhoto")
 
   stornoBezug            StornoBezug   @default(BEGINN) @map("cancellationReference")
   stornoEinheit          StornoEinheit @default(PROZENT) @map("cancellationUnit")

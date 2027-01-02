@@ -15,7 +15,7 @@ const reihenfolge = Object.values(MahlzeitType)
  * Ausschreibungen, deren Verpflegung der Account sehen darf.
  */
 export async function ladeVerpflegung(actor: Actor, veranstaltungId: string) {
-  const { mahlzeiten, essensorte, essensschichten, essensplanungWarnen, unterveranstaltungen, ...veranstaltung } =
+  const { mahlzeiten, essensorte, essensschichten, essensplanungWarnen, fotoAbfragen, unterveranstaltungen, ...veranstaltung } =
     await prisma.veranstaltung.findUniqueOrThrow({
       where: { id: veranstaltungId },
       select: {
@@ -24,6 +24,7 @@ export async function ladeVerpflegung(actor: Actor, veranstaltungId: string) {
         ende: true,
         ort: { select: { name: true } },
         essensplanungWarnen: true,
+        fotoAbfragen: true,
         mahlzeiten: { select: { id: true, type: true, date: true } },
         essensorte: {
           orderBy: [{ position: 'asc' }, { id: 'asc' }],
@@ -118,7 +119,7 @@ export async function ladeVerpflegung(actor: Actor, veranstaltungId: string) {
           {
             id,
             personId: person.id,
-            photoId: person.photoId,
+            photoId: fotoAbfragen ? person.photoId : null,
             firstname,
             lastname,
             name: `${firstname} ${lastname}`,

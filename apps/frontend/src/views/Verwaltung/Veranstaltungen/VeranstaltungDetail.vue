@@ -62,7 +62,9 @@ const kacheln = computed(() => {
       text: `aus ${mehrzahl(mitOffenen, 'Ausschreibung', 'Ausschreibungen')}`,
       status: ['OFFEN'],
     },
-    { title: 'Fotos fehlen', value: String(plaetze.fotosFehlen), text: `von ${plaetze.aktiv} Anmeldungen`, foto: 'fehlt' },
+    ...(plaetze.fotosFehlen === null
+      ? []
+      : [{ title: 'Fotos fehlen', value: String(plaetze.fotosFehlen), text: `von ${plaetze.aktiv} Anmeldungen`, foto: 'fehlt' }]),
     {
       title: 'Bis Meldeschluss',
       value: tage < 0 ? 'Vorbei' : tage === 0 ? 'Heute' : mehrzahl(tage, 'Tag', 'Tage'),
@@ -95,7 +97,7 @@ const aufgaben = computed<Aufgabe[]>(() => {
       to: anmeldungen({ status: ['OFFEN'] }),
     })
   }
-  if (plaetze.fotosFehlen > 0 && darfHier('anmeldungen.bearbeiten')) {
+  if (plaetze.fotosFehlen &&  darfHier('anmeldungen.bearbeiten')) {
     const letzte = plaetze.letzteFotoErinnerung
     liste.push({
       icon: CameraIcon,
@@ -170,7 +172,10 @@ const anteil = (anzahl: number) => {
       </Button>
     </PageHeader>
 
-    <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div
+      class="mb-5 grid grid-cols-1 gap-4"
+      :class="kacheln.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-4'"
+    >
       <component
         :is="kachel.to ? 'RouterLink' : 'div'"
         v-for="kachel in kacheln"

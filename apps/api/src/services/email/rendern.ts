@@ -44,12 +44,13 @@ function zeileHtml(knoten: MailKnoten[] = [], werte: Mailwerte, farbe: string): 
 
 function listeHtml(liste: MailKnoten, werte: Mailwerte, farbe: string): string {
   const art = liste.type === 'orderedList' ? 'ol' : 'ul'
-  const punkte = (liste.content ?? []).map((punkt) => {
+  const punkte = (liste.content ?? []).filter((punkt) => !fehltAngabe(punkt, werte)).map((punkt) => {
     const inhalt = (punkt.content ?? []).map((kind) =>
       kind.type === 'paragraph' ? zeileHtml(kind.content, werte, farbe) : listeHtml(kind, werte, farbe)
     )
     return `<li style="margin:0 0 4px">${inhalt.join('<br />')}</li>`
   })
+  if (punkte.length === 0) return ''
   return `<${art} style="margin:0;padding-left:20px">${punkte.join('')}</${art}>`
 }
 
@@ -87,7 +88,10 @@ function blockMjml(knoten: MailKnoten, werte: Mailwerte, farbe: string, bildAdre
       return !knoten.content?.length || fehltAngabe(knoten, werte) ? '' : textblock(zeileHtml(knoten.content, werte, farbe))
     case 'bulletList':
     case 'orderedList':
-      return textblock(listeHtml(knoten, werte, farbe))
+    {
+      const html = listeHtml(knoten, werte, farbe)
+      return html && textblock(html)
+    }
     case 'angaben':
       return angabenHtml(knoten, werte, farbe)
     case 'schaltflaeche': {
@@ -136,7 +140,7 @@ function klartext(knoten: MailKnoten, werte: Mailwerte): string {
         .join('\n')
     case 'bulletList':
     case 'orderedList':
-      return (knoten.content ?? []).map((punkt) => `- ${klartext(punkt, werte)}`).join('\n')
+      return (knoten.content ?? []).filter((punkt) => !fehltAngabe(punkt, werte)).map((punkt) => `- ${klartext(punkt, werte)}`).join('\n')
     case 'paragraph':
     case 'heading':
       if (fehltAngabe(knoten, werte)) return ''

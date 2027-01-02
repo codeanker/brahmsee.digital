@@ -7,6 +7,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
+import AnmeldeformularKarte from '@/components/forms/veranstaltung/AnmeldeformularKarte.vue'
 import BedingungenFields from '@/components/forms/veranstaltung/BedingungenFields.vue'
 import {
   emptyVeranstaltung,
@@ -57,11 +58,19 @@ const { data: felder } = useQuery({
 const feldIds = ref<string[]>([])
 watch(felder, (value) => (feldIds.value = value?.map(({ id }) => id) ?? []))
 
+/** Wer den Schalter umlegt, behält seinen Wert auch mit einer anderen Vorlage */
+const fotoGeaendert = ref(false)
+function setzeFoto(wert: boolean) {
+  form.value.fotoAbfragen = wert
+  fotoGeaendert.value = true
+}
+
 // Name und Termine gibt man neu ein, alles andere kommt aus der Vorlage
 watch(vorlage, (value) => {
   if (!value || value.id !== vorlageId.value) return
   const { name, beginn, ende, aufbauBeginn, meldebeginn, meldeschluss } = form.value
-  form.value = { ...toVeranstaltungForm(value), name, beginn, ende, aufbauBeginn, meldebeginn, meldeschluss }
+  const fotoAbfragen = fotoGeaendert.value ? form.value.fotoAbfragen : value.fotoAbfragen
+  form.value = { ...toVeranstaltungForm(value), name, beginn, ende, aufbauBeginn, meldebeginn, meldeschluss, fotoAbfragen }
 })
 
 const { mutate: anlegen, isPending } = useMutation({
@@ -250,18 +259,23 @@ function weiter() {
       </div>
     </ValidateForm>
 
-    <Card
-      title="Vorlage"
-    >
-      <BasicSelect
-        v-model="vorlageId"
-        label="Übernehmen aus"
-        breite="lang"
-        :options="vorlagen"
+    <div class="flex min-w-0 flex-col gap-5">
+      <AnmeldeformularKarte
+        v-if="schritt === 3"
+        :model-value="form.fotoAbfragen"
+        @update:model-value="setzeFoto"
       />
-      <p class="mb-0 mt-3 text-gray-600 dark:text-gray-400">
-        Bedingungen, Felder, Storno-Regeln und Programm werden kopiert. Anmeldungen nicht.
-      </p>
-    </Card>
+      <Card title="Vorlage">
+        <BasicSelect
+          v-model="vorlageId"
+          label="Übernehmen aus"
+          breite="lang"
+          :options="vorlagen"
+        />
+        <p class="mb-0 mt-3 text-gray-600 dark:text-gray-400">
+          Bedingungen, Felder, Storno-Regeln und Programm werden kopiert. Anmeldungen nicht.
+        </p>
+      </Card>
+    </div>
   </div>
 </template>

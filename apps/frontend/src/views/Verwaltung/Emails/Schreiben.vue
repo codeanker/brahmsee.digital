@@ -297,6 +297,7 @@ const badge = computed(() => (gespeichert.value ? standBadge(gespeichert.value.z
             <MailEditor
               v-model="form.inhalt"
               label="Text"
+              :foto="optionen.fotoAbfragen"
               :bausteine="[{ name: 'ticket', text: 'Ticket' }]"
             />
           </div>

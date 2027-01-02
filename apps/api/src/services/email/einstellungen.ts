@@ -78,10 +78,15 @@ export const emailAutomatischeProcedure = defineProtectedQueryProcedure({
   inputSchema: z.strictObject({ veranstaltungId }),
   async handler({ ctx, input }) {
     requireVeranstaltung(ctx, 'emails.ansehen', input.veranstaltungId)
+    const { fotoAbfragen } = await ladeMailVeranstaltung(input.veranstaltungId)
     return {
       darfAendern: hatRechtFuer(ctx, recht, input),
+      fotoAbfragen,
       mails: await Promise.all(
-        anlassReihenfolge.map(async (anlass) => ({ anlass, ...(await ladeText(input.veranstaltungId, anlass)) }))
+        anlassReihenfolge.map(async (anlass) => {
+          const text = await ladeText(input.veranstaltungId, anlass)
+          return { anlass, ...text, aktiv: text.aktiv && (anlass !== 'FOTO_FEHLT' || fotoAbfragen) }
+        })
       ),
     }
   },
@@ -121,6 +126,9 @@ export const emailAutomatischPatchProcedure = defineProtectedMutateProcedure({
   }),
   async handler({ ctx, input: { veranstaltungId, anlass, aktiv, text } }) {
     requireVeranstaltung(ctx, recht, veranstaltungId)
+    if (aktiv && anlass === 'FOTO_FEHLT' && !(await ladeMailVeranstaltung(veranstaltungId)).fotoAbfragen) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Diese Veranstaltung fragt kein Foto ab.' })
+    }
     if (text) requirePassend(text.inhalt, anlaesse[anlass])
     const inhalt = text ? (text.inhalt as unknown as Prisma.InputJsonValue) : undefined
     const bisher = await prisma.automatischeMail.findUnique({ where: { veranstaltungId_anlass: { veranstaltungId, anlass } } })
@@ -153,7 +161,7 @@ function beispielwerte(veranstaltung: MailVeranstaltung): Mailwerte & { grund: s
       kinder: 'Mila',
       kinderVoll: 'Mila Petersen',
       gliederung: 'DLRG Musterstadt',
-      fotoFehlt: 'Mila',
+      fotoFehlt: veranstaltung.fotoAbfragen ? 'Mila' : '',
       begruendung: 'Alle Plätze sind vergeben.',
       storno: '32,50 €',
       betreffDerAbrechnung: 'Reisekosten',
@@ -167,7 +175,7 @@ function beispielwerte(veranstaltung: MailVeranstaltung): Mailwerte & { grund: s
       anzahl: '3',
       namen: 'Mila Petersen, Emre Aydin und Lotta Hansen',
     },
-    links: { ...kontoLinks([]), FORMULAR: '#', ANMELDUNGEN: '#' },
+    links: { ...kontoLinks([], veranstaltung), FORMULAR: '#', ANMELDUNGEN: '#' },
     tickets: [
       {
         name: 'Mila Petersen',

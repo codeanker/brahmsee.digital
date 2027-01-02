@@ -107,10 +107,12 @@ export async function sendeZurAnmeldung(
   if (anlass === 'ANMELDUNG_BESTAETIGT' && abbestellt) return false
 
   const { veranstaltungId } = unterveranstaltung
-  const { grund, tickets, ...personen } = werteFuer([anmeldung], an, await ladeMailVeranstaltung(veranstaltungId))
-  const links = kontoLinks([anmeldungId])
+  const veranstaltung = await ladeMailVeranstaltung(veranstaltungId)
+  if (anlass === 'FOTO_FEHLT' && !veranstaltung.fotoAbfragen) return false
+  const { grund, tickets, ...personen } = werteFuer([anmeldung], an, veranstaltung)
+  const links = kontoLinks([anmeldungId], veranstaltung)
   delete links.FOTO
-  if (person.photoId === null) {
+  if (veranstaltung.fotoAbfragen && person.photoId === null) {
     let { accessToken } = anmeldung
     if (accessToken === null) {
       accessToken = randomUUID()
