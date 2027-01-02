@@ -1,0 +1,70 @@
+/* Die Seite richtet sich nach ihrer eigenen Breite, damit die Vorschau in der Verwaltung genauso aussieht.
+   Die Stufen `seite-mobil` und `seite-tablet` stehen in der Tailwind-Konfiguration. */
+.marketingseite {
+  container: seite / inline-size;
+  /* Nur lange Wörter trennen, sonst wird aus „Lehrgang“ „Lehr-gang“ */
+  hyphenate-limit-chars: 14 5 5;
+
+  .inhalt {
+    @apply mx-auto max-w-[1200px] px-8;
+  }
+
+  .himmel {
+    background: linear-gradient(var(--sk1), var(--sk2) 62%);
+  }
+
+  .abschnittstitel {
+    @apply hyphens-auto text-balance break-words font-bold tracking-[-0.03em];
+  }
+
+  .knopf {
+    @apply inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-semibold;
+  }
+
+  .verweis {
+    @apply font-semibold text-fw-knopf underline;
+  }
+
+  /* Auf hellem und dunklem Grund sichtbar */
+  :is(a, button):focus-visible {
+    outline: 3px solid #0f172a;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff;
+  }
+
+  .fliesstext {
+    p,
+    ul,
+    ol {
+      @apply mb-3 last:mb-0;
+    }
+
+    ul {
+      @apply list-disc pl-6;
+    }
+
+    ol {
+      @apply list-decimal pl-6;
+    }
+
+    a {
+      @apply underline;
+    }
+
+    h1,
+    h2,
+    h3 {
+      @apply mb-2 mt-5 text-[20px] font-semibold leading-[28px] first:mt-0;
+    }
+
+    img {
+      @apply rounded-xl;
+    }
+  }
+}
+
+@container seite (max-width: 767.98px) {
+  .marketingseite .inhalt {
+    @apply max-w-[480px] px-5;
+  }
+}

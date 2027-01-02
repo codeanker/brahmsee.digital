@@ -61,6 +61,9 @@ pnpm -C apps/frontend run build
   - Wiederholte Zeilen im Formular haben ab 1536 px eine Kopfzeile, die Beschriftung am Feld bleibt für Screenreader.
 - Login und zweiter Faktor stehen in `LoginLayout`: 377 px breit, Höhen und Abstände 8, 13, 21, 34, 55 und 89 px. Die Höhe der Felder und Knöpfe (34 px, unter 640 px 55 px) setzt das Layout, der Hauptknopf bekommt `gross`. Registrierung und Passwort zurücksetzen nehmen `KontoSeite`.
 - Smartphone (unter 768 px): Zahlentabellen mit `MengenTabelle`, Zellen mit `nur-breit` fehlen dort, `nur-schmal` stehen nur dort. Formulare in Schritten bekommen die Klasse `schritt-seite` mit `SchrittKopf` und `SchrittFuss`, ihre Route `meta: { ohneLeiste: true }`.
+- Öffentliche Seiten einer Ausschreibung haben Stil, Farbwelt und Zeichnung aus `gestaltung`. Die Seite ruft `useHelleSeite(farbwelt)` auf, dort gibt es keine dunkle Ansicht. Farben kommen aus den Klassen `fw-…` (`farbwelten.css`), nie als fester Wert.
+  - Marketingseite mit `MarketingSeite` oder `MarketingSeiteSchlicht`, Formulare und Programm im `AnmeldeRahmen`. Umbrüche der Marketingseite mit `seite-mobil` und `seite-tablet`, damit auch die Vorschau im Editor stimmt.
+  - Zeichnungen wachsen auf breiten Bildschirmen nicht mit und liegen nie hinter Titel, Untertitel oder Knopf. Das prüft `tests/marketingseite.e2e.ts`.
 - In der Verwaltung scrollt nur `main`, auf öffentlichen Seiten das Fenster. Kein `scrollbar-gutter` und kein `100vw`, sonst bleibt rechts ein Streifen frei.
 - Filter, auf die andere Seiten verlinken, stehen in der Adresse: `v-model:filters` an `DataTable`, Vorbild `Verpflegung/Unvertraeglichkeiten.vue`.
 - Gespeichertes HTML nur über `SanitizedHtml` ausgeben, nie mit `v-html`.

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import KontoSeite from '@/components/LayoutComponents/KontoSeite.vue'
 import MarketingSeite from '@/components/oeffentlich/MarketingSeite.vue'
+import { useHelleSeite } from '@/composables/useHelleSeite'
 import { useOeffentlicheAusschreibung } from '@/composables/useOeffentlicheAusschreibung'
 
 const { ausschreibung, isError } = useOeffentlicheAusschreibung()
+useHelleSeite(() => ausschreibung.value?.gestaltung.farbwelt)
 </script>
 
 <template>

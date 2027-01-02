@@ -5,6 +5,7 @@ import Bausteine from './components/Bausteine.vue'
 import Eingaben from './components/Eingaben.vue'
 import Fenster from './components/Fenster.vue'
 import Grundlagen from './components/Grundlagen.vue'
+import Oeffentlich from './components/Oeffentlich.vue'
 
 const { setTitle } = useRouteTitle()
 setTitle('Komponenten')
@@ -14,6 +15,7 @@ const bereiche = [
   { id: 'bausteine', name: 'Bausteine', inhalt: Bausteine },
   { id: 'eingaben', name: 'Eingabefelder', inhalt: Eingaben },
   { id: 'fenster', name: 'Fenster', inhalt: Fenster },
+  { id: 'oeffentlich', name: 'Öffentliche Seiten', inhalt: Oeffentlich },
 ]
 </script>
 

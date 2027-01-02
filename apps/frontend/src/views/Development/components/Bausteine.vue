@@ -66,7 +66,7 @@ function drucken() {
   <ComponentPreview
     name="Button"
     description="Ein Hauptknopf je Seite oder Fenster."
-    props='color="primary | secondary | outline | danger | danger-outline | warning | info", klein, gross, full, disabled, to, href'
+    props='color="primary | secondary | outline | danger | danger-outline | warning | info", klein, gross, rund, full, disabled, to, href'
   >
     <div class="flex flex-wrap items-center gap-2">
       <Button>Speichern</Button>
@@ -83,7 +83,10 @@ function drucken() {
         >Klein</Button
       >
     </div>
-    <Button gross>Groß, für Seiten mit nur einem Formular</Button>
+    <div class="flex flex-wrap items-center gap-2">
+      <Button gross>Groß, für Seiten mit nur einem Formular</Button>
+      <Button rund>Rund, für öffentliche Seiten</Button>
+    </div>
   </ComponentPreview>
   <ComponentPreview
     name="Badge"
@@ -376,7 +379,7 @@ function drucken() {
   <ComponentPreview
     name="UserLogo, PersonFoto, GliederungLogo"
     description="Foto oder Anfangsbuchstaben einer Person, Foto in einer Anmeldung und Logo der Gliederung."
-    props='UserLogo: size="sm | xl", edit · GliederungLogo: gross'
+    props='UserLogo: size="sm | xl", edit · GliederungLogo: frei'
   >
     <div class="flex flex-wrap items-center gap-5">
       <UserLogo
@@ -390,7 +393,8 @@ function drucken() {
       <GliederungLogo name="Eckernförde" />
       <GliederungLogo
         name="Eckernförde"
-        gross
+        frei
+        class="text-[21px]"
       />
     </div>
   </ComponentPreview>

@@ -108,7 +108,7 @@ function gliederungNavigation(unterveranstaltungId: string): Bereich[] {
       name: 'Marketingseite',
       recht: 'ausschreibungen.bearbeiten',
       icon: MegaphoneIcon,
-      route: { name: 'Marketingseite bearbeiten', params: { ...params, abschnitt: 'kopfbereich' } },
+      route: { name: 'Marketingseite bearbeiten', params: { ...params, abschnitt: 'gestaltung' } },
       activeFor: ['Ausschreibung Marketingseite'],
     },
     { name: 'Programm', recht: 'programm.ansehen', icon: CalendarDaysIcon, route: { name: 'Ausschreibung Programm', params } },

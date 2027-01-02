@@ -1,4 +1,5 @@
 const colors = require('tailwindcss/colors')
+const plugin = require('tailwindcss/plugin')
 const { spacing } = require('tailwindcss/defaultTheme')
 
 // Die Grundschrift ist 14px groß. Abstände zählen trotzdem in Schritten von 4px, wie im Entwurf.
@@ -6,9 +7,18 @@ const spacingInPx = Object.fromEntries(
   Object.entries(spacing).map(([name, value]) => [name, value.endsWith('rem') ? `${parseFloat(value) * 16}px` : value])
 )
 
+// Öffentliche Seiten setzen `--primary-…` nach ihrer Farbwelt, siehe `assets/farbwelten-formular.css`. Sonst bleibt es grün.
+const grundfarbe = Object.fromEntries(
+  Object.entries(colors.green).map(([stufe, hex]) => {
+    const kanaele = [1, 3, 5].map((stelle) => parseInt(hex.slice(stelle, stelle + 2), 16)).join(' ')
+    return [stufe, `rgb(var(--primary-${stufe}, ${kanaele}) / <alpha-value>)`]
+  })
+)
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: 'class',
+  // Die öffentlichen Seiten haben keine dunkle Ansicht, dort steht die Klasse `hell`
+  darkMode: ['variant', '&:is(.dark *):not(:where(.hell, .hell *))'],
   important: true,
   content: [
     './index.html',
@@ -57,10 +67,25 @@ module.exports = {
         success: colors.lime,
         warning: colors.yellow,
         danger: colors.red,
-        primary: colors.green,
-        secondary: colors.green,
+        primary: grundfarbe,
+        secondary: grundfarbe,
         muted: colors.gray,
         gray: colors.slate,
+        // Farben der Farbwelt, siehe `assets/farbwelten.css`
+        fw: {
+          himmel: 'var(--sk1)',
+          'himmel-unten': 'var(--sk2)',
+          titel: 'var(--ink)',
+          untertitel: 'var(--hs)',
+          'kopf-knopf': 'var(--hb)',
+          'kopf-knopftext': 'var(--hbt)',
+          knopf: 'var(--btn)',
+          dunkel: 'var(--dk)',
+          'dunkel-text': 'var(--dkm)',
+          'dunkel-linie': 'var(--dkl)',
+          'dunkel-symbol': 'var(--ak)',
+          hell: 'var(--li)',
+        },
         white: colors.white,
         black: colors.black,
         dark: {
@@ -120,7 +145,15 @@ module.exports = {
     { pattern: /(w|h)-(6|12|24)/ },
     { pattern: /max-w-(lg|xl|2xl)/ },
   ],
-  plugins: [require('@tailwindcss/forms'), require('@tailwindcss/typography')],
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/typography'),
+    plugin(({ addVariant }) => {
+      // Breite der öffentlichen Seite statt der des Fensters, sonst stimmt ihre Vorschau in der Verwaltung nicht
+      addVariant('seite-tablet', '@container seite (min-width: 768px) and (max-width: 1100px)')
+      addVariant('seite-mobil', '@container seite (max-width: 767.98px)')
+    }),
+  ],
   corePlugins: {
     preflight: true,
   },

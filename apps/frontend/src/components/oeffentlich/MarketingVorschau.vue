@@ -6,12 +6,16 @@ import { useBildschirm } from '@/composables/useBildschirm'
 import type { Marketing } from './marketing'
 import MarketingSeite from './MarketingSeite.vue'
 
-defineProps<{ seite: Marketing }>()
-
+const { ansicht } = defineProps<{
+  seite: Marketing
+  /** Ohne Angabe die Ansicht, die zum Bildschirm passt */
+  ansicht?: 'desktop' | 'smartphone'
+}>()
 const { istSmartphone, istTablet } = useBildschirm()
-
-// Die Seite richtet sich nach der Breite des Fensters, nicht nach der des Rahmens
-const breite = computed(() => (istSmartphone.value || istTablet.value ? 390 : 1240))
+const breite = computed(() => {
+  const schmal = ansicht ? ansicht === 'smartphone' : istSmartphone.value || istTablet.value
+  return schmal ? 390 : 1440
+})
 const { width } = useElementSize(useTemplateRef<HTMLElement>('rahmen'))
 const { height } = useElementSize(useTemplateRef<HTMLElement>('inhalt'))
 const faktor = computed(() => width.value / breite.value)
@@ -21,8 +25,8 @@ const faktor = computed(() => width.value / breite.value)
   <!-- Nur zum Ansehen: Links und Knöpfe der Seite sind hier ohne Funktion -->
   <div
     ref="rahmen"
-    class="relative overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-primary"
-    :style="{ height: `${height * faktor}px` }"
+    class="relative mx-auto overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-primary"
+    :style="{ height: `${height * faktor}px`, maxWidth: breite === 390 ? '390px' : undefined }"
     inert
   >
     <div

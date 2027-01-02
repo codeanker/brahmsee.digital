@@ -12,9 +12,9 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 
 import { apiClient } from '@/api'
-import steg from '@/assets/images/steg.webp'
 import AufgabenKarte, { type Aufgabe } from '@/components/data/AufgabenKarte.vue'
 import { essgewohnheitIcons } from '@/components/forms/person/essgewohnheitIcons'
+import { kachel, kachelSchlicht } from '@/components/oeffentlich/gestaltung'
 import Badge from '@/components/UIComponents/Badge.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
@@ -43,7 +43,12 @@ const { setTitle } = useRouteTitle()
 setTitle('Übersicht')
 
 const { summary, darfHier } = useAusschreibung()
-const { id, ausschreibung, link } = useMarketing()
+const { id, seite, ausschreibung, link } = useMarketing()
+const bild = computed(() => {
+  if (!seite.value) return undefined
+  const { gestaltung, heroImages } = seite.value
+  return gestaltung.seitenstil === 'GEZEICHNET' ? kachel(gestaltung) : (heroImages[0]?.url ?? kachelSchlicht)
+})
 const veranstaltungId = computed(() => ausschreibung.value?.veranstaltung.id)
 const scope = computed<AnmeldungScope>(() => ({ type: 'unterveranstaltung', unterveranstaltungId: id.value }))
 
@@ -257,9 +262,10 @@ const spalten = computed(() => [
             />
           </template>
           <img
-            :src="steg"
+            v-if="bild"
+            :src="bild"
             alt=""
-            class="mb-3.5 h-[120px] w-full rounded-xl object-cover"
+            class="mb-3.5 aspect-[1.92] w-full rounded-xl object-cover"
           />
           <CopyField
             v-if="link"

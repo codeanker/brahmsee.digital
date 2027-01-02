@@ -2,17 +2,20 @@ import z from 'zod'
 
 import prisma from '../../prisma.js'
 import { definePublicQueryProcedure } from '../../types/defineProcedure.js'
+import { gestaltungDerVeranstaltung, gestaltungSelect } from '../unterveranstaltung/gestaltung.js'
 
 export const veranstaltungPublicGetProcedure = definePublicQueryProcedure({
   key: 'publicGet',
   inputSchema: z.string(),
-  handler: ({ input }) =>
-    prisma.veranstaltung.findUniqueOrThrow({
+  handler: async ({ input }) => {
+    const { seitenstil, farbwelt, zeichnung, art, ...veranstaltung } = await prisma.veranstaltung.findUniqueOrThrow({
       where: {
         publicReadToken: input,
         entwurf: false,
       },
       select: {
+        ...gestaltungSelect,
+        art: true,
         id: true,
         name: true,
         beginn: true,
@@ -31,5 +34,7 @@ export const veranstaltungPublicGetProcedure = definePublicQueryProcedure({
           },
         },
       },
-    }),
+    })
+    return { ...veranstaltung, gestaltung: gestaltungDerVeranstaltung({ seitenstil, farbwelt, zeichnung, art }) }
+  },
 })

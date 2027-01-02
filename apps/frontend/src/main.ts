@@ -1,3 +1,5 @@
+import './assets/farbwelten.css'
+import './assets/farbwelten-formular.css'
 import './assets/main.scss'
 
 import { createApp } from 'vue'

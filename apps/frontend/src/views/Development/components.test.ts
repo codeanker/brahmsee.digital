@@ -16,3 +16,7 @@ test.each(['UIComponents', 'BasicInputs', 'Table'])('Die Seite „Komponenten“
     .filter((komponente) => !new RegExp(`\\b${komponente}\\b`).test(seite))
   expect(fehlend).toEqual([])
 })
+
+test.each(['SeitenZeichnung', 'RundeZeichnung', 'AnmeldeRahmen'])('Die Seite „Komponenten“ zeigt %s', (komponente) => {
+  expect(seite).toContain(`<${komponente}`)
+})

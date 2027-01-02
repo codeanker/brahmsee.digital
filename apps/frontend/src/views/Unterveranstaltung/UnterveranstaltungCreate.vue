@@ -90,6 +90,8 @@ const vorschau = computed<Marketing | undefined>(() => {
     freiePlaetze: form.value.maxTeilnehmende || 1,
     teilnahmegebuehr: form.value.teilnahmegebuehr ?? 0,
     faqs: {},
+    gestaltung: vorlage.value.gestaltung,
+    gruende: [],
     heroImages: [],
     landingSettings: {
       ...kopf.value,
@@ -98,7 +100,6 @@ const vorschau = computed<Marketing | undefined>(() => {
       miscellaneousVisible: false,
       miscellaneousTitle: null,
       miscellaneousSubtitle: null,
-      miscellaneousItems: [],
       faqVisible: false,
       faqEmail: null,
       instagramVisible: null,
@@ -274,7 +275,7 @@ async function speichern(veroeffentlicht: boolean) {
         >
           {{ fuerAlle ? 'So sieht die Seite aus' : 'So sieht eure Seite aus' }}
         </h2>
-        <div class="max-h-80 overflow-hidden rounded-xl">
+        <div class="aspect-[10/11] overflow-hidden rounded-xl">
           <MarketingVorschau :seite="vorschau" />
         </div>
       </section>

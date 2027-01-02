@@ -42,7 +42,7 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
             :text="seite.veroeffentlicht ? 'Veröffentlicht' : 'Entwurf'"
           />
         </template>
-        <div class="max-h-60 overflow-hidden rounded-xl">
+        <div class="aspect-[16/10] overflow-hidden rounded-xl">
           <MarketingVorschau :seite="seite" />
         </div>
         <div

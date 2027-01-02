@@ -4,6 +4,7 @@ import { abschnittStand } from './abschnitte'
 
 const seite = (aenderung: object = {}) =>
   ({
+    gestaltung: { seitenstil: 'GEZEICHNET', farbwelt: 'WALD', zeichnung: 'ZELTLAGER' },
     landingSettings: {
       heroTitle: 'Titel',
       heroSubtitle: 'Untertitel',
@@ -23,6 +24,15 @@ describe('abschnittStand', () => {
     const stand = abschnittStand(seite())
     expect(Object.values(stand).every(({ vollstaendig }) => vollstaendig)).toBe(true)
     expect(stand.fragen.text).toBe('3 Fragen in 2 Kategorien')
+  })
+
+  it('beschreibt die Gestaltung, sie ist immer vollständig', () => {
+    expect(abschnittStand(seite()).gestaltung).toEqual({
+      text: 'Gezeichnet, Farbwelt Wald, Zeltlager',
+      vollstaendig: true,
+    })
+    const gestaltung = { seitenstil: 'SCHLICHT', farbwelt: 'KUESTE', zeichnung: 'FEST' }
+    expect(abschnittStand(seite({ gestaltung })).gestaltung.text).toBe('Schlicht, Farbwelt Küste')
   })
 
   it('nennt, was fehlt', () => {

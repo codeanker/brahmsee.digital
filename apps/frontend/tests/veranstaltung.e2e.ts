@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { prisma, testNamen } from '@codeanker/api/test'
 
+import { eigeneAusschreibung } from './helpers/familie'
 import { sessionFor } from './helpers/session'
 
 test.describe('Veranstaltung als Admin', () => {
@@ -199,6 +200,38 @@ test.describe('Veranstaltung als Admin', () => {
 
     await page.getByRole('link', { name: 'Bedingungen' }).click()
     await expect(page.getByText('Öffentliche Testbedingungen')).toBeVisible()
+  })
+
+  test('Aussehen der öffentlichen Seite vorgeben', async ({ page }) => {
+    const { id } = await eigeneAusschreibung('vorgabe')
+    const { veranstaltungId } = await prisma.unterveranstaltung.update({
+      where: { id },
+      data: { veranstaltung: { update: { art: 'LEHRGANG' } } },
+    })
+    const vorgabe = () =>
+      prisma.veranstaltung.findUniqueOrThrow({
+        where: { id: veranstaltungId },
+        select: { seitenstil: true, farbwelt: true, zeichnung: true },
+      })
+    const waehle = async (feld: RegExp, wert: string) => {
+      await page.getByRole('region', { name: 'Öffentliche Seite' }).getByRole('button', { name: feld }).click()
+      await page.getByRole('option', { name: wert }).click()
+      await page.getByRole('button', { name: 'Speichern' }).click()
+    }
+
+    await page.goto(`/verwaltung/veranstaltung/${veranstaltungId}/einstellungen`)
+    await expect(page.getByRole('button', { name: /^Farbwelt/ })).toContainText('Nach Art (Herbst)')
+    await expect(page.getByRole('button', { name: /^Zeichnung/ })).toContainText('Nach Art (Haus)')
+    await waehle(/^Farbwelt/, 'Winter')
+    await expect.poll(vorgabe).toEqual({ seitenstil: null, farbwelt: 'WINTER', zeichnung: null })
+
+    // Die Seite der Gliederung ohne eigene Auswahl übernimmt es
+    await page.goto(`/ausschreibung/${id}/anmeldung`)
+    await expect(page.locator('html')).toHaveClass(/farbwelt-winter/)
+
+    await page.goto(`/verwaltung/veranstaltung/${veranstaltungId}/einstellungen`)
+    await waehle(/^Farbwelt/, 'Nach Art (Herbst)')
+    await expect.poll(vorgabe).toEqual({ seitenstil: null, farbwelt: null, zeichnung: null })
   })
 
   test('Einstellungen speichern und verwerfen', async ({ page }) => {

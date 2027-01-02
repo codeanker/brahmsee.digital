@@ -160,7 +160,7 @@ export const routesUnterveranstaltung: Route[] = [
       },
       {
         name: 'Marketingseite bearbeiten',
-        path: ':unterveranstaltungId/marketing/:abschnitt(kopfbereich|beschreibung|gruende|fragen|kontakt)',
+        path: ':unterveranstaltungId/marketing/:abschnitt(gestaltung|kopfbereich|beschreibung|gruende|fragen|kontakt)',
         component: () => import('./MarketingBearbeiten.vue'),
         meta: {
           recht: 'ausschreibungen.bearbeiten',

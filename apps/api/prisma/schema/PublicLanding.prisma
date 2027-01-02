@@ -1,6 +1,48 @@
+enum Seitenstil {
+  GEZEICHNET
+  SCHLICHT
+}
+
+enum Farbwelt {
+  WALD
+  KUESTE
+  HERBST
+  ABEND
+  WINTER
+}
+
+/// Große Zeichnung im Kopfbereich und bei den freien Plätzen
+enum Zeichnung {
+  ZELTLAGER
+  WASSER
+  HAUS
+  FEST
+}
+
+/// Runde Zeichnung zu einem Grund
+enum GrundZeichnung {
+  ZELT
+  SEE
+  RETTUNGSRING
+  LEUCHTTURM
+  LAGERFEUER
+  HAUS
+  GRUPPE
+  MUSIK
+  LERNEN
+  ESSEN
+  GEPAECK
+  BUS
+}
+
 model UnterveranstaltungLandingSettings {
   unterveranstaltungId String              @id @map("subEventId")
   unterveranstaltung   Unterveranstaltung? @relation(fields: [unterveranstaltungId], references: [id], onDelete: Cascade)
+
+  /// Leer gilt die Vorgabe der Veranstaltung, aufgelöst in `unterveranstaltung/gestaltung.ts`
+  seitenstil Seitenstil? @map("pageStyle")
+  farbwelt   Farbwelt?   @map("colorTheme")
+  zeichnung  Zeichnung?  @map("illustration")
 
   heroTitle    String
   heroSubtitle String
@@ -43,9 +85,11 @@ model UnterveranstaltungLandingImages {
 model UnterveranstaltungLandingMiscellaneous {
   id String @id @default(uuid(7))
 
-  title    String
-  content  String
-  position Int    @default(0)
+  title     String
+  content   String
+  position  Int             @default(0)
+  /// Leer passt sie zur Zeichnung der Seite
+  zeichnung GrundZeichnung? @map("illustration")
 
   UnterveranstaltungLandingSettings   UnterveranstaltungLandingSettings? @relation(fields: [unterveranstaltungLandingSettingsId], references: [unterveranstaltungId])
   unterveranstaltungLandingSettingsId String?                            @map("subEventLandingSettingsId")

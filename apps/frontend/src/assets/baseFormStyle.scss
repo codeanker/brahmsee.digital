@@ -83,7 +83,7 @@ mark {
 
 .prose {
   --tw-prose-counters: #000 !important;
-  --tw-prose-links: rgb(22 163 74);
+  --tw-prose-links: rgb(var(--primary-600, 22 163 74));
 }
 
 hr {
