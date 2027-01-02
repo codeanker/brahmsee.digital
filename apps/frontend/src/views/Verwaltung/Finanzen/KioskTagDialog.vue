@@ -7,7 +7,7 @@ import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import BetragFeld from '@/components/BasicInputs/BetragFeld.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import GeldZaehlen from './GeldZaehlen.vue'
 
@@ -45,7 +45,7 @@ const zeile = 'flex items-center justify-between gap-3 border-t border-gray-200 
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Tag abschließen"
     description="Kiosk"
     action="Abschließen"
@@ -102,5 +102,5 @@ const zeile = 'flex items-center justify-between gap-3 border-t border-gray-200 
       :maxlength="100"
       required
     />
-  </FormSheet>
+  </FormDialog>
 </template>

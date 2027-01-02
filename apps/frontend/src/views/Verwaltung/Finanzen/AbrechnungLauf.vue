@@ -23,7 +23,7 @@ import { useSpeichern } from '@/composables/useSpeichern'
 import { exportLink } from '@/helpers/exportLink'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import LaufAngaben from './LaufAngaben.vue'
-import LaufBetragSheet from './LaufBetragSheet.vue'
+import LaufBetragDialog from './LaufBetragDialog.vue'
 import LaufTabelle from './LaufTabelle.vue'
 import SummenListe from './SummenListe.vue'
 import { useFinanzrechte, type Lauf } from './useFinanzen'
@@ -208,12 +208,12 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
           v-for="({ name, fertig, aktiv }, i) in schritte"
           :key="name"
           class="flex items-center gap-2.5"
-          :class="fertig || aktiv ? 'font-medium' : 'text-slate-600 dark:text-gray-400'"
+          :class="fertig || aktiv ? 'font-medium' : 'text-gray-600 dark:text-gray-400'"
           :aria-current="aktiv ? 'step' : undefined"
         >
           <span
             class="flex size-7 items-center justify-center rounded-full text-sm font-semibold"
-            :class="fertig || aktiv ? 'bg-primary-700 text-white' : 'bg-slate-100 dark:bg-slate-800'"
+            :class="fertig || aktiv ? 'bg-primary-700 text-white' : 'bg-gray-100 dark:bg-gray-800'"
           >
             <CheckIcon
               v-if="fertig"
@@ -243,7 +243,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         <div class="flex min-w-0 flex-col gap-5">
           <Card title="Zusammenfassung">
             <SummenListe :zeilen="summen" />
-            <p class="mb-4 mt-2 text-slate-600 dark:text-gray-400">{{ rechnungen.join(' und ') }}</p>
+            <p class="mb-4 mt-2 text-gray-600 dark:text-gray-400">{{ rechnungen.join(' und ') }}</p>
             <Button
               v-if="darfHier('finanzen.festschreiben')"
               class="flex items-center"
@@ -282,7 +282,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
                 />
                 <span class="min-w-40 grow basis-0">
                   <span class="block font-medium">Rechnungsimport.csv</span>
-                  <span class="block text-sm text-slate-600 dark:text-gray-400">für das Rechnungsprogramm, gleicher Aufbau wie bisher</span>
+                  <span class="block text-sm text-gray-600 dark:text-gray-400">für das Rechnungsprogramm, gleicher Aufbau wie bisher</span>
                 </span>
                 <ExportKnopf
                   :href="csvLink"
@@ -297,7 +297,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
                 />
                 <span class="min-w-40 grow basis-0">
                   <span class="block font-medium">Namenslisten</span>
-                  <span class="block text-sm text-slate-600 dark:text-gray-400">je Gliederung eine Liste als Anlage zur Rechnung</span>
+                  <span class="block text-sm text-gray-600 dark:text-gray-400">je Gliederung eine Liste als Anlage zur Rechnung</span>
                 </span>
                 <ExportKnopf :href="exportLink('archive/namenslisten', { lauf: lauf.id, veranstaltungId })">ZIP</ExportKnopf>
               </li>
@@ -312,7 +312,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         </div>
 
         <h2 class="mb-0 mt-7 text-lg font-semibold">Inhalt des Exports</h2>
-        <p class="mb-3 text-slate-600 dark:text-gray-400">
+        <p class="mb-3 text-gray-600 dark:text-gray-400">
           {{ lauf.vorschau.anzahl > 10 ? `Die ersten 10 von ${lauf.vorschau.anzahl} Zeilen.` : 'Alle Zeilen.' }}
           Die übrigen Spalten der Datei sind hier ausgeblendet.
         </p>
@@ -355,7 +355,7 @@ const zahlen: readonly string[] = ['Rechnungsinkrement', 'Positionsinkrement', '
         />
       </template>
 
-      <LaufBetragSheet
+      <LaufBetragDialog
         v-if="blende"
         :lauf="lauf"
         :position="blende.position"

@@ -6,7 +6,10 @@ import type { FunctionalComponent } from 'vue'
 import Button from './Button.vue'
 import Sheet from './Sheet.vue'
 
-/** Seitenblende mit Formular. Ist offen, solange sie eingebunden ist. */
+/**
+ * Drawer mit Formular, nur wenn mehrere Einträge einer Liste oder eines Plans nacheinander bearbeitet werden.
+ * Sonst `FormDialog`. Offen, solange er eingebunden ist.
+ */
 withDefaults(
   defineProps<{
     title: string
@@ -36,10 +39,10 @@ const emit = defineEmits<{ submit: []; close: [] }>()
       class="flex min-h-0 grow flex-col"
       @submit="emit('submit')"
     >
-      <div class="flex min-h-0 grow flex-col gap-5 overflow-y-auto px-7 py-2">
+      <div class="flex min-h-0 grow flex-col gap-5 overflow-y-auto px-5 py-2 sm:px-7 [&>*]:shrink-0">
         <slot />
       </div>
-      <div class="mx-7 flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 py-5 dark:border-gray-700 max-sm:mx-4 max-sm:[&_svg]:hidden">
+      <div class="fenster-knoepfe mx-5 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-gray-200 py-5 dark:border-gray-700 sm:mx-7">
         <slot name="aktionen" />
         <Button
           color="outline"
@@ -48,7 +51,7 @@ const emit = defineEmits<{ submit: []; close: [] }>()
         >
         <Button
           type="submit"
-          class="flex items-center"
+          class="flex items-center justify-center"
           :disabled="saving || disabled"
         >
           <component

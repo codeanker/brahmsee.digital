@@ -58,7 +58,7 @@ function isLastVisible(column: Column<TData>) {
       </label>
       <p
         v-if="filteredColumns.length === 0"
-        class="text-gray-500 mb-0"
+        class="text-gray-600 dark:text-gray-400 mb-0"
       >
         Keine Spalte gefunden
       </p>
@@ -73,7 +73,7 @@ function isLastVisible(column: Column<TData>) {
       >
         Standard wiederherstellen
       </button>
-      <span class="text-sm text-gray-500">{{ visibleCount }} von {{ columns.length }}</span>
+      <span class="text-sm text-gray-600 dark:text-gray-400">{{ visibleCount }} von {{ columns.length }}</span>
     </div>
   </TablePopover>
 </template>

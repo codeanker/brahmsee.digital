@@ -68,14 +68,14 @@ function toggle(column: Column<TData>) {
         />
         <span>
           {{ getFilterLabel(column) }}
-          <span class="block text-sm text-gray-500 dark:text-gray-400">
+          <span class="block text-sm text-gray-600 dark:text-gray-400">
             {{ typeLabels[column.columnDef.meta?.filter?.type ?? 'text'] }}
           </span>
         </span>
       </label>
       <p
         v-if="found.length === 0"
-        class="text-gray-500 mb-0"
+        class="text-gray-600 dark:text-gray-400 mb-0"
       >
         Kein Filter gefunden
       </p>
@@ -88,7 +88,7 @@ function toggle(column: Column<TData>) {
       >
         Auswahl löschen
       </button>
-      <span class="text-sm text-gray-500 dark:text-gray-400">{{ visible.length }} von {{ columns.length }}</span>
+      <span class="text-sm text-gray-600 dark:text-gray-400">{{ visible.length }} von {{ columns.length }}</span>
     </div>
   </TablePopover>
 </template>

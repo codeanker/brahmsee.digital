@@ -43,12 +43,12 @@ function wechsle(anmeldungId: string, mahlzeitId: string, isst: boolean) {
 }
 
 const linie = (mahlzeit: Mahlzeit, i: number) =>
-  i === 0 ? 'border-l border-l-slate-300 dark:border-l-gray-600' : 'border-l border-l-slate-200 dark:border-l-gray-700'
+  i === 0 ? 'border-l border-l-gray-300 dark:border-l-gray-600' : 'border-l border-l-gray-200 dark:border-l-gray-700'
 </script>
 
 <template>
   <div
-    class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3.5 dark:border-gray-700 dark:bg-slate-800"
+    class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 dark:border-gray-700 dark:bg-gray-800"
   >
     <InformationCircleIcon
       class="size-5 shrink-0 text-primary-700 dark:text-primary-400"
@@ -81,7 +81,7 @@ const linie = (mahlzeit: Mahlzeit, i: number) =>
           <th
             rowspan="2"
             scope="col"
-            class="w-[180px] border-b-2 border-slate-300 px-2.5 py-2 text-left align-bottom font-semibold dark:border-gray-700"
+            class="w-[180px] border-b-2 border-gray-300 px-2.5 py-2 text-left align-bottom font-semibold dark:border-gray-700"
           >
             Person
           </th>
@@ -90,7 +90,7 @@ const linie = (mahlzeit: Mahlzeit, i: number) =>
             :key="tag.wert"
             scope="colgroup"
             :colspan="tag.mahlzeiten.length"
-            class="border-l border-l-slate-300 px-1.5 pt-2 text-center font-semibold dark:border-l-gray-600"
+            class="border-l border-l-gray-300 px-1.5 pt-2 text-center font-semibold dark:border-l-gray-600"
           >
             {{ dayjs(tag.datum).format('dd DD.MM.') }}
           </th>
@@ -104,7 +104,7 @@ const linie = (mahlzeit: Mahlzeit, i: number) =>
               v-for="(mahlzeit, i) in tag.mahlzeiten"
               :key="mahlzeit.id"
               scope="col"
-              class="border-b-2 border-b-slate-300 px-1.5 pb-2 pt-1.5 text-center text-[13px] font-normal text-slate-600 dark:border-b-gray-700 dark:text-gray-400"
+              class="border-b-2 border-b-gray-300 px-1.5 pb-2 pt-1.5 text-center text-[13px] font-normal text-gray-600 dark:border-b-gray-700 dark:text-gray-400"
               :class="linie(mahlzeit, i)"
             >
               {{ kurz[mahlzeit.type] }}
@@ -162,7 +162,7 @@ const linie = (mahlzeit: Mahlzeit, i: number) =>
         <tr class="font-semibold">
           <th
             scope="row"
-            class="border-t border-slate-300 px-2.5 py-2.5 text-left dark:border-gray-600"
+            class="border-t border-gray-300 px-2.5 py-2.5 text-left dark:border-gray-600"
           >
             Personen
           </th>
@@ -173,7 +173,7 @@ const linie = (mahlzeit: Mahlzeit, i: number) =>
             <td
               v-for="(mahlzeit, i) in tag.mahlzeiten"
               :key="mahlzeit.id"
-              class="border-t border-t-slate-300 px-1 py-2.5 text-center dark:border-t-gray-600"
+              class="border-t border-t-gray-300 px-1 py-2.5 text-center dark:border-t-gray-600"
               :class="linie(mahlzeit, i)"
             >
               {{ zeilen.filter(({ isst }) => isst.has(mahlzeit.id)).length }}
@@ -187,10 +187,10 @@ const linie = (mahlzeit: Mahlzeit, i: number) =>
 
 <style scoped>
 .mahlzeiten tbody tr:nth-child(odd) > * {
-  @apply bg-slate-50 dark:bg-slate-800;
+  @apply bg-gray-50 dark:bg-gray-800;
 }
 .mahlzeiten tfoot > tr > * {
-  @apply bg-slate-100 dark:bg-slate-800;
+  @apply bg-gray-100 dark:bg-gray-800;
 }
 @media (max-width: 767px) {
   .mahlzeiten tr:first-child > th:first-child,

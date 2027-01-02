@@ -78,7 +78,7 @@ const form = ref({
               :value="kategorie"
             />
           </datalist>
-          <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+          <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
             Eine vorhandene wählen oder eine neue eintippen
           </p>
         </BasicFormGroup>
@@ -88,7 +88,7 @@ const form = ref({
         />
       </div>
       <div
-        class="flex items-center justify-between gap-2 border-t border-gray-200 bg-slate-50 px-5 py-3.5 dark:border-gray-700 dark:bg-slate-900"
+        class="flex items-center justify-between gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3.5 dark:border-gray-700 dark:bg-gray-900"
       >
         <Button
           v-if="frage"

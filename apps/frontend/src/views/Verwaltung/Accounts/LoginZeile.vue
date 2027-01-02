@@ -8,7 +8,7 @@ defineProps<{ name: string; text: string }>()
   >
     <div class="min-w-0 flex-1 basis-56">
       <span class="block font-medium">{{ name }}</span>
-      <span class="block text-slate-600 dark:text-gray-400">{{ text }}</span>
+      <span class="block text-gray-600 dark:text-gray-400">{{ text }}</span>
     </div>
     <slot />
   </li>

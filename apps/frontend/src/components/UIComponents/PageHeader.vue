@@ -18,7 +18,7 @@ useSeitenkopf()
       </div>
       <p
         v-if="description"
-        class="text-gray-500 dark:text-gray-400 max-w-3xl mb-0"
+        class="text-gray-600 dark:text-gray-400 max-w-3xl mb-0"
       >
         {{ description }}
       </p>

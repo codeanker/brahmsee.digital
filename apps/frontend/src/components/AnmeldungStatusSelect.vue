@@ -70,7 +70,7 @@ const setStatus = async (status: AnmeldungStatus) => {
           </div>
           <ChevronDownIcon
             v-if="darfEntscheiden"
-            class="h-5 text-gray-500"
+            class="h-5 text-gray-600 dark:text-gray-400"
           />
         </slot>
       </button>
@@ -84,7 +84,7 @@ const setStatus = async (status: AnmeldungStatus) => {
           v-for="statusOption in availableOptions"
           :key="statusOption.value"
           type="button"
-          class="hover:bg-primary-50 dark:hover:bg-slate-950 rounded items-center flex p-2 w-full space-x-2 text-left"
+          class="hover:bg-primary-50 dark:hover:bg-gray-950 rounded items-center flex p-2 w-full space-x-2 text-left"
           @click="(currentStatus = statusOption.value) && setStatus(statusOption.value)"
         >
           <div
@@ -95,7 +95,7 @@ const setStatus = async (status: AnmeldungStatus) => {
             <div class="">
               {{ statusOption.label }}
             </div>
-            <div class="text-sm text-gray-500">
+            <div class="text-sm text-gray-600 dark:text-gray-400">
               {{ statusOption.description }}
             </div>
           </div>

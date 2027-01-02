@@ -8,7 +8,7 @@ import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import BasicTextArea from '@/components/BasicInputs/BasicTextArea.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import RadioKarten from '@/components/UIComponents/RadioKarten.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterInput } from '@codeanker/api'
@@ -48,7 +48,7 @@ const { mutate: anlegen, isPending } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Rolle anlegen"
     description="Die Rechte stellst du im nächsten Schritt ein."
     action="Weiter zu den Rechten"
@@ -83,5 +83,5 @@ const { mutate: anlegen, isPending } = useMutation({
         ...(data?.rollen ?? []).map((rolle) => ({ value: rolle.id, label: rolle.name })),
       ]"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

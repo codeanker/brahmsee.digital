@@ -36,15 +36,15 @@ defineEmits<{ waehlen: [wert: string] }>()
     <SelectTrigger
       :aria-label="label"
       class="flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-md border bg-white px-2.5 text-left focus:outline-none focus-visible:border-primary-700 focus-visible:ring-1 focus-visible:ring-primary-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-transparent"
-      :class="offen ? 'border-yellow-600 text-orange-800 dark:text-yellow-300' : 'border-slate-300 dark:border-gray-600'"
+      :class="offen ? 'border-yellow-600 text-orange-800 dark:text-yellow-300' : 'border-gray-300 dark:border-gray-600'"
     >
       <span
         class="truncate"
-        :class="{ 'text-slate-500 dark:text-gray-400': !offen && !text && !wert }"
+        :class="{ 'text-gray-600 dark:text-gray-400': !offen && !text && !wert }"
         >{{ text || optionen.find((option) => option.wert === wert)?.text || platzhalter || 'auswählen' }}</span
       >
       <ChevronDownIcon
-        class="size-4 shrink-0 text-slate-500"
+        class="size-4 shrink-0 text-gray-600 dark:text-gray-400"
         aria-hidden="true"
       />
     </SelectTrigger>
@@ -52,7 +52,7 @@ defineEmits<{ waehlen: [wert: string] }>()
       <SelectContent
         position="popper"
         :side-offset="4"
-        class="z-[60] max-h-[min(320px,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-lg border border-gray-200 bg-white text-primary-950 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+        class="z-popover max-h-[min(320px,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-lg border border-gray-200 bg-white text-primary-950 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
       >
         <SelectViewport class="p-1">
           <SelectItem

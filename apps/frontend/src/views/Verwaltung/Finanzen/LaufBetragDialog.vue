@@ -8,7 +8,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Lauf } from './useFinanzen'
 
@@ -45,7 +45,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="position ? `Betrag für ${position.person}` : 'Person hinzufügen'"
     :description="position ? undefined : 'Für eine Korrektur an einem schon abgerechneten Betrag.'"
     :saving="isPending"
@@ -75,7 +75,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       :maxlength="500"
       :required="lauf.begruendungNoetig"
     />
-    <p class="mb-0 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-gray-600 dark:text-gray-400">
       Der Betrag gilt für die Anmeldung und damit auch für spätere Läufe. Im Lauf steht der Unterschied zu dem, was schon abgerechnet ist.
     </p>
     <template
@@ -90,5 +90,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         >Nach Regel, {{ formatCent(position.aenderbar.nachRegel) }}</Button
       >
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

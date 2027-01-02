@@ -30,7 +30,7 @@ useStyleTag(`@media print {
       <header class="mb-6 flex items-center justify-between gap-4 border-b-2 border-primary-700 pb-3">
         <div>
           <h1 class="mb-0 text-[19pt] font-bold leading-tight tracking-tight">{{ titel }}</h1>
-          <p class="mb-0 text-slate-600">{{ untertitel }}</p>
+          <p class="mb-0 text-gray-600">{{ untertitel }}</p>
         </div>
         <span class="relative size-14 shrink-0 overflow-hidden rounded-full bg-primary-700 [print-color-adjust:exact]">
           <img

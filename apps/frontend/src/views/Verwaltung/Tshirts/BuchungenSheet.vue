@@ -49,7 +49,7 @@ const { mutate: loeschen, isPending } = useSpeichern(
             <span class="block">{{ inhalt(buchung) }}</span>
             <span
               v-if="buchung.von"
-              class="block text-sm text-slate-600 dark:text-gray-400"
+              class="block text-sm text-gray-600 dark:text-gray-400"
               >{{ buchung.von }}</span
             >
           </span>

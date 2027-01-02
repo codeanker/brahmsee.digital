@@ -30,7 +30,7 @@ const { dokumente } = useDokumente()
         />
         <span class="min-w-0 grow">
           <b class="block break-words font-semibold">{{ dokument.name }}</b>
-          <span class="text-sm text-slate-600 dark:text-gray-400">{{
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{
             formatFileInfo(dokument.mimetype, dokument.size)
           }}</span>
         </span>

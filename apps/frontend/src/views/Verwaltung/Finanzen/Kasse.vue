@@ -11,11 +11,11 @@ import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import DruckSeite from '@/components/UIComponents/DruckSeite.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useDrucken } from '@/composables/useDrucken'
-import BuchungNeuSheet from './BuchungNeuSheet.vue'
+import BuchungNeuDialog from './BuchungNeuDialog.vue'
 import FinanzenRahmen from './FinanzenRahmen.vue'
-import KasseSheet from './KasseSheet.vue'
+import KasseDialog from './KasseDialog.vue'
 import Kassenbuch from './Kassenbuch.vue'
-import KasseZaehlenSheet from './KasseZaehlenSheet.vue'
+import KasseZaehlenDialog from './KasseZaehlenDialog.vue'
 import { useFinanzen, useFinanzrechte } from './useFinanzen'
 
 const { veranstaltungId, bearbeitbar } = useFinanzrechte()
@@ -99,7 +99,7 @@ function zaehlen(datum = heute) {
           :kasse="kasse"
           :buch="buch"
         />
-        <p class="mb-0 mt-4 text-slate-600 dark:text-gray-400">
+        <p class="mb-0 mt-4 text-gray-600 dark:text-gray-400">
           Gebuchte Zeilen lassen sich nicht ändern. Fehler werden mit einer Gegenbuchung berichtigt.
         </p>
       </div>
@@ -133,7 +133,7 @@ function zaehlen(datum = heute) {
             >
               <span class="min-w-0">
                 <span class="block font-medium">{{ dayjs(datum).format('dddd') }}</span>
-                <span class="block text-sm text-slate-600 dark:text-gray-400">
+                <span class="block text-sm text-gray-600 dark:text-gray-400">
                   <span class="sr-only">{{ formatDate(new Date(datum)) }},</span>
                   {{ zaehlung ? `gezählt ${formatCent(zaehlung.gezaehlt)}` : 'noch nicht gezählt' }}
                 </span>
@@ -157,12 +157,12 @@ function zaehlen(datum = heute) {
     </div>
 
     <template v-if="kasse && veranstaltungId">
-      <BuchungNeuSheet
+      <BuchungNeuDialog
         v-if="blende === 'buchung'"
         zahlweg="KASSE"
         @close="blende = undefined"
       />
-      <KasseZaehlenSheet
+      <KasseZaehlenDialog
         v-if="blende === 'zaehlen'"
         :key="zaehltag.getTime()"
         :veranstaltung-id="veranstaltungId"
@@ -170,7 +170,7 @@ function zaehlen(datum = heute) {
         :datum="zaehltag"
         @close="blende = undefined"
       />
-      <KasseSheet
+      <KasseDialog
         v-if="blende === 'einrichten'"
         :veranstaltung-id="veranstaltungId"
         :kasse="kasse"
@@ -186,8 +186,8 @@ function zaehlen(datum = heute) {
           :buch="buch"
         />
         <div class="mt-16 grid grid-cols-2 gap-12">
-          <span class="border-t border-slate-500 pt-1">Datum, Unterschrift Kasse</span>
-          <span class="border-t border-slate-500 pt-1">Datum, Unterschrift Leitung</span>
+          <span class="border-t border-gray-500 pt-1">Datum, Unterschrift Kasse</span>
+          <span class="border-t border-gray-500 pt-1">Datum, Unterschrift Leitung</span>
         </div>
       </DruckSeite>
     </template>

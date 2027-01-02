@@ -3,7 +3,7 @@ import { rechneBestand, summe, type Mengen } from '@codeanker/api'
 import { computed, ref } from 'vue'
 
 import { apiClient } from '@/api'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import Ergebnis from './Ergebnis.vue'
 import MengenFelder from './MengenFelder.vue'
@@ -33,7 +33,8 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     title="Bestand zählen"
     description="Zähle alles, was noch im Lager liegt, auch die gepackten Stapel. Gebucht wird nur der Unterschied."
     action="Übernehmen"
@@ -50,5 +51,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       :text="unterschied"
       :wert="`${summe(gezaehlt)} Stück`"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

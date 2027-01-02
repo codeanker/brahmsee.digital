@@ -30,7 +30,7 @@ const texte = [
     class="card"
   >
     <h2 class="mb-0 text-base font-semibold">{{ title }}</h2>
-    <p class="mb-2 text-gray-500 dark:text-gray-400">{{ description }}</p>
+    <p class="mb-2 text-gray-600 dark:text-gray-400">{{ description }}</p>
     <BasicEditor
       v-model="form[feld]"
       :name="title"

@@ -100,7 +100,7 @@ function zumErsatzcode() {
       art="info"
       class="mt-[13px]"
       >Danach richtest du deinen zweiten Faktor neu ein.</Hinweis>
-    <div class="border-t border-gray-200 pt-[21px] text-slate-600 dark:border-gray-700 dark:text-gray-400">
+    <div class="border-t border-gray-200 pt-[21px] text-gray-600 dark:border-gray-700 dark:text-gray-400">
       <b class="block font-semibold text-primary-950 dark:text-gray-200">Kein Code mehr da?</b>
       Ein System Admin kann deinen zweiten Faktor zurücksetzen.
     </div>
@@ -147,7 +147,7 @@ function zumErsatzcode() {
       >
     </form>
     <div class="mt-[13px] flex flex-col gap-2 border-t border-gray-200 pt-[21px] dark:border-gray-700">
-      <span class="text-slate-600 dark:text-gray-400">{{
+      <span class="text-gray-600 dark:text-gray-400">{{
         mitApp ? 'App nicht zur Hand?' : kannPasskey ? 'Passkey nicht zur Hand?' : 'Dieser Browser kann keine Passkeys.'
       }}</span>
       <Button

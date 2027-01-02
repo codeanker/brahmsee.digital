@@ -164,6 +164,8 @@ export async function pruefeAdressen(
       })
       await page.goto(adresse)
       await page.waitForLoadState('networkidle')
+      // Unter Last kann die Weiterleitung noch laufen. Bleibt die Seite leer, melden das die Zeilen darunter.
+      await page.getByRole('heading').first().waitFor({ state: 'attached', timeout: 10_000 }).catch(() => undefined)
       const text = await page.locator('#app').innerText()
       const ueberschriften = await page.getByRole('heading').count()
       if (text.trim().length < 20 || ueberschriften === 0) melden(`leere Seite (${page.url()})`)

@@ -11,7 +11,7 @@ import Kennzahlen from '@/components/UIComponents/Kennzahlen.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import { exportLink } from '@/helpers/exportLink'
-import BuchungNeuSheet from './BuchungNeuSheet.vue'
+import BuchungNeuDialog from './BuchungNeuDialog.vue'
 import FinanzenRahmen from './FinanzenRahmen.vue'
 import { farbe, ganz, useFinanzen, useFinanzrechte, type Posten } from './useFinanzen'
 
@@ -179,7 +179,7 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
               v-for="feld in felder"
               :key="feld"
               class="nur-breit !text-right"
-              :class="{ 'text-slate-600 dark:text-gray-400': posten[feld] === 0 }"
+              :class="{ 'text-gray-600 dark:text-gray-400': posten[feld] === 0 }"
             >
               {{ ganz(posten[feld]) }}
             </td>
@@ -212,12 +212,12 @@ const spalten = ['Ausgaben Plan', 'Ausgaben Ist', 'Einnahmen Plan', 'Einnahmen I
           </tr>
         </tfoot>
       </MengenTabelle>
-      <p class="mb-0 mt-5 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-5 text-gray-600 dark:text-gray-400">
         Plus bei der Abweichung heißt: besser als geplant. Ein Klick auf den Posten zeigt seine
         Belege.
       </p>
     </template>
-    <BuchungNeuSheet
+    <BuchungNeuDialog
       v-if="erfasst"
       @close="erfasst = false"
     />

@@ -36,7 +36,7 @@ const { logo, appname } = useAssets()
         <!-- Etwas enger, sonst bricht „Für alle, die Veranstaltungen …“ je nach Betriebssystem um -->
         <p
           v-if="description || $slots.description"
-          class="mb-0 text-balance text-[13px] leading-[21px] tracking-[-0.015em] text-slate-600 dark:text-gray-400"
+          class="mb-0 text-balance text-[13px] leading-[21px] tracking-[-0.015em] text-gray-600 dark:text-gray-400"
         >
           <slot name="description">{{ description }}</slot>
         </p>
@@ -81,13 +81,13 @@ const { logo, appname } = useAssets()
     svg {
       width: 18px !important;
       height: 18px !important;
-      stroke: theme('colors.slate.600') !important;
+      stroke: theme('colors.gray.600') !important;
     }
   }
 }
 
 :global(.dark .login-formular .passwort-zeigen svg) {
-  stroke: theme('colors.slate.400') !important;
+  stroke: theme('colors.gray.400') !important;
 }
 
 @media (min-width: 640px) {

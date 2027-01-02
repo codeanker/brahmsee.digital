@@ -5,7 +5,7 @@ import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { alsTag } from '@/helpers/rollenzeitraum'
 import type { Kasse } from './useFinanzen'
@@ -33,7 +33,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Kasse einrichten"
     :saving="isPending"
     @submit="speichern()"
@@ -54,7 +54,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     </div>
     <p
       v-if="gebucht"
-      class="-mt-3 mb-0 text-sm text-slate-600 dark:text-gray-400"
+      class="-mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400"
     >
       Der Anfangsbestand steht fest, weil schon gebucht ist.
     </p>
@@ -64,5 +64,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       placeholder="Vorname Nachname"
       :maxlength="100"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

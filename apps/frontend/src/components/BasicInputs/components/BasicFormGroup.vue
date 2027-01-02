@@ -41,7 +41,7 @@ withDefaults(
     <slot />
     <p
       v-if="hinweis"
-      class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+      class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
     >
       {{ hinweis }}
     </p>

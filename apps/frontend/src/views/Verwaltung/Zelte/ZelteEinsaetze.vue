@@ -43,7 +43,7 @@ function fehlt({ fehlend }: Engpass) {
     <div class="overflow-x-auto max-md:hidden">
       <table class="mt-3 w-full tabular-nums [&_td]:p-2.5 [&_th]:p-2.5">
         <thead>
-          <tr class="border-b-2 border-slate-300 text-right dark:border-gray-700 [&>th]:py-3.5 [&>th]:font-semibold">
+          <tr class="border-b-2 border-gray-300 text-right dark:border-gray-700 [&>th]:py-3.5 [&>th]:font-semibold">
             <th
               scope="col"
               class="text-left"
@@ -65,14 +65,14 @@ function fehlt({ fehlend }: Engpass) {
           <tr
             v-for="einsatz in data.einsaetze"
             :key="einsatz.id"
-            class="text-right even:bg-slate-50 dark:even:bg-slate-800"
+            class="text-right even:bg-gray-50 dark:even:bg-gray-800"
           >
             <th
               scope="row"
               class="text-left font-semibold"
             >
               {{ einsatz.name }}
-              <span class="block text-sm font-normal text-slate-600 dark:text-gray-400">{{
+              <span class="block text-sm font-normal text-gray-600 dark:text-gray-400">{{
                 formatZeitraum(einsatz.beginn, einsatz.ende)
               }}</span>
             </th>
@@ -86,7 +86,7 @@ function fehlt({ fehlend }: Engpass) {
               >
                 <span
                   v-if="gebraucht === 0"
-                  class="text-slate-600 dark:text-gray-400"
+                  class="text-gray-600 dark:text-gray-400"
                   >–</span
                 >
                 <span
@@ -116,7 +116,7 @@ function fehlt({ fehlend }: Engpass) {
         class="border-b border-gray-200 py-4 dark:border-gray-700"
       >
         <b class="block text-base font-semibold">{{ einsatz.name }}</b>
-        <p class="mb-2 text-slate-600 dark:text-gray-400">
+        <p class="mb-2 text-gray-600 dark:text-gray-400">
           {{ formatZeitraum(einsatz.beginn, einsatz.ende) }}, {{ einsatz.anzahl }} Zelte, {{ einsatz.plaetze }} Plätze
         </p>
         <dl class="mb-0">
@@ -141,7 +141,7 @@ function fehlt({ fehlend }: Engpass) {
       </li>
     </ul>
 
-    <p class="mb-0 mt-6 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 mt-6 text-gray-600 dark:text-gray-400">
       „von“ zeigt, wie viele einsatzbereite Zelte im selben Zeitraum noch verfügbar sind.
     </p>
   </div>

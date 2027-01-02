@@ -62,7 +62,7 @@ const query: Query<Ort> = (pagination, filter, orderBy) =>
 const route = useRoute()
 const router = useRouter()
 
-/** Ort, der in der Blende geöffnet ist */
+/** Ort, der im Fenster geöffnet ist */
 const ortId = computed(() => route.params.ortId as string | undefined)
 const schliessen = () => router.push({ name: 'Verwaltung Alle Orte' })
 

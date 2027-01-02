@@ -52,9 +52,9 @@ function fertig() {
       breite,
       abweichend
         ? '!border-red-800 !bg-yellow-50 dark:!border-yellow-600 dark:!bg-yellow-950'
-        : '!border-slate-300 !bg-white dark:!border-gray-600 dark:!bg-transparent',
+        : '!border-gray-300 !bg-white dark:!border-gray-600 dark:!bg-transparent',
     ]"
-    class="!h-8 !rounded-md !px-2 !py-0 !text-right !text-base tabular-nums"
+    class="tabellenfeld !h-8 !rounded-md !px-2 !py-0 !text-right !text-base tabular-nums"
     @input="eingabe"
     @change="fertig"
     @keydown.enter.prevent="fertig"

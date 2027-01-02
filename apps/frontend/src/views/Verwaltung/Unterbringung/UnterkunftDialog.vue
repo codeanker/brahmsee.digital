@@ -3,7 +3,7 @@ import { reactive, ref } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { mehrzahl } from '@/helpers/mehrzahl'
 import { belegt, type Unterkunft } from './rechnen'
@@ -34,7 +34,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="unterkunft ? `${unterkunft.name} bearbeiten` : 'Ort anlegen'"
     description="Ein Haus oder ein Zeltplatz mit mehreren Zimmern, Hütten oder Zelten"
     :saving="isPending"
@@ -57,7 +57,7 @@ const { mutate: speichern, isPending } = useSpeichern(
     />
     <fieldset v-if="unterkunft && unterkunft.raeume.length > 0">
       <legend class="mb-1.5 font-medium">Räume entfernen</legend>
-      <p class="mb-2 text-slate-600 dark:text-gray-400">
+      <p class="mb-2 text-gray-600 dark:text-gray-400">
         Wer dort eingeteilt ist, muss danach neu verteilt werden. Zelte bleiben für die Veranstaltung eingeplant.
       </p>
       <label
@@ -71,8 +71,8 @@ const { mutate: speichern, isPending } = useSpeichern(
           :value="raum.id"
         />
         <span class="grow">{{ raum.name }}</span>
-        <span class="text-slate-600 dark:text-gray-400">{{ belegt(raum) }} von {{ raum.plaetze }} belegt</span>
+        <span class="text-gray-600 dark:text-gray-400">{{ belegt(raum) }} von {{ raum.plaetze }} belegt</span>
       </label>
     </fieldset>
-  </FormSheet>
+  </FormDialog>
 </template>

@@ -28,7 +28,7 @@ import { mehrzahl } from '@/helpers/mehrzahl'
 import { dayjs } from '@codeanker/helpers'
 import Belegungsplan from './Belegungsplan.vue'
 import { kennzahlen } from './rechnen'
-import UnterkunftSheet from './UnterkunftSheet.vue'
+import UnterkunftDialog from './UnterkunftDialog.vue'
 import { useUnterbringung } from './useUnterbringung'
 
 const { setTitle } = useRouteTitle()
@@ -151,7 +151,7 @@ const { druckt, drucken } = useDrucken<'belegungsplan'>()
       :veranstaltung="veranstaltung"
     />
   </template>
-  <UnterkunftSheet
+  <UnterkunftDialog
     v-if="neu && veranstaltungId"
     :veranstaltung-id="veranstaltungId"
     @close="neu = false"

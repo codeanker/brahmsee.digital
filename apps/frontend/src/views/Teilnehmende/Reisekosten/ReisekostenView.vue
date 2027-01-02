@@ -140,7 +140,7 @@ const zurueck = () => router.push({ name: 'Start' })
             >
               <span class="min-w-0 grow basis-48">
                 <span class="block font-medium">{{ streckenname(abrechnung) }}</span>
-                <span class="block text-sm text-slate-600 dark:text-gray-400">
+                <span class="block text-sm text-gray-600 dark:text-gray-400">
                   {{ abrechnung.art === 'BAHN' ? 'Bahn, Bus' : 'Auto'
                   }}{{ abrechnung.eingereichtAm ? `, eingereicht am ${formatDate(abrechnung.eingereichtAm)}` : '' }}
                 </span>
@@ -182,7 +182,7 @@ const zurueck = () => router.push({ name: 'Start' })
           />
           <div class="min-w-0">
             <p class="mb-0 font-semibold max-md:hidden">{{ satz.titel }}</p>
-            <p class="mb-0 text-slate-700 dark:text-gray-300 max-md:hidden">{{ satz.text }}</p>
+            <p class="mb-0 text-gray-700 dark:text-gray-300 max-md:hidden">{{ satz.text }}</p>
             <p
               v-if="formular.nachricht"
               class="mb-0 whitespace-pre-line md:mt-2"

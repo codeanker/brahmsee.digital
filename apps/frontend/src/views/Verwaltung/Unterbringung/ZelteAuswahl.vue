@@ -56,7 +56,7 @@ const { druckt, drucken } = useDrucken<'transport'>()
     >
       <table class="w-full tabular-nums [&_td]:px-2.5 [&_td]:py-1.5 max-sm:[&_td]:px-1 [&_th]:px-2.5 [&_th]:py-3 max-sm:[&_th]:px-1">
         <thead>
-          <tr class="border-b-2 border-slate-300 text-right dark:border-gray-700 [&>th]:font-semibold">
+          <tr class="border-b-2 border-gray-300 text-right dark:border-gray-700 [&>th]:font-semibold">
             <th
               scope="col"
               class="text-left"
@@ -89,11 +89,11 @@ const { druckt, drucken } = useDrucken<'transport'>()
           <tr
             v-for="zelt in zeilen"
             :key="zelt.id"
-            class="text-right even:bg-slate-50 dark:even:bg-slate-800"
+            class="text-right even:bg-gray-50 dark:even:bg-gray-800"
           >
             <td class="break-words text-left font-semibold">
               {{ zelt.gehoert }}
-              <span class="block font-normal text-slate-600 sm:hidden dark:text-gray-400">{{ zelt.typ }}</span>
+              <span class="block font-normal text-gray-600 sm:hidden dark:text-gray-400">{{ zelt.typ }}</span>
             </td>
             <td class="whitespace-nowrap text-left max-sm:hidden">{{ zelt.typ }}</td>
             <td>{{ zelt.verfuegbar }}</td>
@@ -110,20 +110,20 @@ const { druckt, drucken } = useDrucken<'transport'>()
             </td>
             <td
               class="max-sm:hidden"
-              :class="{ 'text-slate-600 dark:text-gray-400': zelt.anzahl === 0 }"
+              :class="{ 'text-gray-600 dark:text-gray-400': zelt.anzahl === 0 }"
             >
               {{ zelt.anzahl * zelt.plaetze }}
             </td>
             <td
               class="whitespace-nowrap max-sm:hidden"
-              :class="{ 'text-slate-600 dark:text-gray-400': zelt.anzahl === 0 }"
+              :class="{ 'text-gray-600 dark:text-gray-400': zelt.anzahl === 0 }"
             >
               {{ gewichtText(zelt.anzahl * zelt.gewicht) }}
             </td>
           </tr>
         </tbody>
         <tfoot>
-          <tr class="border-t border-slate-300 bg-slate-100 text-right dark:border-gray-700 dark:bg-slate-700 [&>*]:font-semibold">
+          <tr class="border-t border-gray-300 bg-gray-100 text-right dark:border-gray-700 dark:bg-gray-700 [&>*]:font-semibold">
             <th
               scope="row"
               class="text-left"
@@ -139,7 +139,7 @@ const { druckt, drucken } = useDrucken<'transport'>()
         </tfoot>
       </table>
     </div>
-    <p class="mb-4 mt-4 flex flex-wrap gap-x-7 text-slate-600 dark:text-gray-400">
+    <p class="mb-4 mt-4 flex flex-wrap gap-x-7 text-gray-600 dark:text-gray-400">
       <span
         ><b class="font-semibold text-primary-950 dark:text-gray-200">{{ flaecheText(summe.flaeche) }}</b> Zeltfläche</span
       >
@@ -195,7 +195,7 @@ const { druckt, drucken } = useDrucken<'transport'>()
           <tr
             v-for="zelt in transport"
             :key="zelt.id"
-            class="break-inside-avoid border-b border-slate-300"
+            class="break-inside-avoid border-b border-gray-300"
           >
             <td><span class="block size-4 border border-black" /></td>
             <td class="font-semibold">{{ zelt.gehoert }}</td>

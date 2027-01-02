@@ -27,7 +27,7 @@ const waehlt = ref(false)
     />
     <span class="min-w-0 grow">
       <span class="block font-medium">{{ person.firstname }} {{ person.lastname }}</span>
-      <span class="block text-sm text-slate-600 dark:text-gray-400">{{ text }}</span>
+      <span class="block text-sm text-gray-600 dark:text-gray-400">{{ text }}</span>
     </span>
     <button
       type="button"

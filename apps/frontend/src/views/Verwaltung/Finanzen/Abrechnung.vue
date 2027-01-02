@@ -161,8 +161,8 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
                 class="font-medium text-primary-700 underline dark:text-primary-400"
                 >{{ lauf.nummer }}. Abrechnungslauf</RouterLink
               >
-              <span class="block text-sm text-slate-600 dark:text-gray-400">{{ inhalt(lauf) }}</span>
-              <span class="nur-schmal text-sm text-slate-600 dark:text-gray-400">{{ formatDate(lauf.datum) }}, {{ lauf.stand === 'ENTWURF' ? 'Entwurf' : 'festgeschrieben' }}</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">{{ inhalt(lauf) }}</span>
+              <span class="nur-schmal text-sm text-gray-600 dark:text-gray-400">{{ formatDate(lauf.datum) }}, {{ lauf.stand === 'ENTWURF' ? 'Entwurf' : 'festgeschrieben' }}</span>
             </th>
             <td class="nur-breit">{{ formatDate(lauf.datum) }}</td>
             <td class="nur-breit !text-right">{{ lauf.gliederungen }}</td>
@@ -206,14 +206,14 @@ const exportiert = () => setTimeout(() => queryClient.invalidateQueries({ queryK
         <label class="relative w-full sm:w-[276px]">
           <span class="sr-only">Gliederung suchen</span>
           <MagnifyingGlassIcon
-            class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-slate-500"
+            class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-600 dark:text-gray-400"
             aria-hidden="true"
           />
           <input
             v-model="suche"
             type="search"
             placeholder="Gliederung suchen"
-            class="!h-9 w-full !rounded-lg !border-slate-300 !bg-white !py-0 !pl-10 !pr-3 !text-base dark:!border-gray-600 dark:!bg-transparent"
+            class="!h-9 w-full !rounded-lg !border-gray-300 !bg-white !py-0 !pl-10 !pr-3 !text-base dark:!border-gray-600 dark:!bg-transparent"
           />
         </label>
         <div class="w-full sm:w-44">

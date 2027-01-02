@@ -64,7 +64,7 @@ const { mutate: linkSenden, isPending: sendet } = useMutation({
       title="Zweiter Faktor"
       class="max-w-3xl"
     >
-      <p class="mb-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 text-gray-600 dark:text-gray-400">
         {{
           login.mitPasswort
             ? 'Du richtest ihn ein, sobald du dich das nächste Mal mit deinem Passwort anmeldest.'
@@ -110,7 +110,7 @@ const { mutate: linkSenden, isPending: sendet } = useMutation({
         </ul>
       </Card>
       <Card title="Passwort">
-        <p class="mb-3 text-slate-600 dark:text-gray-400">
+        <p class="mb-3 text-gray-600 dark:text-gray-400">
           Du bekommst eine E-Mail mit einem Link und vergibst dort ein neues Passwort.
         </p>
         <Button

@@ -17,7 +17,7 @@ const arten = {
   },
   info: {
     symbol: InformationCircleIcon,
-    kasten: 'border-gray-200 bg-slate-50 dark:border-gray-700 dark:bg-dark-secondary',
+    kasten: 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-dark-secondary',
     farbe: 'text-primary-700 dark:text-primary-400',
   },
 }

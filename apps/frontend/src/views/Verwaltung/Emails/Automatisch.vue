@@ -2,7 +2,7 @@
 import { PencilSquareIcon } from '@heroicons/vue/24/outline'
 
 import { apiClient } from '@/api'
-import KleinerSchalter from '@/components/BasicInputs/KleinerSchalter.vue'
+import BasicSwitch from '@/components/BasicInputs/BasicSwitch.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
@@ -27,10 +27,10 @@ const { mutate: schalte, isPending, variables } = useSpeichern(
     <Loading v-if="!data" />
     <table
       v-else
-      class="w-full [&_td]:px-2.5 [&_td]:py-3 [&_tbody_tr:nth-child(even)]:bg-slate-50 dark:[&_tbody_tr:nth-child(even)]:bg-slate-800"
+      class="w-full [&_td]:px-2.5 [&_td]:py-3 [&_tbody_tr:nth-child(even)]:bg-gray-50 dark:[&_tbody_tr:nth-child(even)]:bg-gray-800"
     >
       <thead>
-        <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-semibold">
+        <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700 [&>th]:px-2.5 [&>th]:py-3.5 [&>th]:font-semibold">
           <th scope="col">Anlass</th>
           <th
             scope="col"
@@ -59,15 +59,15 @@ const { mutate: schalte, isPending, variables } = useSpeichern(
         >
           <td>
             <span class="block font-medium">{{ anlaesse[anlass].label }}</span>
-            <span class="block text-sm text-slate-600 dark:text-gray-400"
+            <span class="block text-sm text-gray-600 dark:text-gray-400"
               >{{ anlaesse[anlass].text }}<span class="md:hidden">. An: {{ anlaesse[anlass].gehtAn }}</span></span
             >
           </td>
           <td class="max-md:hidden">{{ anlaesse[anlass].gehtAn }}</td>
           <td>
-            <KleinerSchalter
+            <BasicSwitch
               :model-value="isPending && variables?.anlass === anlass ? variables.aktiv : aktiv"
-              :label="`E-Mail „${anlaesse[anlass].label}“ senden`"
+              :aria-label="`E-Mail „${anlaesse[anlass].label}“ senden`"
               :disabled="!data.darfAendern || isPending"
               @update:model-value="(neu) => schalte({ anlass, aktiv: neu })"
             />

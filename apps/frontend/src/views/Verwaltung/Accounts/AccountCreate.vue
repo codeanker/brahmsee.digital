@@ -78,7 +78,7 @@ const { mutate: anlegen, isPending } = useMutation({
         />
         <p
           v-if="zugang.roleId === 'USER'"
-          class="ganze-zeile mb-0 text-gray-500 dark:text-gray-400"
+          class="ganze-zeile mb-0 text-gray-600 dark:text-gray-400"
         >
           Teilnehmende brauchen kein Passwort. Sie melden sich mit einem Code an, den wir an diese Adresse schicken.
         </p>

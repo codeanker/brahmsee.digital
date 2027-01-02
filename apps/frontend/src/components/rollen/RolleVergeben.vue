@@ -9,7 +9,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
 import ActionMenu from '@/components/UIComponents/ActionMenu.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import { alsTag } from '@/helpers/rollenzeitraum'
 import { dayjs } from '@codeanker/helpers'
@@ -139,7 +139,7 @@ function absenden() {
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="title ?? 'Rolle vergeben'"
     description="Die Person bekommt eine E-Mail."
     action="Rolle vergeben"
@@ -157,7 +157,7 @@ function absenden() {
         :input-formatter="personText"
         :result-formatter="(wert: Account) => `${personText(wert)}, ${wert.email}`"
       />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
         Ohne Account? Trage eine E-Mail-Adresse ein, dann geht eine Einladung raus.
       </p>
       <div
@@ -264,7 +264,7 @@ function absenden() {
     >
       {{ fehler }}
     </p>
-  </FormSheet>
+  </FormDialog>
 </template>
 
 <style scoped>

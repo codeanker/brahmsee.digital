@@ -47,7 +47,7 @@ defineExpose({ oeffnen: () => feld.value?.click() })
     />
     <span class="min-w-40 grow basis-0 break-words">
       <span class="block font-semibold">{{ titel }}</span>
-      <span class="block text-sm text-slate-600 dark:text-gray-400">{{ text }}</span>
+      <span class="block text-sm text-gray-600 dark:text-gray-400">{{ text }}</span>
     </span>
     <Button
       color="outline"

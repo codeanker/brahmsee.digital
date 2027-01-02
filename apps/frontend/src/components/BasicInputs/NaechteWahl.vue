@@ -36,7 +36,7 @@ function wechsle(nacht: Date) {
           gross ? 'py-3.5' : 'py-2 text-[13px]',
           istIn(gewaehlt, nacht)
             ? 'border-primary-700 bg-primary-200 dark:border-primary-500 dark:bg-primary-900'
-            : 'border-slate-300 dark:border-gray-600',
+            : 'border-gray-300 dark:border-gray-600',
           disabled && 'cursor-not-allowed opacity-60',
         ]"
       >
@@ -49,7 +49,7 @@ function wechsle(nacht: Date) {
         {{ nachtName(nacht) }}
         <span
           v-if="gross"
-          class="text-sm font-normal text-slate-600 dark:text-gray-400"
+          class="text-sm font-normal text-gray-600 dark:text-gray-400"
           >{{ tagMonat(nacht) }}</span
         >
       </label>

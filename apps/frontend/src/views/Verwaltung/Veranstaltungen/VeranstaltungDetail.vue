@@ -179,9 +179,9 @@ const anteil = (anzahl: number) => {
         class="card transition"
         :class="{ 'hover:border-primary-700': kachel.to }"
       >
-        <span class="text-gray-500 dark:text-gray-400">{{ kachel.title }}</span>
+        <span class="text-gray-600 dark:text-gray-400">{{ kachel.title }}</span>
         <span class="my-1 block text-3xl font-bold tracking-tight">{{ kachel.value }}</span>
-        <span class="text-gray-500 dark:text-gray-400">{{ kachel.text }}</span>
+        <span class="text-gray-600 dark:text-gray-400">{{ kachel.text }}</span>
       </component>
     </div>
 
@@ -218,7 +218,7 @@ const anteil = (anzahl: number) => {
                 <tr
                   v-for="ausschreibung in uebersicht.ausschreibungen.slice(0, 6)"
                   :key="ausschreibung.id"
-                  class="even:bg-slate-50 dark:even:bg-slate-800"
+                  class="even:bg-gray-50 dark:even:bg-gray-800"
                 >
                   <td class="px-2.5 py-3">
                     <component
@@ -245,7 +245,7 @@ const anteil = (anzahl: number) => {
           </div>
           <p
             v-else
-            class="mb-0 text-gray-500 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Noch keine Ausschreibung angelegt.
           </p>
@@ -289,7 +289,7 @@ const anteil = (anzahl: number) => {
               v-for="{ art, anzahl } in uebersicht.verpflegung.intoleranzen"
               :key="art"
             >
-              <dt class="text-sm text-gray-500 dark:text-gray-400">
+              <dt class="text-sm text-gray-600 dark:text-gray-400">
                 ohne {{ NahrungsmittelIntoleranzMapping[art].human }}
               </dt>
               <dd class="mb-0 font-semibold">{{ anzahl }}</dd>
@@ -318,13 +318,13 @@ const anteil = (anzahl: number) => {
                   {{ activityText(eintrag.description)
                   }}<template v-if="eintrag.subjectName"> ({{ eintrag.subjectName }})</template>
                 </p>
-                <p class="mb-0 text-sm text-gray-500 dark:text-gray-400">{{ wann(eintrag.createdAt) }}</p>
+                <p class="mb-0 text-sm text-gray-600 dark:text-gray-400">{{ wann(eintrag.createdAt) }}</p>
               </div>
             </li>
           </ul>
           <p
             v-else
-            class="mb-0 text-gray-500 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Noch nichts passiert.
           </p>

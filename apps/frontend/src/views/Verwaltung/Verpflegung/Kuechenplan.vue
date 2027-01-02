@@ -111,7 +111,7 @@ function beachten({ mahlzeiten }: Tag) {
           <tr
             v-for="{ text, mengen } in zeilen(mahlzeit)"
             :key="text"
-            class="border-b border-slate-300"
+            class="border-b border-gray-300"
           >
             <th class="text-left font-semibold">{{ text }}</th>
             <td
@@ -122,7 +122,7 @@ function beachten({ mahlzeiten }: Tag) {
               {{ mengen[feld] || '' }}
             </td>
           </tr>
-          <tr class="bg-slate-100 font-semibold [print-color-adjust:exact]">
+          <tr class="bg-gray-100 font-semibold [print-color-adjust:exact]">
             <th class="text-left">Zusammen</th>
             <td
               v-for="{ feld } in spalten"

@@ -20,7 +20,7 @@ const { data: url } = useQuery({
 
 <template>
   <div
-    class="flex h-24 w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-sm text-slate-600 dark:bg-slate-800 dark:text-gray-400"
+    class="flex h-24 w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-400"
   >
     <img
       v-if="photoId && url"

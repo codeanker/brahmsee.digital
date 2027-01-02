@@ -14,7 +14,7 @@ defineProps<{
 
 <template>
   <!-- Öffentliche Seiten einer Gliederung: feines Raster im Hintergrund, Logo, daneben ein Link -->
-  <div class="raster relative min-h-svh overflow-clip bg-white text-[15px] leading-[22px] text-primary-950 dark:bg-dark-primary dark:text-gray-200">
+  <div class="raster relative min-h-svh overflow-clip bg-white text-base leading-[22px] text-primary-950 dark:bg-dark-primary dark:text-gray-200">
     <div
       v-if="schein"
       aria-hidden="true"

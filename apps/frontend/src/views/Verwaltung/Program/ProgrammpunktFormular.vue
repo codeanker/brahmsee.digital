@@ -100,7 +100,7 @@ function submit() {
         </div>
         <p
           v-if="nachMitternacht"
-          class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400"
+          class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
         >
           Endet am nächsten Tag
         </p>
@@ -125,7 +125,7 @@ function submit() {
             :value="ort"
           />
         </datalist>
-        <p class="mb-0 mt-1.5 text-sm text-gray-500 dark:text-gray-400">Vorschläge aus den bisherigen Orten</p>
+        <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">Vorschläge aus den bisherigen Orten</p>
       </BasicFormGroup>
       <BasicFormGroup
         id="programm-verantwortlich"
@@ -155,7 +155,7 @@ function submit() {
       />
     </div>
     <div
-      class="flex items-center justify-between gap-2 border-t border-gray-200 bg-slate-50 px-5 py-3.5 dark:border-gray-700 dark:bg-slate-900"
+      class="flex items-center justify-between gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3.5 dark:border-gray-700 dark:bg-gray-900"
     >
       <Button
         v-if="punkt"

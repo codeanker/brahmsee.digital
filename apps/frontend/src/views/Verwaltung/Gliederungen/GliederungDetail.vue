@@ -6,7 +6,7 @@ import { useRoute } from 'vue-router'
 
 import { apiClient } from '@/api'
 import RolleVergeben from '@/components/rollen/RolleVergeben.vue'
-import Alert from '@/components/UIComponents/Alert.vue'
+import Hinweis from '@/components/UIComponents/Hinweis.vue'
 import Badge from '@/components/UIComponents/Badge.vue'
 import BelegungsBalken from '@/components/UIComponents/BelegungsBalken.vue'
 import Button from '@/components/UIComponents/Button.vue'
@@ -56,13 +56,13 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
 </script>
 
 <template>
-  <Alert
+  <Hinweis
     v-if="error"
-    type="danger"
-    title="Diese Gliederung gibt es nicht"
+    art="warnung"
   >
+    <b class="block font-semibold">Diese Gliederung gibt es nicht</b>
     Sie wurde gelöscht oder du hast keinen Zugriff darauf.
-  </Alert>
+  </Hinweis>
 
   <template v-else-if="gliederung">
     <PageHeader
@@ -118,7 +118,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
           </KartenTabelle>
           <p
             v-else
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Noch keine Ausschreibungen.
           </p>
@@ -163,7 +163,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
                   />
                   <span class="min-w-0">
                     <span class="block font-medium">{{ account.person.firstname }} {{ account.person.lastname }}</span>
-                    <span class="block break-all text-sm text-slate-600 dark:text-gray-400">{{ account.email }}</span>
+                    <span class="block break-all text-sm text-gray-600 dark:text-gray-400">{{ account.email }}</span>
                   </span>
                 </component>
               </td>
@@ -196,7 +196,7 @@ const { mutate: entziehen, isPending } = useZugriffEntziehen()
           </KartenTabelle>
           <p
             v-else
-            class="mb-0 text-slate-600 dark:text-gray-400"
+            class="mb-0 text-gray-600 dark:text-gray-400"
           >
             Bisher verwaltet niemand diese Gliederung.
           </p>

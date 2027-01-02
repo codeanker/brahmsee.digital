@@ -9,7 +9,7 @@ import { apiClient } from '@/api'
 import Stammdaten, { type IStammdaten } from '@/components/forms/anmeldung/Stammdaten.vue'
 import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
 import PageHeader from '@/components/UIComponents/PageHeader.vue'
 import UserLogo from '@/components/UIComponents/UserLogo.vue'
@@ -115,7 +115,7 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
               />
               <span class="min-w-0 grow">
                 <b class="block truncate font-semibold">{{ p.firstname }} {{ p.lastname }}</b>
-                <span class="text-sm text-slate-600 dark:text-gray-400">{{
+                <span class="text-sm text-gray-600 dark:text-gray-400">{{
                   p.istSelbst ? 'Das bist du' : formatAge(p.birthday)
                 }}</span>
               </span>
@@ -150,11 +150,11 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
             />
             <span class="min-w-0">
               <b class="block text-xl font-[650]">{{ selbst.firstname }} {{ selbst.lastname }}</b>
-              <span class="block truncate text-[15px] text-slate-600 dark:text-gray-400">{{ loggedInAccount?.email }}</span>
+              <span class="block truncate text-base text-gray-600 dark:text-gray-400">{{ loggedInAccount?.email }}</span>
             </span>
           </RouterLink>
           <section aria-label="Meine Kinder">
-            <h2 class="mb-0 text-[15px] font-semibold text-slate-600 dark:text-gray-400">Meine Kinder</h2>
+            <h2 class="mb-0 text-base font-semibold text-gray-600 dark:text-gray-400">Meine Kinder</h2>
             <RouterLink
               v-for="p in kinder"
               :key="p.id"
@@ -167,7 +167,7 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
               />
               <span class="min-w-0 grow">
                 <span class="block text-lg font-medium leading-6">{{ p.firstname }}, {{ formatAge(p.birthday) }}</span>
-                <span class="block text-slate-600 dark:text-gray-400">{{ essen(p) }}</span>
+                <span class="block text-gray-600 dark:text-gray-400">{{ essen(p) }}</span>
               </span>
               <ChevronRightIcon
                 class="size-4 shrink-0"
@@ -201,7 +201,7 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
       />
     </div>
 
-    <FormSheet
+    <FormDialog
       v-if="neu"
       title="Person hinzufügen"
       description="Alles Weitere kannst du danach im Profil ergänzen."
@@ -211,6 +211,6 @@ const { mutate: anlegen, isPending: legtAn } = useMutation({
       @close="neu = undefined"
     >
       <Stammdaten v-model="neu" />
-    </FormSheet>
+    </FormDialog>
   </template>
 </template>

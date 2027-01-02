@@ -17,8 +17,8 @@ const props = defineProps<{
 }>()
 
 const InputFileUploadAreaConf = {
-  notDraggedOver: 'bg-gray-100',
-  draggedOver: 'bg-primary-100',
+  notDraggedOver: 'bg-gray-100 dark:bg-gray-900',
+  draggedOver: 'bg-primary-100 dark:bg-primary-900',
 }
 
 const fileInput = shallowRef<HTMLInputElement>()

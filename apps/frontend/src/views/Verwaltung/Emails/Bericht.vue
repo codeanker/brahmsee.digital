@@ -11,7 +11,7 @@ import Button from '@/components/UIComponents/Button.vue'
 import Card from '@/components/UIComponents/Card.vue'
 import DatenListe from '@/components/UIComponents/DatenListe.vue'
 import ExportKnopf from '@/components/UIComponents/ExportKnopf.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import KartenTabelle from '@/components/UIComponents/KartenTabelle.vue'
 import Kennzahlen from '@/components/UIComponents/Kennzahlen.vue'
 import Loading from '@/components/UIComponents/Loading.vue'
@@ -148,8 +148,8 @@ const { mutate: nochmal, isPending: sendet } = useSpeichern(() => apiClient.emai
               class="border-t border-gray-200 py-3 dark:border-gray-700"
             >
               <span class="block font-medium">{{ eintrag.name }}</span>
-              <span class="block [overflow-wrap:anywhere] text-slate-600 dark:text-gray-400">{{ eintrag.email }}</span>
-              <span class="block text-slate-600 dark:text-gray-400">{{ eintrag.grund }}</span>
+              <span class="block [overflow-wrap:anywhere] text-gray-600 dark:text-gray-400">{{ eintrag.email }}</span>
+              <span class="block text-gray-600 dark:text-gray-400">{{ eintrag.grund }}</span>
               <Button
                 v-if="eintrag.aenderbar && optionen.darf.anmeldungen && optionen.darf.schreiben"
                 color="outline"
@@ -209,7 +209,7 @@ const { mutate: nochmal, isPending: sendet } = useSpeichern(() => apiClient.emai
         :beschreibung="vorschau ? `So kommt die E-Mail bei ${vorschau.bei} an.` : undefined"
       />
     </div>
-    <FormSheet
+    <FormDialog
       v-if="aenderung"
       title="Adresse ändern"
       :description="`Gilt für die Anmeldung von ${aenderung.name} und für diese E-Mail.`"
@@ -223,6 +223,6 @@ const { mutate: nochmal, isPending: sendet } = useSpeichern(() => apiClient.emai
         label="E-Mail"
         required
       />
-    </FormSheet>
+    </FormDialog>
   </div>
 </template>

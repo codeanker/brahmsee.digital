@@ -56,17 +56,17 @@ function beobachte() {
     </template>
     <p
       v-if="beschreibung"
-      class="-mt-1 mb-3 text-gray-500 [overflow-wrap:anywhere] dark:text-gray-400"
+      class="-mt-1 mb-3 text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400"
     >
       {{ beschreibung }}
     </p>
     <div
       ref="flaeche"
-      class="overflow-hidden rounded-xl bg-slate-100"
+      class="overflow-hidden rounded-xl bg-gray-100"
     >
       <p
         v-if="fehler"
-        class="mb-0 p-5 text-slate-700"
+        class="mb-0 p-5 text-gray-700"
       >
         {{ fehler }}
       </p>

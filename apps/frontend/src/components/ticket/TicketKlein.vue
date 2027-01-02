@@ -10,7 +10,7 @@ defineProps<{ ticket: Ticket }>()
   <RouterLink
     :to="{ name: 'Tickets', params: { anmeldungId: ticket.id } }"
     class="relative flex min-h-[92px] flex-1 basis-[280px] items-stretch overflow-hidden rounded-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 lg:min-h-[104px]"
-    :class="ticket.status === 'BESTAETIGT' ? 'bg-primary-100 dark:bg-primary-950' : 'bg-slate-100 dark:bg-slate-800'"
+    :class="ticket.status === 'BESTAETIGT' ? 'bg-primary-100 dark:bg-primary-950' : 'bg-gray-100 dark:bg-gray-800'"
   >
     <span class="flex min-w-0 grow items-center gap-3 px-4 py-3.5 lg:gap-3.5 lg:px-5 lg:py-4">
       <UserLogo
@@ -23,7 +23,7 @@ defineProps<{ ticket: Ticket }>()
         <b class="block truncate text-xl font-[650] leading-6">{{ ticket.person.firstname }}</b>
         <span
           :class="
-            ticket.status === 'BESTAETIGT' ? 'text-primary-900 dark:text-primary-300' : 'text-slate-600 dark:text-gray-400'
+            ticket.status === 'BESTAETIGT' ? 'text-primary-900 dark:text-primary-300' : 'text-gray-600 dark:text-gray-400'
           "
           >{{ ticketStatus[ticket.status].text }}</span
         >
@@ -33,7 +33,7 @@ defineProps<{ ticket: Ticket }>()
     <span
       class="flex w-[82px] shrink-0 items-center justify-center lg:w-[92px]"
       :class="
-        ticket.status === 'BESTAETIGT' ? 'text-primary-700 dark:text-primary-400' : 'text-slate-600 dark:text-gray-400'
+        ticket.status === 'BESTAETIGT' ? 'text-primary-700 dark:text-primary-400' : 'text-gray-600 dark:text-gray-400'
       "
     >
       <component

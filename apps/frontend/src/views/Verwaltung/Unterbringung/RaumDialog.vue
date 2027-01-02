@@ -8,7 +8,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import ZahlFeld from '@/components/BasicInputs/ZahlFeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { addiere, arten, niemand, offen, personen, vorschlag, type Plan, type Raum, type Zahlen } from './rechnen'
 
@@ -64,7 +64,8 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     :title="`${unterkunft?.name}, ${raum.name}`"
     :description="raum.zelt ? `${raum.zelt.typ}, gehört: ${raum.zelt.gehoert}` : undefined"
     :saving="isPending"
@@ -96,7 +97,7 @@ const { mutate: speichern, isPending } = useSpeichern(
           Belegt von
         </h3>
         <span
-          :class="rest < 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'text-slate-600 dark:text-gray-400'"
+          :class="rest < 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'"
           aria-live="polite"
           >{{ rest < 0 ? `${-rest} zu viel` : rest === 0 ? 'voll' : `${rest} frei` }}</span
         >
@@ -117,7 +118,7 @@ const { mutate: speichern, isPending } = useSpeichern(
             />
             <button
               type="button"
-              class="shrink-0 rounded-md p-1.5 text-slate-600 hover:text-red-700 dark:text-gray-400"
+              class="shrink-0 rounded-md p-1.5 text-gray-600 hover:text-red-700 dark:text-gray-400"
               :aria-label="`${namen.get(belegung.gruppeId)} aus dem Raum nehmen`"
               title="Aus dem Raum nehmen"
               @click="form.belegungen.splice(i, 1)"
@@ -143,7 +144,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       </ul>
       <div class="flex items-center gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
         <PlusIcon
-          class="size-5 shrink-0 text-slate-600 dark:text-gray-400"
+          class="size-5 shrink-0 text-gray-600 dark:text-gray-400"
           aria-hidden="true"
         />
         <!-- Der Schlüssel leert die Auswahl, nachdem eine Gliederung dazugekommen ist -->
@@ -178,5 +179,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         >Raum leeren</Button
       >
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

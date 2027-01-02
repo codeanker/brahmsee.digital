@@ -129,7 +129,14 @@ test.describe('Ausschreibung als Gliederung', () => {
     const href = await zeile.getByRole('link', { name: 'Packliste herunterladen' }).getAttribute('href')
     expect((await (await page.request.get(href!)).body()).length).toBe(61_000)
 
-    await zeile.getByRole('button', { name: 'Aktionen für Packliste' }).click()
+    const aktionen = zeile.getByRole('button', { name: 'Aktionen für Packliste' })
+    await aktionen.click()
+    await page.getByRole('menuitem', { name: 'Umbenennen' }).click()
+    await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(aktionen).toBeFocused()
+
+    await aktionen.click()
     await page.getByRole('menuitem', { name: 'Umbenennen' }).click()
     await page.getByRole('dialog').getByRole('textbox').fill('Badeerlaubnis')
     await page.getByRole('button', { name: 'Speichern' }).click()

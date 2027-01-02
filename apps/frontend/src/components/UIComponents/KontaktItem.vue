@@ -52,22 +52,20 @@ watch(
       placeholder="Mobiltelefonnummer eingeben"
       required
     />
-    <div
-      class="flex flex-row justify-between items-end h-full"
-      :class="{ 'justify-end': showRemoveOption }"
-    >
+    <div class="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
       <BasicCheckbox
         v-model="kontakt.istErziehungsberechtigt"
         label="Erziehungsberechtigt?"
       />
-      <a
+      <button
         v-if="showRemoveOption"
-        class="text-red-600 hover:underline mb-2 cursor-pointer text-sm flex items-center"
+        type="button"
+        class="flex items-center text-sm text-red-700 hover:underline dark:text-red-400"
         @click="emit('remove')"
       >
         <TrashIcon class="h-5 mr-2" />
         Entfernen
-      </a>
+      </button>
     </div>
   </div>
 </template>

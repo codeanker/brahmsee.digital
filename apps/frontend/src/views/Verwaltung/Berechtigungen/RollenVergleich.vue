@@ -43,12 +43,12 @@ const inGliederungen = computed(() => {
       <span class="flex items-center gap-2.5"><EyeIcon class="size-5" />Ansehen</span>
       <span class="flex items-center gap-2"
         ><span
-          class="text-slate-500"
+          class="text-gray-600 dark:text-gray-400"
           aria-hidden="true"
           >–</span
         >Kein Zugriff</span
       >
-      <span class="text-slate-600 dark:text-gray-400">{{ inGliederungen }}</span>
+      <span class="text-gray-600 dark:text-gray-400">{{ inGliederungen }}</span>
     </div>
     <div
       class="overflow-x-auto"
@@ -58,7 +58,7 @@ const inGliederungen = computed(() => {
     >
       <table class="w-full min-w-[960px] table-fixed">
         <thead>
-          <tr class="border-b-2 border-slate-300 align-bottom dark:border-gray-700">
+          <tr class="border-b-2 border-gray-300 align-bottom dark:border-gray-700">
             <th
               scope="col"
               class="sticky left-0 w-[19%] bg-white px-1.5 py-3 text-left font-semibold dark:bg-dark-primary"
@@ -84,11 +84,11 @@ const inGliederungen = computed(() => {
           <tr
             v-for="{ key, label } in bereiche"
             :key="key"
-            class="group even:bg-slate-50 dark:even:bg-slate-800"
+            class="group even:bg-gray-50 dark:even:bg-gray-800"
           >
             <th
               scope="row"
-              class="sticky left-0 bg-white px-2 py-2 text-left font-medium group-even:bg-slate-50 dark:bg-dark-primary dark:group-even:bg-slate-800"
+              class="sticky left-0 bg-white px-2 py-2 text-left font-medium group-even:bg-gray-50 dark:bg-dark-primary dark:group-even:bg-gray-800"
             >
               {{ kurz[key] ?? label }}
             </th>
@@ -107,7 +107,7 @@ const inGliederungen = computed(() => {
               >
               <template v-else
                 ><span
-                  class="text-slate-500"
+                  class="text-gray-600 dark:text-gray-400"
                   aria-hidden="true"
                   >–</span
                 ><span class="sr-only">Kein Zugriff</span></template

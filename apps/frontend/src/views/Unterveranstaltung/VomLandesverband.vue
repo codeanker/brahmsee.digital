@@ -26,7 +26,7 @@ const daten = computed(() => [
   >
     <template #aside>
       <LockClosedIcon
-        class="size-5 shrink-0 text-slate-600 dark:text-gray-400"
+        class="size-5 shrink-0 text-gray-600 dark:text-gray-400"
         aria-hidden="true"
       />
     </template>

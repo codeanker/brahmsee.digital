@@ -62,7 +62,7 @@ const crew = computed(() => ausschreibung.type === 'CREW')
     </section>
     <p
       v-if="ausschreibung.landingSettings?.faqEmail"
-      class="mb-0 text-[14px] text-slate-600 dark:text-gray-400"
+      class="mb-0 text-[14px] text-gray-600 dark:text-gray-400"
     >
       Fragen? Schreib an
       <a

@@ -113,7 +113,7 @@ const filtered = computed(() =>
       :class="
         tab === id
           ? 'border-primary-700 font-semibold text-primary-700 dark:border-primary-400 dark:text-primary-400'
-          : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-primary-700'
+          : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-primary-700'
       "
       @click="tab = id"
     >
@@ -186,7 +186,7 @@ const filtered = computed(() =>
   </div>
   <p
     v-else
-    class="text-gray-500 dark:text-gray-400"
+    class="text-gray-600 dark:text-gray-400"
   >
     Keine Veranstaltung gefunden.
   </p>

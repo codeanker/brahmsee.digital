@@ -38,13 +38,13 @@ const open = defineModel<boolean>('open', { default: false })
       <slot />
     </AlertDialogTrigger>
     <AlertDialogPortal>
-      <AlertDialogOverlay class="fixed inset-0 z-modal-backdrop bg-primary-950/40" />
+      <AlertDialogOverlay class="fixed inset-0 z-modal bg-primary-950/40" />
       <AlertDialogContent
-        class="fixed left-1/2 top-1/2 z-modal w-[calc(100vw-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 text-primary-950 shadow-xl focus:outline-none dark:bg-dark-primary dark:text-gray-200"
+        class="fenster fixed left-1/2 top-1/2 z-modal flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[448px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-3xl bg-white px-5 py-6 text-primary-950 shadow-xl focus:outline-none sm:px-7 dark:bg-dark-primary dark:text-gray-200"
       >
-        <AlertDialogTitle class="mb-2 text-lg font-semibold">{{ title }}</AlertDialogTitle>
+        <AlertDialogTitle class="mb-2 text-xl font-bold">{{ title }}</AlertDialogTitle>
         <AlertDialogDescription class="mb-0">{{ description }}</AlertDialogDescription>
-        <div class="mt-6 flex flex-wrap justify-end gap-2">
+        <div class="fenster-knoepfe mt-6 flex flex-wrap justify-end gap-2">
           <AlertDialogCancel as-child>
             <Button color="outline">Abbrechen</Button>
           </AlertDialogCancel>

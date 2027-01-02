@@ -14,7 +14,7 @@ const erstellenOffen = ref(false)
 
 <template>
   <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
-    <p class="text-gray-500 dark:text-gray-400 max-w-2xl mb-0">
+    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mb-0">
       Mit einem Anmeldelink kann sich eine Person auch nach dem Meldeschluss oder bei voller Ausschreibung anmelden.
     </p>
     <Button

@@ -207,7 +207,7 @@ async function speichern(veroeffentlicht: boolean) {
           />
           <p
             v-if="uebernommen"
-            class="mb-0 mt-4 text-slate-600 dark:text-gray-400"
+            class="mb-0 mt-4 text-gray-600 dark:text-gray-400"
           >
             Bedingungen, Kontakt und Packliste kommen aus eurer letzten Veranstaltung. Ihr findet sie danach unter
             Einstellungen.
@@ -225,7 +225,7 @@ async function speichern(veroeffentlicht: boolean) {
             >
               Marketingseite
             </h2>
-            <p class="mb-4 text-slate-600 dark:text-gray-400">
+            <p class="mb-4 text-gray-600 dark:text-gray-400">
               Beschreibung, Bilder und Fragen sind vorausgefüllt.
               {{ fuerAlle ? 'Sie lassen sich danach ändern.' : 'Ihr könnt sie danach ändern.' }}
             </p>
@@ -242,9 +242,9 @@ async function speichern(veroeffentlicht: boolean) {
             </div>
           </div>
           <div
-            class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 bg-slate-50 px-5 py-3.5 dark:border-gray-700 dark:bg-slate-900"
+            class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 bg-gray-50 px-5 py-3.5 dark:border-gray-700 dark:bg-gray-900"
           >
-            <p class="mb-0 min-w-0 grow basis-36 text-slate-600 max-sm:basis-full dark:text-gray-400">
+            <p class="mb-0 min-w-0 grow basis-36 text-gray-600 max-sm:basis-full dark:text-gray-400">
               Die Seite ist erst nach dem Veröffentlichen sichtbar.
             </p>
             <div class="flex flex-wrap gap-2 sm:shrink-0">
@@ -265,7 +265,7 @@ async function speichern(veroeffentlicht: boolean) {
       </div>
 
       <section
-        class="min-w-0 rounded-xl border border-gray-200 bg-slate-50 p-[18px] dark:border-gray-700 dark:bg-slate-900"
+        class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-[18px] dark:border-gray-700 dark:bg-gray-900"
         aria-labelledby="vorschau"
       >
         <h2

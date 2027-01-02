@@ -29,11 +29,11 @@ const wechsle = (id: string) =>
     v-if="esstage.length > 0"
     aria-label="Mahlzeiten"
   >
-    <h3 class="mb-0 text-[15px] font-semibold">Mahlzeiten</h3>
-    <p class="mb-1 text-slate-600 dark:text-gray-400">Aus dem Zeitraum vorbelegt, einzeln änderbar.</p>
+    <h3 class="mb-0 text-base font-semibold">Mahlzeiten</h3>
+    <p class="mb-1 text-gray-600 dark:text-gray-400">Aus dem Zeitraum vorbelegt, einzeln änderbar.</p>
     <table class="w-full">
       <thead>
-        <tr class="text-[13px] text-slate-600 dark:text-gray-400">
+        <tr class="text-[13px] text-gray-600 dark:text-gray-400">
           <th><span class="sr-only">Tag</span></th>
           <th
             v-for="art in essarten"

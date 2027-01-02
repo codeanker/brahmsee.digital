@@ -64,7 +64,7 @@ const sortierteFelder = computed(() => {
   <CrewFelder v-if="ausschreibung?.type === 'CREW'" />
   <template v-else>
   <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
-    <p class="text-gray-500 dark:text-gray-400 max-w-2xl mb-0">
+    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mb-0">
       Felder vom Landesverband gelten für alle Gliederungen und werden in den Einstellungen der Veranstaltung geändert.
     </p>
     <div class="flex flex-wrap items-start gap-2 shrink-0">
@@ -92,7 +92,7 @@ const sortierteFelder = computed(() => {
   />
   <p
     v-else-if="felder.length === 0"
-    class="text-gray-500 dark:text-gray-400"
+    class="text-gray-600 dark:text-gray-400"
   >
     Noch keine Felder angelegt.
   </p>
@@ -131,7 +131,7 @@ const sortierteFelder = computed(() => {
         <tr
           v-for="feld in sortierteFelder"
           :key="feld.id"
-          class="even:bg-slate-50 dark:even:bg-slate-800"
+          class="even:bg-gray-50 dark:even:bg-gray-800"
         >
           <td class="px-2 py-3">{{ feld.name }}</td>
           <td class="px-2 py-3">{{ feld.typ }}</td>
@@ -154,7 +154,7 @@ const sortierteFelder = computed(() => {
             </button>
             <span
               v-else
-              class="inline-flex p-2 text-gray-500 dark:text-gray-400"
+              class="inline-flex p-2 text-gray-600 dark:text-gray-400"
               title="Wird in den Einstellungen der Veranstaltung geändert"
             >
               <LockClosedIcon

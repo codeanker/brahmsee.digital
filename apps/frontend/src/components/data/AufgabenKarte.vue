@@ -38,7 +38,7 @@ defineProps<{
         />
         <div class="min-w-0 grow">
           <p class="mb-0 font-semibold">{{ aufgabe.title }}</p>
-          <p class="mb-0 text-gray-500 dark:text-gray-400">{{ aufgabe.text }}</p>
+          <p class="mb-0 text-gray-600 dark:text-gray-400">{{ aufgabe.text }}</p>
         </div>
         <Button
           color="outline"
@@ -52,7 +52,7 @@ defineProps<{
     </ul>
     <p
       v-else
-      class="mb-0 text-gray-500 dark:text-gray-400"
+      class="mb-0 text-gray-600 dark:text-gray-400"
     >
       Alles erledigt.
     </p>

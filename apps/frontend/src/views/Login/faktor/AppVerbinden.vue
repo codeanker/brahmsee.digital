@@ -75,14 +75,14 @@ async function kopieren() {
           :inhalt="app.adresse"
           label="QR-Code zum Einrichten der App"
         />
-        <div class="flex min-w-0 grow flex-col gap-2 text-[14px] leading-5 text-slate-600 dark:text-gray-400">
+        <div class="flex min-w-0 grow flex-col gap-2 text-[14px] leading-5 text-gray-600 dark:text-gray-400">
           {{
             istSmartphone
               ? 'Klappt das nicht, trag diesen Schlüssel in der App ein.'
               : 'Geht das Scannen nicht? Trag diesen Schlüssel in der App ein.'
           }}
           <div class="flex items-center gap-2 rounded-lg bg-gray-100 py-1.5 pl-3.5 pr-1.5 dark:bg-dark-secondary">
-            <code class="grow font-mono text-[15px] tracking-wide text-primary-950 dark:text-gray-200">{{ schluessel }}</code>
+            <code class="grow font-mono text-base tracking-wide text-primary-950 dark:text-gray-200">{{ schluessel }}</code>
             <button
               type="button"
               aria-label="Schlüssel kopieren"

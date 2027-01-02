@@ -19,7 +19,7 @@ const { dokumente } = useDokumente()
     />
     <p
       v-else-if="dokumente.length === 0"
-      class="text-gray-500 dark:text-gray-400"
+      class="text-gray-600 dark:text-gray-400"
     >
       Noch keine Dokumente hochgeladen.
     </p>
@@ -40,7 +40,7 @@ const { dokumente } = useDokumente()
           <tr
             v-for="dokument in dokumente"
             :key="dokument.id"
-            class="even:bg-slate-50 dark:even:bg-slate-800"
+            class="even:bg-gray-50 dark:even:bg-gray-800"
           >
             <td class="px-2 py-3">
               <span class="flex items-center gap-3">

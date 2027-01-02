@@ -34,7 +34,7 @@ const ort = (id: string | null) => verpflegung.orte.find((ort) => ort.id === id)
         <tr
           v-for="person in treffer"
           :key="person.id"
-          class="break-inside-avoid border-b border-slate-300"
+          class="break-inside-avoid border-b border-gray-300"
         >
           <th class="font-semibold">{{ person.name }}</th>
           <td>{{ person.alter }}</td>

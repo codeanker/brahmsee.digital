@@ -7,7 +7,7 @@ import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicInputNumber from '@/components/BasicInputs/BasicInputNumber.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Kiosk } from './useFinanzen'
 
@@ -48,7 +48,7 @@ const { mutate: loeschen } = useSpeichern(() => speichereListe(alle.filter(({ id
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="artikel ? 'Artikel bearbeiten' : 'Artikel hinzufügen'"
     :saving="isPending"
     @submit="speichern()"
@@ -78,7 +78,7 @@ const { mutate: loeschen } = useSpeichern(() => speichereListe(alle.filter(({ id
         :min="0"
       />
     </div>
-    <p class="mb-0 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-gray-600 dark:text-gray-400">
       Je Stück bleiben {{ formatCent((form.preis ?? 0) - (form.einkauf ?? 0)) }}. Den Einkauf selbst buchst du mit seinem Beleg.
     </p>
     <template
@@ -92,5 +92,5 @@ const { mutate: loeschen } = useSpeichern(() => speichereListe(alle.filter(({ id
         >Löschen</Button
       >
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

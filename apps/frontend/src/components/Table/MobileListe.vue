@@ -85,7 +85,7 @@ function plaetze(row: Row<TData>) {
               :props="cell.getContext()"
             />
           </component>
-          <div class="liste-angaben break-words text-slate-600 dark:text-gray-400">
+          <div class="liste-angaben break-words text-gray-600 dark:text-gray-400">
             <span
               v-for="cell in [...zellen.text, ...zellen.angabe]"
               :key="cell.id"

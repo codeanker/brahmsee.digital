@@ -68,7 +68,7 @@ const einladen = ref(false)
     </section>
 
     <p
-      class="mb-0 mt-5 flex gap-3 rounded-xl border border-gray-200 bg-slate-50 px-[18px] py-3.5 dark:border-gray-700 dark:bg-slate-900"
+      class="mb-0 mt-5 flex gap-3 rounded-xl border border-gray-200 bg-gray-50 px-[18px] py-3.5 dark:border-gray-700 dark:bg-gray-900"
     >
       <InformationCircleIcon
         class="size-5 shrink-0 text-primary-700 dark:text-primary-400"

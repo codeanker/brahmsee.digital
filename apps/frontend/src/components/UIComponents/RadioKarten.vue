@@ -25,7 +25,7 @@ const name = useId()
         :class="
           model === option.value
             ? 'border-primary-700 bg-primary-50 dark:border-primary-600 dark:bg-primary-950'
-            : 'border-slate-300 dark:border-gray-700'
+            : 'border-gray-300 dark:border-gray-700'
         "
       >
         <input
@@ -37,7 +37,7 @@ const name = useId()
         />
         <span class="min-w-0 grow">
           <span class="block font-medium">{{ option.label }}</span>
-          <span class="block text-sm text-slate-600 dark:text-gray-400">{{ option.description }}</span>
+          <span class="block text-sm text-gray-600 dark:text-gray-400">{{ option.description }}</span>
         </span>
         <component
           :is="option.symbol"

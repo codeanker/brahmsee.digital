@@ -24,7 +24,7 @@ const columns = [
     cell: ({ row: { original } }) => [
       h('span', { class: 'font-medium' }, original.name),
       original.personen > 0 &&
-        h('span', { class: 'block text-sm text-slate-600 dark:text-gray-400' }, mehrzahl(original.personen, 'Person', 'Personen')),
+        h('span', { class: 'block text-sm text-gray-600 dark:text-gray-400' }, mehrzahl(original.personen, 'Person', 'Personen')),
     ],
     meta: { filter: { type: 'text', label: adressenSichtbar ? 'Name oder E-Mail' : 'Name' } },
   }),

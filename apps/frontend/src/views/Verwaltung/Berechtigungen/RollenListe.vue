@@ -38,7 +38,7 @@ const zeilen = computed(() => {
   >
     <table class="w-full">
       <thead>
-        <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700 [&_th]:px-2.5 [&_th]:py-3.5 [&_th]:font-semibold">
+        <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700 [&_th]:px-2.5 [&_th]:py-3.5 [&_th]:font-semibold">
           <th
             scope="col"
             class="md:w-[46%]"
@@ -70,26 +70,26 @@ const zeilen = computed(() => {
         <tr
           v-for="rolle in zeilen"
           :key="rolle.id"
-          class="even:bg-slate-50 dark:even:bg-slate-800 [&_td]:px-2.5 [&_td]:py-2"
+          class="even:bg-gray-50 dark:even:bg-gray-800 [&_td]:px-2.5 [&_td]:py-2"
         >
           <td>
             <span class="block font-semibold">{{ rolle.name }}</span>
-            <span class="block text-sm text-slate-600 dark:text-gray-400">{{ rolle.beschreibung }}</span>
-            <span class="block text-sm text-slate-600 dark:text-gray-400 md:hidden"
+            <span class="block text-sm text-gray-600 dark:text-gray-400">{{ rolle.beschreibung }}</span>
+            <span class="block text-sm text-gray-600 dark:text-gray-400 md:hidden"
               >{{ rolle.geltung }}, {{ rolle.personen === '1' ? '1 Person' : /\d/.test(rolle.personen) ? `${rolle.personen} Personen` : rolle.personen }}</span
             >
           </td>
           <td class="max-md:hidden">{{ rolle.geltung }}</td>
           <td
             class="text-right max-md:hidden"
-            :class="{ 'text-slate-600 dark:text-gray-400': rolle.id === 'benutzer' }"
+            :class="{ 'text-gray-600 dark:text-gray-400': rolle.id === 'benutzer' }"
           >
             {{ rolle.personen }}
           </td>
           <td class="w-32 max-md:hidden">
             <span
               v-if="rolle.fest"
-              class="ml-2 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm font-medium text-slate-600 dark:border-gray-700 dark:bg-slate-900 dark:text-gray-400"
+              class="ml-2 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-sm font-medium text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400"
             >
               <LockClosedIcon
                 class="size-3.5"

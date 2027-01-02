@@ -119,7 +119,7 @@ const { data: vorschau, mutate: zeigeVorschau, reset: schliesseVorschau, isPendi
         required
       />
       <fieldset class="flex flex-col gap-2.5">
-        <legend class="mb-1.5 text-[15px] font-semibold">Fahrten im Formular</legend>
+        <legend class="mb-1.5 text-base font-semibold">Fahrten im Formular</legend>
         <div
           v-for="{ feld, am, text } in [
             { feld: 'hin' as const, am: 'hinfahrtAm' as const, text: 'Hinfahrt' },
@@ -167,7 +167,7 @@ const { data: vorschau, mutate: zeigeVorschau, reset: schliesseVorschau, isPendi
           />
           <button
             type="button"
-            class="mb-1 rounded-lg border border-slate-300 p-2 hover:text-red-700 dark:border-gray-600"
+            class="mb-1 rounded-lg border border-gray-300 p-2 hover:text-red-700 dark:border-gray-600"
             :aria-label="`${termin.name || 'Termin'} entfernen`"
             @click="form.termine.splice(i, 1)"
           >

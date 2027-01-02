@@ -101,7 +101,7 @@ const arten = [
             <template v-else>{{ artNamen[mahlzeit.type] }}</template>
             <span
               v-if="wo"
-              class="block text-sm text-slate-600 md:hidden dark:text-gray-400"
+              class="block text-sm text-gray-600 md:hidden dark:text-gray-400"
               >{{ wo(mahlzeit) }}</span
             >
           </th>

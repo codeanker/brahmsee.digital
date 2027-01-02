@@ -4,7 +4,7 @@ import { ref } from 'vue'
 
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 
 /** Konto für Erstattungen, gekürzt angezeigt. Es gilt für alles, was der Account danach einreicht. */
@@ -21,10 +21,10 @@ const oeffnen = () => (form.value = { inhaber: konto?.inhaber ?? person, iban: '
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3.5 py-3 dark:bg-slate-800">
+  <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-100 px-3.5 py-3 dark:bg-gray-800">
     <span class="min-w-0">
       <span class="block font-medium">{{ titel }}</span>
-      <span class="block text-sm text-slate-600 dark:text-gray-400">{{ konto?.iban ?? 'Noch kein Konto eingetragen' }}</span>
+      <span class="block text-sm text-gray-600 dark:text-gray-400">{{ konto?.iban ?? 'Noch kein Konto eingetragen' }}</span>
     </span>
     <button
       type="button"
@@ -34,7 +34,7 @@ const oeffnen = () => (form.value = { inhaber: konto?.inhaber ?? person, iban: '
     >
       {{ konto ? 'Ändern' : 'Eintragen' }}
     </button>
-    <FormSheet
+    <FormDialog
       v-if="form"
       title="Konto für Erstattungen"
       description="Hierhin gehen Reisekosten und Auslagen, die du ab jetzt einreichst."
@@ -57,6 +57,6 @@ const oeffnen = () => (form.value = { inhaber: konto?.inhaber ?? person, iban: '
         :maxlength="42"
         required
       />
-    </FormSheet>
+    </FormDialog>
   </div>
 </template>

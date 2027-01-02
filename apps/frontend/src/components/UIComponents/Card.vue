@@ -21,7 +21,7 @@ const emit = defineEmits<{ edit: [] }>()
         <h2 class="text-lg font-semibold mb-0">{{ title }}</h2>
         <p
           v-if="description"
-          class="text-gray-500 dark:text-gray-400 mb-0"
+          class="text-gray-600 dark:text-gray-400 mb-0"
         >
           {{ description }}
         </p>
@@ -30,7 +30,7 @@ const emit = defineEmits<{ edit: [] }>()
       <button
         v-if="editLabel"
         type="button"
-        class="text-gray-500 hover:text-primary-700 dark:text-gray-400"
+        class="text-gray-600 hover:text-primary-700 dark:text-gray-400"
         :aria-label="editLabel"
         :title="editLabel"
         @click="emit('edit')"

@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import { apiClient } from '@/api'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import Button from '@/components/UIComponents/Button.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSortable } from '@/composables/useSortable'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Crew } from './rechnen'
@@ -39,7 +39,8 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
+    breit
     title="Aufgaben"
     description="Nach ihnen ist die Crew in der Planung sortiert."
     :saving="isPending"
@@ -47,7 +48,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
     @close="emit('close')"
   >
     <div
-      class="-mb-3 hidden grid-cols-[110px_minmax(0,1fr)] gap-2.5 pl-[45px] font-medium 2xl:grid"
+      class="-mb-3 hidden grid-cols-[110px_minmax(0,1fr)] gap-2.5 pl-[45px] font-medium sm:grid"
       aria-hidden="true"
     >
       <span>Kürzel <span class="text-danger-600">*</span></span>
@@ -63,13 +64,13 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
         <div class="flex items-end gap-2">
           <button
             type="button"
-            class="mb-2.5 shrink-0 cursor-grab rounded-md p-0.5 text-slate-600 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
+            class="mb-2.5 shrink-0 cursor-grab rounded-md p-0.5 text-gray-600 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
             :aria-label="`${aufgabe.name || 'Neue Aufgabe'} verschieben, mit den Pfeiltasten nach oben oder unten`"
             v-bind="grip(i)"
           >
             <Bars2Icon class="size-5" />
           </button>
-          <div class="2xl:[&_label]:sr-only grid grow grid-cols-[110px_minmax(0,1fr)] gap-2.5">
+          <div class="sm:[&_label]:sr-only grid grow grid-cols-[110px_minmax(0,1fr)] gap-2.5">
             <BasicInput
               v-model="aufgabe.name"
               label="Kürzel"
@@ -84,7 +85,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
           </div>
           <button
             type="button"
-            class="mb-2 shrink-0 rounded-md p-1.5 text-slate-600 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
+            class="mb-2 shrink-0 rounded-md p-1.5 text-gray-600 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-primary-700 dark:text-gray-400"
             :aria-label="`${aufgabe.name || 'Neue Aufgabe'} löschen`"
             title="Löschen"
             @click="aufgaben.splice(i, 1)"
@@ -94,7 +95,7 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
         </div>
         <p
           v-if="personen(aufgabe.id) > 0"
-          class="mb-0 ml-8 mt-1.5 text-sm text-slate-600 dark:text-gray-400"
+          class="mb-0 ml-8 mt-1.5 text-sm text-gray-600 dark:text-gray-400"
         >
           {{ personen(aufgabe.id) }} {{ personen(aufgabe.id) === 1 ? 'Person' : 'Personen' }}. Beim Löschen haben sie keine Aufgabe mehr.
         </p>
@@ -108,5 +109,5 @@ const personen = (id: string | undefined) => crew.personen.filter(({ aufgabeId }
       <PlusIcon class="size-5" />
       <span>Aufgabe hinzufügen</span>
     </Button>
-  </FormSheet>
+  </FormDialog>
 </template>

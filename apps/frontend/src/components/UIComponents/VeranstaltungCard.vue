@@ -59,7 +59,7 @@ const target = computed<RouteLocationRaw>(() => {
     :to="target"
     class="flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700 dark:border-gray-700"
   >
-    <div class="min-w-0 text-slate-600 dark:text-gray-400">
+    <div class="min-w-0 text-gray-600 dark:text-gray-400">
       <p class="mb-0">{{ VeranstaltungArtMapping[veranstaltung.art].human }}</p>
       <h2 class="mb-0 text-lg font-semibold leading-snug text-primary-950 dark:text-gray-200">{{ veranstaltung.name }}</h2>
       <p class="mb-0">
@@ -88,7 +88,7 @@ const target = computed<RouteLocationRaw>(() => {
   >
     <div class="flex items-start justify-between gap-4 grow">
       <div>
-        <p class="mb-0 text-sm text-gray-500 dark:text-gray-400">
+        <p class="mb-0 text-sm text-gray-600 dark:text-gray-400">
           {{ VeranstaltungArtMapping[veranstaltung.art].human }}
         </p>
         <h2 class="mb-1.5 text-lg font-semibold leading-snug">{{ veranstaltung.name }}</h2>

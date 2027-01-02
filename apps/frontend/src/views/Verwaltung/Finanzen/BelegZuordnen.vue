@@ -261,7 +261,7 @@ const daten = computed(() => {
                 :disabled="beleg.veranstaltungId !== null"
                 @update:model-value="wechseln"
               />
-              <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+              <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
                 {{
                   beleg.veranstaltungId
                     ? 'Der Beleg ist für diese Veranstaltung hochgeladen.'

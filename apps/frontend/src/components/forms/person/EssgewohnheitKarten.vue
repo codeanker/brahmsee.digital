@@ -21,7 +21,7 @@ const { model, errorMessage, feldId } = useValidationModel(props, emit)
         :class="
           model === value
             ? 'bg-primary-50 font-semibold ring-2 ring-primary-700 dark:bg-primary-950 dark:ring-primary-500'
-            : 'ring-1 ring-slate-300 dark:ring-gray-700'
+            : 'ring-1 ring-gray-300 dark:ring-gray-700'
         "
       >
         <input

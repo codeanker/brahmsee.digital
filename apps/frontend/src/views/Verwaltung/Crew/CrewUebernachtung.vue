@@ -12,7 +12,7 @@ import { mehrzahl } from '@/helpers/mehrzahl'
 import { istIn, nachtName, tageVon, tagMonat, zeitraumName } from '@/helpers/naechte'
 import { vorOrt } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
-import AufgabenSheet from './AufgabenSheet.vue'
+import AufgabenDialog from './AufgabenDialog.vue'
 import Balken from './Balken.vue'
 import PersonSheet from './PersonSheet.vue'
 import { abschnitte, inNacht, name, type Crew, type Person } from './rechnen'
@@ -63,10 +63,10 @@ const { naechte } = plan
 const imAufbau = (nacht: Date) => nacht < plan.beginn
 const linie = (i: number) => {
   const beginntBlock = i === 0 || imAufbau(naechte[i - 1]!) !== imAufbau(naechte[i]!)
-  return beginntBlock ? 'border-l border-l-slate-300 dark:border-l-gray-600' : 'border-l border-l-slate-200 dark:border-l-gray-700'
+  return beginntBlock ? 'border-l border-l-gray-300 dark:border-l-gray-600' : 'border-l border-l-gray-200 dark:border-l-gray-700'
 }
-const amEnde = 'border-l border-l-slate-300 text-right dark:border-l-gray-600'
-const fuss = 'border-t border-slate-300 bg-slate-100 px-2.5 py-2.5 font-semibold dark:border-gray-600 dark:bg-slate-800'
+const amEnde = 'border-l border-l-gray-300 text-right dark:border-l-gray-600'
+const fuss = 'border-t border-gray-300 bg-gray-100 px-2.5 py-2.5 font-semibold dark:border-gray-600 dark:bg-gray-800'
 
 const spalteFuerNacht = (nacht: Date, i: number) =>
   column.display({
@@ -75,12 +75,12 @@ const spalteFuerNacht = (nacht: Date, i: number) =>
     header: () =>
       h('span', { 'data-nacht': '', class: 'block w-full text-center' }, [
         nachtName(nacht),
-        h('span', { class: 'block text-[13px] font-normal text-slate-600 dark:text-gray-400' }, tagMonat(nacht)),
+        h('span', { class: 'block text-[13px] font-normal text-gray-600 dark:text-gray-400' }, tagMonat(nacht)),
       ]),
     cell: ({ row: { original: person } }) => {
       const alle = abschnitte(naechte, person.naechte)
       if (alle.length === 0 && i === 0) {
-        return h('span', { class: 'absolute inset-y-0 left-3 z-[1] flex items-center whitespace-nowrap text-slate-600 dark:text-gray-400' }, 'übernachtet nicht')
+        return h('span', { class: 'absolute inset-y-0 left-3 z-[1] flex items-center whitespace-nowrap text-gray-600 dark:text-gray-400' }, 'übernachtet nicht')
       }
       const abschnitt = alle.find(({ start }) => start === i)
       if (!abschnitt) return
@@ -173,7 +173,7 @@ const columns = [
   ...bloecke.map(({ id, name, spalten }) =>
     column.group({
       id,
-      header: () => h('span', { class: 'block w-full text-center text-[13px] font-medium text-slate-600 dark:text-gray-400' }, name),
+      header: () => h('span', { class: 'block w-full text-center text-[13px] font-medium text-gray-600 dark:text-gray-400' }, name),
       columns: spalten.map(({ nacht, i }) => spalteFuerNacht(nacht, i)),
       meta: { class: { header: `px-1.5 pt-2 ${linie(spalten[0]!.i)}` } },
     })
@@ -240,7 +240,7 @@ const aufgaben = ref(false)
     v-if="bearbeitbar"
     class="mt-4 flex flex-wrap items-center justify-between gap-3"
   >
-    <p class="mb-0 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-gray-600 dark:text-gray-400">
       <span class="max-md:hidden">Zum Ändern den Balken an den Enden ziehen oder anklicken.</span>
       <span class="md:hidden">Zum Ändern eine Person antippen.</span>
     </p>
@@ -260,7 +260,7 @@ const aufgaben = ref(false)
     :person="person"
     @close="geoeffnet = undefined"
   />
-  <AufgabenSheet
+  <AufgabenDialog
     v-if="aufgaben"
     :crew="plan"
     @close="aufgaben = false"

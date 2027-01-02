@@ -234,7 +234,7 @@ function absenden() {
               @click="aufheben()"
               >Planung aufheben</Button
             >
-            <p class="mb-0 text-slate-600 dark:text-gray-400">
+            <p class="mb-0 text-gray-600 dark:text-gray-400">
               {{
                 empfaenger && adressen === 0
                   ? 'In dieser Auswahl ist niemand mit einer E-Mail-Adresse.'

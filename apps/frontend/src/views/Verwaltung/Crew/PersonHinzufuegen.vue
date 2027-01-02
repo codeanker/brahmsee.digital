@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { apiClient } from '@/api'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { RouterOutput } from '@codeanker/api'
 import { naechteVon } from '@codeanker/api'
@@ -49,7 +49,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Person hinzufügen"
     description="Die Anmeldung ist sofort bestätigt. Eine E-Mail geht nicht raus."
     action="Hinzufügen"
@@ -71,7 +71,7 @@ const { mutate: speichern, isPending } = useSpeichern(
       />
       <p
         class="mb-0 mt-1.5 text-sm"
-        :class="fehler ? 'text-red-700 dark:text-red-400' : 'text-slate-600 dark:text-gray-400'"
+        :class="fehler ? 'text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'"
         role="status"
       >
         {{ fehler ?? 'Gefunden werden Personen, die schon einmal angemeldet waren oder ein Konto haben.' }}
@@ -93,5 +93,5 @@ const { mutate: speichern, isPending } = useSpeichern(
       label="Aufgabe"
       :options="[{ value: '', label: 'Noch keine' }, ...crew.aufgaben.map(({ id, name }) => ({ value: id, label: name }))]"
     />
-  </FormSheet>
+  </FormDialog>
 </template>

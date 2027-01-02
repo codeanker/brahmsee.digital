@@ -60,7 +60,7 @@ defineProps<{ kasse: Kasse; buch: ReturnType<typeof rechneKassenbuch<Kasse['zeil
         <td class="nur-breit">{{ formatDate(zeile.datum) }}</td>
         <td class="md:min-w-40">
           {{ zeile.betreff }}
-          <span class="nur-schmal"><span class="block text-sm text-slate-600 dark:text-gray-400">{{ formatDate(zeile.datum) }}</span></span>
+          <span class="nur-schmal"><span class="block text-sm text-gray-600 dark:text-gray-400">{{ formatDate(zeile.datum) }}</span></span>
         </td>
         <td class="nur-breit">{{ zeile.posten?.name }}</td>
         <td class="nur-breit whitespace-nowrap !text-right">{{ genau(zeile.richtung === 'EINNAHME' ? zeile.betrag : 0) }}</td>

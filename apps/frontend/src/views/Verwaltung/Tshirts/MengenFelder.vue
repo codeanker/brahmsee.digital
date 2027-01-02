@@ -15,7 +15,7 @@ const mengen = defineModel<Mengen>({ required: true })
 <template>
   <fieldset>
     <legend class="mb-2 font-semibold">{{ titel }}</legend>
-    <div class="grid gap-x-[26px] 2xl:gap-x-4 sm:grid-cols-2">
+    <div class="grid gap-x-[26px] sm:grid-cols-2">
       <div
         v-for="abschnitt in nachAlter(zeilen)"
         :key="abschnitt.name"
@@ -25,9 +25,9 @@ const mengen = defineModel<Mengen>({ required: true })
           :key="groesse.id"
           class="flex items-center justify-between gap-3 border-t border-gray-200 py-[5px] dark:border-gray-700"
         >
-          <span class="2xl:whitespace-nowrap">
-            <span class="mr-2 2xl:mr-1.5 font-medium">{{ groesse.name }}</span>
-            <span class="text-sm text-slate-600 dark:text-gray-400">{{ hinweis }}</span>
+          <span>
+            <span class="mr-2 font-medium">{{ groesse.name }}</span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">{{ hinweis }}</span>
           </span>
           <ZahlFeld
             :model-value="mengen[groesse.id] ?? 0"
@@ -36,7 +36,7 @@ const mengen = defineModel<Mengen>({ required: true })
             :disabled="max === 0"
             sofort
             null-zeigen
-            breite="!w-[62px] 2xl:!w-[46px]"
+            breite="!w-[62px]"
             @update:model-value="(wert) => (mengen = { ...mengen, [groesse.id]: wert })"
           />
         </div>

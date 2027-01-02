@@ -314,7 +314,7 @@ const badge = computed(() => (gespeichert.value ? standBadge(gespeichert.value.z
               />
               <span class="min-w-0 grow">
                 <span class="block break-words font-medium">{{ anhang.name }}</span>
-                <span class="block text-sm text-slate-600 dark:text-gray-400">{{ anhang.groesse }}</span>
+                <span class="block text-sm text-gray-600 dark:text-gray-400">{{ anhang.groesse }}</span>
               </span>
               <button
                 type="button"
@@ -344,7 +344,7 @@ const badge = computed(() => (gespeichert.value ? standBadge(gespeichert.value.z
                 @change="dateienGewaehlt"
               />
             </label>
-            <span class="text-sm text-slate-600 dark:text-gray-400">Zusammen höchstens 10 MB</span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">Zusammen höchstens 10 MB</span>
           </div>
         </Card>
       </div>

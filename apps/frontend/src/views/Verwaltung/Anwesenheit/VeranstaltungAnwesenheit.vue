@@ -210,11 +210,11 @@ const drucken = () => window.print()
           v-for="{ id, text } in filter"
           :key="id"
           type="button"
-          class="h-11 shrink-0 rounded-full border px-4 text-[15px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 xl:h-10"
+          class="h-11 shrink-0 rounded-full border px-4 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 xl:h-10"
           :class="
             stand === id
               ? 'border-primary-700 bg-primary-100 font-semibold text-primary-800 dark:bg-primary-950 dark:text-primary-200'
-              : 'border-slate-200 font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800'
+              : 'border-gray-200 font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800'
           "
           :aria-pressed="stand === id"
           @click="stand = id"
@@ -224,7 +224,7 @@ const drucken = () => window.print()
       </div>
       <label
         v-if="!mitGruppen"
-        class="flex h-12 items-center gap-2.5 rounded-lg bg-slate-100 px-3.5 text-slate-600 dark:bg-slate-800 dark:text-gray-400"
+        class="flex h-12 items-center gap-2.5 rounded-lg bg-gray-100 px-3.5 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
       >
         <MagnifyingGlassIcon class="size-5 shrink-0" />
         <input
@@ -236,15 +236,15 @@ const drucken = () => window.print()
         />
       </label>
       <div class="md:w-[420px] md:shrink md:basis-[420px]">
-        <div class="mb-[7px] flex justify-between text-[15px]">
+        <div class="mb-[7px] flex justify-between text-base">
           <b
             class="font-semibold"
             aria-live="polite"
             >{{ anzahl.da }} von {{ anzahl.alle }} da</b
           >
-          <span class="text-slate-600 dark:text-gray-400">{{ anzahl.fehlt }} fehlen noch</span>
+          <span class="text-gray-600 dark:text-gray-400">{{ anzahl.fehlt }} fehlen noch</span>
         </div>
-        <div class="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-gray-700">
+        <div class="h-2.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
           <div
             class="h-full bg-primary-600"
             :style="{ width: anteil(anzahl.da, anzahl.alle) }"
@@ -278,12 +278,12 @@ const drucken = () => window.print()
               :class="id === gruppe?.id && suchtext === '' ? 'font-semibold' : 'font-medium'"
               >{{ name }}</span
             >
-            <span class="shrink-0 tabular-nums text-slate-600 dark:text-gray-400">{{ da }} von {{ alle.length }}</span>
+            <span class="shrink-0 tabular-nums text-gray-600 dark:text-gray-400">{{ da }} von {{ alle.length }}</span>
           </span>
           <span
             class="h-[5px] overflow-hidden rounded-full"
             :class="
-              id === gruppe?.id && suchtext === '' ? 'bg-white dark:bg-gray-700' : 'bg-slate-200 dark:bg-gray-700'
+              id === gruppe?.id && suchtext === '' ? 'bg-white dark:bg-gray-700' : 'bg-gray-200 dark:bg-gray-700'
             "
           >
             <span
@@ -296,14 +296,14 @@ const drucken = () => window.print()
 
       <div
         class="flex min-w-0 grow flex-col gap-3 xl:border-0 xl:pl-0"
-        :class="{ 'border-l border-slate-200 pl-[22px] dark:border-gray-700': mitGruppen }"
+        :class="{ 'border-l border-gray-200 pl-[22px] dark:border-gray-700': mitGruppen }"
       >
         <div
           v-if="mitGruppen"
           class="flex items-center gap-3"
         >
           <label
-            class="flex h-[46px] grow items-center gap-2.5 rounded-lg bg-slate-100 px-3.5 text-slate-600 dark:bg-slate-800 dark:text-gray-400 xl:h-[42px]"
+            class="flex h-[46px] grow items-center gap-2.5 rounded-lg bg-gray-100 px-3.5 text-gray-600 dark:bg-gray-800 dark:text-gray-400 xl:h-[42px]"
           >
             <MagnifyingGlassIcon class="size-5 shrink-0" />
             <input
@@ -338,7 +338,7 @@ const drucken = () => window.print()
 
         <p
           v-if="sichtbar.length === 0"
-          class="mb-0 py-6 text-slate-600 dark:text-gray-400"
+          class="mb-0 py-6 text-gray-600 dark:text-gray-400"
         >
           {{ suchtext === '' ? 'Hier steht gerade niemand.' : 'Niemand mit diesem Namen gefunden.' }}
         </p>
@@ -353,7 +353,7 @@ const drucken = () => window.print()
             class="mb-2 flex items-baseline justify-between gap-3 px-0.5"
           >
             <h2 class="mb-0 text-base font-semibold">{{ g.name }}</h2>
-            <span class="shrink-0 text-slate-600 dark:text-gray-400"
+            <span class="shrink-0 text-gray-600 dark:text-gray-400"
               >{{ g.da }} von {{ gruppen.find(({ id }) => id === g.id)?.personen.length }} da</span
             >
           </div>
@@ -363,7 +363,7 @@ const drucken = () => window.print()
             class="w-full"
           >
             <thead>
-              <tr class="border-b-2 border-slate-300 text-left dark:border-gray-700">
+              <tr class="border-b-2 border-gray-300 text-left dark:border-gray-700">
                 <th
                   v-for="[spalte, breite] in [
                     ['Person', 'w-[38%]'],
@@ -384,7 +384,7 @@ const drucken = () => window.print()
               <tr
                 v-for="person in g.personen"
                 :key="person.id"
-                class="even:bg-slate-50 dark:even:bg-slate-800"
+                class="even:bg-gray-50 dark:even:bg-gray-800"
               >
                 <td class="px-2.5 py-2.5">
                   <span class="flex items-center gap-3.5">
@@ -406,7 +406,7 @@ const drucken = () => window.print()
                       </span>
                       <span class="min-w-0">
                         <b class="block font-semibold">{{ vollerName(person) }}</b>
-                        <span class="text-sm text-slate-600 dark:text-gray-400">{{ alter(person) }}</span>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">{{ alter(person) }}</span>
                       </span>
                     </span>
                   </span>
@@ -456,7 +456,7 @@ const drucken = () => window.print()
               :class="
                 person.daSeit
                   ? 'border-primary-50 bg-primary-50 dark:border-primary-950 dark:bg-primary-950'
-                  : 'border-slate-200 dark:border-gray-700'
+                  : 'border-gray-200 dark:border-gray-700'
               "
             >
               <AbhakKnopf
@@ -473,7 +473,7 @@ const drucken = () => window.print()
                 @click="ankunftOeffnen(person)"
               >
                 <b class="block text-[17px] font-semibold leading-[23px]">{{ vollerName(person) }}</b>
-                <span class="text-[14.5px] leading-5 text-slate-600 dark:text-gray-400"
+                <span class="text-[14.5px] leading-5 text-gray-600 dark:text-gray-400"
                   >{{ alter(person)
                   }}{{ !person.daSeit && person.kommtGegen ? `, kommt gegen ${uhrzeit(person.kommtGegen)}` : '' }}</span
                 >
@@ -487,7 +487,7 @@ const drucken = () => window.print()
                 v-else-if="telefon(person)"
                 :href="telLink(telefon(person)!)"
                 :aria-label="`Notfallkontakt von ${vollerName(person)} anrufen`"
-                class="flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white dark:border-gray-700 dark:bg-transparent"
+                class="flex size-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-transparent"
               >
                 <PhoneIcon class="size-5" />
               </a>

@@ -6,7 +6,7 @@ import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
 import GeldFeld from '@/components/BasicInputs/GeldFeld.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import RadioKarten from '@/components/UIComponents/RadioKarten.vue'
 import type { AnmeldungDetail } from '@/composables/useAnmeldung'
 import { useSpeichern } from '@/composables/useSpeichern'
@@ -101,7 +101,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     :title="abgemeldet ? `Storno von ${name}` : `${name} abmelden`"
     :description="`${unterveranstaltung.gliederung.name}, ${unterveranstaltung.veranstaltung.name}`"
     :action="abgemeldet ? 'Speichern' : 'Abmelden'"
@@ -167,7 +167,7 @@ const { mutate: speichern, isPending } = useSpeichern(
           <dd class="mb-0 font-semibold tabular-nums">{{ formatCent(zusammen(anspruch)) }}</dd>
         </div>
       </dl>
-      <p class="mb-0 mt-3 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-3 text-gray-600 dark:text-gray-400">
         <template v-if="lauf">
           Die Person steht schon im {{ lauf.nummer }}. Abrechnungslauf. Der Unterschied geht in den nächsten Lauf.
         </template>
@@ -175,16 +175,16 @@ const { mutate: speichern, isPending } = useSpeichern(
       </p>
       <p
         v-if="!frei"
-        class="mb-0 mt-3 text-slate-600 dark:text-gray-400"
+        class="mb-0 mt-3 text-gray-600 dark:text-gray-400"
       >
         {{ regelText }}. Einen anderen Tag oder Betrag trägt die Veranstaltungsleitung ein.
       </p>
       <p
         v-if="!abgemeldet"
-        class="mb-0 mt-3 text-slate-600 dark:text-gray-400"
+        class="mb-0 mt-3 text-gray-600 dark:text-gray-400"
       >
         {{ name }} bekommt eine E-Mail, der Platz wird frei.
       </p>
     </div>
-  </FormSheet>
+  </FormDialog>
 </template>

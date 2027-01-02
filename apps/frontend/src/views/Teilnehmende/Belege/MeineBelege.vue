@@ -81,7 +81,7 @@ function aufgenommen(datei: File) {
     </div>
     <p
       v-if="veranstaltungen.length > 0 && data.belege.length === 0"
-      class="text-slate-600 dark:text-gray-400"
+      class="text-gray-600 dark:text-gray-400"
     >
       Noch hast du keine Belege abgelegt.
     </p>
@@ -106,7 +106,7 @@ function aufgenommen(datei: File) {
           />
           <span class="min-w-0 grow">
             <span class="block font-medium">{{ name(beleg) }}</span>
-            <span class="block text-sm text-slate-600 dark:text-gray-400">{{ angaben(beleg) }}</span>
+            <span class="block text-sm text-gray-600 dark:text-gray-400">{{ angaben(beleg) }}</span>
             <span
               v-if="beleg.grund"
               class="block text-sm"

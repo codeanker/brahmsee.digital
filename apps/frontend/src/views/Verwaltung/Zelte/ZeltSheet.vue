@@ -176,7 +176,7 @@ const { mutate: loeschen, isPending: loescht } = useSpeichern(() => apiClient.ze
         </div>
         <div v-if="typ">
           <DatenListe :daten="werte" />
-          <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">Diese Werte kommen aus dem Zelttyp.</p>
+          <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">Diese Werte kommen aus dem Zelttyp.</p>
         </div>
         <div class="felder-zeile"><BasicSelect
           v-model="form.zustand"

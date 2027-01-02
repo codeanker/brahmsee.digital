@@ -65,7 +65,7 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
         </div>
         <p
           v-else
-          class="mb-0 mt-3.5 text-slate-600 dark:text-gray-400"
+          class="mb-0 mt-3.5 text-gray-600 dark:text-gray-400"
         >
           In den Einstellungen der Veranstaltung fehlt die Adresse der Webseite.
         </p>
@@ -80,7 +80,7 @@ const stand = computed(() => (seite.value ? abschnittStand(seite.value) : undefi
           >
             <div class="min-w-0 grow">
               <h3 class="mb-0 text-base font-semibold">{{ name }}</h3>
-              <p class="mb-0 text-slate-600 dark:text-gray-400">{{ stand[abschnitt].text }}</p>
+              <p class="mb-0 text-gray-600 dark:text-gray-400">{{ stand[abschnitt].text }}</p>
             </div>
             <Badge
               :color="stand[abschnitt].vollstaendig ? 'secondary' : 'warning'"

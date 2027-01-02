@@ -138,7 +138,7 @@ const daten = computed(() =>
         />
         <span class="min-w-0 grow">
           <span class="block font-medium">{{ buchung.person.firstname }} {{ buchung.person.lastname }}</span>
-          <span class="block text-sm text-slate-600 dark:text-gray-400">hat {{ formatCent(buchung.betrag) }} ausgelegt</span>
+          <span class="block text-sm text-gray-600 dark:text-gray-400">hat {{ formatCent(buchung.betrag) }} ausgelegt</span>
           <span
             v-if="konto?.iban"
             class="block break-all text-sm tabular-nums"

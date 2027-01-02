@@ -63,7 +63,7 @@ const {
           />
           <div class="min-w-0">
             <div class="font-medium">{{ anfrage.account.person.firstname }} {{ anfrage.account.person.lastname }}</div>
-            <div class="truncate text-sm text-slate-600 dark:text-gray-400">{{ anfrage.account.email }}</div>
+            <div class="truncate text-sm text-gray-600 dark:text-gray-400">{{ anfrage.account.email }}</div>
           </div>
         </div>
         <p class="mb-0">
@@ -74,7 +74,7 @@ const {
           <li>Ausschreibungen anlegen und bearbeiten</li>
           <li>Daten eurer Teilnehmenden sehen und ändern</li>
         </ul>
-        <p class="mb-0 text-slate-600 dark:text-gray-400">
+        <p class="mb-0 text-gray-600 dark:text-gray-400">
           Weise die Person vorher auf ihre Pflichten beim Datenschutz hin.
         </p>
         <p

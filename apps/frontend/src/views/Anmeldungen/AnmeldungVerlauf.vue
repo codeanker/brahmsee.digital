@@ -53,7 +53,7 @@ const fullName = (person: { firstname: string; lastname: string } | null) =>
         compact
       />
       <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <span class="text-sm text-gray-500 dark:text-gray-400">Teilnehmende sehen Notizen nicht.</span>
+        <span class="text-sm text-gray-600 dark:text-gray-400">Teilnehmende sehen Notizen nicht.</span>
         <Button
           type="submit"
           color="secondary"
@@ -85,14 +85,14 @@ const fullName = (person: { firstname: string; lastname: string } | null) =>
           />
         </div>
         <time
-          class="shrink-0 pt-1 text-sm text-gray-500 dark:text-gray-400"
+          class="shrink-0 pt-1 text-sm text-gray-600 dark:text-gray-400"
           :datetime="eintrag.createdAt.toISOString()"
           >{{ dayjs(eintrag.createdAt).format('D. MMM, HH:mm') }}</time
         >
         <button
           v-if="eintrag.art === 'notiz' && eintrag.eigene"
           type="button"
-          class="pt-1 text-gray-500 hover:text-red-700 dark:hover:text-red-400"
+          class="pt-1 text-gray-600 hover:text-red-700 dark:hover:text-red-400"
           aria-label="Notiz löschen"
           @click="loeschen(eintrag.id)"
         >

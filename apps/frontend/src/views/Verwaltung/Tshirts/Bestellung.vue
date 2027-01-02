@@ -15,10 +15,10 @@ import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { exportLink } from '@/helpers/exportLink'
 import { mehrzahl } from '@/helpers/mehrzahl'
-import { nachAlter, spalte, type Blende, type Tshirts } from './useTshirts'
+import { nachAlter, spalte, type Fenster, type Tshirts } from './useTshirts'
 
 const props = defineProps<{ tshirts: Tshirts; bearbeitbar: boolean }>()
-const emit = defineEmits<{ blende: [Blende] }>()
+const emit = defineEmits<{ fenster: [Fenster] }>()
 
 const bedarf = computed(() => rechneBedarf(props.tshirts.groessen, props.tshirts.gruppen))
 const summen = computed(() => ({
@@ -109,7 +109,7 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
           <td class="text-right">{{ teilnehmende }}</td>
           <td
             class="text-right"
-            :class="{ 'text-slate-600 dark:text-gray-400': crew === 0 }"
+            :class="{ 'text-gray-600 dark:text-gray-400': crew === 0 }"
           >
             {{ crew }}
           </td>
@@ -169,7 +169,7 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
               color="outline"
               class="flex items-center"
               full
-              @click="emit('blende', { art: 'bestellung' })"
+              @click="emit('fenster', { art: 'bestellung' })"
             >
               <component
                 :is="bestellt ? PlusIcon : CheckIcon"
@@ -181,7 +181,7 @@ const { mutate: nachfragen, isPending: fragt } = useSpeichern(
               color="outline"
               class="flex items-center"
               full
-              @click="emit('blende', { art: 'druckerei' })"
+              @click="emit('fenster', { art: 'druckerei' })"
             >
               <PencilSquareIcon class="size-5" />
               <span>Druckerei und Lieferung</span>

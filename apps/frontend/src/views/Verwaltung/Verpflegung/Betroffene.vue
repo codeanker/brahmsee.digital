@@ -64,7 +64,7 @@ const gezeigt = computed(() => (alle.value ? personen : personen.slice(0, wenige
             :class="{ 'hover:underline': ziel }"
             >{{ name }}</component
           >
-          <span class="text-sm text-slate-600 dark:text-gray-400">{{ text }}</span>
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{ text }}</span>
         </div>
         <span class="flex flex-wrap justify-end gap-1">
           <Badge

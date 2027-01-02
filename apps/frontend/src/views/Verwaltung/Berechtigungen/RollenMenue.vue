@@ -56,7 +56,7 @@ const punkte = computed(() =>
         class="flex justify-between gap-3 py-[5px] pl-2.5"
       >
         <span class="font-medium">{{ name }}</span>
-        <span class="text-slate-600 dark:text-gray-400">{{ stufe }}</span>
+        <span class="text-gray-600 dark:text-gray-400">{{ stufe }}</span>
       </li>
     </ul>
   </Card>

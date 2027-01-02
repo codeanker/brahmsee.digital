@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { apiClient } from '@/api'
 import BasicDatepicker from '@/components/BasicInputs/BasicDatepicker.vue'
 import BasicInput from '@/components/BasicInputs/BasicInput.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { useSpeichern } from '@/composables/useSpeichern'
 import type { Tshirts } from './useTshirts'
 
@@ -27,7 +27,7 @@ const { mutate: speichern, isPending } = useSpeichern(
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Druckerei und Lieferung"
     description="Beides steht auch auf der Bestellliste."
     :saving="isPending"
@@ -45,5 +45,5 @@ const { mutate: speichern, isPending } = useSpeichern(
         :enable-time-picker="false"
       />
     </div>
-  </FormSheet>
+  </FormDialog>
 </template>

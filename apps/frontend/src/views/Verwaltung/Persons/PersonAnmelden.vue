@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 
 import { apiClient } from '@/api'
 import BasicSelect from '@/components/BasicInputs/BasicSelect.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 
 const props = defineProps<{ personId: string; name: string; gliederungId?: string }>()
@@ -50,7 +50,7 @@ const { mutate: anmelden, isPending } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Person anmelden"
     :description="name"
     action="Anmelden"
@@ -84,10 +84,10 @@ const { mutate: anmelden, isPending } = useMutation({
           }))
         "
       />
-      <p class="mb-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 text-gray-600 dark:text-gray-400">
         Die Anmeldung ist danach offen, mit allen Mahlzeiten und Übernachtungen. Eine E-Mail geht erst raus, wenn du sie
         bestätigst.
       </p>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

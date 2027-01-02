@@ -189,7 +189,7 @@ function uebernehmen() {
                 <tr
                   v-for="(stufe, index) in form.stornoStufen"
                   :key="index"
-                  class="even:bg-slate-50 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:py-2 dark:even:bg-slate-800"
+                  class="even:bg-gray-50 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:py-2 dark:even:bg-gray-800"
                 >
                   <td class="px-2.5 py-2">
                     <span class="flex items-center gap-2">

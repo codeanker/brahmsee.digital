@@ -91,7 +91,7 @@ function submit() {
           >
             <button
               type="button"
-              class="cursor-grab rounded p-1 text-slate-600 dark:text-gray-400"
+              class="cursor-grab rounded p-1 text-gray-600 dark:text-gray-400"
               :aria-label="`Option ${index + 1} verschieben`"
               title="Ziehen oder mit den Pfeiltasten verschieben"
               v-bind="grip(index)"
@@ -164,7 +164,7 @@ function submit() {
       </p>
     </div>
     <div
-      class="flex items-center justify-between gap-2 border-t border-gray-200 bg-slate-50 px-5 py-3.5 dark:border-gray-700 dark:bg-slate-900"
+      class="flex items-center justify-between gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3.5 dark:border-gray-700 dark:bg-gray-900"
     >
       <Button
         v-if="feld?.id"

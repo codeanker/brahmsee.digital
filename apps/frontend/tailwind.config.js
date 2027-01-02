@@ -87,13 +87,13 @@ module.exports = {
       gridTemplateColumns: {
         switch: 'min-content minmax(0, 1fr)',
         // Detailseite oder Formular, ab 1536px im Verhältnis 2 zu 1
-        detail: 'var(--detailspalten, minmax(0, 1fr) 300px)',
+        detail: 'var(--detailspalten, minmax(0, 1fr) 360px)',
         // Formular mit Vorschau, die 400px braucht
         vorschau: 'var(--detailspalten, minmax(0, 1fr) 400px)',
         // Einstellungen links, große Vorschau rechts
         gestaltung: 'var(--gestaltungsspalten, minmax(0, 3fr) minmax(0, 4fr))',
         // Tabelle oder Plan mit schmaler rechter Spalte
-        seitenspalte: 'var(--seitenspalte, minmax(0, 1fr) 300px)',
+        seitenspalte: 'var(--seitenspalte, minmax(0, 1fr) 360px)',
       },
       boxShadow: {
         hover: '0px 0px 12px 0px rgba(0,0,0,0.06);',

@@ -10,7 +10,7 @@ import { lokaleQuery } from '@/components/Table/lokaleQuery'
 import { useSpeichern } from '@/composables/useSpeichern'
 import { aufzaehlung } from '@/helpers/aufzaehlung'
 import type { RouterInput } from '@codeanker/api'
-import RaumSheet from './RaumSheet.vue'
+import RaumDialog from './RaumDialog.vue'
 import {
   addiere,
   belegt,
@@ -83,7 +83,7 @@ const zahl = (art: Art, header: string) =>
     enableSorting: true,
     cell: ({ row: { original } }) => {
       const [belegung] = original.belegungen
-      // Teilen sich mehrere Gliederungen den Raum, stehen ihre Zahlen in der Blende
+      // Teilen sich mehrere Gliederungen den Raum, stehen ihre Zahlen im Fenster
       if (!bearbeitbar.value || original.belegungen.length > 1) return original.zahlen[art] || ''
       return h(ZahlFeld, {
         label: `${original.unterkunft.name}, ${original.name}, ${header}`,
@@ -164,7 +164,7 @@ const columns = [
             'whitespace-nowrap',
             zuViel(original) > 0
               ? 'font-semibold text-red-700 dark:text-red-400'
-              : getValue() === 'voll' && 'text-slate-600 dark:text-gray-400',
+              : getValue() === 'voll' && 'text-gray-600 dark:text-gray-400',
           ],
         },
         getValue()
@@ -172,7 +172,7 @@ const columns = [
     meta: { mobil: false },
   }),
   column.accessor((zeile) => zeile.bemerkung ?? '', { id: 'bemerkung', header: 'Bemerkung', enableSorting: true, meta: { mobil: 'text' } }),
-  // Auf dem Smartphone steht der Text statt der Eingabefelder, geändert wird in der Blende
+  // Auf dem Smartphone steht der Text statt der Eingabefelder, geändert wird im Fenster
   column.accessor((zeile) => `${zeile.von || 'Frei'}, ${belegt(zeile)} von ${zeile.plaetze} belegt`, {
     id: 'mobil',
     header: 'Belegung',
@@ -257,7 +257,7 @@ const summe = ({ unterkunft }: Zeile) => {
     :nur-lesen="!bearbeitbar"
     @click="({ id }) => bearbeitbar && (geoeffnet = id)"
   />
-  <RaumSheet
+  <RaumDialog
     v-if="raum && plan"
     :key="raum.id"
     :plan="plan"

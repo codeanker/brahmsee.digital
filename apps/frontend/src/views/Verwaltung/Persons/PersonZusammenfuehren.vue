@@ -6,7 +6,7 @@ import { toast } from 'vue-sonner'
 import { apiClient } from '@/api'
 import BasicRadio from '@/components/BasicInputs/BasicRadio.vue'
 import BasicTypeahead from '@/components/BasicInputs/BasicTypeahead.vue'
-import FormSheet from '@/components/UIComponents/FormSheet.vue'
+import FormDialog from '@/components/UIComponents/FormDialog.vue'
 import { errorMessage } from '@/composables/useVeranstaltungPatch'
 import type { RouterOutput } from '@codeanker/api'
 import { dayjs } from '@codeanker/helpers'
@@ -59,7 +59,7 @@ const { mutate: zusammenfuehren, isPending } = useMutation({
 </script>
 
 <template>
-  <FormSheet
+  <FormDialog
     title="Personen zusammenführen"
     description="Für Personen, die doppelt angelegt sind"
     action="Zusammenführen"
@@ -84,10 +84,10 @@ const { mutate: zusammenfuehren, isPending } = useMutation({
         label="Welche Angaben gelten weiter?"
         :options="optionen"
       />
-      <p class="mb-0 text-slate-600 dark:text-gray-400">
+      <p class="mb-0 text-gray-600 dark:text-gray-400">
         Alle Anmeldungen landen bei der verbleibenden Person. Foto, Notfallkontakte und Konto kommen nur dazu, wenn sie
         dort fehlen. Der andere Eintrag wird gelöscht, das lässt sich nicht rückgängig machen.
       </p>
     </template>
-  </FormSheet>
+  </FormDialog>
 </template>

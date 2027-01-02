@@ -53,10 +53,10 @@ const { mutate: entscheiden, isPending } = useMutation({
       />
       <span class="min-w-0">
         <span class="block font-semibold">{{ name }}</span>
-        <span class="block break-all text-sm text-slate-600 dark:text-gray-400">{{ anfrage.account.email }}</span>
+        <span class="block break-all text-sm text-gray-600 dark:text-gray-400">{{ anfrage.account.email }}</span>
       </span>
     </div>
-    <p class="mb-0 text-slate-600 dark:text-gray-400">
+    <p class="mb-0 text-gray-600 dark:text-gray-400">
       möchte Zugriff auf
       <b class="block font-semibold text-primary-950 dark:text-gray-200">{{ anfrage.gliederung.name }}</b>
       <span
@@ -78,7 +78,7 @@ const { mutate: entscheiden, isPending } = useMutation({
     >
       <span
         v-if="!mitRolle"
-        class="mr-3 text-slate-600 dark:text-gray-400"
+        class="mr-3 text-gray-600 dark:text-gray-400"
         >{{ seitText(anfrage.createdAt) }}</span
       >
       <p

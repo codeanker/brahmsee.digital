@@ -91,7 +91,7 @@ const columns = [
     cell({ getValue }) {
       const einsatz = getValue()
       if (einsatz) return `${einsatz.veranstaltung.name}: ${einsatz.anzahl}`
-      return h('span', { class: 'text-slate-600 dark:text-gray-400' }, 'nicht eingeplant')
+      return h('span', { class: 'text-gray-600 dark:text-gray-400' }, 'nicht eingeplant')
     },
     meta: {
       filter: {
@@ -141,7 +141,7 @@ const query: Query<Zelt> = (pagination, filter, orderBy) =>
 
 const route = useRoute()
 const router = useRouter()
-/** Zelt, das in der Blende geöffnet ist, oder `neu` */
+/** Zelt, das im Drawer geöffnet ist, oder `neu` */
 const zeltId = computed(() => (route.params.zeltId as string | undefined) || undefined)
 const oeffnen = (id?: string) => router.push({ name: 'Zelte Bestand', params: { zeltId: id ?? '' } })
 </script>

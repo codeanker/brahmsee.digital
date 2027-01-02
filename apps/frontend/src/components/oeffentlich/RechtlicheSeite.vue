@@ -51,18 +51,18 @@ const aktiv = computed(() => gewaehlt.value ?? props.abschnitte[0]?.id)
             v-for="{ id, name } in abschnitte"
             :key="id"
             :href="`#${id}`"
-            class="flex h-[42px] items-center border-l-2 pl-3.5 text-[15px]"
+            class="flex h-[42px] items-center border-l-2 pl-3.5 text-base"
             :class="
               id === aktiv
                 ? 'border-primary-700 font-semibold text-primary-700 dark:border-primary-500 dark:text-primary-400'
-                : 'border-gray-200 text-slate-600 hover:text-primary-700 dark:border-gray-700 dark:text-gray-400'
+                : 'border-gray-200 text-gray-600 hover:text-primary-700 dark:border-gray-700 dark:text-gray-400'
             "
             :aria-current="id === aktiv ? 'location' : undefined"
             @click="gewaehlt = id"
             >{{ name }}</a
           >
         </nav>
-        <main class="rechtstext max-w-[720px] text-slate-700 dark:text-gray-300">
+        <main class="rechtstext max-w-[720px] text-gray-700 dark:text-gray-300">
           <slot />
         </main>
       </div>

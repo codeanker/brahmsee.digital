@@ -515,7 +515,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
                 <template v-if="isSortingEnabled(header)">
                   <ChevronUpDownIcon
                     v-if="isShowSortIcon(header.column)"
-                    class="size-5 text-gray-500"
+                    class="size-5 text-gray-600 dark:text-gray-400"
                   />
                   <ChevronUpIcon
                     v-if="isShowSortIcon(header.column, 'asc')"
@@ -545,7 +545,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
               {{ groupTitle(index) }}
               <span
                 v-if="groupInfo && infoIndex <= 0"
-                class="ml-3.5 text-[14px] font-normal text-slate-600 dark:text-gray-400"
+                class="ml-3.5 text-[14px] font-normal text-gray-600 dark:text-gray-400"
                 >{{ groupInfo(row.original) }}</span
               >
             </th>
@@ -562,7 +562,7 @@ function isShowSortIcon(column: Column<TData>, wanted?: SortDirection): boolean 
               !nurLesen && 'cursor-pointer',
               row.getIsSelected() || isActive?.(row.original)
                 ? 'bg-primary-100 dark:bg-primary-950'
-                : ['hover:bg-slate-200 dark:hover:bg-slate-700', index % 2 === 1 && 'bg-slate-50 dark:bg-slate-800'],
+                : ['hover:bg-gray-200 dark:hover:bg-gray-700', index % 2 === 1 && 'bg-gray-50 dark:bg-gray-800'],
             ]"
             @click="emit('click', row.original)"
             @dblclick="emit('dblclick', row.original)"

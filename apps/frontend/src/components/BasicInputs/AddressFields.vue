@@ -95,7 +95,7 @@ const laenderSuchen = (query: string) =>
         :result-formatter="formatieren"
         @update:model-value="uebernehmen"
       />
-      <p class="mb-0 mt-1.5 text-sm text-slate-600 dark:text-gray-400">
+      <p class="mb-0 mt-1.5 text-sm text-gray-600 dark:text-gray-400">
         <template v-if="zeigtFelder">Nicht gefunden? Trage die Adresse unten von Hand ein.</template>
         <template v-else>
           Nicht gefunden?
@@ -147,6 +147,7 @@ const laenderSuchen = (query: string) =>
       <BasicTypeahead
         :model-value="land"
         name="land"
+        placeholder="Land auswählen"
         label="Land"
         strict
         :required="pflicht"

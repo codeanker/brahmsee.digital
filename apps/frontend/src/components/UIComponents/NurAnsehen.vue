@@ -8,7 +8,7 @@ defineProps<{ gesperrt: boolean }>()
 <template>
   <p
     v-if="gesperrt"
-    class="mb-5 flex items-center gap-3 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3 dark:border-gray-700 dark:bg-slate-900"
+    class="mb-5 flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900"
   >
     <EyeIcon
       class="size-5 shrink-0"

@@ -6,7 +6,7 @@ import { loggedInAccount } from '@/composables/useAuthentication'
 <template>
   <div class="mx-auto max-w-lg px-5 py-16 text-center">
     <h1 class="mb-2 text-2xl font-bold">Diese Seite gibt es hier nicht</h1>
-    <p class="mb-6 text-slate-600 dark:text-gray-400">
+    <p class="mb-6 text-gray-600 dark:text-gray-400">
       Die Adresse stimmt nicht, der Eintrag wurde gelöscht oder dein Account darf ihn nicht sehen.
     </p>
     <Button

@@ -15,7 +15,7 @@ defineProps<{ anzahl: number; name: string; ziel?: RouteLocationRaw }>()
   >
   <span
     v-else
-    :class="{ 'text-slate-600 dark:text-gray-400': anzahl === 0 }"
+    :class="{ 'text-gray-600 dark:text-gray-400': anzahl === 0 }"
     >{{ anzahl }}</span
   >
 </template>

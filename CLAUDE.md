@@ -39,10 +39,23 @@ pnpm -C apps/frontend run build
 - Tabellen und Spalten heißen in der Datenbank englisch. Neue Modelle und Felder bekommen gleich englische Namen, die älteren deutschen Namen im Code ordnet Prisma mit `@map` und `@@map` zu. SQL in `$queryRaw` nimmt die Namen der Datenbank.
 - Geldbeträge sind ganze Cent.
 - Neue Bedienelemente mit shadcn-vue auf Reka UI, passend zu Tailwind 3 mit `important: true`. Texteditor ist TipTap.
-- Vorhandene Bausteine verwenden: `PageHeader`, `RouteTabs`, `DataTable`, `VeranstaltungCard`, `CircularProgress`.
+- Seiten setzen nur vorhandene Komponenten aus `UIComponents`, `BasicInputs` und `Table` zusammen. Alle stehen mit ihren Varianten auf der Seite „Komponenten“ (`views/Development/Components.vue`), neue kommen dort dazu, das prüft ein Test.
+  - Auf Seiten stehen nur Klassen zum Anordnen: `flex`, `grid`, `gap`, `col-span`, Breakpoints. Farben, Ecken, Schriftgrößen und Höhen stehen in den Komponenten.
+  - Fehlt eine Komponente, nicht selbst bauen, sondern in der Zusammenfassung nennen. Sie wird zuerst im Entwurf geplant.
+- Fenster nach Inhalt wählen. Dateien mit Modal heißen `…Dialog.vue`, mit Drawer `…Sheet.vue`:
+
+  | Inhalt | Komponente | Breite |
+  | --- | --- | --- |
+  | Nur eine Frage, keine Felder | `ConfirmDialog` | 448 px |
+  | Formular, bis etwa acht Felder | `FormDialog` | 500 px |
+  | Formular mit Tabelle, Mengen oder zwei Spalten | `FormDialog breit` | 820 px |
+  | Mehrere Einträge einer Liste oder eines Plans nacheinander bearbeiten | `FormSheet` oder `Sheet` | siehe unten |
+  | Mehrere Karten oder mehr als zwölf Felder | eigene Seite | |
+
+  Der Fokus beginnt im ersten Eingabefeld und geht beim Schließen zurück auf den Knopf, das macht `useFenster`. Unter 640 px liegen Fenster mit Formular oder Rückfrage unten am Rand (`assets/fenster.scss`).
 - Ab 1536 px stehen mehr Inhalte nebeneinander, Schrift, Felder, Knöpfe und Menü bleiben so groß wie bei 1440 px. Die Werte stehen zentral in `src/assets/breiten.scss`, `BaseLayout` und `Sheet`, nicht auf einzelnen Seiten.
-  - Detailseiten und Formulare haben immer zwei Spalten, nie drei: `xl:grid-cols-detail`. Bis 1535 px ist die rechte 300 px breit, darüber gilt 2 zu 1. Tabellen und Pläne mit schmaler rechter Spalte nehmen `xl:grid-cols-seitenspalte`. Seiten mit Vorschau einer E-Mail nehmen `xl:grid-cols-vorschau`, die Seite „Aussehen“ `xl:grid-cols-gestaltung`.
-  - Drawer immer mit `FormSheet` oder `Sheet`. Bis 1535 px liegt er mit 520 px über der Seite, darüber steht er mit 440 px neben dem Inhalt. Routen von Detailseiten und Formularen bekommen `meta: { detailseite: true }`, dort liegt er immer über der Seite. Der Fokus beginnt im ersten Eingabefeld, das macht `Sheet`.
+  - Detailseiten und Formulare haben immer zwei Spalten, nie drei: `xl:grid-cols-detail`. Bis 1535 px ist die rechte 360 px breit, darüber gilt 2 zu 1, mindestens 400 px. Tabellen und Pläne mit schmaler rechter Spalte nehmen `xl:grid-cols-seitenspalte`, 360 px und ab 1536 px 400 px. Seiten mit Vorschau einer E-Mail nehmen `xl:grid-cols-vorschau`, die Seite „Aussehen“ `xl:grid-cols-gestaltung`.
+  - Drawer: Bis 1535 px liegt er mit 520 px über der Seite, darüber steht er mit 480 px neben dem Inhalt, ab 1920 px mit 520 px. Unter 1993 px rutscht die rechte Spalte der Seite nach unten, solange er offen ist. Routen von Detailseiten und Formularen bekommen `meta: { detailseite: true }`, dort liegt er immer über der Seite.
   - Formulare: links Felder, Tabellen und Texte, rechts oben die Karte mit den Schaltern der ganzen Seite, darunter Vorschau oder Rechenbeispiel, ganz unten „Löschen“. Ein Schalter bleibt beim Feld, wenn er nur dieses betrifft oder rechts eine große Vorschau steht.
   - Felder sind so breit wie ihr Inhalt. Die Feldkomponenten setzen das selbst, abweichend mit `breite="datum|zeitraum|zahl|betrag|auswahl|kurz|lang|voll"`, nie mit einer Breite auf der Seite. Kurze Felder stehen zusammen in `felder-zeile`, `ganze-zeile` nimmt darin die volle Breite. Der kleine Text unter Feld oder Schalter kommt aus `hinweis`.
   - Wiederholte Zeilen im Formular haben ab 1536 px eine Kopfzeile, die Beschriftung am Feld bleibt für Screenreader.

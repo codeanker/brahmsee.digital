@@ -16,9 +16,9 @@ import MengenTabelle from '@/components/UIComponents/MengenTabelle.vue'
 import { useDrucken } from '@/composables/useDrucken'
 import { useSpeichern } from '@/composables/useSpeichern'
 import FinanzenRahmen from './FinanzenRahmen.vue'
-import KioskArtikelSheet from './KioskArtikelSheet.vue'
-import KioskRestSheet from './KioskRestSheet.vue'
-import KioskTagSheet from './KioskTagSheet.vue'
+import KioskArtikelDialog from './KioskArtikelDialog.vue'
+import KioskRestDialog from './KioskRestDialog.vue'
+import KioskTagDialog from './KioskTagDialog.vue'
 import SummenListe from './SummenListe.vue'
 import { genau, useFinanzen, useFinanzrechte, type Kiosk } from './useFinanzen'
 
@@ -226,14 +226,14 @@ const spalten = [
                 >
                   <button
                     type="button"
-                    class="-mr-1 rounded p-1 text-slate-600 hover:text-primary-700 dark:text-gray-400"
+                    class="-mr-1 rounded p-1 text-gray-600 hover:text-primary-700 dark:text-gray-400"
                     :aria-label="`Aktionen für ${dayjs(abschluss.datum).format('dddd')}`"
                   >
                     <EllipsisVerticalIcon class="size-5" />
                   </button>
                 </ActionMenu>
               </li>
-              <li class="flex justify-between gap-3 border-t border-slate-300 pt-2.5 font-semibold dark:border-gray-600">
+              <li class="flex justify-between gap-3 border-t border-gray-300 pt-2.5 font-semibold dark:border-gray-600">
                 <span>Zusammen</span>
                 <span :class="{ 'pr-8': bearbeitbar }">{{ formatCent(eingenommen) }}</span>
               </li>
@@ -262,20 +262,20 @@ const spalten = [
       </div>
 
       <template v-if="veranstaltungId">
-        <KioskTagSheet
+        <KioskTagDialog
           v-if="blende?.art === 'tag'"
           :veranstaltung-id="veranstaltungId"
           :tage="offeneTage"
           :vorgabe="kiosk.wechselgeld"
           @close="blende = undefined"
         />
-        <KioskRestSheet
+        <KioskRestDialog
           v-if="blende?.art === 'rest'"
           :veranstaltung-id="veranstaltungId"
           :artikel="kiosk.artikel"
           @close="blende = undefined"
         />
-        <KioskArtikelSheet
+        <KioskArtikelDialog
           v-if="blende?.art === 'artikel'"
           :key="blende.artikel?.id"
           :veranstaltung-id="veranstaltungId"
@@ -302,7 +302,7 @@ const spalten = [
             <tr
               v-for="{ id, name, preis } in artikel"
               :key="id"
-              class="border-b border-slate-300"
+              class="border-b border-gray-300"
             >
               <th
                 scope="row"
