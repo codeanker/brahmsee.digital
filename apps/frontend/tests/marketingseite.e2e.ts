@@ -87,15 +87,11 @@ function messen(page: Page) {
 }
 
 for (const zeichnung of zeichnungen) {
-  test(`Zeichnung ${zeichnung} bleibt in allen Farbwelten unter dem Text und auf breiten Bildschirmen gleich groß`, async ({
-    page,
-  }) => {
-    const { id } = await marketingseite(`kopf-${zeichnung}`)
-    for (const farbwelt of farbwelten) {
-      await prisma.unterveranstaltungLandingSettings.update({
-        where: { unterveranstaltungId: id },
-        data: { farbwelt, zeichnung },
-      })
+  for (const farbwelt of farbwelten) {
+    test(`Zeichnung ${zeichnung}, ${farbwelt}: bleibt unter dem Text und auf breiten Bildschirmen gleich groß`, async ({
+      page,
+    }) => {
+      const { id } = await marketingseite(`kopf-${zeichnung}-${farbwelt}`, { farbwelt, zeichnung })
       await page.setViewportSize({ width: 1440, height: 900 })
       await oeffnen(page, id)
       const vorher = await messen(page)
@@ -110,8 +106,8 @@ for (const zeichnung of zeichnungen) {
         const abweichung = Math.max(...breit.groessen.map((wert, index) => Math.abs(wert - vorher.groessen[index]!)))
         expect(abweichung).toBeLessThan(0.1)
       }
-    }
-  })
+    })
+  }
 }
 
 test('Langer Titel macht den Kopfbereich höher, nichts ragt über den Rand', async ({ page }) => {

@@ -58,25 +58,28 @@ async function zwischenstand(page: Page, id: string, { beginn, ende }: { beginn:
 
 /** Nichts ragt über den Rand, die Karte liegt über der Zeichnung und die Ausschreibung steht am richtigen Platz */
 async function pruefeRahmen(page: Page, breite: number, stil: Seitenstil) {
-  const { ueber, karte, seite, offen, zeichnungen } = await page.evaluate(() => {
-    const seite = document.querySelector('aside')
-    return {
-      ueber: document.documentElement.scrollWidth - innerWidth,
-      karte: document.querySelector('main')!.getBoundingClientRect().toJSON() as DOMRect,
-      seite: seite?.getBoundingClientRect().toJSON() as DOMRect | undefined,
-      offen: !seite?.querySelector('details'),
-      zeichnungen: document.querySelectorAll('[data-motiv]').length,
+  // Karte und Zeichnung wechseln erst, nachdem der Browser die neue Breite gemeldet hat
+  await expect(async () => {
+    const { ueber, karte, seite, offen, zeichnungen } = await page.evaluate(() => {
+      const seite = document.querySelector('aside')
+      return {
+        ueber: document.documentElement.scrollWidth - innerWidth,
+        karte: document.querySelector('main')!.getBoundingClientRect().toJSON() as DOMRect,
+        seite: seite?.getBoundingClientRect().toJSON() as DOMRect | undefined,
+        offen: !seite?.querySelector('details'),
+        zeichnungen: document.querySelectorAll('[data-motiv]').length,
+      }
+    })
+    expect(ueber).toBeLessThanOrEqual(0)
+    expect(zeichnungen > 0).toBe(stil === 'GEZEICHNET')
+    if (!seite) return
+    expect(offen).toBe(breite >= 1024)
+    if (breite >= 1024) {
+      expect(seite.left).toBeGreaterThanOrEqual(karte.right)
+      // Leiste und Inhalt wachsen auf breiten Bildschirmen nicht mit
+      expect(seite.right - karte.left).toBeLessThanOrEqual(1056)
     }
-  })
-  expect(ueber).toBeLessThanOrEqual(0)
-  expect(zeichnungen > 0).toBe(stil === 'GEZEICHNET')
-  if (!seite) return
-  expect(offen).toBe(breite >= 1024)
-  if (breite >= 1024) {
-    expect(seite.left).toBeGreaterThanOrEqual(karte.right)
-    // Leiste und Inhalt wachsen auf breiten Bildschirmen nicht mit
-    expect(seite.right - karte.left).toBeLessThanOrEqual(1056)
-  }
+  }).toPass({ timeout: 5_000 })
 }
 
 for (const stil of ['GEZEICHNET', 'SCHLICHT'] as const) {
