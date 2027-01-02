@@ -6,6 +6,9 @@ import { dayjs } from '@codeanker/helpers'
 
 import { eigeneAusschreibung } from './helpers/familie'
 
+/** Uhrzeit in der Zeitzone des Testbrowsers, egal in welcher die Tests laufen. Alle Beispiele liegen in der Sommerzeit. */
+const um = (tag: string, stunde: number) => new Date(`${tag}T${String(stunde).padStart(2, '0')}:00:00+02:00`)
+
 /** Drei Punkte je Tag, der mittlere läuft um 11 Uhr */
 function beispiel(erster: string, tage: number) {
   return Array.from({ length: tage }, (_, tag) =>
@@ -16,8 +19,8 @@ function beispiel(erster: string, tage: number) {
     ].map(({ von, bis, ...punkt }) => ({
       ...punkt,
       id: `${tag}-${von}`,
-      startingAt: dayjs(erster).add(tag, 'day').hour(von).toDate(),
-      endingAt: dayjs(erster).add(tag, 'day').hour(bis).toDate(),
+      startingAt: um(dayjs(erster).add(tag, 'day').format('YYYY-MM-DD'), von),
+      endingAt: um(dayjs(erster).add(tag, 'day').format('YYYY-MM-DD'), bis),
     }))
   ).flat()
 }
@@ -66,7 +69,7 @@ const ueberstand = (page: Page) => page.evaluate(() => document.documentElement.
 for (const stil of ['GEZEICHNET', 'SCHLICHT'] as const) {
   test(`Marketingseite zeigt einen Tag des Programms, heute ist vorausgewählt: ${stil}`, async ({ page }) => {
     const id = await marketingseite(`programm-${stil}`, stil)
-    await page.clock.setFixedTime(dayjs('2027-05-01').hour(11).toDate())
+    await page.clock.setFixedTime(um('2027-05-01', 11))
     const { veranstaltung } = await prisma.unterveranstaltung.findUniqueOrThrow({
       where: { id },
       select: { veranstaltung: { select: { publicReadToken: true } } },
@@ -98,7 +101,7 @@ for (const stil of ['GEZEICHNET', 'SCHLICHT'] as const) {
 
   test(`Marketingseite mit einem und mit zehn Tagen Programm: ${stil}`, async ({ page }) => {
     const id = await marketingseite(`programm-tage-${stil}`, stil)
-    await page.clock.setFixedTime(dayjs('2027-05-07').hour(11).toDate())
+    await page.clock.setFixedTime(um('2027-05-07', 11))
     await mitProgramm(page, beispiel('2027-04-30', 10))
     const programm = page.locator('#programm')
     for (const width of [390, 768, 1440, 2560]) {
@@ -129,9 +132,10 @@ for (const stil of ['GEZEICHNET', 'SCHLICHT'] as const) {
 
   test(`Programmseite steht im Rahmen der Anmeldung und druckt ohne Zeichnung: ${stil}`, async ({ page }) => {
     const { id } = await eigeneAusschreibung(`programmseite-${stil}`)
-    const { publicReadToken } = await prisma.veranstaltung.update({
+    const { publicReadToken, programmPunkte } = await prisma.veranstaltung.update({
       where: { id: (await prisma.unterveranstaltung.findUniqueOrThrow({ where: { id } })).veranstaltungId },
       data: { seitenstil: stil, farbwelt: 'HERBST' },
+      include: { programmPunkte: true },
     })
     await page.goto(`/veranstaltung/${publicReadToken}/programm`)
     await expect(page.getByRole('heading', { level: 1, name: 'Programm' })).toBeVisible()
@@ -147,7 +151,12 @@ for (const stil of ['GEZEICHNET', 'SCHLICHT'] as const) {
 
     // Am Smartphone ein Tag wie auf der Marketingseite, auf Papier von dort trotzdem die Tabelle
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(page.getByRole('list').getByText('bis 23:00')).toBeVisible()
+    const ende = programmPunkte[0]!.endingAt.toLocaleTimeString('de-DE', {
+      timeZone: 'Europe/Berlin',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    await expect(page.getByRole('list').getByText(`bis ${ende}`)).toBeVisible()
     await expect(page.getByRole('table')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Zurück' })).toHaveCount(0)
 
